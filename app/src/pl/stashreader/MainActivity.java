@@ -531,8 +531,14 @@ public class MainActivity extends Activity {
         }
         /** Learn fast: a learning path of checked free material for one topic (it may have nothing kept yet). */
         @JavascriptInterface public void makePath(final String topic) {
-            gem("path:" + topic, () -> PathMaker.make(MainActivity.this, topic));
+            gem("path:" + topic, () -> PathMaker.make(MainActivity.this, topic, false));
         }
+        /** Start over: a path from zero, without using what you did with the earlier one (that is kept). */
+        @JavascriptInterface public void makePathFresh(final String topic) {
+            gem("path:" + topic, () -> PathMaker.make(MainActivity.this, topic, true));
+        }
+        /** A path step skipped with a reason: know, notforme or hard. False when it is not a step of a current path. */
+        @JavascriptInterface public boolean pathReason(String id, String reason) { return db.pathReason(Long.parseLong(id), reason); }
         /** The next step of the path in use, for the plain Feed: {card, slot} or {}. */
         @JavascriptInterface public String pathNext(int articles) { return db.pathNextJson(articles); }
         /** "Gemini today: N notes, M path searches". */

@@ -37,7 +37,7 @@ final class Db extends SQLiteOpenHelper {
         if (instance == null) instance = new Db(c.getApplicationContext());
         return instance;
     }
-    private Db(Context c) { super(c, "stash.db", null, 18); ctx = c; }
+    private Db(Context c) { super(c, "stash.db", null, 19); ctx = c; }
 
     @Override public void onConfigure(SQLiteDatabase d) { d.setForeignKeyConstraintsEnabled(true); }
     @Override public void onCreate(SQLiteDatabase d) {
@@ -49,6 +49,7 @@ final class Db extends SQLiteOpenHelper {
         createCards(d);
         createPaths(d);
         pathsV18(d);
+        createPathLog(d);
         createIndex(d);
         createListen(d);
         createWeeks(d);
@@ -132,6 +133,7 @@ final class Db extends SQLiteOpenHelper {
             d.execSQL("ALTER TABLE items ADD COLUMN ai_wanted INTEGER NOT NULL DEFAULT 0");
             pathsV18(d);
         }
+        if (o < 19) createPathLog(d); // what you did with the steps of earlier learning paths, kept when a path is made again
         if (o < 12) { // full-text search over kept text, highlights and notes; every kept item is indexed on the first search
             createIndex(d);
             try { d.execSQL("INSERT OR IGNORE INTO fts_dirty SELECT id FROM items WHERE state=" + KEPT); } catch (RuntimeException ignored) { }
@@ -458,6 +460,11 @@ final class Db extends SQLiteOpenHelper {
 
     private void createPaths(SQLiteDatabase d) {
         d.execSQL("CREATE TABLE paths(topic TEXT PRIMARY KEY, md TEXT NOT NULL, searches TEXT NOT NULL DEFAULT '[]', created INTEGER NOT NULL)");
+    }
+
+    /** One row per resource of an earlier path: done, know, notforme, hard or skipped (PathHistory). */
+    private void createPathLog(SQLiteDatabase d) {
+        d.execSQL("CREATE TABLE IF NOT EXISTS path_log(topic TEXT NOT NULL COLLATE NOCASE, link TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', step TEXT NOT NULL DEFAULT '', state TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(topic, link))");
     }
 
     /** v18: a path made by Learn fast is a source of kind "path"; plan holds its steps and their item ids as JSON. */
@@ -1130,7 +1137,7 @@ final class Db extends SQLiteOpenHelper {
             }
             JSONArray offer = new JSONArray();
             for (String[] ch : PathFinder.offerChannels(p)) { JSONObject o = new JSONObject(); o.put("name", ch[0]); o.put("url", ch[1]); offer.put(o); }
-            plan.put("steps", steps); plan.put("offer", offer); plan.put("youtube", p.youtube); plan.put("suggested", p.suggested); plan.put("kept", total);
+            plan.put("steps", steps); plan.put("offer", offer); plan.put("youtube", p.youtube); plan.put("suggested", p.suggested); plan.put("kept", total); plan.put("from", p.from);
             ContentValues v = new ContentValues();
             v.put("topic", topic); v.put("md", md); v.put("searches", "[]"); v.put("created", now); v.put("source_id", sid); v.put("used", now); v.put("plan", plan.toString());
             d.insertWithOnConflict("paths", null, v, SQLiteDatabase.CONFLICT_REPLACE);
@@ -1144,6 +1151,67 @@ final class Db extends SQLiteOpenHelper {
     /** A swipe or a keep on a path step makes that path the one in use. */
     private void usePath(long item) {
         try { getWritableDatabase().execSQL("UPDATE paths SET used=? WHERE source_id>0 AND source_id=(SELECT source_id FROM items WHERE id=?)", new Object[]{System.currentTimeMillis(), item}); } catch (RuntimeException ignored) { }
+    }
+
+    // ---- Continue learning: what you did with the steps of earlier paths ----
+
+    /** Writes the state of every step of the topic's current path into path_log; a reason you gave stays. Run before a path is made again. */
+    void snapshotPath(String topic) {
+        SQLiteDatabase d = getWritableDatabase();
+        String plan = "";
+        try (Cursor c = d.rawQuery("SELECT plan FROM paths WHERE topic=? COLLATE NOCASE", new String[]{topic})) { if (c.moveToFirst()) plan = c.getString(0); }
+        Map<Long, Integer> states = new HashMap<>();
+        PathFinder.Plan p = storedPlan(plan, states);
+        if (p == null) return;
+        for (PathFinder.Step st : p.steps) for (PathFinder.Res r : st.res) {
+            try (Cursor c = d.rawQuery("SELECT link, title, state FROM items WHERE id=?", new String[]{"" + r.itemId})) {
+                if (c.moveToFirst()) logStep(d, topic, c.getString(0), c.getString(1), st.name, c.getInt(2), "");
+            }
+        }
+    }
+
+    private void logStep(SQLiteDatabase d, String topic, String link, String title, String step, int itemState, String reason) {
+        if (link == null || link.isEmpty()) return;
+        String before = "";
+        try (Cursor c = d.rawQuery("SELECT state FROM path_log WHERE topic=? AND link=?", new String[]{topic, link})) { if (c.moveToFirst()) before = c.getString(0); }
+        String st = PathHistory.isReason(reason) ? reason : PathHistory.merge(before, itemState);
+        if (st == null || st.equals(before)) return;
+        ContentValues v = new ContentValues();
+        v.put("topic", topic); v.put("link", link); v.put("title", title == null ? "" : title); v.put("step", step == null ? "" : step);
+        v.put("state", st); v.put("at", System.currentTimeMillis());
+        d.insertWithOnConflict("path_log", null, v, SQLiteDatabase.CONFLICT_REPLACE);
+    }
+
+    /** What you did with the steps of earlier paths on this topic, oldest first. */
+    List<PathHistory.Row> pathHistory(String topic) {
+        List<PathHistory.Row> out = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT link, title, step, state FROM path_log WHERE topic=? ORDER BY at, rowid", new String[]{topic})) {
+            while (c.moveToNext()) out.add(new PathHistory.Row(c.getString(0), c.getString(1), c.getString(2), c.getString(3)));
+        }
+        return out;
+    }
+
+    /** A path step skipped with a reason (know, notforme, hard): it is skipped now, and the reason is kept for the next path. */
+    boolean pathReason(long item, String reason) {
+        if (!PathHistory.isReason(reason)) return false;
+        SQLiteDatabase d = getWritableDatabase();
+        String topic = "", link = "", title = "", plan = ""; int state = NEW;
+        try (Cursor c = d.rawQuery("SELECT p.topic, i.link, i.title, i.state, p.plan FROM items i JOIN paths p ON p.source_id=i.source_id WHERE i.id=? AND p.source_id>0", new String[]{"" + item})) {
+            if (!c.moveToFirst()) return false;
+            topic = c.getString(0); link = c.getString(1); title = c.getString(2); state = c.getInt(3); plan = c.getString(4);
+        }
+        if (state == NEW) { setState(item, LESS); usePath(item); }
+        else if (state == KEPT) return false; // a kept step is done; unkeep it first
+        String step = "";
+        PathFinder.Plan p = storedPlan(plan, new HashMap<Long, Integer>());
+        if (p != null) for (PathFinder.Step st : p.steps) for (PathFinder.Res r : st.res) if (r.itemId == item) step = st.name;
+        logStep(d, topic, link, title, step, LESS, reason);
+        return true;
+    }
+
+    /** The reason you gave for one step of the topic's path, or "". */
+    private String stepLog(String topic, String link) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT state FROM path_log WHERE topic=? AND link=?", new String[]{topic, link})) { return c.moveToFirst() ? c.getString(0) : ""; }
     }
 
     /** The stored plan with its items read back as a Plan (item ids and states); null for a path made before v1.19. */
@@ -1207,6 +1275,7 @@ final class Db extends SQLiteOpenHelper {
                         JSONObject it = new JSONObject();
                         it.put("id", "" + x.getLong(0)); it.put("title", x.getString(1)); it.put("link", x.getString(2)); it.put("state", x.getInt(3));
                         it.put("mins", x.getInt(4)); it.put("author", x.getString(5)); it.put("kind", FeedParser.kindOf(x.getString(2), x.getString(6)));
+                        it.put("reason", x.getInt(3) == LESS ? stepLog(c.getString(5), x.getString(2)) : "");
                         items.put(it);
                         all++; if (x.getInt(3) == KEPT) kept++;
                     }
@@ -1215,7 +1284,7 @@ final class Db extends SQLiteOpenHelper {
                 steps.put(out);
             }
             o.put("steps", steps); o.put("offer", plan.optJSONArray("offer") == null ? new JSONArray() : plan.getJSONArray("offer"));
-            o.put("kept", kept); o.put("total", all); o.put("youtube", plan.optBoolean("youtube")); o.put("source", "" + c.getLong(3));
+            o.put("kept", kept); o.put("total", all); o.put("youtube", plan.optBoolean("youtube")); o.put("source", "" + c.getLong(3)); o.put("from", plan.optString("from"));
             getWritableDatabase().execSQL("UPDATE paths SET used=? WHERE topic=? COLLATE NOCASE", new Object[]{System.currentTimeMillis(), topic});
             return o.toString();
         } catch (Exception e) { return "{}"; }

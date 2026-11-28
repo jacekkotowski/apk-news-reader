@@ -43,6 +43,8 @@ final class PathFinder {
         /** YouTube was searched (a key is set); youtubeNote says why it stopped early, or is "". */
         boolean youtube;
         String youtubeNote = "";
+        /** PathHistory.line of what this path continues from, or "". */
+        String from = "";
     }
 
     // ---- reading Gemini's answer ----
@@ -251,13 +253,18 @@ final class PathFinder {
      * Checks every page of the plan, then, when youtube is true, searches YouTube once per step and puts the best fitting video
      * first. kept: links of items already kept on the topic, which count as checked. Returns the same plan, changed.
      */
-    static Plan check(Plan p, String topic, Web web, Set<String> kept, boolean youtube) {
+    static Plan check(Plan p, String topic, Web web, Set<String> kept, boolean youtube) { return check(p, topic, web, kept, youtube, null); }
+
+    /** Same, but never uses a resource whose dedupKey is in exclude (the resources of earlier paths, PathHistory.exclude). */
+    static Plan check(Plan p, String topic, Web web, Set<String> kept, boolean youtube, Set<String> exclude) {
         Budget b = new Budget();
         Set<String> used = new HashSet<>();
+        if (exclude != null) used.addAll(exclude);
         for (Step st : p.steps) {
             List<Res> ok = new ArrayList<>();
             for (Res r : st.res) {
                 if (ok.size() >= MAX_PER_STEP) break;
+                if (used.contains(dedupKey(r.url))) continue; // used in an earlier path or earlier in this one: no request
                 Res c;
                 if (kept != null && kept.contains(FeedParser.normalizeLink(r.url))) { c = r; if (c.kind.isEmpty()) c.kind = "article"; }
                 else c = checkPage(r, st, topic, web, b);
@@ -339,6 +346,7 @@ final class PathFinder {
     /** The path as a Markdown note: one section per step, a checkbox per resource, a search line for a step without a video. */
     static String markdown(String topic, Plan p) {
         StringBuilder b = new StringBuilder();
+        if (!p.from.isEmpty()) b.append(p.from).append("\n\n");
         b.append("Free material, every link checked when the path was made").append(p.youtube ? "; videos from a YouTube search" : "").append(".\n");
         for (int i = 0; i < p.steps.size(); i++) {
             Step st = p.steps.get(i);

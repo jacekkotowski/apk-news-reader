@@ -22,7 +22,7 @@ function node(name) {
 }
 
 function page(store) {
-  const calls = [], els = { swtext: node('swtext'), swundo: node('swundo'), swbar: node('swbar') };
+  const calls = [], els = { swtext: node('swtext'), swundo: node('swundo'), swbar: node('swbar'), swwhy: node('swwhy') };
   const list = node('list'), timers = [];
   const picked = { text: '' }; // the text selected on the page
   const env = {
@@ -127,6 +127,17 @@ drag(a, [[40, 0], [200, 0]]);
 is('but right clears it', ['end'], names(p.list));
 p.list.children.slice().forEach(x => p.list.removeChild(x)); p.calls.length = 0; p.els.swundo.onclick();
 is('Undo after the list was redrawn draws it again', [['undo'], ['render']], p.calls);
+
+// a learning path step swiped left is only skipped, and the bar asks why
+let q = page({ swhint: '1' }), qc = q.card({ id: '7', path: 'duckdb' });
+drag(qc, [[-40, 0], [-200, 0]]);
+is('a path step swiped left asks why', ['Skipped. Why?', 'flex', ''], [q.els.swtext.textContent, q.els.swwhy.style.display, q.els.swundo.style.display]);
+let r2 = page({ swhint: '1' }), rc = r2.card({ id: '6' });
+drag(rc, [[-40, 0], [-200, 0]]);
+is('an ordinary card swiped left does not ask', ['Less like this', 'none'], [r2.els.swtext.textContent, r2.els.swwhy.style.display]);
+let r3 = page({ swhint: '1' }), rk = r3.card({ id: '5', path: 'duckdb' });
+drag(rk, [[40, 0], [200, 0]]);
+is('a path step kept does not ask', ['Kept', 'none'], [r3.els.swtext.textContent, r3.els.swwhy.style.display]);
 
 console.log(runs + ' swipe checks, ' + fails + ' failed');
 if (fails) process.exit(1);

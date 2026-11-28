@@ -1,28 +1,27 @@
-## Stash Reader 1.20: learning paths with real YouTube videos, no paid services
+## Stash Reader 1.21: Continue learning, a path that starts where you are
 
 **What changed**
-- A learning path now gets its videos from a **real YouTube search**, one search per step. Before, Gemini suggested videos from memory, and most of those links were fake, so few videos were left.
-- Gemini now only plans the steps and suggests free courses and official documentation. Every page it names is still loaded and checked before it is shown.
-- The app no longer tries Google Search inside Gemini. That is a paid feature, and nothing in the app uses a paid service now.
-
-**What you do once: a free YouTube key**
-1. Open console.cloud.google.com and sign in with your Google account.
-2. Make a project (any name).
-3. Open "APIs and services", then "Enable APIs", search for "YouTube Data API v3" and enable it.
-4. Open "Credentials", then "Create credentials", then "API key". Copy the key (it starts with AIza).
-5. In Stash Reader: **Sources**, **Settings**, **YouTube (optional, free)**, paste the key, **Save**.
-
-No card and no payment. The free amount is 100 searches a day; one learning path uses about 6. The key is sent only to YouTube and stays on the phone.
-
-**Without the key**
-- Learning paths still work: steps with courses and docs, and a **Search YouTube** link on each step that opens YouTube with the right words.
+- In **Topics**, a topic that has a learning path now shows **Continue learning** instead of Make it again. The new path is built from what you did with the old one: 4 to 6 steps, a bit more advanced, without the basics you already know or did.
+- You can say **why** you skip a step:
+  - In **Topics**, tap the circle in front of a step: **Keep**, **Know it**, **Not for me**, **Too hard**.
+  - In the **Feed**, swipe a "Next step" card left: the bar asks **Skipped. Why?** with the same three choices for 4 seconds. No answer is a plain skip. Ordinary Feed cards are not asked.
+- What each choice does on the next path:
+  - **Know it**: the path moves on past it.
+  - **Not for me**: that resource never comes again, but it does not count as knowing it.
+  - **Too hard**: the next path starts with a bridge step that explains the same idea another way.
+  - **Keep**: counts as done.
+  - Keeping other articles on the topic is interest, not mastery, so it never skips the basics.
+- No page or video from an earlier path is offered again. The app checks this itself; it does not only ask Gemini.
+- **Start over from the basics** (a small link under the button) still makes a path from zero. What you marked is kept for later.
+- The path note now opens with a line like "Continues from your last path: 3 you knew, 2 done, 1 too hard." and ends with a "Before this path" list.
 
 **Try on the phone**
-1. Save the YouTube key, then in **Topics** tap a topic (for example duckdb) and press **Make it again** or **Make a learning path**.
-2. Each step should show a video first, then pages. Tap a video to watch it in YouTube.
+1. Open **Topics**, pick a topic with a path. Tap the circle of two intro steps, choose **Know it**; on another step choose **Too hard**.
+2. Press **Continue learning**. The new path should skip the intro material, start with a simpler bridge for the hard step, and repeat none of the old links. The line above the button says what it continued from.
+3. In the Feed, swipe a "Next step" card left and pick a reason; the bar says what was noted.
+4. Press **Start over from the basics** once: you should get an introductory path again.
 
 **Known limits**
-- Not tested on a phone. The YouTube search was tried live from the PC with your key, the same way the app sends it: a duckdb path got a fitting video for 4 of its 5 steps. If the key is refused, the path is still made and the message says so.
-- A video is only taken when its title has the topic and a word of the step, so a step can still end with just the search link.
-- YouTube's free daily amount and Gemini's free tier can change.
-- Everything from 1.19 still applies (notes on keep, the path as a source, the next step in the Feed).
+- Not tested on a phone. The tests use saved Gemini and YouTube answers from v1.20; Gemini's answer to the new "continue" request was not tried live.
+- History starts with this version: steps skipped before 1.21 were already deleted when their path was remade, so the first Continue learning only knows what the current path shows.
+- Database version 19 (one new table, `path_log`). Nothing existing is changed.

@@ -36,6 +36,7 @@ public final class T {
         passages();
         feedMix();
         learnFast();
+        continueLearning();
         autoNotes();
         related();
         quietFeeds();
@@ -1196,6 +1197,88 @@ public final class T {
             if (p == null) throw new java.io.IOException("The server answered HTTP 404");
             return p;
         }
+    }
+
+    static void continueLearning() throws Exception {
+        java.util.List<PathHistory.Row> none = new java.util.ArrayList<>();
+        // what is recorded for a step: a kept step is done, a skipped one keeps your reason, an unread one is not written
+        eq("history: a kept step is done", "done", PathHistory.merge("", 1));
+        eq("history: a kept step after a reason is done", "done", PathHistory.merge("hard", 1));
+        eq("history: a skip keeps the reason given", "know", PathHistory.merge("know", 3));
+        eq("history: a skip without a reason", "skipped", PathHistory.merge("", 3));
+        eq("history: an unread step is not written", null, PathHistory.merge("", 0));
+        yes("history: only three reasons", PathHistory.isReason("know") && PathHistory.isReason("notforme") && PathHistory.isReason("hard") && !PathHistory.isReason("done") && !PathHistory.isReason(""));
+
+        // acceptance 1: a new topic starts from zero, as before
+        String fresh = Gemini.pathRequest("duckdb", "", "");
+        eq("history: no history gives the same request as before", Gemini.pathRequest("duckdb", "", "", ""), fresh);
+        yes("history: a new topic starts from zero", fresh.contains("from zero to useful") && fresh.contains("5 to 8 steps") && !fresh.contains("WHERE I AM"));
+
+        // acceptance 2: steps you know move the path on, and they are named so Gemini leaves them out
+        java.util.List<PathHistory.Row> h = new java.util.ArrayList<>();
+        h.add(new PathHistory.Row("https://duckdb.org/docs/", "DuckDB Documentation", "Introduction to DuckDB", "know"));
+        h.add(new PathHistory.Row("https://www.youtube.com/watch?v=AKix55rQEUU", "DuckDB in 100 seconds", "Introduction to DuckDB", "know"));
+        h.add(new PathHistory.Row("https://duckdb.org/docs/sql/introduction", "SQL introduction", "Basic SQL in DuckDB", "done"));
+        h.add(new PathHistory.Row("https://example.org/window-functions", "Window functions in depth", "Advanced SQL", "hard"));
+        h.add(new PathHistory.Row("https://example.org/podcast", "A long podcast", "Extras", "notforme"));
+        String hp = PathHistory.prompt(h);
+        yes("history: grouped by what you did", hp.indexOf("I already know these") < hp.indexOf("I did these:") && hp.contains("These were too hard for me:") && hp.contains("not that I know it"));
+        yes("history: titles, steps and links, nothing else", hp.contains("- DuckDB Documentation [step: Introduction to DuckDB] https://duckdb.org/docs/"));
+        String cont = Gemini.pathRequest("duckdb", "", "", hp);
+        yes("history: progress makes it a continuation of 4 to 6 steps", cont.contains("continue from where I am now") && cont.contains("4 to 6 steps") && !cont.contains("from zero to useful"));
+        yes("history: it asks for a step further on, without the basics", cont.contains("a bit more advanced") && cont.contains("Do not repeat the basics"));
+        yes("history: what you did is sent under WHERE I AM", cont.contains("--- WHERE I AM ---") && cont.contains("https://duckdb.org/docs/sql/introduction"));
+        yes("history: a step says why it comes now and what it needs first", cont.contains("why this step comes now") && cont.contains("what it needs first"));
+        yes("history: still no YouTube links from Gemini and no paid tool", cont.contains("no YouTube links") && !cont.contains("google_search") && Json.obj(Json.parse(cont)) != null);
+        eq("history: the line for the reader", "Continues from your last path: 2 you knew, 1 done, 1 too hard, 1 not for you.", PathHistory.line(h));
+
+        // acceptance 4: too hard asks for a bridge, not a harder path
+        yes("history: too hard asks for a bridge step first", cont.contains("make the first step a bridge") && cont.contains("more simply"));
+
+        // acceptance 3: not for me leaves the resource out but is not knowledge; 5: keeping alone does not skip the basics
+        java.util.List<PathHistory.Row> nf = new java.util.ArrayList<>();
+        nf.add(new PathHistory.Row("https://example.org/podcast", "A long podcast", "Extras", "notforme"));
+        nf.add(new PathHistory.Row("https://example.org/skipped", "Skipped page", "Basics", "skipped"));
+        yes("history: not for me and plain skips are no progress", !PathHistory.progress(nf) && PathHistory.progress(h));
+        String nfp = Gemini.pathRequest("duckdb", "", "", PathHistory.prompt(nf));
+        yes("history: without progress the path starts from zero", nfp.contains("from zero to useful") && nfp.contains("they do not mean I know anything"));
+        yes("history: ... but leaves out what you skipped", nfp.contains("Never suggest a resource listed under WHERE I AM again") && nfp.contains("https://example.org/podcast"));
+        eq("history: the line says it only leaves things out", "Leaves out what you skipped: 1 not for you, 1 skipped.", PathHistory.line(nf));
+        String kept = Gemini.pathRequest("duckdb", "", "- DuckDB intro (blog) https://blog.example.org/intro\n");
+        yes("history: something kept is interest, not mastery", kept.contains("from zero to useful") && kept.contains("not that I mastered it"));
+        eq("history: nothing to say without history", "", PathHistory.line(none));
+        eq("history: nothing to send without history", "", PathHistory.prompt(none));
+
+        // the block is capped
+        java.util.List<PathHistory.Row> many = new java.util.ArrayList<>();
+        for (int i = 0; i < 60; i++) many.add(new PathHistory.Row("https://example.org/p" + i, "A rather long title for resource number " + i + " in the list", "Step " + i, i % 2 == 0 ? "know" : "done"));
+        String mp = PathHistory.prompt(many);
+        yes("history: at most 12 per group and 3000 characters", mp.length() <= PathHistory.MAX_TEXT && !mp.contains("number 30 "));
+
+        // acceptance 6: no resource of an earlier path comes again, page or video, and an excluded page is not even asked for
+        java.util.Set<String> ex = PathHistory.exclude(h);
+        yes("history: exclude keys are PathFinder's keys", ex.contains("yt:AKix55rQEUU") && ex.contains(PathFinder.dedupKey("https://duckdb.org/docs/")));
+        PathFinder.Plan p = PathFinder.parse(Gemini.replyText(200, text("tests/fixtures/gemini-learn.json")));
+        FakeWeb w = new FakeWeb();
+        w.pages.put("https://duckdb.org/docs/", "<html><head><title>Documentation</title></head></html>");
+        String search = text("tests/fixtures/yt-search.json");
+        for (PathFinder.Step st : p.steps) w.pages.put(PathFinder.searchUrl(PathFinder.query(st, "duckdb")), search);
+        PathFinder.check(p, "duckdb", w, new java.util.HashSet<String>(), true, ex);
+        boolean again = false;
+        for (PathFinder.Step st : p.steps) for (PathFinder.Res r : st.res) if (ex.contains(PathFinder.dedupKey(r.url))) again = true;
+        yes("history: nothing from the earlier path comes again", !again);
+        yes("history: an excluded page is not fetched", !String.valueOf(w.asked).contains("https://duckdb.org/docs/,") && !String.valueOf(w.asked).endsWith("https://duckdb.org/docs/]"));
+        yes("history: the first step takes another video instead", PathFinder.hasVideo(p.steps.get(0)) && !p.steps.get(0).res.get(0).url.endsWith("AKix55rQEUU"));
+        PathFinder.Plan q = PathFinder.parse(Gemini.replyText(200, text("tests/fixtures/gemini-learn.json")));
+        PathFinder.check(q, "duckdb", new FakeWeb(), new java.util.HashSet<String>(), false);
+        yes("history: without an exclude set nothing changes", q.steps.size() == 5);
+
+        // the note: where the path starts, and what came before
+        p.from = PathHistory.line(h);
+        String md = PathFinder.markdown("duckdb", p) + PathHistory.markdown(h);
+        yes("history: the note opens with the line", md.startsWith("Continues from your last path: 2 you knew"));
+        yes("history: the note lists what came before", md.contains("## Before this path") && md.contains("- [DuckDB Documentation](https://duckdb.org/docs/) (already known)") && md.contains("- [x] [SQL introduction](https://duckdb.org/docs/sql/introduction) (done)"));
+        eq("history: no section without history", "", PathHistory.markdown(none));
     }
 
     static void learnFast() throws Exception {

@@ -93,22 +93,41 @@ final class Gemini {
             + "\"title\":{\"type\":\"STRING\"},\"url\":{\"type\":\"STRING\"},\"kind\":{\"type\":\"STRING\"},\"minutes\":{\"type\":\"INTEGER\"}},\"required\":[\"title\",\"url\",\"kind\"]}}},"
             + "\"required\":[\"step\",\"why\",\"search\",\"resources\"]}}},\"required\":[\"steps\"]}";
 
+    /** A learning path with no history: from zero to useful. */
+    static String pathRequest(String topic, String topics, String material) { return pathRequest(topic, topics, material, ""); }
+
     /**
-     * A learning path from zero to useful on one topic. Gemini plans the steps, gives a YouTube search phrase for each and suggests
-     * free courses and official documentation; it gives no video links (the app finds videos with a real YouTube search).
+     * A learning path on one topic. Gemini plans the steps, gives a YouTube search phrase for each and suggests free courses and
+     * official documentation; it gives no video links (the app finds videos with a real YouTube search).
      * material: titles, links and highlights kept on the topic (never private notes); may be empty.
+     * history: PathHistory.prompt of the earlier paths, or "". With progress in it (done, known, too hard) the path continues
+     * from there, a bit more advanced; without progress it starts from zero but leaves out what was skipped.
      */
-    static String pathRequest(String topic, String topics, String material) {
+    static String pathRequest(String topic, String topics, String material, String history) {
         String m = material == null ? "" : material.trim();
         if (m.length() > 15000) m = m.substring(0, 15000);
-        String p = "I want to learn " + topic + " fast, from zero to useful." + (topics.isEmpty() ? "" : " My other topics: " + topics + ".") + " "
-                + (m.isEmpty() ? "I have not kept anything on it yet. " : "Below is what I already kept on it: titles, links and passages I highlighted. Reuse an item where it fits, with its link. ")
-                + "Make a learning path of 5 to 8 steps, in order. For each step give: step (a short name), why (one sentence), "
+        String h = history == null ? "" : history.trim();
+        boolean go = h.contains("I already know these") || h.contains("I did these:") || h.contains("These were too hard");
+        String p = (go ? "I am learning " + topic + " and want to continue from where I am now. My earlier learning path on it is listed below under WHERE I AM. "
+                        + "Make the next learning path of 4 to 6 steps, in order, a bit more advanced than what I already know or did. "
+                        + "Do not repeat the basics I already know or did. "
+                        + "If something was too hard for me, make the first step a bridge: the same idea explained another way, more simply, with a different resource. "
+                        + "Something not useful to me says what kind of material I do not want; it does not mean I know it. "
+                      : "I want to learn " + topic + " fast, from zero to useful. "
+                        + (h.isEmpty() ? "" : "Below under WHERE I AM are resources from an earlier path that I skipped; they do not mean I know anything. ")
+                        + "Make a learning path of 5 to 8 steps, in order. ")
+                + (h.isEmpty() ? "" : "Never suggest a resource listed under WHERE I AM again. ")
+                + (topics.isEmpty() ? "" : "My other topics: " + topics + ". ")
+                + (m.isEmpty() ? "I have not kept anything on it yet. " : "Below is what I already kept on it: titles, links and passages I highlighted. Keeping something means I found it interesting, not that I mastered it. Reuse an item where it fits, with its link. ")
+                + "For each step give: step (a short name), why (one sentence: why this step comes now" + (go ? ", after what I already know or did" : "") + ", and what it needs first if it needs something), "
                 + "search (the words I would type into YouTube to find a good video for this step, 2 to 5 words, including the topic), "
                 + "and resources: 0 to 2 free resources that are not videos: free courses or MOOCs first, then official documentation. "
                 + "kind is one of course, docs, article. minutes is your estimate of the time it takes. "
                 + "Give only pages you are sure exist, with their exact full address, and no YouTube links. Leave resources empty when you are not sure.";
-        return request(textPart(m.isEmpty() ? p : p + "\n\n--- WHAT I KEPT ---\n" + m), PLAN_SCHEMA);
+        StringBuilder t = new StringBuilder(p);
+        if (!h.isEmpty()) t.append("\n\n--- WHERE I AM ---\n").append(h);
+        if (!m.isEmpty()) t.append("\n\n--- WHAT I KEPT ---\n").append(m);
+        return request(textPart(t.toString()), PLAN_SCHEMA);
     }
 
     /** A question answered from numbered passages only. passages: {title, text}. The answer is plain text with [1], [2] citations. */
