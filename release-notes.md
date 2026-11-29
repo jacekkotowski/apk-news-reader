@@ -1,17 +1,18 @@
-## Stash Reader 1.22: recall cards worth answering
+## Stash Reader 1.23: pinch to change the text size
 
 **What changed**
-- After **Show answer**, a recall card now has a small grey **Not useful** next to Got it and Again tomorrow. It drops **that one question** for good. The article, its highlights and its other cards stay: drop the question about parameters and the one about the idea behind them still comes.
-- A dropped question does not come back when the notes are made again.
-- New questions from Gemini ask about the idea: why it works, when to use it and when not, or how to apply it to a small case. They no longer ask you to list parameters, arguments or options, unless that list is the point of the article.
-- Unchanged: **Got it** brings the card back after 1, 3, 7, 21, then 60 days; **Again tomorrow** brings it back tomorrow and starts that again. At most 5 cards a day.
+- Put two fingers on the screen and move them apart to make the text bigger, or together to make it smaller. It works in the Feed, the Stash, Topics and an open page.
+- The size goes from 70% to 170% in steps of 10, the same as **A−** and **A+** in Settings, which show the new number afterwards. The size is saved when you lift your fingers and stays after a restart.
+- The line at the top of the screen stays at the top while the text grows or shrinks, so you do not lose your place.
+- One finger works as before: scroll, tap links, select text, swipe a Feed card right to keep or left for less. A pinch never counts as a swipe, and the page itself never zooms.
 
 **Try on the phone**
-1. When a recall card appears in the Feed, press **Show answer**, then **Not useful**. It says "Dropped. The article and its other cards stay."
-2. Open that article and press **Make notes** again: the dropped question should not come back.
-3. Keep a new article about a function or tool and wait for its card: the question should be about why or when, not a list of parameters.
+1. In the Feed, pinch apart slowly: the text should grow in a few steps. Pinch together: it shrinks.
+2. Open an article halfway down, pinch: the paragraph you were reading should stay in view.
+3. Check that a pinch on a Feed card does not keep or drop it, and that a wide code block or table still scrolls sideways with one finger.
+4. Open Sources, Settings: Text size shows the size you pinched to.
 
 **Known limits**
-- Not tested on a phone. Gemini's answers to the new question rules were not tried live; the tests check the request and older recorded answers.
-- Cards made before 1.22 keep their questions; only new notes follow the new rules.
-- Database version 20 (two new columns on recall cards). Nothing existing is changed.
+- Not tested on a phone. Automated tests only check the size steps and limits; how the pinch feels, and whether it fights with scrolling or selection, can only be checked on the phone.
+- Two fingers moving together up or down may also scroll a little while you pinch.
+- Database stays at version 20.

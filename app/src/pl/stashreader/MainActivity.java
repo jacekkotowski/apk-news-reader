@@ -7,6 +7,8 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.MotionEvent;
+import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
@@ -62,6 +64,7 @@ public class MainActivity extends Activity {
         s.setBlockNetworkLoads(true);
         s.setTextZoom(prefs.getInt("textZoom", 100));
         web.addJavascriptInterface(new Bridge(), "Android");
+        setUpPinch();
         // A WebView ignores its own padding, so the system-bar insets go on a parent layout.
         root = new FrameLayout(this);
         root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
@@ -89,6 +92,44 @@ public class MainActivity extends Activity {
             prefs.edit().putBoolean("autoExported", true).apply();
             new Thread(() -> Exporter.writeAll(MainActivity.this, db), "export-first").start();
         }
+    }
+
+    private ScaleGestureDetector pinch;
+    private int pinchStart, pinchZoom;
+
+    /**
+     * Two fingers apart or together change the text size, like A-/A+ (70 to 170%, in steps of 10). The WebView still gets
+     * every touch (scrolling, links, selection; the Feed swipe ignores two fingers), and the page itself never zooms
+     * (user-scalable=no). The line at the top stays in view; the size is saved when the fingers are lifted.
+     */
+    @SuppressWarnings("ClickableViewAccessibility")
+    private void setUpPinch() {
+        pinch = new ScaleGestureDetector(this, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            private float total = 1f;
+            @Override public boolean onScaleBegin(ScaleGestureDetector d) {
+                total = 1f;
+                pinchStart = pinchZoom = web.getSettings().getTextZoom();
+                web.evaluateJavascript("window.keepPlace&&keepPlace()", null);
+                return true;
+            }
+            @Override public boolean onScale(ScaleGestureDetector d) {
+                total *= d.getScaleFactor();
+                int z = Pinch.zoomFor(pinchStart, total);
+                if (z != pinchZoom) {
+                    pinchZoom = z;
+                    web.getSettings().setTextZoom(z);
+                    web.evaluateJavascript("window.backToPlace&&backToPlace()", null);
+                }
+                return true;
+            }
+            @Override public void onScaleEnd(ScaleGestureDetector d) {
+                if (pinchZoom == pinchStart) return;
+                prefs.edit().putInt("textZoom", pinchZoom).apply();
+                web.evaluateJavascript("window.zoomShow&&zoomShow(" + pinchZoom + ")", null);
+            }
+        });
+        pinch.setQuickScaleEnabled(false); // a double tap and drag stays a text selection
+        web.setOnTouchListener((View v, MotionEvent e) -> { pinch.onTouchEvent(e); return false; });
     }
 
     private volatile boolean backOpen = false;
@@ -424,7 +465,7 @@ public class MainActivity extends Activity {
         /** Text size of the whole app in percent (70 to 170); the WebView scales every text, not only the reader's. */
         @JavascriptInterface public int textZoom() { return prefs.getInt("textZoom", 100); }
         @JavascriptInterface public int setTextZoom(int pct) {
-            final int z = Math.max(70, Math.min(170, pct));
+            final int z = Pinch.clamp(pct);
             prefs.edit().putInt("textZoom", z).apply();
             runOnUiThread(() -> web.getSettings().setTextZoom(z));
             return z;

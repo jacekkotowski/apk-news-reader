@@ -947,6 +947,21 @@ $('gtest').onclick=function(){
   gstart('test',function(ok,m){$('gtest').disabled=false;$('gmsg').textContent=m;$('gmsg').style.color=ok?'var(--ok)':''});
 };
 function zoomShow(z){$('zoomval').textContent=z+'%'}
+// a pinch changes the text size: the line at the top of the screen (Feed, Stash or an open page) stays at the top
+var zAnchor=null;
+function zBox(){return $('pg').style.display==='flex'?$('pgbody'):document.querySelector('main')}
+function keepPlace(){
+  var b=zBox();zAnchor=null;if(!b)return;
+  var r=b.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+8);
+  if(e&&b.contains(e))zAnchor={box:b,el:e,off:e.getBoundingClientRect().top-r.top};
+}
+function backToPlace(){
+  var a=zAnchor;if(!a)return;
+  requestAnimationFrame(function(){requestAnimationFrame(function(){ // after the text has reflowed
+    if(!a.el.isConnected)return;
+    a.box.scrollTop+=a.el.getBoundingClientRect().top-a.box.getBoundingClientRect().top-a.off;
+  })});
+}
 $('fsm').onclick=function(){zoomShow(A.setTextZoom?A.setTextZoom(A.textZoom()-10):100)};
 $('flg').onclick=function(){zoomShow(A.setTextZoom?A.setTextZoom(A.textZoom()+10):100)};
 zoomShow(A.textZoom?A.textZoom():100);

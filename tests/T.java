@@ -254,6 +254,16 @@ public final class T {
         eq("cards: the same question written a bit differently matches", Recall.norm("Why use a CTE in SQL?"), Recall.norm("why use a cte in sql"));
         yes("cards: a different question does not", !Recall.norm("Why use a CTE?").equals(Recall.norm("When not to use a CTE?")));
         eq("cards: an empty question", "", Recall.norm(null));
+        // v1.23: pinch to change the text size
+        eq("pinch: no movement keeps the size", 100, Pinch.zoomFor(100, 1f));
+        eq("pinch: fingers 20% apart", 120, Pinch.zoomFor(100, 1.2f));
+        eq("pinch: in steps of 10", 110, Pinch.zoomFor(100, 1.07f));
+        eq("pinch: a small movement does not change it", 100, Pinch.zoomFor(100, 1.04f));
+        eq("pinch: fingers together", 80, Pinch.zoomFor(100, 0.8f));
+        eq("pinch: never above 170", 170, Pinch.zoomFor(150, 3f));
+        eq("pinch: never below 70", 70, Pinch.zoomFor(80, 0.2f));
+        eq("pinch: a broken scale keeps the size", 100, Pinch.zoomFor(100, Float.NaN));
+        eq("pinch: A-/A+ use the same limits", 70, Pinch.clamp(10));
         java.util.List<String[]> fresh = new java.util.ArrayList<>();
         fresh.add(new String[]{"Which arguments does read_csv take?", "path, sep", "reference"}); fresh.add(new String[]{"Why does DuckDB scan Parquet fast?", "columns", "concept"});
         java.util.List<String[]> left = Recall.withoutDropped(fresh, java.util.Arrays.asList("which arguments does read_csv take"));
