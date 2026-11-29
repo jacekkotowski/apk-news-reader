@@ -888,7 +888,10 @@ function recallCard(c){
     var row=el('div','acts');
     var ok=el('button','btn main','Got it');ok.onclick=function(){A.recallAnswer(c.id,true);done('Got it. See you later.')};
     var no=el('button','btn','Again tomorrow');no.onclick=function(){A.recallAnswer(c.id,false);done('Again tomorrow.')};
-    row.appendChild(ok);row.appendChild(no);p.appendChild(row);
+    // a question not worth asking goes for good; the article and its other cards stay
+    var nu=el('button','btn','Not useful');nu.style.border='0';nu.style.background='none';nu.style.color='var(--dim)';nu.style.fontSize='13px';nu.style.marginLeft='auto';
+    nu.onclick=function(){if(A.recallDrop)A.recallDrop(c.id);done('Dropped. The article and its other cards stay.')};
+    row.appendChild(ok);row.appendChild(no);row.appendChild(nu);p.appendChild(row);
   };
   p.appendChild(rv);
   return p;

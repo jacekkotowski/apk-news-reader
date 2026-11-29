@@ -47,6 +47,29 @@ final class Recall {
         return n;
     }
 
+    /**
+     * A question reduced to its words, so a card you dropped is known again when the notes are made again:
+     * lower case, letters and digits only, single spaces.
+     */
+    static String norm(String q) {
+        StringBuilder b = new StringBuilder();
+        boolean gap = false;
+        for (char c : (q == null ? "" : q).toLowerCase(java.util.Locale.ROOT).toCharArray()) {
+            if (Character.isLetterOrDigit(c)) { if (gap && b.length() > 0) b.append(' '); b.append(c); gap = false; }
+            else gap = true;
+        }
+        return b.toString();
+    }
+
+    /** The new questions without those you dropped before (compared by norm), so new notes never bring a dropped card back. */
+    static java.util.List<String[]> withoutDropped(java.util.List<String[]> questions, java.util.List<String> dropped) {
+        java.util.Set<String> gone = new java.util.HashSet<>();
+        for (String q : dropped) gone.add(norm(q));
+        java.util.List<String[]> out = new java.util.ArrayList<>();
+        for (String[] q : questions) if (!gone.contains(norm(q[0]))) out.add(q);
+        return out;
+    }
+
     /** How many cards to show now: the due ones, but never more than what is left of today's cap. */
     static int toShow(int answeredToday, int due) {
         return Math.max(0, Math.min(DAILY_CAP - answeredToday, due));

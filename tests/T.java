@@ -112,6 +112,14 @@ public final class T {
         String one = Gemini.notesRequest("t", "T", "", "Some text", 1);
         yes("gemini: notes on their own ask for 1 question", one.contains("questions holds 1 recall question,") && !one.contains("3 recall questions"));
         yes("gemini: Make notes still asks for 3", aj.contains("questions holds 3 recall questions"));
+        // v1.22: questions worth answering, not parameter lists
+        yes("cards: notes ask why, when and how to apply", one.contains("why something works, when to use it and when not") && one.contains("apply it to a small case"));
+        yes("cards: no parameter lists unless they are the point", one.contains("Do not ask me to list parameters, arguments, options") && one.contains("unless that list is the point of the article"));
+        yes("cards: answerable from the source alone", one.contains("answerable from the article alone") && vj.contains("answerable from the video alone"));
+        yes("cards: each question has a kind in the schema", one.contains("\"kind\":{\"type\":\"STRING\",\"enum\":[\"concept\",\"application\",\"reference\"]}") && one.contains("\"required\":[\"q\",\"a\",\"kind\"]"));
+        Gemini.Notes kd = Gemini.parseNotes("{\"notes_md\":\"## Key ideas\n- x\",\"questions\":[{\"q\":\"Why use a CTE?\",\"a\":\"Readability\",\"kind\":\"Concept\"},{\"q\":\"List the arguments\",\"a\":\"a, b\",\"kind\":\"trivia\"},{\"q\":\"Old\",\"a\":\"no kind\"}]}");
+        yes("cards: kind is read, lower-cased", kd.questions.get(0).length == 3 && kd.questions.get(0)[2].equals("concept"));
+        yes("cards: an unknown or missing kind is empty", kd.questions.get(1)[2].isEmpty() && kd.questions.get(2)[2].isEmpty());
         yes("gemini: ping request is JSON", Json.obj(Json.parse(Gemini.pingRequest())) != null);
 
         // real answers recorded from the live API
@@ -121,6 +129,7 @@ public final class T {
         yes("gemini: video notes have questions with answers", nv.questions.size() == 3 && !nv.questions.get(0)[0].isEmpty() && !nv.questions.get(0)[1].isEmpty());
         Gemini.Notes na = Gemini.parseNotes(Gemini.replyText(200, text("tests/fixtures/gemini-article.json")));
         yes("gemini: article notes read", na.md.contains("## Key ideas") && na.questions.size() == 3);
+        yes("cards: a recorded answer from before kind still reads, with kind empty", na.questions.get(0).length == 3 && na.questions.get(0)[2].isEmpty());
         Gemini.Notes n1 = Gemini.parseNotes(Gemini.replyText(200, text("tests/fixtures/gemini-video-1q.json")));
         yes("gemini: video at low resolution with 1 question (live answer)", n1.md.contains("## Key ideas") && n1.questions.size() == 1);
 
@@ -241,6 +250,15 @@ public final class T {
         eq("share: nothing useful gives empty title", "", Share.titleFor(null, "https://example.com/p", "https://example.com/p"));
         eq("share: host without www", "example.com", Share.hostOf("https://www.example.com/p?q=1"));
         long now = 1000000000000L;
+        eq("cards: a question is reduced to its words", "why use a cte in sql", Recall.norm("  Why use a CTE, in SQL?! "));
+        eq("cards: the same question written a bit differently matches", Recall.norm("Why use a CTE in SQL?"), Recall.norm("why use a cte in sql"));
+        yes("cards: a different question does not", !Recall.norm("Why use a CTE?").equals(Recall.norm("When not to use a CTE?")));
+        eq("cards: an empty question", "", Recall.norm(null));
+        java.util.List<String[]> fresh = new java.util.ArrayList<>();
+        fresh.add(new String[]{"Which arguments does read_csv take?", "path, sep", "reference"}); fresh.add(new String[]{"Why does DuckDB scan Parquet fast?", "columns", "concept"});
+        java.util.List<String[]> left = Recall.withoutDropped(fresh, java.util.Arrays.asList("which arguments does read_csv take"));
+        yes("cards: new notes do not bring back a dropped question; the concept card stays", left.size() == 1 && left.get(0)[2].equals("concept"));
+        eq("cards: nothing dropped keeps all", 2, Recall.withoutDropped(fresh, new java.util.ArrayList<String>()).size());
         Recall.Next a = Recall.next(0, true, now);
         eq("recall: first success moves to step 1", 1, a.step);
         eq("recall: first success asks again in 3 days", now + 3 * Recall.DAY, a.due);

@@ -30,7 +30,7 @@ final class Gemini {
 
     static final class Notes { String md = ""; final List<String[]> questions = new ArrayList<>(); }
 
-    private static final String NOTES_SCHEMA = "{\"type\":\"OBJECT\",\"properties\":{\"notes_md\":{\"type\":\"STRING\"},\"questions\":{\"type\":\"ARRAY\",\"items\":{\"type\":\"OBJECT\",\"properties\":{\"q\":{\"type\":\"STRING\"},\"a\":{\"type\":\"STRING\"}},\"required\":[\"q\",\"a\"]}}},\"required\":[\"notes_md\",\"questions\"]}";
+    private static final String NOTES_SCHEMA = "{\"type\":\"OBJECT\",\"properties\":{\"notes_md\":{\"type\":\"STRING\"},\"questions\":{\"type\":\"ARRAY\",\"items\":{\"type\":\"OBJECT\",\"properties\":{\"q\":{\"type\":\"STRING\"},\"a\":{\"type\":\"STRING\"},\"kind\":{\"type\":\"STRING\",\"enum\":[\"concept\",\"application\",\"reference\"]}},\"required\":[\"q\",\"a\",\"kind\"]}}},\"required\":[\"notes_md\",\"questions\"]}";
 
     /** JSON string contents: quotes, backslashes and control characters escaped. */
     static String esc(String s) {
@@ -78,7 +78,10 @@ final class Gemini {
                 + "Return JSON with notes_md and questions. notes_md is Markdown with exactly these sections: "
                 + "'## Key ideas' (5 short bullets), '## Quotes' (up to 3 short quotes" + (video ? ", each with an mm:ss timestamp" : "") + "), "
                 + "'## Why it matters for me' (2 sentences; tie it to my topics only if it really fits), '## Try next' (2 bullets). "
-                + "questions holds " + (nq == 1 ? "1 recall question" : nq + " recall questions") + ", each with a short answer. "
+                + "questions holds " + (nq == 1 ? "1 recall question" : nq + " recall questions") + ", each with a short answer and a kind. "
+                + "Ask about the ideas worth remembering: why something works, when to use it and when not, or how to apply it to a small case of my own (kind concept or application). "
+                + "Do not ask me to list parameters, arguments, options or version numbers, or anything I would simply look up, unless that list is the point of the " + what + " (then kind is reference). "
+                + "Every question must be answerable from the " + what + " alone. "
                 + "Use only what the " + what + " says; do not invent anything."
                 + (video ? " Take the notes mainly from what is said in the video." : "");
         // low resolution: the notes come from the speech, and a video then costs far fewer tokens
@@ -194,8 +197,9 @@ final class Gemini {
         List<Object> qs = Json.list(o.get("questions"));
         if (qs != null) for (Object q : qs) {
             Map<String, Object> m = Json.obj(q);
-            String a = Json.str(m, "q").trim(), b = Json.str(m, "a").trim();
-            if (!a.isEmpty() && !b.isEmpty() && n.questions.size() < 5) n.questions.add(new String[]{a, b});
+            String a = Json.str(m, "q").trim(), b = Json.str(m, "a").trim(), k = Json.str(m, "kind").trim().toLowerCase(java.util.Locale.ROOT);
+            if (!k.equals("concept") && !k.equals("application") && !k.equals("reference")) k = "";
+            if (!a.isEmpty() && !b.isEmpty() && n.questions.size() < 5) n.questions.add(new String[]{a, b, k});
         }
         return n;
     }

@@ -37,7 +37,7 @@ final class Db extends SQLiteOpenHelper {
         if (instance == null) instance = new Db(c.getApplicationContext());
         return instance;
     }
-    private Db(Context c) { super(c, "stash.db", null, 19); ctx = c; }
+    private Db(Context c) { super(c, "stash.db", null, 20); ctx = c; }
 
     @Override public void onConfigure(SQLiteDatabase d) { d.setForeignKeyConstraintsEnabled(true); }
     @Override public void onCreate(SQLiteDatabase d) {
@@ -47,6 +47,7 @@ final class Db extends SQLiteOpenHelper {
         createTopics(d);
         createHighlights(d);
         createCards(d);
+        cardsV20(d);
         createPaths(d);
         pathsV18(d);
         createPathLog(d);
@@ -133,7 +134,8 @@ final class Db extends SQLiteOpenHelper {
             d.execSQL("ALTER TABLE items ADD COLUMN ai_wanted INTEGER NOT NULL DEFAULT 0");
             pathsV18(d);
         }
-        if (o < 19) createPathLog(d); // what you did with the steps of earlier learning paths, kept when a path is made again
+        if (o < 19) createPathLog(d);
+        if (o < 20) cardsV20(d); // the kind of a question, and cards you dropped as not useful (kept, so they never come back) // what you did with the steps of earlier learning paths, kept when a path is made again
         if (o < 12) { // full-text search over kept text, highlights and notes; every kept item is indexed on the first search
             createIndex(d);
             try { d.execSQL("INSERT OR IGNORE INTO fts_dirty SELECT id FROM items WHERE state=" + KEPT); } catch (RuntimeException ignored) { }
@@ -460,6 +462,12 @@ final class Db extends SQLiteOpenHelper {
 
     private void createPaths(SQLiteDatabase d) {
         d.execSQL("CREATE TABLE paths(topic TEXT PRIMARY KEY, md TEXT NOT NULL, searches TEXT NOT NULL DEFAULT '[]', created INTEGER NOT NULL)");
+    }
+
+    /** v20: kind is concept, application, reference or "" (older cards); dropped = 1 for a card you said is not useful. */
+    private void cardsV20(SQLiteDatabase d) {
+        d.execSQL("ALTER TABLE cards ADD COLUMN kind TEXT NOT NULL DEFAULT ''");
+        d.execSQL("ALTER TABLE cards ADD COLUMN dropped INTEGER NOT NULL DEFAULT 0");
     }
 
     /** One row per resource of an earlier path: done, know, notforme, hard or skipped (PathHistory). */
@@ -947,10 +955,10 @@ final class Db extends SQLiteOpenHelper {
         long now = System.currentTimeMillis();
         JSONArray a = new JSONArray();
         int answered = count("SELECT COUNT(*) FROM cards WHERE last>=" + dayStart(now));
-        int due = count("SELECT COUNT(*) FROM cards c JOIN items i ON i.id=c.item_id WHERE i.state=" + KEPT + " AND c.due<=" + now);
+        int due = count("SELECT COUNT(*) FROM cards c JOIN items i ON i.id=c.item_id WHERE i.state=" + KEPT + " AND c.dropped=0 AND c.due<=" + now);
         int show = Recall.toShow(answered, due);
         if (show == 0) return a.toString();
-        try (Cursor c = getReadableDatabase().rawQuery("SELECT c.id, i.title, CASE WHEN s.name='' THEN s.url ELSE s.name END, c.hl_id, c.front, c.back, h.text, h.note FROM cards c JOIN items i ON i.id=c.item_id AND i.state=" + KEPT + " JOIN sources s ON s.id=i.source_id LEFT JOIN highlights h ON h.id=c.hl_id WHERE c.due<=" + now + " ORDER BY c.due LIMIT " + show, null)) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT c.id, i.title, CASE WHEN s.name='' THEN s.url ELSE s.name END, c.hl_id, c.front, c.back, h.text, h.note FROM cards c JOIN items i ON i.id=c.item_id AND i.state=" + KEPT + " JOIN sources s ON s.id=i.source_id LEFT JOIN highlights h ON h.id=c.hl_id WHERE c.dropped=0 AND c.due<=" + now + " ORDER BY c.due LIMIT " + show, null)) {
             while (c.moveToNext()) {
                 JSONObject o = new JSONObject();
                 o.put("id", "" + c.getLong(0)); o.put("title", c.getString(1)); o.put("source", c.getString(2));
@@ -964,6 +972,11 @@ final class Db extends SQLiteOpenHelper {
             }
         }
         return a.toString();
+    }
+
+    /** Not useful: this one card never comes again. The item, its highlights and its other cards stay. */
+    void recallDrop(long id) {
+        getWritableDatabase().execSQL("UPDATE cards SET dropped=1 WHERE id=?", new Object[]{id});
     }
 
     void recallAnswer(long id, boolean ok) {
@@ -1035,15 +1048,19 @@ final class Db extends SQLiteOpenHelper {
         try {
             ContentValues v = new ContentValues(); v.put("ai", md);
             d.update("items", v, "id=?", new String[]{"" + id});
-            d.delete("cards", "item_id=? AND hl_id IS NULL", new String[]{"" + id});
+            // a card you dropped stays as a marker, so the same question is not made again
+            d.delete("cards", "item_id=? AND hl_id IS NULL AND dropped=0", new String[]{"" + id});
+            List<String> dropped = new ArrayList<>();
+            try (Cursor c = d.rawQuery("SELECT front FROM cards WHERE item_id=? AND hl_id IS NULL AND dropped=1", new String[]{"" + id})) { while (c.moveToNext()) dropped.add(c.getString(0)); }
+            questions = Recall.withoutDropped(questions, dropped);
             long now = System.currentTimeMillis();
             List<Long> waiting = new ArrayList<>();
-            try (Cursor c = d.rawQuery("SELECT due FROM cards WHERE hl_id IS NULL AND last=0 AND due>?", new String[]{"" + now})) { while (c.moveToNext()) waiting.add(c.getLong(0)); }
+            try (Cursor c = d.rawQuery("SELECT due FROM cards WHERE hl_id IS NULL AND dropped=0 AND last=0 AND due>?", new String[]{"" + now})) { while (c.moveToNext()) waiting.add(c.getLong(0)); }
             long[] dues = Recall.spread(waiting, now, questions.size(), java.util.TimeZone.getDefault());
             for (int k = 0; k < questions.size(); k++) {
                 String[] q = questions.get(k);
                 ContentValues cv = new ContentValues();
-                cv.put("item_id", id); cv.put("front", q[0]); cv.put("back", q[1]); cv.put("due", dues[k]);
+                cv.put("item_id", id); cv.put("front", q[0]); cv.put("back", q[1]); cv.put("kind", q.length > 2 ? q[2] : ""); cv.put("due", dues[k]);
                 d.insert("cards", null, cv);
             }
             ContentValues w = new ContentValues(); w.put("ai_wanted", 0);

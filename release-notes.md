@@ -1,27 +1,17 @@
-## Stash Reader 1.21: Continue learning, a path that starts where you are
+## Stash Reader 1.22: recall cards worth answering
 
 **What changed**
-- In **Topics**, a topic that has a learning path now shows **Continue learning** instead of Make it again. The new path is built from what you did with the old one: 4 to 6 steps, a bit more advanced, without the basics you already know or did.
-- You can say **why** you skip a step:
-  - In **Topics**, tap the circle in front of a step: **Keep**, **Know it**, **Not for me**, **Too hard**.
-  - In the **Feed**, swipe a "Next step" card left: the bar asks **Skipped. Why?** with the same three choices for 4 seconds. No answer is a plain skip. Ordinary Feed cards are not asked.
-- What each choice does on the next path:
-  - **Know it**: the path moves on past it.
-  - **Not for me**: that resource never comes again, but it does not count as knowing it.
-  - **Too hard**: the next path starts with a bridge step that explains the same idea another way.
-  - **Keep**: counts as done.
-  - Keeping other articles on the topic is interest, not mastery, so it never skips the basics.
-- No page or video from an earlier path is offered again. The app checks this itself; it does not only ask Gemini.
-- **Start over from the basics** (a small link under the button) still makes a path from zero. What you marked is kept for later.
-- The path note now opens with a line like "Continues from your last path: 3 you knew, 2 done, 1 too hard." and ends with a "Before this path" list.
+- After **Show answer**, a recall card now has a small grey **Not useful** next to Got it and Again tomorrow. It drops **that one question** for good. The article, its highlights and its other cards stay: drop the question about parameters and the one about the idea behind them still comes.
+- A dropped question does not come back when the notes are made again.
+- New questions from Gemini ask about the idea: why it works, when to use it and when not, or how to apply it to a small case. They no longer ask you to list parameters, arguments or options, unless that list is the point of the article.
+- Unchanged: **Got it** brings the card back after 1, 3, 7, 21, then 60 days; **Again tomorrow** brings it back tomorrow and starts that again. At most 5 cards a day.
 
 **Try on the phone**
-1. Open **Topics**, pick a topic with a path. Tap the circle of two intro steps, choose **Know it**; on another step choose **Too hard**.
-2. Press **Continue learning**. The new path should skip the intro material, start with a simpler bridge for the hard step, and repeat none of the old links. The line above the button says what it continued from.
-3. In the Feed, swipe a "Next step" card left and pick a reason; the bar says what was noted.
-4. Press **Start over from the basics** once: you should get an introductory path again.
+1. When a recall card appears in the Feed, press **Show answer**, then **Not useful**. It says "Dropped. The article and its other cards stay."
+2. Open that article and press **Make notes** again: the dropped question should not come back.
+3. Keep a new article about a function or tool and wait for its card: the question should be about why or when, not a list of parameters.
 
 **Known limits**
-- Not tested on a phone. The tests use saved Gemini and YouTube answers from v1.20; Gemini's answer to the new "continue" request was not tried live.
-- History starts with this version: steps skipped before 1.21 were already deleted when their path was remade, so the first Continue learning only knows what the current path shows.
-- Database version 19 (one new table, `path_log`). Nothing existing is changed.
+- Not tested on a phone. Gemini's answers to the new question rules were not tried live; the tests check the request and older recorded answers.
+- Cards made before 1.22 keep their questions; only new notes follow the new rules.
+- Database version 20 (two new columns on recall cards). Nothing existing is changed.
