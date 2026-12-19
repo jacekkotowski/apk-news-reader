@@ -88,7 +88,7 @@ jobs:
 
   release:
     needs: [build, smoke]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -99,4 +99,18 @@ jobs:
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" StashReader.apk --title "Stash Reader $GITHUB_REF_NAME" --notes-file release-notes.md
+        # Green push to main: release v<versionName> from the manifest, once per version
+        # (the tag is made by GitHub on this commit; no tag push from anywhere), as in QuickFilm.
+        # A tag pushed or a release made in the browser: attach the APK to it.
+        run: |
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            TAG="v$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' app/AndroidManifest.xml)"
+            if gh release view "$TAG" > /dev/null 2>&1; then
+              echo "$TAG already released; raise versionName to release again"; exit 0
+            fi
+            gh release create "$TAG" StashReader.apk --target "$GITHUB_SHA" --title "Stash Reader $TAG" --notes-file release-notes.md
+          elif gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" StashReader.apk --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" StashReader.apk --title "Stash Reader $GITHUB_REF_NAME" --notes-file release-notes.md
+          fi

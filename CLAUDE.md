@@ -11,7 +11,7 @@ Hand-built Android APK, no Gradle: aapt2, javac, d8, zipalign, apksigner (`build
 - Never show an excerpt as if it were the full article.
 - Never commit `*.keystore` or `signing.env`; never print a password. The key is in the private repo `apk-signing-keys/apk-news-reader/`.
 - That private repo also holds the API keys (`gemini.env`, `youtube.env`, `openalex.env`). A session that needs one attaches `apk-signing-keys` and reads it there, without printing it; never ask Jacek for a key (2026-12-19: a session asked him for the Gemini key that was already there). CI signs with secrets `KEYSTORE_B64`/`KS_PASS`, made from `stash.keystore` and `signing.env` in that folder.
-- Raise `versionCode` and `versionName` with every release; rewrite `release-notes.md`.
+- A release is made by the workflow on every green push to main (since v1.24, as in QuickFilm): GitHub creates tag `v<versionName>` from the manifest, once per version; no tag push is needed (cloud sessions may not push tags). Raise `versionCode` and `versionName` with every release; rewrite `release-notes.md`.
 - Don't call anything working unless the CI run for that exact commit is green. State plainly what was not tested on a phone.
 - Plain English in docs and commit messages.
 - Plan first: for any change beyond a tiny fix, write a short plan, ask Jacek the questions that matter, and wait for his yes before building. He wants fewer buttons, not more. Ideas for later are in `PLAN.md` section 9.
