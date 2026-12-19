@@ -15,7 +15,8 @@ import java.util.Set;
  * Explainable ranking, no Android imports:
  * score = topic match (BM25 on title and summary, times the topic weight)
  *       + what the Learner learned from items you kept and swiped left (words, source, topic, kind, author, length; capped)
- *       + a small freshness term.
+ *       + a small freshness term
+ *       + (v1.24) how close it is in meaning to what you kept and swiped left ({@link Meaning#boost}, at most 1.5 either way).
  * Every item comes with a short sentence saying why it is where it is.
  */
 final class Ranker {
@@ -31,6 +32,8 @@ final class Ranker {
         final long id; final String title, text, because; final long pub;
         final long sourceId; final String source, kind;
         String author = ""; int mins; // 0 = length not known
+        /** v1.24: the meaning part of the score ({@link Meaning#boost}) and its reason ({@link Meaning#why}), set by the caller. */
+        double meaning; String meaningWhy = "";
         Doc(long id, String title, String text, long pub) { this(id, title, text, pub, ""); }
         Doc(long id, String title, String text, long pub, String because) { this(id, title, text, pub, because, 0, "", ""); }
         Doc(long id, String title, String text, long pub, String because, long sourceId, String source, String kind) {
@@ -113,6 +116,8 @@ final class Ranker {
             List<String> why = new ArrayList<>();
 
             if (!p.doc.because.isEmpty()) { score += BECAUSE_BONUS; why.add(p.doc.because); }
+            score += p.doc.meaning;
+            if (!p.doc.meaningWhy.isEmpty()) why.add(p.doc.meaningWhy);
             List<Object[]> hits = new ArrayList<>(); // {score, phrase}
             for (Topic t : topics) {
                 if (t.weight <= 0) continue;

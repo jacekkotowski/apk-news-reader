@@ -1547,22 +1547,46 @@ public final class T {
         pool.put(1L, p[1]); pool.put(2L, p[2]); pool.put(3L, p[3]);
         eq("meaning: nearest keeps only close vectors", "[1]", hitIds(Meaning.nearest(p[0], pool, Meaning.STORY, 5)));
         eq("meaning: nearest without a question vector", "[]", hitIds(Meaning.nearest(null, pool, 0, 5)));
-        // fusing the two searches of Ask My Stash
+        // Ask My Stash: passages found only by meaning come after the keyword passages, which never move
         java.util.List<Long> kw = new java.util.ArrayList<>(java.util.Arrays.asList(1000L, 2000L, 3000L));
-        java.util.List<Long> mn = new java.util.ArrayList<>(java.util.Arrays.asList(4000L, 2000L));
+        java.util.List<Long> mn = new java.util.ArrayList<>(java.util.Arrays.asList(4000L, 2000L, 5000L));
         java.util.Map<Long, Long> itemOf = new java.util.HashMap<>();
-        java.util.List<long[]> f = Meaning.fuse(kw, mn, itemOf, 8);
-        StringBuilder fs = new StringBuilder();
-        for (long[] x : f) fs.append(x[0]).append(x[1] == 1 ? "m " : " ");
-        eq("meaning: found by both comes first, meaning-only passages are marked", "2000 1000 4000m 3000 ", fs.toString());
-        java.util.List<Long> same = new java.util.ArrayList<>(java.util.Arrays.asList(1000L, 1001L, 1002L, 2000L));
-        eq("meaning: at most two passages of one item", 3, Meaning.fuse(same, new java.util.ArrayList<Long>(), itemOf, 8).size());
-        eq("meaning: at most limit passages", 2, Meaning.fuse(kw, mn, itemOf, 2).size());
-        // Builds on from both
+        eq("meaning: only new passages are added, best first", "[4000, 5000]", Meaning.extra(kw, mn, itemOf, 4).toString());
+        eq("meaning: at most max added", "[4000]", Meaning.extra(kw, mn, itemOf, 1).toString());
+        java.util.List<Long> two = new java.util.ArrayList<>(java.util.Arrays.asList(1000L, 1001L));
+        eq("meaning: no third passage of an item the words already found twice", "[2000]", Meaning.extra(two, java.util.Arrays.asList(1002L, 2000L), itemOf, 4).toString());
+        // Builds on from both, and "Already kept"
         java.util.List<Meaning.Hit> mh = new java.util.ArrayList<>();
-        mh.add(new Meaning.Hit(9, 0.9)); mh.add(new Meaning.Hit(7, 0.85));
-        eq("meaning: the best meaning hit first, then word hits, no id twice", "[9, 3, 7]", Meaning.mergeRelated(java.util.Arrays.asList(3L, 9L), mh, 3).toString());
-        eq("meaning: word hits alone without vectors", "[3]", Meaning.mergeRelated(java.util.Arrays.asList(3L), new java.util.ArrayList<Meaning.Hit>(), 3).toString());
+        mh.add(new Meaning.Hit(9, 0.93)); mh.add(new Meaning.Hit(7, 0.85));
+        java.util.List<Meaning.Hit> rel = Meaning.mergeRelated(java.util.Arrays.asList(3L, 9L), mh, 3);
+        eq("meaning: the best meaning hit first, then word hits, no id twice", "[9, 3, 7]", hitIds(rel));
+        yes("meaning: a hit at 0.93 tells the same thing (Already kept)", Meaning.same(rel.get(0).score));
+        yes("meaning: a word-only hit is Builds on", !Meaning.same(rel.get(1).score));
+        yes("meaning: 0.85 is Builds on", !Meaning.same(rel.get(2).score));
+        eq("meaning: word hits alone without vectors", "[3]", hitIds(Meaning.mergeRelated(java.util.Arrays.asList(3L), new java.util.ArrayList<Meaning.Hit>(), 3)));
+        // the Feed order
+        eq("meaning: nothing close, nothing changes", 0.0, Meaning.boost(0.7, 0.7));
+        eq("meaning: close to what you kept goes up, halfway at 0.85", 0.75, Math.round(Meaning.boost(0.85, 0) * 100) / 100.0);
+        eq("meaning: the same as something kept goes down a little", -Meaning.SAME_DOWN, Meaning.boost(0.95, 0));
+        eq("meaning: closer to what you swiped left goes down", -1.5, Math.round(Meaning.boost(0.7, 0.92) * 100) / 100.0);
+        eq("meaning: swiped-left closeness counts only when it beats the kept one", 1.5, Math.round(Meaning.boost(0.899999, 0.85) * 100) / 100.0);
+        yes("meaning: never more than WEIGHT either way", Meaning.boost(0.89, 0) <= Meaning.WEIGHT && Meaning.boost(0, 1) >= -Meaning.WEIGHT);
+        eq("meaning: the reason names the kept item", "Close to what you kept: Drift notes", Meaning.why(0.86, "Drift notes", 0.5));
+        eq("meaning: no reason below 0.84", "", Meaning.why(0.83, "Drift notes", 0.5));
+        eq("meaning: no reason for the same item (the card says Already kept)", "", Meaning.why(0.95, "Drift notes", 0));
+        eq("meaning: the swiped-left reason", "Close to what you swiped left", Meaning.why(0.80, "x", 0.88));
+        java.util.Map<Long, byte[]> keptV = new java.util.HashMap<>(), lessV = new java.util.HashMap<>();
+        keptV.put(11L, p[1]); keptV.put(12L, p[3]); lessV.put(21L, p[2]);
+        double[] nf = Meaning.nearFar(p[0], keptV, lessV);
+        eq("meaning: the nearest kept item", 11L, (long) nf[1]);
+        yes("meaning: near is the cosine to it", Math.abs(nf[0] - story) < 1e-9 && Math.abs(nf[2] - other) < 1e-9);
+        java.util.List<Ranker.Doc> docs = new java.util.ArrayList<>();
+        Ranker.Doc da = new Ranker.Doc(1, "Alpha", "", now0()), db = new Ranker.Doc(2, "Beta", "", now0());
+        da.meaning = Meaning.boost(0.88, 0); da.meaningWhy = Meaning.why(0.88, "Drift notes", 0);
+        docs.add(db); docs.add(da);
+        java.util.List<Ranker.Scored> rk = Ranker.rank(docs, new java.util.ArrayList<Ranker.Topic>(), new java.util.ArrayList<Learner.Label>(), now0());
+        eq("meaning: the card close to what you kept ranks first", 1L, rk.get(0).id);
+        yes("meaning: and says why", rk.get(0).why.contains("Close to what you kept: Drift notes"));
         // one story: the same news with no shared title words joins only with vectors
         long now = 1766000000000L;
         java.util.List<Clusters.Item> items = new java.util.ArrayList<>();
@@ -1580,6 +1604,8 @@ public final class T {
         eq("meaning: nothing more after the day's requests", -1L, Meaning.waitMs(Meaning.DAY_CALLS, 0, 0, now));
         eq("meaning: rests after a 429", -1L, Meaning.waitMs(1, 0, now + 1000, now));
     }
+
+    static long now0() { return 1766000000000L; }
 
     static String hitIds(java.util.List<Meaning.Hit> hs) {
         java.util.List<Long> out = new java.util.ArrayList<>();

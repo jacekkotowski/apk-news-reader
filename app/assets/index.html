@@ -155,7 +155,7 @@ function setFont(d){var v=Math.max(13,Math.min(28,fontSize()+d));try{localStorag
 document.documentElement.style.setProperty('--fs',fontSize()+'px');
 var selNow={card:null,text:'',t:0};
 var relCache={},relQueue=[],relBusy=false;
-// "Builds on": kept items that share rare words with this one. Computed one at a time for the cards on screen, cached until the next refresh.
+// "Builds on": kept items that share rare words or the meaning with this one ("Already kept" when it tells the same thing). Computed one at a time for the cards on screen, cached until the next refresh.
 function relGet(id,max,cb){
   var k=id+':'+max;
   if(relCache[k]){setTimeout(function(){cb(relCache[k])},0);return}
@@ -173,7 +173,7 @@ function relLine(it){
   var d=el('div','why');d.style.display='none';
   relGet(it.id,1,function(r){
     if(!r.length||!d.parentNode)return;
-    d.style.display='';d.appendChild(document.createTextNode('Builds on: '));
+    d.style.display='';d.appendChild(document.createTextNode(r[0].same?'Already kept: ':'Builds on: '));
     var a=el('a',null,r[0].title);a.href='#';a.onclick=function(e){e.preventDefault();e.stopPropagation();if(r[0].link)openPage(r[0].link)};d.appendChild(a);
   });
   return d;
@@ -798,14 +798,15 @@ function askVis(){
   $('askres').style.display=on?'':'none';
 }
 // Ask My Stash: the word search shows at once; when passages have meaning vectors, the search by meaning (one Gemini request,
-// after a short pause in typing) adds passages that say the same in other words or another language, marked "close in meaning".
+// after a short pause in typing) adds passages that say the same in other words or another language. They go under the word
+// hits, under "Close in meaning", so nothing already on screen moves.
 function renderAsk(){
   askVis();
   var box=$('askres');box.textContent='';
   if(!askQ)return;
   var ps=J(A.searchStash?A.searchStash(askQ):'[]');
   var mean=!!(A.meaningReady&&A.meaningReady());
-  drawAsk(box,ps,mean);
+  var more=drawAsk(box,ps,mean);
   if(!mean)return;
   var q=askQ;
   setTimeout(function(){
@@ -813,21 +814,31 @@ function renderAsk(){
     A.meaningStash(q);
     gstart('m:'+q,function(ok,msg){
       if(q!==askQ||!box.parentNode)return;
-      var m=ok?J(msg):[];
-      box.textContent='';drawAsk(box,m.length?m:ps,false);
+      var all=ok?J(msg):[];
+      if(!ps.length){box.textContent='';drawAsk(box,all,false);return}
+      var m=all.filter(function(x){return x.meaning});
+      if(!m.length||!more)return;
+      more.appendChild(el('div','label','Close in meaning'));
+      m.forEach(function(x){more.appendChild(askCard(x))});
     },60);
   },900);
 }
+function askCard(x){
+  var c=el('div','card');var m=el('div','meta');
+  m.appendChild(el('b',null,'['+x.n+']'));m.appendChild(el('span',null,x.source));m.appendChild(el('span',null,KINDS[x.kind]||x.kind));c.appendChild(m);
+  var t=el('p',null,x.text);t.style.margin='6px 0';c.appendChild(t);
+  if(x.link){var o=el('button','btn',x.title);o.style.maxWidth='100%';o.onclick=function(){openPage(x.link)};c.appendChild(o)}
+  return c;
+}
+// Draws the passages and the answer panel; returns the box the meaning passages go into (null when there is none).
 function drawAsk(box,ps,pending){
-  if(!ps.length){box.appendChild(el('div','empty',pending?'No passage holds these words. Looking for passages close in meaning...':'Nothing in your Stash matches. The search looks in kept articles, highlights and notes.'));return}
-  box.appendChild(el('div','label',ps.length+(ps.length===1?' passage':' passages')+' from your Stash'));
-  ps.forEach(function(x){
-    var c=el('div','card');var m=el('div','meta');
-    m.appendChild(el('b',null,'['+x.n+']'));m.appendChild(el('span',null,x.source));m.appendChild(el('span',null,KINDS[x.kind]||x.kind));if(x.meaning)m.appendChild(el('span',null,'close in meaning'));c.appendChild(m);
-    var t=el('p',null,x.text);t.style.margin='6px 0';c.appendChild(t);
-    if(x.link){var o=el('button','btn',x.title);o.style.maxWidth='100%';o.onclick=function(){openPage(x.link)};c.appendChild(o)}
-    box.appendChild(c);
-  });
+  if(!ps.length){box.appendChild(el('div','empty',pending?'No passage holds these words. Looking for passages close in meaning...':'Nothing in your Stash matches. The search looks in kept articles, highlights and notes.'));return null}
+  var words=ps.filter(function(x){return !x.meaning}),close=ps.filter(function(x){return x.meaning});
+  box.appendChild(el('div','label',words.length?words.length+(words.length===1?' passage':' passages')+' from your Stash':'Close in meaning'));
+  words.forEach(function(x){box.appendChild(askCard(x))});
+  var more=el('div');box.appendChild(more);
+  if(words.length&&close.length)more.appendChild(el('div','label','Close in meaning'));
+  close.forEach(function(x){more.appendChild(askCard(x))});
   var has=!!(A.geminiKeySet&&A.geminiKeySet());
   var ans=el('div','panel');
   if(has){
@@ -841,6 +852,7 @@ function drawAsk(box,ps,pending){
     ans.appendChild(b);ans.appendChild(el('div','meta','Answers only from the passages above and cites them as [1], [2]. Only these passages and your question are sent to Gemini.'));ans.appendChild(out);
   }else ans.appendChild(el('div','meta','Add a free Gemini key in Sources to get a written answer from these passages.'));
   box.appendChild(ans);
+  return more;
 }
 $('ask').oninput=function(){clearTimeout(askT);askT=setTimeout(function(){askQ=$('ask').value.trim();renderAsk()},350)};
 function renderQueueBtn(){

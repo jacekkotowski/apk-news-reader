@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Makes the meaning vectors in the background (v1.24), with the reader's own Gemini key: first the passages of each kept item
  * (one request an item), then item vectors for kept items and Feed cards (up to 100 in one request). At most
  * {@link Meaning#DAY_CALLS} requests a day, 3 seconds apart; after HTTP 429 it rests 30 minutes. Nothing is sent without a key.
+ * At the end it works out, on the phone, how close each Feed card is to what you kept and swiped left (the Feed order).
  */
 final class MeaningWorker {
     private MeaningWorker() {}
@@ -73,7 +74,11 @@ final class MeaningWorker {
         if (key(c).isEmpty()) return;
         if (!RUNNING.compareAndSet(false, true)) return;
         new Thread(() -> {
-            try { loop(c); } catch (Throwable ignored) { } finally { RUNNING.set(false); }
+            try { loop(c); } catch (Throwable ignored) { }
+            finally {
+                try { near(c); } catch (Throwable ignored) { }
+                RUNNING.set(false);
+            }
         }, "meaning").start();
     }
 
@@ -105,6 +110,15 @@ final class MeaningWorker {
             }
             catch (Exception e) { return; }
         }
+    }
+
+    /** The Feed order's closeness numbers, worked out on the phone (no request) when anything they depend on changed. */
+    private static void near(Context c) {
+        Db db = Db.get(c);
+        String sig = db.nearSignature();
+        if (sig.equals(prefs(c).getString("vecNear", ""))) return;
+        db.updateNear();
+        prefs(c).edit().putString("vecNear", sig).apply();
     }
 
     private static void passages(Context c, Db db, long id) throws Exception {

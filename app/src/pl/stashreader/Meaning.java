@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -23,7 +22,9 @@ import java.util.Map;
  *   same story in other words 0.928 to 0.963, same topic but another story 0.757 to 0.843, unrelated 0.674 to 0.804;
  *   a question and the passage that answers it 0.721 to 0.824 (also in Polish), the best wrong passage at most 0.585.
  * So: STORY = 0.90 folds two Feed cards into one story, LIKE = 0.84 says "you kept something like this", PASSAGE = 0.65 lets
- * a passage join the keyword hits of Ask My Stash.
+ * a passage join the keyword hits of Ask My Stash. The Feed order adds {@link #boost}: up to +1.5 for a card close to
+ * what you kept (from 0.80), -1.0 for one that tells the same as something kept, down to -1.5 when it is closer to what
+ * you swiped left.
  */
 final class Meaning {
     private Meaning() {}
@@ -139,33 +140,30 @@ final class Meaning {
         return out.size() > limit ? new ArrayList<>(out.subList(0, limit)) : out;
     }
 
+    /** Passages found only by meaning, added after the keyword passages, never between them (v1.24: the list must not jump). */
+    static final int EXTRA = 4;
+
     /**
-     * Ask My Stash with both searches: keyword passages (already ranked) and meaning passages (docid, best first) merged by
-     * reciprocal rank (1 / (60 + rank) from each list). At most PER_ITEM passages of one item, at most limit in all.
-     * Returns {docid or -1, 1 when it came only from the meaning search} in order; a keyword passage keeps its position in kw.
+     * Ask My Stash with both searches: the meaning docids (best first) that the keyword search did not find, at most max, and
+     * with the keyword passages at most PER_ITEM passages of one item. itemOf: docid to item id (else docid / 1000).
      */
-    static List<long[]> fuse(List<Long> kwDocids, List<Long> meaningDocids, Map<Long, Long> itemOf, int limit) {
-        Map<Long, Double> score = new LinkedHashMap<>();
-        for (int r = 0; r < kwDocids.size(); r++) score.merge(kwDocids.get(r), 1.0 / (60 + r), Double::sum);
-        for (int r = 0; r < meaningDocids.size(); r++) score.merge(meaningDocids.get(r), 1.0 / (60 + r), Double::sum);
-        List<Long> ids = new ArrayList<>(score.keySet());
-        final Map<Long, Double> s = score;
-        Collections.sort(ids, new Comparator<Long>() {
-            @Override public int compare(Long a, Long b) { int c = Double.compare(s.get(b), s.get(a)); return c != 0 ? c : Long.compare(a, b); }
-        });
-        List<long[]> out = new ArrayList<>();
+    static List<Long> extra(List<Long> kwDocids, List<Long> meaningDocids, Map<Long, Long> itemOf, int max) {
         Map<Long, Integer> per = new HashMap<>();
-        for (long d : ids) {
-            if (out.size() >= limit) break;
-            Long item = itemOf.get(d);
-            long it = item == null ? d / 1000 : item;
+        for (long d : kwDocids) per.merge(itemOf(d, itemOf), 1, Integer::sum);
+        List<Long> out = new ArrayList<>();
+        for (long d : meaningDocids) {
+            if (out.size() >= max) break;
+            if (kwDocids.contains(d)) continue;
+            long it = itemOf(d, itemOf);
             int c = per.containsKey(it) ? per.get(it) : 0;
             if (c >= Passages.PER_ITEM) continue;
             per.put(it, c + 1);
-            out.add(new long[]{d, kwDocids.contains(d) ? 0 : 1});
+            out.add(d);
         }
         return out;
     }
+
+    private static long itemOf(long docid, Map<Long, Long> itemOf) { Long i = itemOf.get(docid); return i == null ? docid / 1000 : i; }
 
     /**
      * Which passages of a kept item get vectors: highlights and your notes first, then AI notes, then the article, at most BATCH.
@@ -183,14 +181,58 @@ final class Meaning {
 
     /**
      * "Builds on" from both: the best meaning hit at LIKE or above comes first (it says the most), then the word hits, then the
-     * other meaning hits; no id twice, at most limit.
+     * other meaning hits; no id twice, at most limit. A word hit keeps its meaning score when it has one, else 0.
      */
-    static List<Long> mergeRelated(List<Long> words, List<Hit> meaning, int limit) {
-        List<Long> out = new ArrayList<>();
-        if (!meaning.isEmpty()) out.add(meaning.get(0).id);
-        for (long w : words) if (!out.contains(w)) out.add(w);
-        for (Hit h : meaning) if (!out.contains(h.id)) out.add(h.id);
-        return out.size() > limit ? new ArrayList<>(out.subList(0, limit)) : out;
+    static List<Hit> mergeRelated(List<Long> words, List<Hit> meaning, int limit) {
+        Map<Long, Double> score = new HashMap<>();
+        for (Hit h : meaning) score.put(h.id, h.score);
+        List<Long> ids = new ArrayList<>();
+        if (!meaning.isEmpty()) ids.add(meaning.get(0).id);
+        for (long w : words) if (!ids.contains(w)) ids.add(w);
+        for (Hit h : meaning) if (!ids.contains(h.id)) ids.add(h.id);
+        List<Hit> out = new ArrayList<>();
+        for (int k = 0; k < ids.size() && k < limit; k++) out.add(new Hit(ids.get(k), score.containsKey(ids.get(k)) ? score.get(ids.get(k)) : 0));
+        return out;
+    }
+
+    /** A Feed card at least this close to a kept item says "Already kept" instead of "Builds on": it tells the same thing again. */
+    static boolean same(double score) { return score >= STORY; }
+
+    // ---- the Feed order (v1.24) ----
+
+    /** Closeness starts to count from here; at STORY it is "already kept". */
+    static final double FROM = 0.80;
+    /** The most the meaning part can add or take away: the size of the "because you kept" bonus, small beside a topic match. */
+    static final double WEIGHT = 1.5;
+    /** A card that is the same as something kept goes down by this much. */
+    static final double SAME_DOWN = 1.0;
+
+    /**
+     * The meaning part of a Feed card's score. near: closest kept item, far: closest item swiped left (both cosines, 0 = none).
+     * Close to what you kept goes up (0 at FROM, WEIGHT at STORY), the same as what you kept goes down a little, and close to
+     * what you swiped left goes down when it is closer than anything kept.
+     */
+    static double boost(double near, double far) {
+        double up = near >= STORY ? -SAME_DOWN : WEIGHT * ramp(near);
+        double down = far > near ? WEIGHT * ramp(far) : 0;
+        return up - down;
+    }
+
+    private static double ramp(double x) { return Math.max(0, Math.min(1, (x - FROM) / (STORY - FROM))); }
+
+    /** The reason for the card's reason line, or "": only from LIKE, so it is said only when it is clear. */
+    static String why(double near, String nearTitle, double far) {
+        if (far >= LIKE && far > near) return "Close to what you swiped left";
+        if (near >= LIKE && near < STORY && nearTitle != null && !nearTitle.isEmpty()) return "Close to what you kept: " + nearTitle;
+        return "";
+    }
+
+    /** {near, id of the nearest kept item, far} for one vector. */
+    static double[] nearFar(byte[] v, Map<Long, byte[]> kept, Map<Long, byte[]> less) {
+        double near = 0, far = 0; long id = 0;
+        for (Map.Entry<Long, byte[]> e : kept.entrySet()) { double c = cos(v, e.getValue()); if (c > near) { near = c; id = e.getKey(); } }
+        for (byte[] w : less.values()) far = Math.max(far, cos(v, w));
+        return new double[]{near, id, far};
     }
 
     /** Daily budget: at most DAY_CALLS requests a day, GAP_MS between them, and a pause of PAUSE_MS after Gemini says 429. */

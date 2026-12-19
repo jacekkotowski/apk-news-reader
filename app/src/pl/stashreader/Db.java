@@ -154,12 +154,13 @@ final class Db extends SQLiteOpenHelper {
 
     /**
      * v21, search by meaning ({@link Meaning}): pvec holds a vector per passage of a kept item (docid as in fts), ivec one per item
-     * (kept items and Feed cards), vec_done the kept items whose passages have been sent (also when none could be).
+     * (kept items, Feed cards, cards swiped left in the last 60 days) with, for a Feed card, how close it is to the nearest kept
+     * item (near, near_id) and to the nearest card swiped left (far); vec_done the kept items whose passages have been sent.
      */
     private void createVectors(SQLiteDatabase d) {
         d.execSQL("CREATE TABLE IF NOT EXISTS pvec(docid INTEGER PRIMARY KEY, item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE, v BLOB NOT NULL)");
         d.execSQL("CREATE INDEX IF NOT EXISTS pvec_item ON pvec(item_id)");
-        d.execSQL("CREATE TABLE IF NOT EXISTS ivec(item_id INTEGER PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE, v BLOB NOT NULL)");
+        d.execSQL("CREATE TABLE IF NOT EXISTS ivec(item_id INTEGER PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE, v BLOB NOT NULL, near REAL NOT NULL DEFAULT 0, near_id INTEGER NOT NULL DEFAULT 0, far REAL NOT NULL DEFAULT 0)");
         d.execSQL("CREATE TABLE IF NOT EXISTS vec_done(item_id INTEGER PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE)");
     }
 
@@ -280,7 +281,7 @@ final class Db extends SQLiteOpenHelper {
 
     /**
      * Ask My Stash with both searches: the keyword passages and the passages close in meaning to the question (its vector qv),
-     * merged by {@link Meaning#fuse}. Without qv, or before any passage has a vector, it is the keyword search alone.
+     * the meaning ones after the keyword ones ({@link Meaning#extra}). Without qv, or before any passage has a vector, it is the keyword search alone.
      */
     List<Passages.Passage> searchBoth(String question, byte[] qv) {
         List<Passages.Passage> kw = searchPassages(question);
@@ -294,20 +295,19 @@ final class Db extends SQLiteOpenHelper {
         Map<Long, Passages.Passage> byId = new HashMap<>();
         for (Passages.Passage p : kw) { kwIds.add(p.docid); byId.put(p.docid, p); itemOf.put(p.docid, p.itemId); }
         for (Meaning.Hit h : Meaning.nearest(qv, vs, Meaning.PASSAGE, 20)) mIds.add(h.id);
-        List<Passages.Passage> out = new ArrayList<>(), fresh = new ArrayList<>();
-        for (long[] f : Meaning.fuse(kwIds, mIds, itemOf, Passages.LIMIT)) {
-            Passages.Passage p = byId.get(f[0]);
-            if (p == null) {
-                try (Cursor c = getReadableDatabase().rawQuery("SELECT kind, text FROM fts WHERE docid=?", new String[]{"" + f[0]})) {
-                    if (!c.moveToFirst()) continue;
-                    p = new Passages.Passage(itemOf.get(f[0]), c.getString(0), c.getString(1));
-                } catch (RuntimeException e) { continue; }
-                p.docid = f[0]; p.meaning = true;
-                fresh.add(p);
-            }
-            out.add(p);
+        // the keyword passages stay where they are; passages found only by meaning come after them
+        List<Passages.Passage> out = new ArrayList<>(kw), fresh = new ArrayList<>();
+        for (long d : Meaning.extra(kwIds, mIds, itemOf, Meaning.EXTRA)) {
+            Passages.Passage p;
+            try (Cursor c = getReadableDatabase().rawQuery("SELECT kind, text FROM fts WHERE docid=?", new String[]{"" + d})) {
+                if (!c.moveToFirst()) continue;
+                p = new Passages.Passage(itemOf.get(d), c.getString(0), c.getString(1));
+            } catch (RuntimeException e) { continue; }
+            p.docid = d; p.meaning = true;
+            fresh.add(p);
         }
         fillTitles(fresh);
+        out.addAll(fresh);
         return out;
     }
 
@@ -429,18 +429,19 @@ final class Db extends SQLiteOpenHelper {
 
     private static final int REL_CANDIDATES = 25;
 
-    /** Kept items related to this one: [{id, title, link}], best first, at most limit. Empty when nothing links or FTS4 is missing. */
+    /** Kept items related to this one: [{id, title, link, same when it tells the same thing}], best first, at most limit. Empty when nothing links or FTS4 is missing. */
     String relatedJson(long id, int limit) {
         JSONArray out = new JSONArray();
         try {
             List<Long> words = new ArrayList<>();
             for (Related.Hit h : relatedHits(id, limit)) words.add(h.id);
-            List<Long> ids = Meaning.mergeRelated(words, meaningHits(id, limit), limit);
-            for (long hid : ids) {
+            for (Meaning.Hit mh : Meaning.mergeRelated(words, meaningHits(id, limit), limit)) {
+                long hid = mh.id;
                 try (Cursor c = getReadableDatabase().rawQuery("SELECT title, link FROM items WHERE id=? AND state=" + KEPT, new String[]{"" + hid})) {
                     if (!c.moveToFirst()) continue;
                     JSONObject o = new JSONObject();
                     o.put("id", "" + hid); o.put("title", c.getString(0)); o.put("link", c.getString(1));
+                    if (Meaning.same(mh.score)) o.put("same", true);
                     out.put(o);
                 }
             }
@@ -492,12 +493,13 @@ final class Db extends SQLiteOpenHelper {
         } finally { d.endTransaction(); }
     }
 
-    /** Items without an item vector, {id, text for Meaning.item}: kept items first, then the newest Feed cards. At most limit. */
+    /** Items without an item vector, {id, text for Meaning.item}: kept items, the newest Feed cards, then cards swiped left in the last 60 days. At most limit. */
     List<String[]> itemsForVectors(int limit) {
         List<String[]> out = new ArrayList<>();
         String sel = "SELECT i.id, i.title, i.excerpt, i.article FROM items i JOIN sources s ON s.id=i.source_id WHERE i.id NOT IN (SELECT item_id FROM ivec) AND ";
         String[] q = {sel + "i.state=" + KEPT + " ORDER BY i.kept_at DESC LIMIT " + limit,
-                      sel + "i.state=" + NEW + " AND s.enabled=1 AND s.kind<>'path' ORDER BY " + WHEN + " DESC LIMIT " + limit};
+                      sel + "i.state=" + NEW + " AND s.enabled=1 AND s.kind<>'path' ORDER BY " + WHEN + " DESC LIMIT " + limit,
+                      sel + "i.state=" + LESS + " AND s.kind<>'path' AND i.kept_at>" + (System.currentTimeMillis() - LESS_DAYS * Recall.DAY) + " ORDER BY i.kept_at DESC LIMIT " + limit};
         for (String sql : q) {
             try (Cursor c = getReadableDatabase().rawQuery(sql, null)) {
                 while (c.moveToNext() && out.size() < limit) {
@@ -509,13 +511,55 @@ final class Db extends SQLiteOpenHelper {
         return out;
     }
 
+    static final long LESS_DAYS = 60;
+
+    /** What near and far depend on: kept and swiped-left items with vectors, and Feed cards with vectors. Same text, nothing to do. */
+    String nearSignature() {
+        return count("SELECT COUNT(*) FROM ivec v JOIN items i ON i.id=v.item_id WHERE i.state=" + KEPT) + ":" + count("SELECT COALESCE(MAX(i.kept_at)%1000000007,0) FROM ivec v JOIN items i ON i.id=v.item_id WHERE i.state=" + KEPT)
+            + ":" + count("SELECT COUNT(*) FROM ivec v JOIN items i ON i.id=v.item_id WHERE i.state=" + LESS) + ":" + count("SELECT COALESCE(MAX(i.kept_at)%1000000007,0) FROM ivec v JOIN items i ON i.id=v.item_id WHERE i.state=" + LESS)
+            + ":" + count("SELECT COUNT(*) FROM ivec v JOIN items i ON i.id=v.item_id WHERE i.state=" + NEW);
+    }
+
+    /** Works out near and far for every Feed card with a vector (500 newest kept, swiped left in the last 60 days, at most 300). */
+    void updateNear() {
+        Map<Long, byte[]> kept = vectors("i.state=" + KEPT + " ORDER BY i.kept_at DESC LIMIT 500");
+        Map<Long, byte[]> less = vectors("i.state=" + LESS + " AND i.kept_at>" + (System.currentTimeMillis() - LESS_DAYS * Recall.DAY) + " ORDER BY i.kept_at DESC LIMIT 300");
+        Map<Long, byte[]> feed = vectors("i.state=" + NEW);
+        SQLiteDatabase d = getWritableDatabase();
+        d.beginTransaction();
+        try {
+            for (Map.Entry<Long, byte[]> e : feed.entrySet()) {
+                double[] nf = Meaning.nearFar(e.getValue(), kept, less);
+                d.execSQL("UPDATE ivec SET near=?, near_id=?, far=? WHERE item_id=?", new Object[]{nf[0], (long) nf[1], nf[2], e.getKey()});
+            }
+            d.setTransactionSuccessful();
+        } finally { d.endTransaction(); }
+    }
+
+    private Map<Long, byte[]> vectors(String where) {
+        Map<Long, byte[]> out = new HashMap<>();
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT v.item_id, v.v FROM ivec v JOIN items i ON i.id=v.item_id WHERE " + where, null)) {
+            while (c.moveToNext()) out.put(c.getLong(0), c.getBlob(1));
+        } catch (RuntimeException ignored) { }
+        return out;
+    }
+
+    /** {meaning part of the score, its reason} for the Feed cards that have a vector. */
+    private Map<Long, Object[]> feedMeaning() {
+        Map<Long, Object[]> out = new HashMap<>();
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT v.item_id, v.near, v.far, COALESCE(k.title,'') FROM ivec v JOIN items i ON i.id=v.item_id LEFT JOIN items k ON k.id=v.near_id AND k.state=" + KEPT + " WHERE i.state=" + NEW, null)) {
+            while (c.moveToNext()) out.put(c.getLong(0), new Object[]{Meaning.boost(c.getDouble(1), c.getDouble(2)), Meaning.why(c.getDouble(1), c.getString(3), c.getDouble(2))});
+        } catch (RuntimeException ignored) { }
+        return out;
+    }
+
     void saveItemVectors(List<Long> ids, List<byte[]> vs) {
         SQLiteDatabase d = getWritableDatabase();
         d.beginTransaction();
         try {
             for (int k = 0; k < ids.size() && k < vs.size(); k++) d.execSQL("INSERT OR REPLACE INTO ivec(item_id, v) VALUES(?,?)", new Object[]{ids.get(k), vs.get(k)});
-            // cards that left the Feed (read, expired, "less like this") need no vector any more
-            d.execSQL("DELETE FROM ivec WHERE item_id IN (SELECT id FROM items WHERE state IN (" + DONE + "," + LESS + "))");
+            // expired cards need no vector any more; cards swiped left keep theirs for the Feed order
+            d.execSQL("DELETE FROM ivec WHERE item_id IN (SELECT id FROM items WHERE state=" + DONE + ")");
             d.setTransactionSuccessful();
         } finally { d.endTransaction(); }
     }
@@ -849,6 +893,7 @@ final class Db extends SQLiteOpenHelper {
         List<Ranker.Doc> docs = new ArrayList<>();
         Map<Long, JSONObject> cards = new HashMap<>();
         Map<Long, Ranker.Cand> info = new HashMap<>();
+        Map<Long, Object[]> meaning = feedMeaning();
         try (Cursor c = getReadableDatabase().rawQuery(CARD + " WHERE i.state=" + NEW + " AND s.enabled=1 AND s.kind<>'path' ORDER BY " + WHEN + " DESC, i.id DESC LIMIT " + RANK_POOL, null)) {
             while (c.moveToNext()) {
                 JSONObject o = card(c);
@@ -863,7 +908,10 @@ final class Db extends SQLiteOpenHelper {
                 if (f.maxMins > 0 && mins > f.maxMins) continue;
                 info.put(id, new Ranker.Cand(mins, c.getLong(11), c.getString(5)));
                 cards.put(id, o);
-                docs.add(new Ranker.Doc(id, c.getString(1), c.getString(2), c.getLong(3), c.getString(8), c.getLong(11), c.getString(5), o.getString("kind")).by(c.getString(12), c.getInt(4)));
+                Ranker.Doc doc = new Ranker.Doc(id, c.getString(1), c.getString(2), c.getLong(3), c.getString(8), c.getLong(11), c.getString(5), o.getString("kind")).by(c.getString(12), c.getInt(4));
+                Object[] m = meaning.get(id);
+                if (m != null) { doc.meaning = (Double) m[0]; doc.meaningWhy = (String) m[1]; }
+                docs.add(doc);
             }
         }
         JSONArray a = new JSONArray();
