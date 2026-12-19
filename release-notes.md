@@ -1,20 +1,17 @@
-## Stash Reader 1.25: calmer cards
+## Stash Reader 1.26: a swipe left means "not this topic"
 
 **What changed**
-- **Shorter Feed cards.** A card is now the source line, the title and one row of small labels. The summary shows when you open the card. On a normal phone about 4 cards fit on the screen instead of under 2.
-- **Labels instead of the "Why this" sentence:** ★ your topic, ↺ like something you kept, ↑ a source you keep a lot, ↓ like what you swiped left, ✦ surprise. Each label is one line and is cut short with "…" when long.
-- **Already kept cards are faded** and show only ✓ *Already kept: "title"*, so you can swipe them away at a glance. Opening one shows it at full strength.
-- **Underlined words.** In the Feed your topic word is underlined in the title. In Ask, the words of your question are underlined in each passage; passages found by meaning have no underline, since they matched without your words.
-- **Ask is lighter:** each passage ends with one small link line (title · source ›), and the Gemini note is one line.
-- **Less on screen:** the notes folder moved to Sources, Settings (Notes folder). "Showing N of M" shows only when a filter is on. "+1 source" moved into the source line. The swipe hint already hides after your first swipe.
-- The Gemini text in Settings now says that Ask and the search by meaning send the passages they search, your own notes included (it wrongly said notes are never sent).
+- **A swipe left no longer lowers the source.** It lowers the words of what you swiped and, with search by meaning on, cards close in meaning to it. So you can swipe away a model release from a source and still get its articles on AI orchestration.
+- **What you keep still raises a source** ("↑ you keep" label), as before.
+- **Cards you only scroll past no longer lower their source** either (they taught nothing else). Articles you read for a while without keeping still count a little in their favour.
+- The "↓ you skip <source>" label no longer appears. "↓ you skip <author>" stays, for feeds that name authors.
+- To get rid of a whole source, use Mute in Sources (it is offered when nothing from a source was kept in 30 days).
 
 **Try on the phone**
-1. Scroll the Feed: are the labels clear without the old sentence?
-2. Find a faded *Already kept* card and swipe it left.
-3. Search your Stash: your words should be underlined; *Close in meaning* passages not.
-4. Sources, Settings: the notes folder is at the top.
+1. Swipe left a few release-type cards from one source; keep one orchestration card from it.
+2. Refresh: release-like cards should sink, orchestration cards from the same source should not.
 
 **Known limits**
-- Not tested on a phone. Checked in a desktop browser at phone size with sample cards: the card layout, labels, underlines, the faded card, "+1 source" and opening a card.
-- Labels are made from the reason sentence the app already writes; a reason the app writes in a new way would show as plain text.
+- Not tested on a phone. Checked by the PC tests (831 checks), including a release-versus-orchestration case from one source.
+- A source lowered before 1.26 is no longer lowered after the update; nothing has to be reset.
+- A surprise from a source you turned down three times is still not offered as a surprise (unchanged).

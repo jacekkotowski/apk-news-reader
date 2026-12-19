@@ -744,17 +744,29 @@ public final class T {
         yes("learner: a word in both kept and less items weighs about 0", Math.abs(Learner.build(both, none, pool, now).weight("w:data")) < 0.05);
         yes("learner: a word seen once among several labels does not steer", Learner.build(both, none, pool, now).weight("w:river") == 0);
 
-        // a source you keep swiping left sinks, even with words it has never used before
+        // v1.26: a source you keep swiping left does not sink; only the words you swiped do
         java.util.List<Learner.Label> src = new java.util.ArrayList<>();
-        String[] gone = {"Celebrity news", "Royal wedding gossip", "Reality show finale"};
+        String[] gone = {"Celebrity gossip news", "Royal wedding gossip", "Celebrity show finale"};
         for (String x : gone) src.add(new Learner.Label(x, "", 12, "", now - day, false));
         src.add(new Learner.Label("Rivers of Europe", "", 20, "", now, true));
         src.add(new Learner.Label("Mountain trails", "", 21, "", now, true));
         src.add(new Learner.Label("Lakes in autumn", "", 22, "", now, true));
         Learner.Model ms = Learner.build(src, none, pool, now);
         Learner.Result r = ms.score(Learner.features("Something completely different", "", 12, "", none), "Gossip Daily");
-        yes("learner: a source swiped left lowers its new items", r.score < -0.5);
-        eq("learner: the reason names the source", "Lowered: you often swipe away items from Gossip Daily", r.down);
+        eq("learner: a swipe left never lowers the source", 0.0, ms.weight("s:12"));
+        eq("learner: a new item from a source swiped left starts even", 0.0, r.score);
+        eq("learner: and no reason blames the source", "", r.down);
+        Learner.Result rg = ms.score(Learner.features("More celebrity gossip", "", 12, "", none), "Gossip Daily");
+        yes("learner: the topic swiped left is still lowered", rg.score < -0.5);
+        // a model release swiped left, orchestration from the same source kept: the release sinks, orchestration rises
+        java.util.List<Learner.Label> mix = new java.util.ArrayList<>();
+        for (String x : new String[]{"Anthropic releases new model version", "New model version released today", "Model release notes for the new version"})
+            mix.add(new Learner.Label(x, "", 90, "", now, false));
+        for (String x : new String[]{"AI agent orchestration patterns", "Orchestration of agents in practice", "Agent orchestration with queues"})
+            mix.add(new Learner.Label(x, "", 90, "", now, true));
+        Learner.Model mm = Learner.build(mix, none, pool, now);
+        yes("learner: a release from that source sinks", mm.score(Learner.features("Another model version release", "", 90, "", none), "Lab").score < 0);
+        yes("learner: orchestration from that source rises", mm.score(Learner.features("Orchestration for agent teams", "", 90, "", none), "Lab").score > 0);
 
         // caps: however much matches, the learned part stays within bounds
         java.util.List<Learner.Label> many = new java.util.ArrayList<>();
@@ -772,12 +784,11 @@ public final class T {
         for (int i = 0; i < 20; i++) q1.add(new Learner.Label("Skipped thing " + i, "", 60, "", now, false, Learner.SEEN_WEIGHT, true));
         for (int i = 0; i < 3; i++) q1.add(new Learner.Label("Kept " + i, "", 70 + i, "", now, true));
         Learner.Model qm = Learner.build(q1, none, qp, now);
-        yes("quiet: a source you always scroll past sinks", qm.weight("s:60") < -0.5);
+        eq("quiet: a source you always scroll past no longer sinks (v1.26)", 0.0, qm.weight("s:60"));
         yes("quiet: scrolled-past cards teach no words", qm.weight("w:skipped") == 0);
         java.util.List<Learner.Label> q2 = new java.util.ArrayList<>();
         for (int i = 0; i < 10; i++) q2.add(new Learner.Label("Seen " + i, "", i < 5 ? 50 : 51 + i, "", now, false, Learner.SEEN_WEIGHT, true));
-        yes("quiet: a source skipped as often as it appears loses little", Learner.build(q2, none, qp, now).weight("s:50") > -0.3);
-        yes("quiet: one look is not enough to act on", Learner.build(q2, none, qp, now).weight("s:52") == 0);
+        eq("quiet: a source skipped as often as it appears loses nothing", 0.0, Learner.build(q2, none, qp, now).weight("s:50"));
         java.util.List<Learner.Label> q3 = new java.util.ArrayList<>();
         for (int i = 0; i < 8; i++) q3.add(new Learner.Label("Long read about soil " + i, "", 80, "", now, true, Learner.READ_WEIGHT, false));
         Learner.Model rm = Learner.build(q3, none, qp, now);
@@ -803,7 +814,7 @@ public final class T {
         tv.add(new Learner.Label("A tidyverse article", "", 7, "", now, true).by("Ann Good", 15));
         tv.add(new Learner.Label("A tidyverse article", "", 7, "", now, false).by("Bob Thin", 2));
         Learner.Model tm = Learner.build(tv, none, tp, now);
-        yes("learner: the shared source weighs about 0", Math.abs(tm.weight("s:7")) < 1e-9);
+        yes("learner: the shared source is not lowered by the swipe left", tm.weight("s:7") >= 0);
         yes("learner: the shared word weighs about 0", Math.abs(tm.weight("w:tidyverse")) < 1e-9);
         yes("learner: the kept author is up, the other down", tm.weight("a:ann good") > 0 && tm.weight("a:bob thin") < 0);
         yes("learner: the kept length is up, the other down", tm.weight("len:long") > 0 && tm.weight("len:short") < 0);

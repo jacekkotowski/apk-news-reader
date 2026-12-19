@@ -980,16 +980,14 @@ final class Db extends SQLiteOpenHelper {
                 while (c.moveToNext()) out.add(new Learner.Label(c.getString(0), c.getString(1), c.getLong(2), FeedParser.kindOf(c.getString(3), c.getString(4)), c.getLong(5), state == KEPT).by(c.getString(6), c.getInt(7)));
             }
         }
-        // quiet signals from the last 30 days, for items you neither kept nor swiped left
-        long now = System.currentTimeMillis(), since = now - 30L * 86400000L;
-        try (Cursor c = getReadableDatabase().rawQuery("SELECT i.title, i.excerpt, i.source_id, i.link, i.audio, i.seen, i.opened_at, i.author, i.mins FROM items i WHERE i.state IN (" + NEW + "," + DONE + ") AND i.source_id NOT IN " + PATHS + " AND ((i.opened_at>?) OR (i.opened_at=0 AND i.seen>? AND i.seen<?)) ORDER BY i.id DESC LIMIT 1000",
-                new String[]{"" + since, "" + since, "" + (now - 86400000L)})) {
-            while (c.moveToNext()) {
-                boolean read = c.getLong(6) > 0;
-                // a card looked at less than a day ago may still be opened, so it does not count yet
-                out.add(new Learner.Label(c.getString(0), c.getString(1), c.getLong(2), FeedParser.kindOf(c.getString(3), c.getString(4)), read ? c.getLong(6) : c.getLong(5), read,
-                    read ? Learner.READ_WEIGHT : Learner.SEEN_WEIGHT, !read).by(c.getString(7), c.getInt(8)));
-            }
+        // quiet signals from the last 30 days, for items you neither kept nor swiped left: articles you read for a while
+        // (cards only scrolled past taught their source, which no longer sinks since v1.26)
+        long since = System.currentTimeMillis() - 30L * 86400000L;
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT i.title, i.excerpt, i.source_id, i.link, i.audio, i.opened_at, i.author, i.mins FROM items i WHERE i.state IN (" + NEW + "," + DONE + ") AND i.source_id NOT IN " + PATHS + " AND i.opened_at>? ORDER BY i.id DESC LIMIT 1000",
+                new String[]{"" + since})) {
+            while (c.moveToNext())
+                out.add(new Learner.Label(c.getString(0), c.getString(1), c.getLong(2), FeedParser.kindOf(c.getString(3), c.getString(4)), c.getLong(5), true,
+                    Learner.READ_WEIGHT, false).by(c.getString(6), c.getInt(7)));
         }
         return out;
     }

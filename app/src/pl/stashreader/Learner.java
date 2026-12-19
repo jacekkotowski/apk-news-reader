@@ -23,10 +23,13 @@ import java.util.Map;
  * Each label counts 0.5^(age / 60 days), so old interests fade. Each feature and each group of features is capped,
  * so what you learned never outweighs your own topics by much.
  *
- * Quiet signals (v1.16) are labels with a small weight: a card you looked at in the Feed and never opened is a weak
- * "less" for its source only (SEEN_WEIGHT); an article you read for at least half a minute without keeping it is a
- * weak "kept" (READ_WEIGHT). Because every rate is compared with the Feed, a source that fills half the Feed and
- * half of what you scroll past loses nothing.
+ * Quiet signals (v1.16) are labels with a small weight: an article you read for at least half a minute without
+ * keeping it is a weak "kept" (READ_WEIGHT). A card you looked at and never opened (SEEN_WEIGHT) taught only its
+ * source; since v1.26 it teaches nothing.
+ *
+ * Sources only rise (v1.26): what you keep from a source raises it, but a swipe left never lowers it. A swipe left
+ * means "not this topic" (a model release from a source whose orchestration articles you keep), so it lowers the
+ * words, and in Ranker the meaning, of what you swiped. A whole source is turned off with Mute in Sources.
  */
 final class Learner {
     private Learner() {}
@@ -79,7 +82,7 @@ final class Learner {
     static final class Model {
         private final Map<String, Double> kept = new HashMap<>(), less = new HashMap<>();   // decayed counts
         private final Map<String, Double> keptN = new HashMap<>(), lessN = new HashMap<>(); // counts without decay
-        private double keptAll, lessAll, keptSrc, lessSrc; // decayed totals: all full labels, and labels that teach sources
+        private double keptAll, lessAll, keptSrc; // decayed totals: all full labels, and kept labels that teach sources
         private int keptLabels, lessLabels;
         private final Map<String, Integer> df = new HashMap<>();
         private int pool;
@@ -88,7 +91,10 @@ final class Learner {
         double weight(String f) {
             double q = ((df.containsKey(f) ? df.get(f) : 0) + 0.5) / (pool + 1.0);
             boolean src = f.startsWith("s:");
-            return lift(f, kept, keptN, src ? keptSrc : keptAll, keptLabels, q) - lift(f, less, lessN, src ? lessSrc : lessAll, lessLabels, q);
+            // a source only rises (v1.26): a swipe left says "not this topic", so it lowers words and meaning, never the
+            // source; a whole source is turned off with Mute in Sources
+            if (src) return lift(f, kept, keptN, keptSrc, keptLabels, q);
+            return lift(f, kept, keptN, keptAll, keptLabels, q) - lift(f, less, lessN, lessAll, lessLabels, q);
         }
 
         private static double lift(String f, Map<String, Double> c, Map<String, Double> n, double total, int labels, double q) {
@@ -134,8 +140,7 @@ final class Learner {
             if (src >= SHOW_SOURCE && src >= up && src >= author) r.up = "You keep a lot from " + name;
             else if (named && author >= SHOW_SOURCE && author >= up) r.up = "You keep a lot by " + authorName;
             else if (up >= SHOW) r.up = "Like items you kept (" + top(part, true) + ")";
-            if (src <= -SHOW_SOURCE && src <= down && src <= author) r.down = "Lowered: you often swipe away items from " + name;
-            else if (named && author <= -SHOW_SOURCE && author <= down) r.down = "Lowered: you often swipe away items by " + authorName;
+            if (named && author <= -SHOW_SOURCE && author <= down) r.down = "Lowered: you often swipe away items by " + authorName;
             else if (down <= -SHOW) r.down = "Lowered: similar to items you swiped left (" + top(part, false) + ")";
             return r;
         }
@@ -153,7 +158,8 @@ final class Learner {
             double ageDays = Math.max(0, (now - l.at) / 86400000.0);
             double w = l.weight * Math.pow(0.5, ageDays / HALF_LIFE_DAYS);
             Map<String, Double> c = l.kept ? m.kept : m.less, n = l.kept ? m.keptN : m.lessN;
-            if (l.kept) m.keptSrc += w; else m.lessSrc += w;
+            if (l.sourceOnly && !l.kept) continue; // a card scrolled past taught only its source, which no longer sinks
+            if (l.kept) m.keptSrc += w;
             if (l.sourceOnly) {
                 if (l.sourceId > 0) { c.merge("s:" + l.sourceId, w, Double::sum); n.merge("s:" + l.sourceId, l.weight, Double::sum); }
                 continue;
