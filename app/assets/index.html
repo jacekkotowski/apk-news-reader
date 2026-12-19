@@ -26,6 +26,13 @@ section{display:none}section.on{display:block}
 .ex{color:var(--dim);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .open .ex{display:none}
 .why{font-size:12.5px;color:var(--dim);font-style:italic;margin-top:6px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pills:empty{display:none}
+.p{font-size:12.5px;border-radius:10px;padding:2px 9px;background:var(--chip);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box}
+.p.like{background:rgba(31,95,139,.12);color:var(--accent)}.p.kept{background:rgba(46,125,91,.15);color:var(--ok)}.p.down{background:rgba(179,57,43,.12);color:var(--bad)}
+mark.hit{background:none;color:inherit;border-bottom:2px solid #e3b341}
+.card.dim:not(.open){opacity:.6}
+.alsob{border:0;background:none;color:var(--accent);font:inherit;padding:0;cursor:pointer}
+.asksrc{font-size:13px;color:var(--accent);margin-top:4px;cursor:pointer}
 .chip{display:inline-block;background:var(--chip);border-radius:10px;padding:1px 9px;font-size:12px;color:var(--dim);margin-top:8px}
 .body{display:none;margin-top:10px;border-top:1px solid var(--line);padding-top:10px;overflow-wrap:anywhere}
 .open .body{display:block}
@@ -68,11 +75,6 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)
 <main>
 <section id="feed" class="on"><div id="feedbar"></div><div id="feedlist"></div></section>
 <section id="kept">
-  <div class="meta" style="margin-bottom:8px">Export folder: <b id="folder">not set</b> <button class="btn" id="exptoggle" style="padding:2px 12px;margin-left:6px">Options</button></div>
-  <div class="panel" id="exppanel" style="display:none">
-    <div class="acts" style="margin-top:0"><button class="btn" id="choose">Choose another folder</button><button class="btn" id="autofolder">Use automatic folder</button><button class="btn" id="exportall">Export all</button><button class="btn" id="clearfolder">Stop exporting</button></div>
-    <div class="meta" id="exportMsg"></div>
-  </div>
   <input id="ask" class="fq" type="search" placeholder="Search or ask your Stash" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false">
   <div id="askres"></div>
   <button class="btn" id="playq" style="display:none;margin-bottom:10px"></button>
@@ -94,6 +96,12 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)
   <h2>Sources</h2><div id="srclist"></div>
   <h2>Settings</h2>
   <div class="panel">
+    <div class="label">Notes folder</div>
+  <div class="meta" style="margin-bottom:14px">Notes go to <b id="folder">not set</b> <button class="btn" id="exptoggle" style="padding:2px 12px;margin-left:6px">Options</button></div>
+  <div class="panel" id="exppanel" style="display:none">
+    <div class="acts" style="margin-top:0"><button class="btn" id="choose">Choose another folder</button><button class="btn" id="autofolder">Use automatic folder</button><button class="btn" id="exportall">Export all</button><button class="btn" id="clearfolder">Stop exporting</button></div>
+    <div class="meta" id="exportMsg"></div>
+  </div>
     <div class="label">Text size <span id="zoomval" style="text-transform:none"></span></div>
     <div class="acts" style="margin:0 0 14px"><button class="btn" id="fsm">A− smaller</button><button class="btn" id="flg">A+ larger</button></div>
     <div class="label">Background refresh</div>
@@ -106,7 +114,7 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)
     <div class="add"><input id="gkey" type="password" placeholder="Paste your Gemini API key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn main" id="gsave">Save</button></div>
     <div class="acts"><button class="btn" id="gtest">Test key</button><button class="btn" id="gclear">Remove key</button></div>
     <div id="gmsg" class="note"></div>
-    <p class="meta">A free key from aistudio.google.com adds notes and learning paths. What you keep gets short notes on its own, with one recall question (at most one a minute and 30 a day; podcasts are left out). Free tier: Google may use what you send. Only public links, article text, titles and highlights are sent, never your notes. The key stays on this phone.</p>
+    <p class="meta">A free key from aistudio.google.com adds notes and learning paths. What you keep gets short notes on its own, with one recall question (at most one a minute and 30 a day; podcasts are left out). Free tier: Google may use what you send. Only public links, article text, titles and highlights are sent for notes; Ask My Stash and the search by meaning also send the passages they search, your own notes included. The key stays on this phone.</p>
     <div class="label" style="margin-top:14px">Semantic Scholar (optional)</div>
     <div class="meta" id="s2state"></div>
     <div class="add"><input id="s2key" type="password" placeholder="Paste your Semantic Scholar API key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn main" id="s2save">Save</button></div>
@@ -169,14 +177,65 @@ function relNext(){
     relCache[q[0]]=r;q[3](r);relNext();
   },30);
 }
-function relLine(it){
-  var d=el('div','why');d.style.display='none';
-  relGet(it.id,1,function(r){
-    if(!r.length||!d.parentNode)return;
-    d.style.display='';d.appendChild(document.createTextNode(r[0].same?'Already kept: ':'Builds on: '));
-    var a=el('a',null,r[0].title);a.href='#';a.onclick=function(e){e.preventDefault();e.stopPropagation();if(r[0].link)openPage(r[0].link)};d.appendChild(a);
+function pill(text,kind){var p=el('span','p'+(kind?' '+kind:''),text);p.title=text;return p}
+// The card's reason sentence (Ranker's "why", parts joined by "; ") as short labels; topics are underlined in the title.
+function reasons(it){
+  var out={pills:[],topics:[],like:[]};
+  if(it.surprise){out.pills.push(pill('\u2726 surprise',''));return out}
+  String(it.why||'').split('; ').forEach(function(w){
+    var m;
+    if((m=/^Matches your topics: (.*)$/.exec(w))){out.topics=m[1].split(', ');out.pills.push(pill('\u2605 '+m[1],''))}
+    else if((m=/^Close to what you kept: (.*)$/.exec(w))){out.like.push(m[1]);out.pills.push(pill('\u21BA like \u201C'+m[1]+'\u201D','like'))}
+    else if(w==='Close to what you swiped left')out.pills.push(pill('\u2193 like what you swiped left','down'));
+    else if((m=/^You keep a lot (?:from|by) (.*)$/.exec(w)))out.pills.push(pill('\u2191 you keep '+m[1],''));
+    else if((m=/^Like items you kept \((.*)\)$/.exec(w)))out.pills.push(pill('\u2191 like kept: '+m[1],''));
+    else if((m=/^Lowered: you often swipe away items (?:from|by) (.*)$/.exec(w)))out.pills.push(pill('\u2193 you skip '+m[1],'down'));
+    else if((m=/^Lowered: similar to items you swiped left \((.*)\)$/.exec(w)))out.pills.push(pill('\u2193 like skipped: '+m[1],'down'));
+    else if((m=/^Recommended from papers you kept: (.*)$/.exec(w)))out.pills.push(pill('\u21BA from your paper '+m[1],'like'));
+    else if(w&&w!=='Recent'&&w!=='New today'&&w.indexOf('No topic matched')!==0)out.pills.push(pill(w,''));
   });
-  return d;
+  return out;
+}
+// "Builds on" / "Already kept": the kept item nearest to a Feed card, as one more label (not twice when a label names it already).
+function relPill(it,row,card,rs){
+  relGet(it.id,1,function(r){
+    if(!r.length||!row.parentNode)return;
+    var x=r[0],p;
+    if(x.same){p=pill('\u2713 Already kept: \u201C'+x.title+'\u201D','kept');card.classList.add('dim');row.textContent=''} // the one thing worth saying
+    else{if(rs.like.indexOf(x.title)>=0)return;p=pill('\u21BA builds on \u201C'+x.title+'\u201D','like')}
+    p.onclick=function(e){e.preventDefault();e.stopPropagation();if(x.link)openPage(x.link)};
+    row.appendChild(p);
+  });
+}
+// Text with the given phrases underlined (case ignored, at a word start). Built from text nodes only.
+function markRanges(text,ranges){
+  var f=document.createDocumentFragment(),at=0;
+  ranges.sort(function(a,b){return a[0]-b[0]});
+  ranges.forEach(function(r){if(r[0]<at)return;if(r[0]>at)f.appendChild(document.createTextNode(text.slice(at,r[0])));var mk=el('mark','hit',text.slice(r[0],r[1]));f.appendChild(mk);at=r[1]});
+  if(at<text.length)f.appendChild(document.createTextNode(text.slice(at)));
+  return f;
+}
+function isWordChar(ch){return !!ch&&/[\p{L}\p{N}]/u.test(ch)}
+function markPhrases(text,phrases){
+  text=String(text||'');var low=text.toLowerCase(),rs=[];
+  (phrases||[]).forEach(function(ph){
+    var q=String(ph).toLowerCase().trim();if(q.length<2)return;
+    for(var k=low.indexOf(q);k>=0;k=low.indexOf(q,k+1))if(!isWordChar(low[k-1])&&!isWordChar(low[k+q.length]))rs.push([k,k+q.length]);
+  });
+  return markRanges(text,rs);
+}
+// Ask: the words of the question worth underlining (3 letters or more, no small words, a plural "s" dropped so "models" finds "model").
+var ASK_STOP={the:1,and:1,for:1,are:1,was:1,what:1,why:1,how:1,does:1,did:1,with:1,that:1,this:1,from:1,have:1,has:1,you:1,your:1,get:1,can:1,about:1,into:1,when:1,which:1,who:1,will:1,would:1,should:1,could:1,not:1,its:1,there:1,their:1,they:1,jak:1,czy:1,nie:1,jest:1,'się':1,ale:1,oraz:1,dla:1,aby:1,'żeby':1,przez:1,jaki:1,jakie:1,kiedy:1,gdzie:1,ten:1,'tą':1,tak:1};
+function askTerms(q){
+  var out=[];(String(q).toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).forEach(function(w){
+    if(w.length>3&&w[w.length-1]==='s'&&w[w.length-2]!=='s')w=w.slice(0,-1);
+    if(w.length>=3&&!ASK_STOP[w]&&out.indexOf(w)<0)out.push(w);
+  });return out;
+}
+function markWords(text,terms){
+  text=String(text||'');var rs=[],re=/[\p{L}\p{N}]+/gu,m;
+  if(terms.length)while((m=re.exec(text))){var w=m[0].toLowerCase();for(var k=0;k<terms.length;k++)if(w.indexOf(terms[k])===0){rs.push([m.index,m.index+m[0].length]);break}}
+  return markRanges(text,rs);
 }
 function relEnd(it,box){
   relGet(it.id,3,function(r){
@@ -192,18 +251,20 @@ function card(it,mode){
   var m=el('div','meta');m.appendChild(el('b',null,it.source));m.appendChild(el('span',null,ago(it.pub)));m.appendChild(el('span',null,it.kind==='video'?'video':it.kind==='audio'?'podcast':it.mins+' min'));
   if(it.hl)m.appendChild(el('span',null,it.hl+' highlight'+(it.hl>1?'s':'')));
   c.appendChild(m);
-  var h=el('h3',null,it.title);c.appendChild(h);
-  c.appendChild(el('p','ex',it.excerpt));
-  if(it.why)c.appendChild(el('div','why',it.surprise?it.why:'Why this: '+it.why));
-  if(mode==='feed')c.appendChild(relLine(it));
-  if(it.topic)c.appendChild(el('span','chip',it.topic));
+  // v1.25: title, then one row of short labels (the reasons, "Builds on" / "Already kept"); the summary shows when the card opens
+  var rs=reasons(it);
+  var h=el('h3');h.appendChild(markPhrases(it.title,rs.topics));c.appendChild(h);
+  var row=el('div','pills');rs.pills.forEach(function(x){row.appendChild(x)});
+  if(it.topic&&!rs.topics.length)row.appendChild(pill('\u2605 '+it.topic,''));
+  c.appendChild(row);
+  if(mode==='feed')relPill(it,row,c,rs);
   if(it.also&&it.also.length){
-    var al=el('button','chip','+'+it.also.length+(it.also.length===1?' source':' sources')+' on this story');al.style.border='0';al.style.marginLeft='6px';
+    var al=el('button','alsob','+'+it.also.length+(it.also.length===1?' source':' sources'));m.appendChild(al);
     var abox=el('div','panel');abox.style.display='none';abox.style.marginTop='8px';
     it.also.forEach(function(x){var r=el('div','src');var t=el('div','t');t.appendChild(el('span',null,x.title));t.appendChild(el('div',null,x.source));r.appendChild(t);r.onclick=function(e){e.stopPropagation();openPage(x.link)};abox.appendChild(r)});
     al.onclick=function(e){e.stopPropagation();abox.style.display=abox.style.display==='none'?'block':'none'};
     abox.addEventListener('click',function(e){e.stopPropagation()});
-    c.appendChild(al);c.appendChild(abox);
+    c.appendChild(abox);
   }
   var b=el('div','body');c.appendChild(b);
   var loaded=false,d={},failed=false,label,text,note,readBtn,acts,mine,aiBox,moreOpen=false;
@@ -417,11 +478,11 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)seenF
 function render(){
   seenReset();
   var s=J(A.status());
+  $('folder').textContent=(A.exportFolder&&A.exportFolder())||'not set';
+  $('autofolder').style.display=(A.autoFolderAvailable&&A.autoFolderAvailable())?'':'none';
   if(tab==='feed'){
     renderFeed(s);
   }else if(tab==='kept'){
-    $('folder').textContent=(A.exportFolder&&A.exportFolder())||'not set';
-    $('autofolder').style.display=(A.autoFolderAvailable&&A.autoFolderAvailable())?'':'none';
     askVis();renderQueueBtn();
     var kb=$('keptlist');kb.textContent='';
     if(notesOn){renderNotes(kb);return}
@@ -486,7 +547,8 @@ function feedEnd(s){
   return e;
 }
 function feedCount(){
-  var t=fItems.length?'Showing '+Math.min(fShown,fItems.length)+' of '+fItems.length+(fItems.length>=300?'+':''):'';
+  var filtered=!!(fF.type||fF.topic||(fF.source&&fF.source!=='0')||fF.query||fMax);
+  var t=filtered&&fItems.length?'Showing '+Math.min(fShown,fItems.length)+' of '+fItems.length+(fItems.length>=300?'+':''):'';
   if(fMax)t+=(t?', ':'')+'only items up to '+fMax+' min';
   $('fcount').textContent=t;
 }
@@ -823,11 +885,15 @@ function renderAsk(){
     },60);
   },900);
 }
+// One passage: [n] and its kind, the text with the question's words underlined (not for passages found by meaning:
+// they matched without the words), and a small link line to the article.
 function askCard(x){
   var c=el('div','card');var m=el('div','meta');
-  m.appendChild(el('b',null,'['+x.n+']'));m.appendChild(el('span',null,x.source));m.appendChild(el('span',null,KINDS[x.kind]||x.kind));c.appendChild(m);
-  var t=el('p',null,x.text);t.style.margin='6px 0';c.appendChild(t);
-  if(x.link){var o=el('button','btn',x.title);o.style.maxWidth='100%';o.onclick=function(){openPage(x.link)};c.appendChild(o)}
+  m.appendChild(el('b',null,'['+x.n+']'));m.appendChild(el('span',null,KINDS[x.kind]||x.kind));c.appendChild(m);
+  var t=el('p');t.style.margin='6px 0';t.appendChild(x.meaning?document.createTextNode(x.text):markWords(x.text,askTerms(askQ)));c.appendChild(t);
+  var src=el('div','asksrc',(x.title||'')+(x.source?' \u00B7 '+x.source:'')+(x.link?' \u203A':''));
+  if(x.link)src.onclick=function(){openPage(x.link)};
+  c.appendChild(src);
   return c;
 }
 // Draws the passages and the answer panel; returns the box the meaning passages go into (null when there is none).
@@ -849,7 +915,7 @@ function drawAsk(box,ps,pending){
       var q=askQ;A.askStash(q);
       gstart('ask',function(ok,msg){b.disabled=false;b.textContent='Answer with Gemini';if(q!==askQ)return;out.className=ok?'':'note';out.textContent=ok?msg:msg})
     };
-    ans.appendChild(b);ans.appendChild(el('div','meta','Answers only from the passages above and cites them as [1], [2]. Only these passages and your question are sent to Gemini.'));ans.appendChild(out);
+    ans.appendChild(b);ans.appendChild(el('div','meta','Uses only these passages.'));ans.appendChild(out);
   }else ans.appendChild(el('div','meta','Add a free Gemini key in Sources to get a written answer from these passages.'));
   box.appendChild(ans);
   return more;
