@@ -797,16 +797,33 @@ function askVis(){
   ['chips','keptlist'].forEach(function(n){$(n).style.display=on?'none':''});
   $('askres').style.display=on?'':'none';
 }
+// Ask My Stash: the word search shows at once; when passages have meaning vectors, the search by meaning (one Gemini request,
+// after a short pause in typing) adds passages that say the same in other words or another language, marked "close in meaning".
 function renderAsk(){
   askVis();
   var box=$('askres');box.textContent='';
   if(!askQ)return;
   var ps=J(A.searchStash?A.searchStash(askQ):'[]');
-  if(!ps.length){box.appendChild(el('div','empty','Nothing in your Stash matches. The search looks in kept articles, highlights and notes.'));return}
+  var mean=!!(A.meaningReady&&A.meaningReady());
+  drawAsk(box,ps,mean);
+  if(!mean)return;
+  var q=askQ;
+  setTimeout(function(){
+    if(q!==askQ)return;
+    A.meaningStash(q);
+    gstart('m:'+q,function(ok,msg){
+      if(q!==askQ||!box.parentNode)return;
+      var m=ok?J(msg):[];
+      box.textContent='';drawAsk(box,m.length?m:ps,false);
+    },60);
+  },900);
+}
+function drawAsk(box,ps,pending){
+  if(!ps.length){box.appendChild(el('div','empty',pending?'No passage holds these words. Looking for passages close in meaning...':'Nothing in your Stash matches. The search looks in kept articles, highlights and notes.'));return}
   box.appendChild(el('div','label',ps.length+(ps.length===1?' passage':' passages')+' from your Stash'));
   ps.forEach(function(x){
     var c=el('div','card');var m=el('div','meta');
-    m.appendChild(el('b',null,'['+x.n+']'));m.appendChild(el('span',null,x.source));m.appendChild(el('span',null,KINDS[x.kind]||x.kind));c.appendChild(m);
+    m.appendChild(el('b',null,'['+x.n+']'));m.appendChild(el('span',null,x.source));m.appendChild(el('span',null,KINDS[x.kind]||x.kind));if(x.meaning)m.appendChild(el('span',null,'close in meaning'));c.appendChild(m);
     var t=el('p',null,x.text);t.style.margin='6px 0';c.appendChild(t);
     if(x.link){var o=el('button','btn',x.title);o.style.maxWidth='100%';o.onclick=function(){openPage(x.link)};c.appendChild(o)}
     box.appendChild(c);

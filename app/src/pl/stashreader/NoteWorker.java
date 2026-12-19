@@ -90,6 +90,7 @@ final class NoteWorker {
     static void kept(Context c, long item) {
         Db.get(c).wantNotes(item);
         kick(c);
+        MeaningWorker.kick(c);
     }
 
     /** Starts the worker if it is not running; it ends when nothing is waiting, the day's budget is used, or there is no key. */

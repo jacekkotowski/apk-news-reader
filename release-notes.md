@@ -1,18 +1,23 @@
-## Stash Reader 1.23: pinch to change the text size
+## Stash Reader 1.24 beta: search by meaning
 
 **What changed**
-- Put two fingers on the screen and move them apart to make the text bigger, or together to make it smaller. It works in the Feed, the Stash, Topics and an open page.
-- The size goes from 70% to 170% in steps of 10, the same as **A−** and **A+** in Settings, which show the new number afterwards. The size is saved when you lift your fingers and stays after a restart.
-- The line at the top of the screen stays at the top while the text grows or shrinks, so you do not lose your place.
-- One finger works as before: scroll, tap links, select text, swipe a Feed card right to keep or left for less. A pinch never counts as a swipe, and the page itself never zooms.
+- **Ask My Stash finds the idea, not only the words.** Words you type still find passages at once. A moment after you stop typing, passages that say the same thing in other words, or in Polish, are added and marked *close in meaning*. **Answer with Gemini** uses them too.
+- **Builds on** under a Feed card now also finds the kept item closest in meaning, even when the two share no rare word.
+- **One Story, Many Sources** also folds the same news told with different words into one card, so the Feed is a little shorter.
+- No new buttons and no new screens. It all uses your Gemini key (Sources); without a key the app works as before.
+
+**How it works, in one paragraph**
+After you keep something, the app sends its passages (your highlights and notes first) to Gemini's embedding model, which returns 768 numbers per passage; similar meaning gives similar numbers. New Feed cards get numbers too (title and the start of the text, 100 cards per request). At most 200 requests a day, 3 seconds apart; if Gemini says its free limit is reached, the app rests 30 minutes. The numbers stay on the phone, about 0.8 KB per passage. Your existing Stash is done in the background, one kept item per request.
 
 **Try on the phone**
-1. In the Feed, pinch apart slowly: the text should grow in a few steps. Pinch together: it shrinks.
-2. Open an article halfway down, pinch: the paragraph you were reading should stay in view.
-3. Check that a pinch on a Feed card does not keep or drop it, and that a wide code block or table still scrolls sideways with one finger.
-4. Open Sources, Settings: Text size shows the size you pinched to.
+1. Open the app with your Gemini key set and leave it open for a minute or two (the Stash gets its numbers).
+2. In the Stash search, type a question in other words than your notes use, or in Polish. After about a second, extra passages marked *close in meaning* should appear.
+3. Look under Feed cards for **Builds on:** lines on cards that share an idea, not a word, with something you kept.
+4. Check that two cards about the same news from two sources show as one card with "more sources".
 
 **Known limits**
-- Not tested on a phone. Automated tests only check the size steps and limits; how the pinch feels, and whether it fights with scrolling or selection, can only be checked on the phone.
-- Two fingers moving together up or down may also scroll a little while you pinch.
-- Database stays at version 20.
+- Not tested on a phone. Tested on the PC: the vector maths, the merge of the two searches, the request and the answer format (with a real Gemini answer recorded today), the story grouping; the search screen in a desktop browser with a stand-in for the app.
+- The thresholds (0.90 same story, 0.84 builds on, 0.65 a passage) come from 18 example pairs and 6 questions, not from your Stash. If One Story folds two different stories, tell me: that number goes up.
+- Gemini's free limits for embeddings were not checked; the app stops for 30 minutes when it hits one.
+- Your passages and questions are sent to Google, as notes already are.
+- Database goes to version 21 (three new tables).

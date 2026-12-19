@@ -20,8 +20,10 @@ final class Passages {
     static final String NO_ANSWER = "Nothing in your Stash answers this, so there is no answer to give.";
 
     static final class Passage {
-        long itemId; String kind = "text", text = "", title = "", link = "", source = "";
+        long itemId, docid; String kind = "text", text = "", title = "", link = "", source = "";
         double score;
+        /** Found only by the meaning search (v1.24). */
+        boolean meaning;
         Passage() {}
         Passage(long itemId, String kind, String text) { this.itemId = itemId; this.kind = kind; this.text = text; }
     }

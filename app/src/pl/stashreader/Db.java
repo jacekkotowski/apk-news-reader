@@ -37,7 +37,7 @@ final class Db extends SQLiteOpenHelper {
         if (instance == null) instance = new Db(c.getApplicationContext());
         return instance;
     }
-    private Db(Context c) { super(c, "stash.db", null, 20); ctx = c; }
+    private Db(Context c) { super(c, "stash.db", null, 21); ctx = c; }
 
     @Override public void onConfigure(SQLiteDatabase d) { d.setForeignKeyConstraintsEnabled(true); }
     @Override public void onCreate(SQLiteDatabase d) {
@@ -54,6 +54,7 @@ final class Db extends SQLiteOpenHelper {
         createIndex(d);
         createListen(d);
         createWeeks(d);
+        createVectors(d);
         try {
             JSONArray a = new JSONObject(readAsset("starter.json")).getJSONArray("feeds");
             for (int k = 0; k < a.length(); k++) {
@@ -136,6 +137,7 @@ final class Db extends SQLiteOpenHelper {
         }
         if (o < 19) createPathLog(d);
         if (o < 20) cardsV20(d); // the kind of a question, and cards you dropped as not useful (kept, so they never come back) // what you did with the steps of earlier learning paths, kept when a path is made again
+        if (o < 21) createVectors(d); // search by meaning: vectors of kept passages and of items
         if (o < 12) { // full-text search over kept text, highlights and notes; every kept item is indexed on the first search
             createIndex(d);
             try { d.execSQL("INSERT OR IGNORE INTO fts_dirty SELECT id FROM items WHERE state=" + KEPT); } catch (RuntimeException ignored) { }
@@ -148,6 +150,17 @@ final class Db extends SQLiteOpenHelper {
             d.execSQL("CREATE VIRTUAL TABLE fts USING fts4(kind, text, notindexed=kind, tokenize=unicode61)");
             d.execSQL("CREATE TABLE fts_dirty(item_id INTEGER PRIMARY KEY)");
         } catch (RuntimeException e) { /* this phone's SQLite has no FTS4: the search says so */ }
+    }
+
+    /**
+     * v21, search by meaning ({@link Meaning}): pvec holds a vector per passage of a kept item (docid as in fts), ivec one per item
+     * (kept items and Feed cards), vec_done the kept items whose passages have been sent (also when none could be).
+     */
+    private void createVectors(SQLiteDatabase d) {
+        d.execSQL("CREATE TABLE IF NOT EXISTS pvec(docid INTEGER PRIMARY KEY, item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE, v BLOB NOT NULL)");
+        d.execSQL("CREATE INDEX IF NOT EXISTS pvec_item ON pvec(item_id)");
+        d.execSQL("CREATE TABLE IF NOT EXISTS ivec(item_id INTEGER PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE, v BLOB NOT NULL)");
+        d.execSQL("CREATE TABLE IF NOT EXISTS vec_done(item_id INTEGER PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE)");
     }
 
     /** One automatic note per week: start = Monday 00:00 in milliseconds. A row is written once and never changed. */
@@ -215,6 +228,9 @@ final class Db extends SQLiteOpenHelper {
             d.beginTransaction();
             try {
                 d.execSQL("DELETE FROM fts WHERE docid BETWEEN ? AND ?", new Object[]{id * 1000, id * 1000 + 999});
+                // the passages change, so their vectors are made again
+                d.execSQL("DELETE FROM pvec WHERE item_id=?", new Object[]{id});
+                d.execSQL("DELETE FROM vec_done WHERE item_id=?", new Object[]{id});
                 List<String[]> ps = new ArrayList<>(); // {kind, text}
                 try (Cursor c = d.rawQuery("SELECT state, article, html, note, ai FROM items WHERE id=?", new String[]{"" + id})) {
                     if (c.moveToFirst() && c.getInt(0) == KEPT) {
@@ -246,26 +262,68 @@ final class Db extends SQLiteOpenHelper {
         try {
             flushIndex();
             try (Cursor c = getReadableDatabase().rawQuery("SELECT docid, kind, text FROM fts WHERE fts MATCH ? LIMIT 400", new String[]{match})) {
-                while (c.moveToNext()) cands.add(new Passages.Passage(c.getLong(0) / 1000, c.getString(1), c.getString(2)));
+                while (c.moveToNext()) { Passages.Passage p = new Passages.Passage(c.getLong(0) / 1000, c.getString(1), c.getString(2)); p.docid = c.getLong(0); cands.add(p); }
             }
         } catch (RuntimeException e) { return new ArrayList<>(); }
         List<Passages.Passage> top = Passages.rank(question, cands, Passages.LIMIT);
+        fillTitles(top);
+        return top;
+    }
+
+    private void fillTitles(List<Passages.Passage> top) {
         for (Passages.Passage p : top) {
             try (Cursor c = getReadableDatabase().rawQuery("SELECT i.title, i.link, CASE WHEN s.name='' THEN s.url ELSE s.name END FROM items i JOIN sources s ON s.id=i.source_id WHERE i.id=?", new String[]{"" + p.itemId})) {
                 if (c.moveToFirst()) { p.title = c.getString(0); p.link = c.getString(1); p.source = c.getString(2); }
             }
         }
-        return top;
     }
 
-    String passagesJson(String question) {
+    /**
+     * Ask My Stash with both searches: the keyword passages and the passages close in meaning to the question (its vector qv),
+     * merged by {@link Meaning#fuse}. Without qv, or before any passage has a vector, it is the keyword search alone.
+     */
+    List<Passages.Passage> searchBoth(String question, byte[] qv) {
+        List<Passages.Passage> kw = searchPassages(question);
+        if (qv == null) return kw;
+        Map<Long, byte[]> vs = new HashMap<>();
+        Map<Long, Long> itemOf = new HashMap<>();
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT p.docid, p.item_id, p.v FROM pvec p JOIN items i ON i.id=p.item_id WHERE i.state=" + KEPT, null)) {
+            while (c.moveToNext()) { vs.put(c.getLong(0), c.getBlob(2)); itemOf.put(c.getLong(0), c.getLong(1)); }
+        } catch (RuntimeException e) { return kw; }
+        List<Long> kwIds = new ArrayList<>(), mIds = new ArrayList<>();
+        Map<Long, Passages.Passage> byId = new HashMap<>();
+        for (Passages.Passage p : kw) { kwIds.add(p.docid); byId.put(p.docid, p); itemOf.put(p.docid, p.itemId); }
+        for (Meaning.Hit h : Meaning.nearest(qv, vs, Meaning.PASSAGE, 20)) mIds.add(h.id);
+        List<Passages.Passage> out = new ArrayList<>(), fresh = new ArrayList<>();
+        for (long[] f : Meaning.fuse(kwIds, mIds, itemOf, Passages.LIMIT)) {
+            Passages.Passage p = byId.get(f[0]);
+            if (p == null) {
+                try (Cursor c = getReadableDatabase().rawQuery("SELECT kind, text FROM fts WHERE docid=?", new String[]{"" + f[0]})) {
+                    if (!c.moveToFirst()) continue;
+                    p = new Passages.Passage(itemOf.get(f[0]), c.getString(0), c.getString(1));
+                } catch (RuntimeException e) { continue; }
+                p.docid = f[0]; p.meaning = true;
+                fresh.add(p);
+            }
+            out.add(p);
+        }
+        fillTitles(fresh);
+        return out;
+    }
+
+    /** True when at least one kept passage has a vector, so a meaning search can add something. */
+    boolean hasPassageVectors() { return count("SELECT COUNT(*) FROM (SELECT 1 FROM pvec LIMIT 1)") > 0; }
+
+    String passagesJson(String question) { return passagesJson(searchPassages(question)); }
+
+    String passagesJson(List<Passages.Passage> l) {
         JSONArray a = new JSONArray();
         try {
-            List<Passages.Passage> l = searchPassages(question);
             for (int i = 0; i < l.size(); i++) {
                 Passages.Passage p = l.get(i);
                 JSONObject o = new JSONObject();
                 o.put("n", i + 1); o.put("id", "" + p.itemId); o.put("kind", p.kind); o.put("text", p.text); o.put("title", p.title); o.put("link", p.link); o.put("source", p.source);
+                if (p.meaning) o.put("meaning", true);
                 a.put(o);
             }
         } catch (Exception ignored) { }
@@ -375,16 +433,91 @@ final class Db extends SQLiteOpenHelper {
     String relatedJson(long id, int limit) {
         JSONArray out = new JSONArray();
         try {
-            for (Related.Hit h : relatedHits(id, limit)) {
-                try (Cursor c = getReadableDatabase().rawQuery("SELECT title, link FROM items WHERE id=? AND state=" + KEPT, new String[]{"" + h.id})) {
+            List<Long> words = new ArrayList<>();
+            for (Related.Hit h : relatedHits(id, limit)) words.add(h.id);
+            List<Long> ids = Meaning.mergeRelated(words, meaningHits(id, limit), limit);
+            for (long hid : ids) {
+                try (Cursor c = getReadableDatabase().rawQuery("SELECT title, link FROM items WHERE id=? AND state=" + KEPT, new String[]{"" + hid})) {
                     if (!c.moveToFirst()) continue;
                     JSONObject o = new JSONObject();
-                    o.put("id", "" + h.id); o.put("title", c.getString(0)); o.put("link", c.getString(1));
+                    o.put("id", "" + hid); o.put("title", c.getString(0)); o.put("link", c.getString(1));
                     out.put(o);
                 }
             }
         } catch (Exception e) { return "[]"; }
         return out.toString();
+    }
+
+    /** Kept items whose meaning is close to this item's ({@link Meaning#LIKE} or more), best first; empty without vectors. */
+    List<Meaning.Hit> meaningHits(long id, int limit) {
+        byte[] q = null;
+        Map<Long, byte[]> vs = new HashMap<>();
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT v.item_id, v.v FROM ivec v JOIN items i ON i.id=v.item_id WHERE i.state=" + KEPT + " OR i.id=?", new String[]{"" + id})) {
+            while (c.moveToNext()) { if (c.getLong(0) == id) q = c.getBlob(1); else vs.put(c.getLong(0), c.getBlob(1)); }
+        } catch (RuntimeException e) { return new ArrayList<>(); }
+        return Meaning.nearest(q, vs, Meaning.LIKE, limit);
+    }
+
+    // ---- vectors for MeaningWorker ----
+
+    /** Brings the passages up to date before their vectors are made. */
+    void flushIndexNow() { try { flushIndex(); } catch (RuntimeException ignored) { } }
+
+    /** The newest kept item whose passages have no vectors yet, or -1. */
+    long nextForPassages() {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT id FROM items WHERE state=" + KEPT + " AND id NOT IN (SELECT item_id FROM vec_done) AND id NOT IN (SELECT item_id FROM fts_dirty) ORDER BY kept_at DESC, id DESC LIMIT 1", null)) {
+            return c.moveToFirst() ? c.getLong(0) : -1;
+        } catch (RuntimeException e) { return -1; }
+    }
+
+    /** {title} then {docid, kind, text} for each passage of an item. */
+    List<String[]> passagesOf(long id) {
+        List<String[]> out = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT title FROM items WHERE id=?", new String[]{"" + id})) { out.add(new String[]{c.moveToFirst() ? c.getString(0) : ""}); }
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT docid, kind, text FROM fts WHERE docid BETWEEN ? AND ? ORDER BY docid", new String[]{"" + id * 1000, "" + (id * 1000 + 999)})) {
+            while (c.moveToNext()) out.add(new String[]{"" + c.getLong(0), c.getString(1), c.getString(2)});
+        } catch (RuntimeException ignored) { }
+        return out;
+    }
+
+    /** Saves the passage vectors of one kept item and marks it done (also with no vectors, so it is not tried again). */
+    void savePassageVectors(long id, List<Long> docids, List<byte[]> vs) {
+        SQLiteDatabase d = getWritableDatabase();
+        d.beginTransaction();
+        try {
+            d.execSQL("DELETE FROM pvec WHERE item_id=?", new Object[]{id});
+            for (int k = 0; k < docids.size() && k < vs.size(); k++) d.execSQL("INSERT OR REPLACE INTO pvec(docid, item_id, v) VALUES(?,?,?)", new Object[]{docids.get(k), id, vs.get(k)});
+            d.execSQL("INSERT OR IGNORE INTO vec_done(item_id) VALUES(?)", new Object[]{id});
+            d.setTransactionSuccessful();
+        } finally { d.endTransaction(); }
+    }
+
+    /** Items without an item vector, {id, text for Meaning.item}: kept items first, then the newest Feed cards. At most limit. */
+    List<String[]> itemsForVectors(int limit) {
+        List<String[]> out = new ArrayList<>();
+        String sel = "SELECT i.id, i.title, i.excerpt, i.article FROM items i JOIN sources s ON s.id=i.source_id WHERE i.id NOT IN (SELECT item_id FROM ivec) AND ";
+        String[] q = {sel + "i.state=" + KEPT + " ORDER BY i.kept_at DESC LIMIT " + limit,
+                      sel + "i.state=" + NEW + " AND s.enabled=1 AND s.kind<>'path' ORDER BY " + WHEN + " DESC LIMIT " + limit};
+        for (String sql : q) {
+            try (Cursor c = getReadableDatabase().rawQuery(sql, null)) {
+                while (c.moveToNext() && out.size() < limit) {
+                    String text = c.getString(2).isEmpty() ? Sanitizer.text(c.getString(3)) : Sanitizer.text(c.getString(2));
+                    out.add(new String[]{"" + c.getLong(0), Meaning.item(c.getString(1), text)});
+                }
+            } catch (RuntimeException ignored) { }
+        }
+        return out;
+    }
+
+    void saveItemVectors(List<Long> ids, List<byte[]> vs) {
+        SQLiteDatabase d = getWritableDatabase();
+        d.beginTransaction();
+        try {
+            for (int k = 0; k < ids.size() && k < vs.size(); k++) d.execSQL("INSERT OR REPLACE INTO ivec(item_id, v) VALUES(?,?)", new Object[]{ids.get(k), vs.get(k)});
+            // cards that left the Feed (read, expired, "less like this") need no vector any more
+            d.execSQL("DELETE FROM ivec WHERE item_id IN (SELECT id FROM items WHERE state IN (" + DONE + "," + LESS + "))");
+            d.setTransactionSuccessful();
+        } finally { d.endTransaction(); }
     }
 
     List<Related.Hit> relatedHits(long id, int limit) {
@@ -434,8 +567,8 @@ final class Db extends SQLiteOpenHelper {
         Map<Long, JSONArray> out = new HashMap<>();
         long now = System.currentTimeMillis();
         List<Clusters.Item> items = new ArrayList<>();
-        try (Cursor c = getReadableDatabase().rawQuery("SELECT i.id, i.title, i.link, CASE WHEN s.name='' THEN s.url ELSE s.name END, " + WHEN + " FROM items i JOIN sources s ON s.id=i.source_id WHERE i.state=" + NEW + " AND s.enabled=1 AND s.kind<>'path' AND " + WHEN + ">" + (now - Clusters.WINDOW_MS) + " ORDER BY " + WHEN + " DESC LIMIT " + Clusters.MAX_ITEMS, null)) {
-            while (c.moveToNext()) items.add(new Clusters.Item(c.getLong(0), c.getString(1), c.getString(2), c.getString(3), c.getLong(4)));
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT i.id, i.title, i.link, CASE WHEN s.name='' THEN s.url ELSE s.name END, " + WHEN + ", v.v FROM items i JOIN sources s ON s.id=i.source_id LEFT JOIN ivec v ON v.item_id=i.id WHERE i.state=" + NEW + " AND s.enabled=1 AND s.kind<>'path' AND " + WHEN + ">" + (now - Clusters.WINDOW_MS) + " ORDER BY " + WHEN + " DESC LIMIT " + Clusters.MAX_ITEMS, null)) {
+            while (c.moveToNext()) { Clusters.Item it = new Clusters.Item(c.getLong(0), c.getString(1), c.getString(2), c.getString(3), c.getLong(4)); it.vec = c.isNull(5) ? null : c.getBlob(5); items.add(it); }
         }
         Map<Long, Integer> pos = new HashMap<>();
         for (int i = 0; i < order.size(); i++) pos.put(order.get(i), i);

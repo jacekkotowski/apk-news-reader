@@ -86,6 +86,7 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
         refreshInBackground();
         NoteWorker.kick(this); // notes still waiting from an earlier start
+        MeaningWorker.kick(this); // vectors still waiting from an earlier start
         handleShare(getIntent());
         // the first start with the automatic folder writes the notes of everything already kept
         if (Exporter.auto(this) && !prefs.getBoolean("autoExported", false)) {
@@ -423,10 +424,22 @@ public class MainActivity extends Activity {
         }
         /** Passages from the Stash that match a question, each with its article link: [{n, id, kind, text, title, link, source}]. */
         @JavascriptInterface public String searchStash(String question) { return db.passagesJson(question == null ? "" : question); }
+        /** True when a meaning search can add passages: a Gemini key and at least one kept passage with a vector. */
+        @JavascriptInterface public boolean meaningReady() { return !prefs.getString("geminiKey", "").isEmpty() && db.hasPassageVectors(); }
+        /** The keyword passages merged with those close in meaning (marked "meaning"); read with geminiResult("m:" + question). */
+        @JavascriptInterface public void meaningStash(final String question) {
+            gem("m:" + (question == null ? "" : question), () -> {
+                String q = question == null ? "" : question;
+                byte[] qv = MeaningWorker.question(MainActivity.this, q);
+                if (qv == null) throw new Gemini.GeminiException("No network, so only the word search ran.");
+                return db.passagesJson(db.searchBoth(q, qv));
+            });
+        }
         /** "Answer with Gemini": answers only from those passages, with [n] citations. The result is read with geminiResult("ask"). */
         @JavascriptInterface public void askStash(final String question) {
             gem("ask", () -> {
-                java.util.List<Passages.Passage> ps = db.searchPassages(question == null ? "" : question);
+                String q = question == null ? "" : question;
+                java.util.List<Passages.Passage> ps = db.hasPassageVectors() ? db.searchBoth(q, MeaningWorker.question(MainActivity.this, q)) : db.searchPassages(q);
                 if (ps.isEmpty()) return Passages.NO_ANSWER;
                 java.util.List<String[]> in = new java.util.ArrayList<>();
                 for (Passages.Passage p : ps) in.add(new String[]{p.title, p.text});
@@ -517,7 +530,7 @@ public class MainActivity extends Activity {
             String v = k == null ? "" : k.trim();
             if (!v.isEmpty() && (v.length() < 20 || v.length() > 200 || v.matches(".*\\s.*"))) return "That does not look like an API key.";
             prefs.edit().putString("geminiKey", v).apply();
-            if (!v.isEmpty()) NoteWorker.kick(MainActivity.this);
+            if (!v.isEmpty()) { NoteWorker.kick(MainActivity.this); MeaningWorker.kick(MainActivity.this); }
             return "";
         }
         @JavascriptInterface public boolean s2KeySet() { return !prefs.getString("s2Key", "").isEmpty(); }

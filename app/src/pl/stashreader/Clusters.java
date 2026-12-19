@@ -11,7 +11,8 @@ import java.util.Set;
 /**
  * One Story, Many Sources: groups items from the last few days that are about the same thing. No Android imports.
  * Two items belong together when they have the same link (ignoring "www", tracking parameters and a trailing slash),
- * or when their titles share most of their key words, at least two of them rare among the titles of those days.
+ * or when their titles share most of their key words, at least two of them rare among the titles of those days,
+ * or (v1.24) when both have a meaning vector and the two point the same way ({@link Meaning#STORY} or more).
  */
 final class Clusters {
     private Clusters() {}
@@ -27,6 +28,8 @@ final class Clusters {
 
     static final class Item {
         final long id; final String title, link, source; final long pub;
+        /** The item's meaning vector ({@link Meaning#item}), or null when it has none yet. */
+        byte[] vec;
         Item(long id, String title, String link, String source, long pub) { this.id = id; this.title = title; this.link = link; this.source = source; this.pub = pub; }
     }
 
@@ -52,7 +55,10 @@ final class Clusters {
         for (Set<String> w : words) for (String t : w) df.merge(t, 1, Integer::sum);
         double cut = Math.max(COMMON_MIN, COMMON_SHARE * n);
         for (int i = 0; i < n; i++) {
-            for (int j = i + 1; j < n; j++) if (similar(words.get(i), words.get(j)) && rareShared(words.get(i), words.get(j), df, cut) >= MIN_RARE) union(parent, i, j);
+            for (int j = i + 1; j < n; j++) {
+                if (similar(words.get(i), words.get(j)) && rareShared(words.get(i), words.get(j), df, cut) >= MIN_RARE) union(parent, i, j);
+                else if (sameMeaning(in.get(i), in.get(j))) union(parent, i, j);
+            }
         }
         Map<Integer, List<Item>> groups = new HashMap<>();
         List<Integer> order = new ArrayList<>();
@@ -65,6 +71,9 @@ final class Clusters {
         for (int r : order) if (groups.get(r).size() > 1) out.add(groups.get(r));
         return out;
     }
+
+    /** Both items have a vector and they tell the same story in other words. */
+    static boolean sameMeaning(Item a, Item b) { return a.vec != null && b.vec != null && Meaning.cos(a.vec, b.vec) >= Meaning.STORY; }
 
     static boolean similar(Set<String> a, Set<String> b) {
         int min = Math.min(a.size(), b.size());

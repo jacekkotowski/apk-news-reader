@@ -49,6 +49,7 @@ public final class T {
         querySources();
         watching();
         recommendations();
+        meaning();
         System.out.println(runs + " checks, " + fails + " failed");
         if (fails > 0) System.exit(1);
     }
@@ -1496,5 +1497,93 @@ public final class T {
         Matcher t = Pattern.compile("\"name\"\\s*:\\s*\"[^\"]+\"").matcher(s);
         int names = 0; while (t.find()) names++;
         eq("every starter feed has a name", n, names);
+    }
+
+    static void meaning() throws Exception {
+        // a real answer of gemini-embedding-2 (768 numbers, 2026-12-19) for: 0, 1 the same story in other words, 2 another story,
+        // 3 a kept passage, 4 a Polish question that passage answers
+        String body = new String(file("tests/fixtures/embed.json"), StandardCharsets.UTF_8);
+        java.util.List<float[]> vs = Meaning.parse(200, body, 5);
+        eq("meaning: five vectors", 5, vs.size());
+        eq("meaning: 768 numbers each", 768, vs.get(0).length);
+        byte[][] p = new byte[5][];
+        for (int i = 0; i < 5; i++) p[i] = Meaning.pack(vs.get(i));
+        eq("meaning: a packed vector is one byte a number", 768, p[0].length);
+        double story = Meaning.cos(p[0], p[1]), other = Meaning.cos(p[0], p[2]), ask = Meaning.cos(p[4], p[3]);
+        yes("meaning: the same story in other words reaches STORY (" + story + ")", story >= Meaning.STORY);
+        yes("meaning: another story stays under LIKE (" + other + ")", other < Meaning.LIKE);
+        yes("meaning: a Polish question finds the English passage (" + ask + ")", ask >= Meaning.PASSAGE);
+        double exact = 0; for (int i = 0; i < 768; i++) exact += vs.get(0)[i] * vs.get(1)[i];
+        yes("meaning: packing keeps the cosine to 2 decimals", Math.abs(exact - story) < 0.01);
+        eq("meaning: a vector with itself", 1.0, Math.round(Meaning.cos(p[3], p[3]) * 1000) / 1000.0);
+        eq("meaning: no vector, no similarity", 0.0, Meaning.cos(null, p[0]));
+        boolean threw = false;
+        try { Meaning.parse(200, body, 4); } catch (Gemini.GeminiException e) { threw = true; }
+        yes("meaning: an answer with the wrong number of vectors is refused", threw);
+        threw = false;
+        try { Meaning.parse(429, "{\"error\":{\"code\":429,\"status\":\"RESOURCE_EXHAUSTED\",\"message\":\"quota\"}}", 1); } catch (Gemini.Limit e) { threw = true; }
+        yes("meaning: HTTP 429 is the free limit", threw);
+        String msg = "";
+        try { Meaning.parse(404, "{\"error\":{\"code\":404,\"message\":\"not found\"}}", 1); } catch (Gemini.GeminiException e) { msg = e.getMessage(); }
+        yes("meaning: an unknown model says the app needs an update", msg.contains("gemini-embedding-2"));
+        // the request
+        java.util.List<String> t = new java.util.ArrayList<>();
+        t.add(Meaning.doc("A \"quoted\" title", "line one\nline two")); t.add(Meaning.query("why?"));
+        String req = Meaning.request(t);
+        yes("meaning: the request names the model and 768 numbers", req.contains("\"model\":\"models/gemini-embedding-2\"") && req.contains("\"outputDimensionality\":768"));
+        yes("meaning: the request is JSON", Json.parse(req) != null && Json.list(Json.obj(Json.parse(req)).get("requests")).size() == 2);
+        eq("meaning: a passage in Google's document form", "title: none | text: a b", Meaning.doc("", " a\n b "));
+        eq("meaning: a question in Google's query form", "task: search result | query: drift", Meaning.query(" drift "));
+        yes("meaning: an item is title and the start of its text", Meaning.item("T", new String(new char[700]).replace('\0', 'x')).length() < 700);
+        // which passages are sent: highlights and notes, then AI notes, then the article; at most BATCH
+        java.util.List<String[]> ps = new java.util.ArrayList<>();
+        ps.add(new String[]{"5000", "text"}); ps.add(new String[]{"5001", "ai"}); ps.add(new String[]{"5002", "hl"}); ps.add(new String[]{"5003", "note"});
+        eq("meaning: your own words first", "[5002, 5003, 5001, 5000]", Meaning.choose(ps).toString());
+        java.util.List<String[]> many = new java.util.ArrayList<>();
+        for (int i = 0; i < 150; i++) many.add(new String[]{"" + (7000 + i), "text"});
+        eq("meaning: at most one request of passages an item", Meaning.BATCH, Meaning.choose(many).size());
+        // nearest
+        java.util.Map<Long, byte[]> pool = new java.util.HashMap<>();
+        pool.put(1L, p[1]); pool.put(2L, p[2]); pool.put(3L, p[3]);
+        eq("meaning: nearest keeps only close vectors", "[1]", hitIds(Meaning.nearest(p[0], pool, Meaning.STORY, 5)));
+        eq("meaning: nearest without a question vector", "[]", hitIds(Meaning.nearest(null, pool, 0, 5)));
+        // fusing the two searches of Ask My Stash
+        java.util.List<Long> kw = new java.util.ArrayList<>(java.util.Arrays.asList(1000L, 2000L, 3000L));
+        java.util.List<Long> mn = new java.util.ArrayList<>(java.util.Arrays.asList(4000L, 2000L));
+        java.util.Map<Long, Long> itemOf = new java.util.HashMap<>();
+        java.util.List<long[]> f = Meaning.fuse(kw, mn, itemOf, 8);
+        StringBuilder fs = new StringBuilder();
+        for (long[] x : f) fs.append(x[0]).append(x[1] == 1 ? "m " : " ");
+        eq("meaning: found by both comes first, meaning-only passages are marked", "2000 1000 4000m 3000 ", fs.toString());
+        java.util.List<Long> same = new java.util.ArrayList<>(java.util.Arrays.asList(1000L, 1001L, 1002L, 2000L));
+        eq("meaning: at most two passages of one item", 3, Meaning.fuse(same, new java.util.ArrayList<Long>(), itemOf, 8).size());
+        eq("meaning: at most limit passages", 2, Meaning.fuse(kw, mn, itemOf, 2).size());
+        // Builds on from both
+        java.util.List<Meaning.Hit> mh = new java.util.ArrayList<>();
+        mh.add(new Meaning.Hit(9, 0.9)); mh.add(new Meaning.Hit(7, 0.85));
+        eq("meaning: the best meaning hit first, then word hits, no id twice", "[9, 3, 7]", Meaning.mergeRelated(java.util.Arrays.asList(3L, 9L), mh, 3).toString());
+        eq("meaning: word hits alone without vectors", "[3]", Meaning.mergeRelated(java.util.Arrays.asList(3L), new java.util.ArrayList<Meaning.Hit>(), 3).toString());
+        // one story: the same news with no shared title words joins only with vectors
+        long now = 1766000000000L;
+        java.util.List<Clusters.Item> items = new java.util.ArrayList<>();
+        items.add(new Clusters.Item(1, "DuckDB 1.4 released with a new spatial extension", "https://a.example/x", "A", now - 3600000L));
+        items.add(new Clusters.Item(2, "Geo queries arrive in the embedded database", "https://b.example/y", "B", now - 7200000L));
+        items.add(new Clusters.Item(3, "Causal forests explained", "https://c.example/z", "C", now - 7200000L));
+        eq("meaning: no vectors, no group from other words", 0, Clusters.group(items, now).size());
+        items.get(0).vec = p[0]; items.get(1).vec = p[1]; items.get(2).vec = p[2];
+        java.util.List<java.util.List<Clusters.Item>> g = Clusters.group(items, now);
+        eq("meaning: the same story in other words is one group", 1, g.size());
+        eq("meaning: and the other story stays alone", 2, g.isEmpty() ? 0 : g.get(0).size());
+        // the budget
+        eq("meaning: the first request goes now", 0L, Meaning.waitMs(0, 0, 0, now));
+        eq("meaning: three seconds between requests", 2000L, Meaning.waitMs(1, now - 1000, 0, now));
+        eq("meaning: nothing more after the day's requests", -1L, Meaning.waitMs(Meaning.DAY_CALLS, 0, 0, now));
+        eq("meaning: rests after a 429", -1L, Meaning.waitMs(1, 0, now + 1000, now));
+    }
+
+    static String hitIds(java.util.List<Meaning.Hit> hs) {
+        java.util.List<Long> out = new java.util.ArrayList<>();
+        for (Meaning.Hit h : hs) out.add(h.id);
+        return out.toString();
     }
 }
