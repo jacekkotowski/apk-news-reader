@@ -23,7 +23,7 @@ They are about what surprises somebody who already uses these languages. Every r
 ## Where things are
 
 - `cards/<pack>/`: the cards, one JSON file each ([format](cards/FORMAT.md)). `cards/run.R` runs them, with an engine for each language (`cards/engines.R`); `bash cards/feed.sh` puts the packs in `feed/`. DAX and Power Query run only on Windows: `.github/workflows/dax.yml` and `m.yml` do it, `bash cards/dax.sh` fetches the results.
-- `cards/guides.txt`: the text behind the cards, one line each: address, minutes, who wrote it, title, cards. `cards/subjects.json`: the words by which the reader knows a text about a subject. Both go into `feed/index.json` (`cards/feed_index.js`).
+- `cards/guides.txt`: the text behind the cards, one line each: address, minutes, who wrote it, title, cards. `cards/subjects.json`: the words by which the reader knows a text about a subject. `cards/ask.txt`: the functions that "Ask for cards" may name, those Copilot can write about. All three go into `feed/index.json` (`cards/feed_index.js`).
 - `feed/`: the packs. `build.sh` puts them into the app, and an installed app downloads newer ones from the main branch, checked by SHA-256. So new cards reach the phone without a new version of the app.
 - The screens are part of the app: `../app/assets/cards/` (the cards' own screens), `../app/assets/learn.js` (how they live with the texts).
 - Progress is kept under each card's permanent id, so new cards and versions never erase it.
@@ -36,6 +36,6 @@ They are about what surprises somebody who already uses these languages. Every r
 
 `.github/workflows/ideas.yml` lets GitHub Copilot write tidyverse cards. The owner opens an issue titled `Cards: <idea>`, by hand or from the app: under a text that uses functions without a card ("Ask for cards"), or in All cards, More, New idea. Copilot writes five cards, R runs them, and cards that pass go to a branch for reading and merging. Refused cards go back to Copilot once with the reasons; a card refused twice is left out, and the issue gets the reasons. Closing and reopening the issue starts a new try.
 
-**There is nothing to set up.** Copilot runs with the token that GitHub gives every workflow (permission `copilot-requests: write`), so no token has to be made, kept or renewed. Measured on 2026-12-27 with Copilot CLI 1.0.129 in the old repository of the cards: 7 seconds, 0.13 AI credits for a small question. It needs a personal repository whose owner has Copilot; the Free plan is enough.
+**There is nothing to set up.** Copilot runs with the token that GitHub gives every workflow (permission `copilot-requests: write`), so no token has to be made, kept or renewed. Tried in this repository on 2026-12-27 with Copilot CLI 1.0.129: it wrote five cards, R refused four, Copilot corrected them once, and three passed. It needs a personal repository whose owner has Copilot; the Free plan is enough.
 
 The code Copilot writes never runs beside a token: the jobs that ask Copilot run no card, and the jobs that run the cards may only read.

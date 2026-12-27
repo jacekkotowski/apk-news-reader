@@ -6,19 +6,19 @@
 # read; publish puts the cards that passed on a branch and answers the issue.
 # Refused cards go back to Copilot once, with the reasons (fix). A card refused twice is left out, the others are kept.
 name: ideas
-on: # TRIAL on this branch only: no issue is opened, nothing is pushed
-  push:
-    branches: [claude/friendly-babbage-c7fgzf]
-    paths: ['.github/workflows/ideas.yml']
+on:
+  issues:
+    types: [opened, reopened]
 permissions: {}
 concurrency: ideas
 env:
-  N: 9001
+  N: ${{ github.event.issue.number }}
 defaults:
   run:
     working-directory: code-cards
 jobs:
   write:
+    if: startsWith(github.event.issue.title, 'Cards:') && github.event.issue.user.login == github.repository_owner
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -32,10 +32,8 @@ jobs:
       - name: Copilot writes the cards
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          TITLE: "Cards: cur_column() and cur_group_id()"
-          BODY: |
-            From the text: Column-wise operations
-            https://cran.r-project.org/web/packages/dplyr/vignettes/colwise.html
+          TITLE: ${{ github.event.issue.title }}
+          BODY: ${{ github.event.issue.body }}
         run: |
           FIRST=$(bash cards/new_pack.sh "$N" "${TITLE#Cards:}")
           npm install -g --no-fund --no-audit @github/copilot@1.0.129
@@ -147,10 +145,10 @@ jobs:
             IDS=$(jq -r '.cards[].id | select(test("^tv-[0-9]{3}$"))' $R/pack.json); for i in $IDS; do cp "$W/$i.json" "$B/"; done
             node cards/feed_index.js
             git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git checkout -q -b "$B"; git add cards feed; git commit -q -m "Cards for idea #$N, written by Copilot, run in R"; git push -q --dry-run origin "$B"; git show --stat HEAD | cat
+            git checkout -q -b "$B"; git add cards feed; git commit -q -m "Cards for idea #$N, written by Copilot, run in R"; git push -q origin "$B"
             echo "$(echo "$IDS" | wc -l) cards ran in R and are on the branch \`$B\`. The explanations were not checked by a person: read them before merging. Next step: tell Claude \"check the new cards\"." > /tmp/say.md
           else
             echo "No card passed, nothing was added." > /tmp/say.md
           fi
           if grep -q REFUSED $R/log.txt || [ ! -f $R/pack.json ]; then { echo; echo "Left out:"; echo '```'; tr -d '`' < $R/log.txt | head -c 5000; echo; echo '```'; } >> /tmp/say.md; fi
-          cat /tmp/say.md
+          gh issue comment "$N" --repo "$GITHUB_REPOSITORY" --body-file /tmp/say.md

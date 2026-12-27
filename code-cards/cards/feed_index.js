@@ -1,4 +1,4 @@
-// Writes feed/index.json: what the installed app may download, each pack with its SHA-256; the words of texts about each subject (subjects.json); and the texts behind the cards (guides.txt).   node cards/feed_index.js [check]
+// Writes feed/index.json: what the installed app may download, each pack with its SHA-256; the words of texts about each subject (subjects.json); what new cards can be asked for (ask.txt); and the texts behind the cards (guides.txt).   node cards/feed_index.js [check]
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const dir = path.join(__dirname, '../feed'), out = path.join(dir, 'index.json');
 const old = JSON.parse(fs.readFileSync(out)).packs.map(p => p.file);
@@ -13,6 +13,8 @@ const packs = files.map(f => {
 const twice = ids.filter((x, i) => ids.indexOf(x) !== i); if (twice.length) throw new Error('used twice: ' + twice);
 const texts = JSON.parse(fs.readFileSync(path.join(__dirname, 'subjects.json')));
 for (const s of new Set(packs.map(p => p.subject))) if (!texts[s]) throw new Error('subjects.json has no words for ' + s);
+const ask = [].concat(...fs.readFileSync(path.join(__dirname, 'ask.txt'), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => l.replace(/^\w+: /, '').split(' ')));
+if (!ask.every((f, i) => /^[a-z][A-Za-z0-9_.]+$/.test(f) && ask.indexOf(f) === i)) throw new Error('ask.txt: a name that is no function, or stands there twice');
 const known = new Set(), guides = fs.readFileSync(path.join(__dirname, 'guides.txt'), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => {
   const [url, mins, by, title, cards] = l.split('|').map(x => x.trim());
   if (!/^https:\/\/[\w.-]+\/\S*$/.test(url) || !/^\d*$/.test(mins) || !by || !title || !cards) throw new Error('guides.txt: ' + l);
@@ -20,6 +22,6 @@ const known = new Set(), guides = fs.readFileSync(path.join(__dirname, 'guides.t
   return { title, by, url, ...(mins ? { mins: +mins } : {}), cards: cards.split(' ') };
 });
 const lines = list => list.map(x => '  ' + JSON.stringify(x)).join(',\n');
-const text = '{\n "format": 1,\n "packs": [\n' + lines(packs) + '\n ],\n "texts": ' + JSON.stringify(texts) + ',\n "guides": [\n' + lines(guides) + '\n ]\n}\n';
+const text = '{\n "format": 1,\n "packs": [\n' + lines(packs) + '\n ],\n "texts": ' + JSON.stringify(texts) + ',\n "ask": ' + JSON.stringify(ask) + ',\n "guides": [\n' + lines(guides) + '\n ]\n}\n';
 if (process.argv[2] === 'check') { if (fs.readFileSync(out, 'utf8') !== text) { console.log('feed/index.json is old; run: node cards/feed_index.js'); process.exit(1); } console.log('feed: ' + packs.length + ' packs, ' + ids.length + ' cards, ' + known.size + ' of them with a text to read'); }
 else fs.writeFileSync(out, text);

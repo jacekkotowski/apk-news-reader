@@ -259,6 +259,25 @@ final class Ranker {
         return Math.max(1, Math.min(40, mins));
     }
 
+    /** A subject you study can lift every text of one blog to the top, so after this many from one source comes the best one from elsewhere. */
+    static final int SAME_SOURCE = 2;
+
+    /** The ranked items with never more than SAME_SOURCE from one source in a row while there are others. Inside a source the order stays. */
+    static List<Scored> spread(List<Scored> ranked, Map<Long, Cand> info) {
+        List<Scored> left = new ArrayList<>(ranked), out = new ArrayList<>();
+        long last = -1; int run = 0;
+        while (!left.isEmpty()) {
+            int k = 0;
+            if (run >= SAME_SOURCE) { while (k < left.size() && source(left.get(k), info) == last) k++; if (k == left.size()) k = 0; }
+            Scored s = left.remove(k);
+            long from = source(s, info);
+            run = from == last ? run + 1 : 1; last = from;
+            out.add(s);
+        }
+        return out;
+    }
+    private static long source(Scored s, Map<Long, Cand> info) { Cand c = info.get(s.id); return c == null ? -1 : c.sourceId; }
+
     /**
      * The whole Feed in order: the ranked items, with a surprise at every fifth place (the fifth, tenth ...) while there are any.
      * A surprise matches none of your topics, is fresh or like what you kept (score plus a little for length, at least SURPRISE_MIN),

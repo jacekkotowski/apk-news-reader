@@ -37,6 +37,7 @@ public final class T {
         passages();
         feedMix();
         study();
+        spread();
         cardFiles();
         learnFast();
         continueLearning();
@@ -1244,6 +1245,17 @@ public final class T {
         java.util.List<Ranker.Topic> once = Ranker.withStudy(new java.util.ArrayList<Ranker.Topic>(), "Tidyverse", Arrays.asList("dplyr")), twice = Ranker.withStudy(new java.util.ArrayList<Ranker.Topic>(), "Tidyverse", Arrays.asList("dplyr", "dplyr join"));
         java.util.List<Learner.Label> none = new java.util.ArrayList<>();
         yes("study: more of its words in one text do not add up", byId(Ranker.rank(d, twice, none, now), 2).score < 2 * byId(Ranker.rank(d, once, none, now), 2).score);
+    }
+
+    /** One blog does not fill the Feed, not even when all of its texts are about the subject that is studied. */
+    static void spread() {
+        java.util.List<Ranker.Scored> r = new java.util.ArrayList<>(); java.util.Map<Long, Ranker.Cand> info = new java.util.HashMap<>();
+        long[] from = {7, 7, 7, 7, 7, 8, 9, 7}; // the sources of the items 1 to 8, best first
+        for (int i = 0; i < from.length; i++) { r.add(sc(i + 1, 10 - i, true, "")); info.put((long) i + 1, new Ranker.Cand(3, from[i], "S" + from[i])); }
+        eq("spread: after two of one source comes the best one from elsewhere", "[1, 2, 6, 3, 4, 7, 5, 8]", ids(Ranker.spread(r, info)).toString());
+        eq("spread: what is left of one source stays in its order", "[1, 2, 3, 4, 5]", ids(Ranker.spread(r.subList(0, 5), info)).toString());
+        eq("spread: an order that has it already stays", "[5, 6, 7, 8]", ids(Ranker.spread(r.subList(4, 8), info)).toString());
+        eq("spread: nothing is nothing", 0, Ranker.spread(new java.util.ArrayList<Ranker.Scored>(), info).size());
     }
 
     interface Job { void run() throws Exception; }

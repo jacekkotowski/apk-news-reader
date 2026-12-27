@@ -167,7 +167,7 @@
     if (o.format !== 1) return { error: 'These cards need a newer version of the app.' };
     if (!o.packs.every(p => p && /^[a-z0-9-]{1,40}\.json$/.test(p.file) && p.file !== 'index.json' && /^[0-9a-f]{64}$/.test(p.sha256))) return { error: 'The list of cards could not be read.' };
     const words = Object.entries(o.texts && typeof o.texts === 'object' ? o.texts : {}).filter(([k, w]) => k !== '__proto__' && Array.isArray(w) && w.every(x => typeof x === 'string'));
-    return { packs: o.packs, guides: guides(o.guides), texts: Object.fromEntries(words) }; // texts: for each subject the words that a text about it has
+    return { packs: o.packs, guides: guides(o.guides), texts: Object.fromEntries(words), ask: Array.isArray(o.ask) ? o.ask.filter(f => typeof f === 'string') : [] }; // texts: for each subject the words that a text about it has; ask: the functions new cards can be asked for
   }
   /** The texts behind the cards: a Map from a card's id to { title, by, url, mins }. One that is not sound is left out. */
   function guides(list) {
@@ -243,14 +243,13 @@
     }
     const seen = new Set(); return [...by.values()].sort((x, y) => y.score - x.score).filter(x => !seen.has(x.card.id) && seen.add(x.card.id)).slice(0, most || 6).map(x => ({ fn: x.fn, card: x.card }));
   }
-  /** Functions of R that the code of a text calls and that are in no card, the most used first: what new cards could be about. Nothing when the code is of another language. */
-  function unknown(cards, code) {
-    if (!/<-|\|>|%>%|\blibrary\(/.test(code.join('\n'))) return [];
-    const seen = new Set(), n = new Map(); for (const c of cards) for (const l of c.code.concat(...c.whatif.map(w => w.code), ...c.wrong.map(w => w.code))) for (const k of tokens(l, c.lang)) if (k.t === 'fn') seen.add(k.s);
-    for (const m of code.join('\n').replace(/#.*$/gm, '').matchAll(/(?:\b\w+::)?([a-z][\w.]{2,})\(/g)) if (!seen.has(m[1]) && !PLAIN.test(m[1])) n.set(m[1], (n.get(m[1]) || 0) + 1);
+  /** What new cards could be about: the functions a text calls that Copilot can write cards for and that no card has yet, the most used first. ask: their names (cards/ask.txt). Nothing when the code is of another language. */
+  function unknown(cards, code, ask) {
+    const all = code.join('\n'), may = new Set(ask), n = new Map(); if (!/<-|\|>|%>%|\blibrary\(/.test(all)) return [];
+    for (const c of cards) for (const l of c.code.concat(...c.whatif.map(w => w.code), ...c.wrong.map(w => w.code))) for (const k of tokens(l, c.lang)) if (k.t === 'fn') may.delete(k.s);
+    for (const m of all.replace(/#.*$/gm, '').matchAll(/(?<![\w.:])(?:[\w.]+::)?([a-z][\w.]+)\(/g)) if (may.has(m[1])) n.set(m[1], (n.get(m[1]) || 0) + 1);
     return [...n].sort((a, b) => b[1] - a[1]).map(x => x[0]);
   }
-  const PLAIN = /^(library|require|install\.packages|remotes|install_\w+|function|print|cat|head|tail|str|summary|names|colnames|data|data\.frame|as_tibble|glimpse|help|options|source|setwd|suppress\w+|message|invisible|return|stop|paste0?|round|sum|mean|median|length|which|rep|seq\w*|nrow|ncol|dim|class|levels|unique|table|plot|lines|points|theme_\w+|ggsave|if|for|while|switch)$/;
   const api = { DAYS, empty, day, addDays, answer, put, hide, read, keep, skip, kept, returning, coming, behind, text, bookmark, subjects, chapters, level, writes, waits, queue, nextSet, when, find, changed, next, choices, offer, tap, written, rows, differs, readBackup, writeBackup, summary, readFeed, readPack, merge, news, idea, tokens, about, named, unknown };
   if (typeof module !== 'undefined') module.exports = api; else root.Logic = api;
 })(this);

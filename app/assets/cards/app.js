@@ -12,7 +12,7 @@ window.CardScreens = function (root, A, H) {
   dress(root.head || root); body.append(Object.assign(document.createElement('div'), { className: 'page', innerHTML: '<main id="app"></main><footer id="dock" hidden></footer><div id="live" role="status" class="gone"></div><dialog id="dlg"></dialog>' }));
   const app = el('app'), dock = el('dock'), dlg = el('dlg');
   const SIZE = 5, DOUBLE = 400; // cards in one set; ms after a change in which a tap is the end of a double tap
-  let cards = [], guides = new Map(), texts = {}, files = [], whole = false, progress = L.empty(), broken = false, waiting = null, arrived = [], checking = false, ready = 0, tapped = false;
+  let cards = [], guides = new Map(), texts = {}, askable = [], files = [], whole = false, progress = L.empty(), broken = false, waiting = null, arrived = [], checking = false, ready = 0, tapped = false;
   let at = { view: 'home' }, set = null, draft = ['', ''], words = '', top = 0; // set: { ids, done: how many are answered, missed: ids, study: its subject, pack: its topic, if it came from one }
 
   const today = () => L.day(new Date()), byId = id => cards.find(c => c.id === id), many = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
@@ -328,7 +328,7 @@ window.CardScreens = function (root, A, H) {
   /** The packs: those that were downloaded, then those that are only in the app. A downloaded copy of the same pack is the newer one. */
   function readList() {
     const [got, own] = [A.feedRead('index.json'), A.inApp('index.json')].map(t => t ? L.readFeed(t) : {}), first = got.packs ? got : own, seen = new Set(); if (!first.packs) throw new Error(first.error || 'There are no cards in the app.');
-    files = first.packs.concat(got.packs && own.packs || []).filter(p => !seen.has(p.file) && seen.add(p.file)); guides = first.guides; texts = first.texts;
+    files = first.packs.concat(got.packs && own.packs || []).filter(p => !seen.has(p.file) && seen.add(p.file)); guides = first.guides; texts = first.texts; askable = first.ask;
   }
   const readPack = f => { const got = L.readPack(A.feedRead(f.file)); return got.length ? got : L.readPack(A.inApp(f.file)); };
   /** Takes in the cards that came while a card was open. */
@@ -367,7 +367,7 @@ window.CardScreens = function (root, A, H) {
     /** For the Stash: what was kept, and what has these words, the studied subject first. */
     kept() { all(); return L.kept(cards, progress).map(about); }, find(text) { all(); return [].concat(...found(text)).map(about); },
     /** The cards of the functions that a text names, and those of its functions that have none. */
-    named(code, text) { all(); return L.named(cards, code, text, study()).map(x => Object.assign({ fn: x.fn }, about(x.card))); }, unknown(code) { all(); return L.unknown(cards, code); },
+    named(code, text) { all(); return L.named(cards, code, text, study()).map(x => Object.assign({ fn: x.fn }, about(x.card))); }, unknown(code) { all(); return L.unknown(cards, code, askable); },
     brief };
   /** A card as the Feed shows it: its code, why, and what the code gives. `box`: an empty part of the reader's page. Gives back the reason, which was read when it has been on the screen for a while. */
   function brief(box, id) {

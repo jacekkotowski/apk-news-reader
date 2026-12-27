@@ -14,7 +14,7 @@ Code Cards has moved into Stash Reader, with all of its 652 cards. There is one 
 - Hacker News, new GitHub projects and release notes. They are switched off, not deleted: Sources can turn each one on again.
 - Questions. What you kept still comes back, but as something to read, with its answer. The Monday question is gone too.
 
-**New sources:** DuckDB, Haki Benita (SQL), Chris Webb and Gorilla BI (Power Query), Frank Harrell (statistics). If one does not load, Sources shows its error.
+**New sources:** DuckDB, Haki Benita (SQL), Chris Webb and Gorilla BI (Power Query), Frank Harrell (statistics).
 
 **To bring your progress from Code Cards**
 1. In Code Cards: More, Save a backup.
@@ -25,4 +25,4 @@ Code Cards has moved into Stash Reader, with all of its 652 cards. There is one 
 
 **Known limits**
 - Not tested on a phone. The emulator in CI opens cards, keeps them, closes and restarts the app, saves and restores a backup, and reads an article.
-- 47 of the 131 texts behind the cards were opened while this was built. The other 84, and the five new sources, were found by search and could not be opened from the build machine.
+- 47 of the 131 texts behind the cards were opened while this was built. The other 84 were found by search and could not be opened from the build machine. The five new sources loaded in the emulator.

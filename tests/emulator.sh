@@ -14,6 +14,8 @@ PY
 }
 # The same, but it may take up to 30 s to come.
 find_text() { local i b; for i in $(seq 15); do dump; b=$(where "$1"); [ -n "$b" ] && { echo "$b"; return; }; sleep 2; done; }
+# Everything the page has, also below the edge: one line in the log.
+all() { dump; python3 -c "import xml.etree.ElementTree as E;print('$1:',' | '.join(t for t in (n.get('text') for n in E.parse('smoke_ui.xml').getroot().iter('node')) if t)[:9000])"; }
 screen() { python3 -c "import xml.etree.ElementTree as E;print('  on the screen:',[n.get('text') or n.get('content-desc') for n in E.parse('smoke_ui.xml').getroot().iter('node') if n.get('text') or n.get('content-desc')])"; }
 see() { if [ -n "$(find_text "$1")" ]; then echo "seen: $1"; else echo "NOT SEEN: $1"; screen; F=1; fi; }
 H=$(adb shell wm size | sed 's/.*x//' | tr -dc 0-9); W=$(adb shell wm size | sed 's/.*: *//;s/x.*//' | tr -dc 0-9)

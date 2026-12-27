@@ -27,4 +27,7 @@ tap 'Restore a backup.*'; tap 'cards-[0-9-]+\.json'; see 'Replace your progress\
 # New cards come from this project's folder on GitHub. Before the first version with cards is on main there is no such folder.
 tap 'More.*'; net enable '[0-9]'; tap 'Check for new cards.*'
 if curl -sf -o /dev/null https://raw.githubusercontent.com/jacekkotowski/apk-news-reader/main/code-cards/feed/index.json; then see '(No new cards yet|[0-9]+ new cards? arrived)'; else echo "the cards are not on main yet"; see 'GitHub answered 404\.'; fi
+tap 'OK'; back; back
+# With a network the text behind a card opens inside the app, and Back is the card again.
+adb shell am force-stop $P; start; tap 'left_join'; tap 'Read about it.*'; see 'Two-table verbs'; shot text; back; see 'First ten · 4 of 10'
 ended
