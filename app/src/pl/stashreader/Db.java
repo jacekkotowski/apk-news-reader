@@ -942,15 +942,15 @@ final class Db extends SQLiteOpenHelper {
         // Newest still scores: the score picks the surprises, and the other cards stay in date order without a reason line
         if (!f.newest || f.plain()) {
             List<Ranker.Scored> ranked = Ranker.rank(docs, rankBy, labels(), System.currentTimeMillis());
-            ranked = f.newest ? Ranker.inOrder(ranked, docs) : Ranker.spread(ranked, info);
+            if (f.newest) ranked = Ranker.inOrder(ranked, docs);
             if (f.plain()) {
-                for (Ranker.Pick p : Ranker.mix(ranked, info, surprisePenalties())) {
+                for (Ranker.Pick p : Ranker.mix(ranked, info, surprisePenalties(), f.newest)) {
                     order.add(p.id);
                     if (p.surprise) surprises.add(p.id);
                     if (p.surprise || !f.newest) whys.put(p.id, p.why);
                 }
             } else {
-                for (Ranker.Scored r : ranked) { order.add(r.id); whys.put(r.id, r.why); }
+                for (Ranker.Scored r : Ranker.spread(ranked, info)) { order.add(r.id); whys.put(r.id, r.why); }
             }
         } else {
             for (Ranker.Doc d : docs) order.add(d.id);

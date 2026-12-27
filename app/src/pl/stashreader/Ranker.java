@@ -259,16 +259,19 @@ final class Ranker {
         return Math.max(1, Math.min(40, mins));
     }
 
-    /** A subject you study can lift every text of one blog to the top, so after this many from one source comes the best one from elsewhere. */
+    /** A subject you study can lift every text of one blog to the top, so after this many from one source comes the best one from elsewhere that matches a topic too. */
     static final int SAME_SOURCE = 2;
 
-    /** The ranked items with never more than SAME_SOURCE from one source in a row while there are others. Inside a source the order stays. */
+    /** The ranked items with never more than SAME_SOURCE from one source in a row while there are others about your topics. Nothing else is lifted for it, and inside a source the order stays. */
     static List<Scored> spread(List<Scored> ranked, Map<Long, Cand> info) {
         List<Scored> left = new ArrayList<>(ranked), out = new ArrayList<>();
         long last = -1; int run = 0;
         while (!left.isEmpty()) {
             int k = 0;
-            if (run >= SAME_SOURCE) { while (k < left.size() && source(left.get(k), info) == last) k++; if (k == left.size()) k = 0; }
+            if (run >= SAME_SOURCE && source(left.get(0), info) == last) {
+                for (k = 1; k < left.size() && (source(left.get(k), info) == last || !left.get(k).topicHit); k++) { }
+                if (k == left.size()) k = 0;
+            }
             Scored s = left.remove(k);
             long from = source(s, info);
             run = from == last ? run + 1 : 1; last = from;
@@ -281,10 +284,10 @@ final class Ranker {
     /**
      * The whole Feed in order: the ranked items, with a surprise at every fifth place (the fifth, tenth ...) while there are any.
      * A surprise matches none of your topics, is fresh or like what you kept (score plus a little for length, at least SURPRISE_MIN),
-     * is short (12 minutes or less), and comes from a source you have not turned down three times. Sources the app knows little
+     * is short (12 minutes or less), and comes from a source you have not turned down three times. byDate: ranked is in the order of time and stays so. Sources the app knows little
  * about get a small head start, so the surprises explore instead of repeating what you already see.
      */
-    static List<Pick> mix(List<Scored> ranked, Map<Long, Cand> info, Map<Long, Integer> penalty) {
+    static List<Pick> mix(List<Scored> ranked, Map<Long, Cand> info, Map<Long, Integer> penalty, boolean byDate) {
         final Map<Long, Double> quality = new HashMap<>();
         List<Scored> cands = new ArrayList<>();
         for (Scored s : ranked) {
@@ -306,6 +309,7 @@ final class Ranker {
         for (Scored s : sur) surIds.add(s.id);
         List<Scored> reg = new ArrayList<>();
         for (Scored s : ranked) if (!surIds.contains(s.id)) reg.add(s);
+        if (!byDate) reg = spread(reg, info); // only now: a surprise that was taken out may have stood between two texts of one source
         List<Pick> out = new ArrayList<>();
         int ri = 0, si = 0;
         while (ri < reg.size() || si < sur.size()) {

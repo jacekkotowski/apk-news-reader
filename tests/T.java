@@ -617,7 +617,7 @@ public final class T {
         java.util.Map<Long, Integer> pen = new java.util.HashMap<>();
         pen.put(10L, 3);
 
-        java.util.List<Ranker.Pick> m = Ranker.mix(ranked, info, pen);
+        java.util.List<Ranker.Pick> m = Ranker.mix(ranked, info, pen, false);
         eq("mix: every item appears once", ranked.size(), m.size());
         java.util.Set<Long> seen = new java.util.HashSet<>();
         for (Ranker.Pick k : m) yes("mix: no repeated item", seen.add(k.id));
@@ -637,7 +637,7 @@ public final class T {
         // the Newest sort: the scored items go back into date order (here: highest id is newest) and surprises still mix in
         java.util.List<Ranker.Doc> byDate = new java.util.ArrayList<>();
         for (int i = ranked.size() - 1; i >= 0; i--) byDate.add(new Ranker.Doc(ranked.get(i).id, "t", "x", ranked.get(i).id));
-        java.util.List<Ranker.Pick> nm = Ranker.mix(Ranker.inOrder(ranked, byDate), info, pen);
+        java.util.List<Ranker.Pick> nm = Ranker.mix(Ranker.inOrder(ranked, byDate), info, pen, true);
         eq("newest mix: every item appears once", ranked.size(), nm.size());
         yes("newest mix: the fifth place is still a surprise", nm.get(4).surprise);
         java.util.List<Long> regular = new java.util.ArrayList<>(), sorted = new java.util.ArrayList<>();
@@ -649,7 +649,7 @@ public final class T {
         java.util.Map<Long, Integer> pen1 = new java.util.HashMap<>();
         pen1.put(7L, 2);
         boolean b101 = false;
-        for (Ranker.Pick k : Ranker.mix(ranked, info, pen1)) if (k.id == 101 && k.surprise) b101 = true;
+        for (Ranker.Pick k : Ranker.mix(ranked, info, pen1, false)) if (k.id == 101 && k.surprise) b101 = true;
         yes("mix: two turn-downs lower a source but 1.4 - 1.6 is under the bar", !b101);
 
         java.util.List<Ranker.Scored> ex = new java.util.ArrayList<>();
@@ -657,11 +657,11 @@ public final class T {
         for (long i = 1; i <= 4; i++) { ex.add(sc(i, 9, true, "Matches your topics: x")); exi.put(i, new Ranker.Cand(3, 1, "Blog A")); }
         ex.add(sc(201, 1.4, false, "Recent")); exi.put(201L, new Ranker.Cand(4, 7, "Known Blog"));
         Ranker.Scored nw = sc(202, 1.1, false, "Recent"); nw.unknown = true; ex.add(nw); exi.put(202L, new Ranker.Cand(4, 8, "New Blog"));
-        java.util.List<Ranker.Pick> em = Ranker.mix(ex, exi, pen);
+        java.util.List<Ranker.Pick> em = Ranker.mix(ex, exi, pen, false);
         eq("explore: the surprise slot goes to a source the app knows little about", 202L, em.get(4).id);
         eq("explore: and says so", "Surprise: matches none of your topics, and the app knows little about New Blog yet", em.get(4).why);
-        eq("mix: a short list has no surprise slot", 0, countSurprises(Ranker.mix(ranked.subList(0, 4), info, pen)));
-        eq("mix: empty input", 0, Ranker.mix(new java.util.ArrayList<Ranker.Scored>(), new java.util.HashMap<Long, Ranker.Cand>(), new java.util.HashMap<Long, Integer>()).size());
+        eq("mix: a short list has no surprise slot", 0, countSurprises(Ranker.mix(ranked.subList(0, 4), info, pen, false)));
+        eq("mix: empty input", 0, Ranker.mix(new java.util.ArrayList<Ranker.Scored>(), new java.util.HashMap<Long, Ranker.Cand>(), new java.util.HashMap<Long, Integer>(), false).size());
         eq("minutes: article is capped", 40, Ranker.minutes("article", 90));
         eq("minutes: article is at least one", 1, Ranker.minutes("article", 0));
         eq("minutes: video", 10, Ranker.minutes("video", 1));
@@ -1255,6 +1255,16 @@ public final class T {
         eq("spread: after two of one source comes the best one from elsewhere", "[1, 2, 6, 3, 4, 7, 5, 8]", ids(Ranker.spread(r, info)).toString());
         eq("spread: what is left of one source stays in its order", "[1, 2, 3, 4, 5]", ids(Ranker.spread(r.subList(0, 5), info)).toString());
         eq("spread: an order that has it already stays", "[5, 6, 7, 8]", ids(Ranker.spread(r.subList(4, 8), info)).toString());
+        r.get(5).topicHit = false; r.get(6).topicHit = false;
+        eq("spread: a text about none of the topics is not lifted for it", "[1, 2, 3, 4, 5, 6, 7, 8]", ids(Ranker.spread(r, info)).toString());
+        // the Feed: ten texts of one blog about the subject, and between them texts of other blogs, some of which are taken out as surprises
+        java.util.List<Ranker.Scored> all = new java.util.ArrayList<>(); java.util.Map<Long, Ranker.Cand> who = new java.util.HashMap<>();
+        for (int i = 0; i < 20; i++) { boolean blog = i % 2 == 0; all.add(sc(i + 1, 20 - i, blog || i > 9, "")); who.put((long) i + 1, new Ranker.Cand(3, blog ? 7 : 20 + i, "S")); }
+        java.util.List<Long> feed = new java.util.ArrayList<>(); for (Ranker.Pick p : Ranker.mix(all, who, new java.util.HashMap<Long, Integer>(), false)) feed.add(p.id);
+        int row = 0, most = 0; for (long id : feed) { row = who.get(id).sourceId == 7 ? row + 1 : 0; most = Math.max(most, row); }
+        eq("spread: with surprises in the Feed too, never more than two of one blog in a row", 2, most); eq("spread: and nothing is lost", 20, new java.util.HashSet<>(feed).size());
+        java.util.List<Long> dates = new java.util.ArrayList<>(); for (Ranker.Pick p : Ranker.mix(r.subList(0, 5), info, new java.util.HashMap<Long, Integer>(), true)) dates.add(p.id);
+        eq("spread: the newest first stays in the order of time", "[1, 2, 3, 4, 5]", dates.toString());
         eq("spread: nothing is nothing", 0, Ranker.spread(new java.util.ArrayList<Ranker.Scored>(), info).size());
     }
 
