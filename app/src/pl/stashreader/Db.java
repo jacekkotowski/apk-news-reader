@@ -20,10 +20,9 @@ final class Db extends SQLiteOpenHelper {
     static final int MAX_ITEMS = 2000, FEED_LIMIT = 300, RANK_POOL = 1500;
     /** Starter searches: {kind, query, topic}. They bring items from places nobody added by hand. */
     private static final String[][] DEFAULT_QUERIES = {
-        {QuerySource.ARXIV, "causal inference", "causal inference"}, {QuerySource.HN, "claude code", "Claude Code"},
-        {QuerySource.HN, "duckdb", "duckdb"}, {QuerySource.HF, "", "AI for data science"},
+        {QuerySource.ARXIV, "causal inference", "causal inference"}, {QuerySource.HF, "", "AI for data science"},
         {QuerySource.RECS, "", "AI for data science"},
-        {QuerySource.REDDIT, "r/datascience", "data science"}, {QuerySource.GITHUB, "tidymodels", "tidymodels"},
+        {QuerySource.REDDIT, "r/datascience", "data science"},
         {QuerySource.S2, "causal machine learning", "causal inference"}};
     static final String CURATOR_URL = "https://raw.githubusercontent.com/jacekkotowski/apk-news-reader/curator-data/curator.xml";
     private static final String[][] DEFAULT_TOPICS = {{"tidymodels", "3"}, {"Power BI", "3"}, {"DAX", "2"}, {"Claude Code", "3"}, {"machine learning", "2"}, {"LLM", "2"}, {"data science", "2"}, {"causal inference", "2"}, {"duckdb", "2"}};
@@ -37,7 +36,9 @@ final class Db extends SQLiteOpenHelper {
         if (instance == null) instance = new Db(c.getApplicationContext());
         return instance;
     }
-    private Db(Context c) { super(c, "stash.db", null, 21); ctx = c; }
+    private Db(Context c) { super(c, "stash.db", null, 22); ctx = c; }
+    /** Settings: the subject whose cards are studied, and the words of texts about it, one a line. */
+    static final String STUDY = "study", STUDY_WORDS = "studyWords";
 
     @Override public void onConfigure(SQLiteDatabase d) { d.setForeignKeyConstraintsEnabled(true); }
     @Override public void onCreate(SQLiteDatabase d) {
@@ -65,6 +66,20 @@ final class Db extends SQLiteOpenHelper {
             }
         } catch (Exception e) { /* an empty list is better than a crash; the Sources screen can add feeds */ }
         seedQueries(d);
+    }
+
+    /** The starter sources that came in with one version of the database, for a phone that has the older ones; those you removed stay away. */
+    private void addStarter(SQLiteDatabase d, int since) {
+        try {
+            JSONArray a = new JSONObject(readAsset("starter.json")).getJSONArray("feeds");
+            for (int k = 0; k < a.length(); k++) {
+                JSONObject x = a.getJSONObject(k);
+                if (x.optInt("since") != since) continue;
+                ContentValues v = new ContentValues();
+                v.put("url", x.getString("url")); v.put("name", x.getString("name")); v.put("topic", x.optString("topic", ""));
+                d.insertWithOnConflict("sources", null, v, SQLiteDatabase.CONFLICT_IGNORE);
+            }
+        } catch (Exception e) { /* the Sources screen can still add them */ }
     }
 
     private void seedQueries(SQLiteDatabase d) {
@@ -138,6 +153,11 @@ final class Db extends SQLiteOpenHelper {
         if (o < 19) createPathLog(d);
         if (o < 20) cardsV20(d); // the kind of a question, and cards you dropped as not useful (kept, so they never come back) // what you did with the steps of earlier learning paths, kept when a path is made again
         if (o < 21) createVectors(d); // search by meaning: vectors of kept passages and of items
+        if (o < 22) { // the learning cards moved in. News is switched off, not deleted (Sources can switch each on again); sources that explain how to do things come in
+            d.execSQL("UPDATE sources SET enabled=0 WHERE kind IN ('" + QuerySource.HN + "','" + QuerySource.GITHUB + "') OR url LIKE 'https://hnrss.org/%' OR url LIKE 'https://github.com/%/releases.atom'");
+            d.execSQL("UPDATE items SET state=" + DONE + " WHERE state=" + NEW + " AND source_id IN (SELECT id FROM sources WHERE url='" + CURATOR_URL + "') AND (link LIKE 'https://github.com/%' OR excerpt LIKE '% on Hacker News.%' OR excerpt LIKE '%(Hacker News)%')");
+            addStarter(d, 22);
+        }
         if (o < 12) { // full-text search over kept text, highlights and notes; every kept item is indexed on the first search
             createIndex(d);
             try { d.execSQL("INSERT OR IGNORE INTO fts_dirty SELECT id FROM items WHERE state=" + KEPT); } catch (RuntimeException ignored) { }
@@ -881,14 +901,14 @@ final class Db extends SQLiteOpenHelper {
         o.put("kind", FeedParser.kindOf(c.getString(9), c.getString(10)));
         return o;
     }
-    private static final String CARD = "SELECT i.id, i.title, i.excerpt, " + WHEN + ", i.mins, CASE WHEN s.name='' THEN s.url ELSE s.name END, s.topic, i.state, i.because, i.link, i.audio, i.source_id, i.author FROM items i JOIN sources s ON s.id=i.source_id";
+    private static final String CARD = "SELECT i.id, i.title, i.excerpt, " + WHEN + ", i.mins, CASE WHEN s.name='' THEN s.url ELSE s.name END, s.topic, i.state, i.because, i.link, i.audio, i.source_id, i.author, i.kept_at FROM items i JOIN sources s ON s.id=i.source_id";
 
     /** The unread items, ordered by the explainable score. Each card carries a "why" sentence. */
     String feedJson() throws Exception { return feedJson(new FeedFilter.Filters()); }
 
     /** Same, but only the cards that pass the reader's filters; "newest" orders by date instead of the score. */
     String feedJson(FeedFilter.Filters f) throws Exception {
-        List<Ranker.Topic> topics = topicList();
+        List<Ranker.Topic> topics = topicList(), rankBy = studied(topics);
         String want = f.topic.toLowerCase(java.util.Locale.ROOT);
         List<Ranker.Doc> docs = new ArrayList<>();
         Map<Long, JSONObject> cards = new HashMap<>();
@@ -920,7 +940,7 @@ final class Db extends SQLiteOpenHelper {
         java.util.Set<Long> surprises = new java.util.HashSet<>();
         // Newest still scores: the score picks the surprises, and the other cards stay in date order without a reason line
         if (!f.newest || f.plain()) {
-            List<Ranker.Scored> ranked = Ranker.rank(docs, topics, labels(), System.currentTimeMillis());
+            List<Ranker.Scored> ranked = Ranker.rank(docs, rankBy, labels(), System.currentTimeMillis());
             if (f.newest) ranked = Ranker.inOrder(ranked, docs);
             if (f.plain()) {
                 for (Ranker.Pick p : Ranker.mix(ranked, info, surprisePenalties())) {
@@ -1005,6 +1025,14 @@ final class Db extends SQLiteOpenHelper {
         getWritableDatabase().execSQL("UPDATE items SET opened_at=" + System.currentTimeMillis() + " WHERE opened_at=0 AND id=" + id);
     }
 
+    /** Your topics and the subject whose cards you study: both decide what stands high in the Feed. */
+    private List<Ranker.Topic> studied(List<Ranker.Topic> own) {
+        android.content.SharedPreferences p = ctx.getSharedPreferences("stash", Context.MODE_PRIVATE);
+        List<String> words = new ArrayList<>();
+        for (String w : p.getString(STUDY_WORDS, "").split("\n")) if (!w.trim().isEmpty()) words.add(w.trim());
+        return Ranker.withStudy(own, p.getString(STUDY, ""), words);
+    }
+
     private List<Ranker.Topic> topicList() {
         List<Ranker.Topic> out = new ArrayList<>();
         try (Cursor c = getReadableDatabase().rawQuery("SELECT phrase, weight FROM topics", null)) {
@@ -1049,6 +1077,7 @@ final class Db extends SQLiteOpenHelper {
                 if (!own.isEmpty() && seen.add(own.toLowerCase(java.util.Locale.ROOT))) ts.put(own);
                 for (String t : Ranker.matchedTopics(c.getString(1) + " " + c.getString(2), topics)) if (seen.add(t.toLowerCase(java.util.Locale.ROOT))) ts.put(t);
                 o.put("topics", ts);
+                o.put("keptAt", c.getLong(13)); // kept cards and articles stand together, the last one kept first
                 o.put("hl", count("SELECT COUNT(*) FROM highlights WHERE item_id=" + c.getLong(0)));
                 a.put(o);
             }

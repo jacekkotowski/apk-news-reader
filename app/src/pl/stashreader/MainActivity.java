@@ -21,6 +21,7 @@ public class MainActivity extends Activity {
     static final String VERSION = Refresher.VERSION;
     private static final int DARK = Color.rgb(27, 42, 65), LIGHT = Color.rgb(246, 244, 239);
     private WebView web;
+    private CardBridge cards;
     private FrameLayout root;
     private Db db;
     private android.content.SharedPreferences prefs;
@@ -64,6 +65,8 @@ public class MainActivity extends Activity {
         s.setBlockNetworkLoads(true);
         s.setTextZoom(prefs.getInt("textZoom", 100));
         web.addJavascriptInterface(new Bridge(), "Android");
+        cards = new CardBridge(this, web, b);
+        web.addJavascriptInterface(cards, "Cards");
         setUpPinch();
         // A WebView ignores its own padding, so the system-bar insets go on a parent layout.
         root = new FrameLayout(this);
@@ -94,6 +97,8 @@ public class MainActivity extends Activity {
             new Thread(() -> Exporter.writeAll(MainActivity.this, db), "export-first").start();
         }
     }
+
+    @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); cards.save(b); }
 
     private ScaleGestureDetector pinch;
     private int pinchStart, pinchZoom;
@@ -240,6 +245,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (cards.result(req, res, data)) return;
         if (req != PICK_FOLDER || res != RESULT_OK || data == null || data.getData() == null) return;
         Uri tree = data.getData();
         try {
@@ -287,6 +293,8 @@ public class MainActivity extends Activity {
                 return db.feedJson(f);
             } catch (Exception e) { return "[]"; }
         }
+        /** The subject whose cards are studied, and the words a text about it has: such texts rise in the Feed. */
+        @JavascriptInterface public void setStudy(String subject, String words) { prefs.edit().putString(Db.STUDY, subject).putString(Db.STUDY_WORDS, words).apply(); }
         @JavascriptInterface public String kept() { try { return db.keptJson(); } catch (Exception e) { return "[]"; } }
         @JavascriptInterface public String item(String id) { try { return db.itemJson(Long.parseLong(id)); } catch (Exception e) { return "{}"; } }
         @JavascriptInterface public void keep(String id) { long i = Long.parseLong(id); db.setState(i, Db.KEPT); sync(i); NoteWorker.kept(MainActivity.this, i); }
@@ -382,6 +390,7 @@ public class MainActivity extends Activity {
             for (int i = 0; i < QuerySource.KINDS.length; i++) {
                 String k = QuerySource.KINDS[i];
                 if (k.equals(QuerySource.RECS)) continue; // added by the app, not by hand
+                if (k.equals(QuerySource.HN) || k.equals(QuerySource.GITHUB)) continue; // news, not something to learn from (1.28)
                 if (!first) b.append(',');
                 first = false;
                 b.append("{\"kind\":\"").append(k).append("\",\"label\":\"").append(QuerySource.label(k)).append("\",\"needsQuery\":").append(QuerySource.needsQuery(k)).append('}');

@@ -27,7 +27,13 @@ final class Ranker {
     /** Items recommended from papers you kept get this much extra, and their reason comes first. */
     static final double BECAUSE_BONUS = 1.5;
 
-    static final class Topic { final String phrase; final double weight; Topic(String p, double w) { phrase = p; weight = w; } }
+    static final class Topic {
+        final String phrase; final double weight;
+        /** What a text may say to be about this topic: the phrase itself, or for the subject you study any of its words. */
+        final List<String> says;
+        Topic(String p, double w) { this(p, w, Collections.singletonList(p)); }
+        Topic(String p, double w, List<String> says) { phrase = p; weight = w; this.says = says; }
+    }
     static final class Doc {
         final long id; final String title, text, because; final long pub;
         final long sourceId; final String source, kind;
@@ -171,19 +177,44 @@ final class Ranker {
         return out;
     }
 
+    /**
+     * The topics as the Feed uses them: yours, and the subject whose cards you study with the highest weight. A topic of yours that says the
+     * same as the subject is left out, or one text would count twice.
+     */
+    static List<Topic> withStudy(List<Topic> own, String subject, List<String> words) {
+        if (subject == null || subject.isEmpty()) return own;
+        List<String> says = new ArrayList<>(words);
+        if (says.isEmpty()) says.add(subject);
+        Set<List<String>> same = new HashSet<>();
+        same.add(tokens(subject));
+        for (String w : says) same.add(tokens(w));
+        List<Topic> out = new ArrayList<>();
+        for (Topic t : own) if (!same.contains(tokens(t.phrase))) out.add(t);
+        out.add(new Topic(subject, STUDY_WEIGHT, says));
+        return out;
+    }
+    static final double STUDY_WEIGHT = 5;
+
     /** Topics (any weight) whose words all appear in the text, for tagging an exported note. */
     static List<String> matchedTopics(String text, List<Topic> topics) {
         Set<String> have = new HashSet<>(tokens(text));
         List<String> out = new ArrayList<>();
-        for (Topic t : topics) {
-            List<String> terms = tokens(t.phrase);
-            if (!terms.isEmpty() && have.containsAll(terms)) out.add(t.phrase);
+        for (Topic t : topics) for (String said : t.says) {
+            List<String> terms = tokens(said);
+            if (!terms.isEmpty() && have.containsAll(terms)) { out.add(t.phrase); break; }
         }
         return out;
     }
 
+    /** The best of what the topic may say; saying it in several ways does not count more. */
     private static double topicScore(Topic t, Prepared p, Map<String, Integer> df, int n, double avg) {
-        List<String> terms = tokens(t.phrase);
+        double best = 0;
+        for (String said : t.says) best = Math.max(best, phraseScore(said, p, df, n, avg));
+        return best * t.weight;
+    }
+
+    private static double phraseScore(String said, Prepared p, Map<String, Integer> df, int n, double avg) {
+        List<String> terms = tokens(said);
         if (terms.isEmpty()) return 0;
         double sum = 0; int matched = 0;
         for (String term : terms) {
@@ -196,8 +227,8 @@ final class Ranker {
         }
         if (matched < terms.size()) return 0; // every word of a multi-word topic must be present
         double s = sum / terms.size();
-        if (terms.size() > 1 && p.lower.contains(t.phrase.toLowerCase(Locale.ROOT).trim())) s += PHRASE_BONUS;
-        return s * t.weight;
+        if (terms.size() > 1 && p.lower.contains(said.toLowerCase(Locale.ROOT).trim())) s += PHRASE_BONUS;
+        return s;
     }
 
     private static String join(List<String> l, int max) { return join(l, max, ", "); }

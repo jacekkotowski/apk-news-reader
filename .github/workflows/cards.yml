@@ -1,0 +1,25 @@
+# The tests of the learning cards: every card is run again (R, DuckDB, the charts), the page of the cards is opened in a browser and measured.
+# A push that changes only cards needs no new app: the phone downloads them from main. The queries of DAX and Power Query run in dax.yml and m.yml.
+name: cards
+on:
+  push:
+    paths: ['code-cards/**', 'app/assets/cards/**', '.github/workflows/cards.yml']
+  pull_request:
+    paths: ['code-cards/**', 'app/assets/cards/**', '.github/workflows/cards.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Install R and the browser's driver at the same time
+        run: |
+          (P=$(bash code-cards/cards/r.sh "$HOME/r") && echo "$P" >> "$GITHUB_PATH") & A=$!
+          (cd code-cards && npm install --no-save --no-fund --no-audit playwright@1) & B=$!
+          wait $A; wait $B
+      - name: Tests
+        run: CHROME="$(command -v google-chrome)" bash code-cards/tests/run.sh
