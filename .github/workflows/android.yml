@@ -25,8 +25,12 @@ jobs:
           wait $A; wait $B
       - name: Tests
         run: bash tests/run.sh
-      - name: The whole page in a browser, cards and texts together
-        run: CHROME="$(command -v google-chrome)" node tests/page_test.js
+      - name: The whole page in a browser, and the emulator's script for the cards against it
+        run: |
+          export CHROME="$(command -v google-chrome)"
+          node tests/page_test.js & A=$!
+          node tests/phone.js & B=$!
+          wait $A; wait $B
       - name: Curator tests
         run: python3 -m unittest discover -s curator
       - name: Signing key

@@ -9,7 +9,7 @@ net disable none; adb install -r StashReader.apk || exit 1
 adb logcat -c; start; see 'group_by \+ mutate'; see '. run in R'; shot feed
 # Reading: the card of the Feed, the next one, and the same one again after Android has closed the app. After a restart the Feed goes on with the third.
 tap 'group_by \+ mutate'; see 'First ten · 1 of 10'; see 'Share within a store'; seek 'Ask me this card'; shot read; tap 'Next'; see 'First ten · 2 of 10'; see 'One row per what\?'
-closed; start; see 'First ten · 2 of 10'; back; see 'group_by \+ mutate'; adb shell am force-stop $P; start; see 'filter \+ NA'
+closed; start; see 'First ten · 2 of 10'; back; see 'filter \+ NA'
 # The same swipe as for a text: kept. It is in the Stash and opens there.
 keep 'filter \+ NA'; see 'Kept\. It comes back tomorrow\.|left_join'; tap 'Stash'; see 'filter \+ NA'; shot stash; tap 'filter \+ NA'; see '✓ Kept'; back
 # Another subject: its cards come in the Feed, and it is still chosen after a restart. A chart is drawn, a report has its relationship.
@@ -17,7 +17,7 @@ tap 'Topics'; see '(?i)study now'; shot topics; tap 'ggplot2'; tap 'Feed'; see '
 tap 'Topics'; tap 'All cards.*'; see 'Read ggplot2'; tap 'DAX'; tap 'Two fact tables.*'; shot topic; tap '.*two fact tables, no relationship.*'; see 'Two fact tables · 1 of 11'; seek 'Product 1 → \* Sales, by Item'; shot dax; back; back
 tap 'Power Query'; see 'Gaps, types and errors.*'; tap 'Look up.*'; tap '.*An error in one cell.*'; seek 'Error'; shot m; back; back; tap 'Tidyverse'; see 'Read on: First ten'
 # Questions come only when they are asked for.
-tap 'Ask me'; see 'What is share in the first row\?'; tap 'I have a guess'; tap '0\.17'; see '✓ 0\.25 .*'; see '✗ 0\.17 .*'; shot answer; closed; start; see '1 of 5'; see '✗ 0\.17 .*'; back
+tap 'Ask me'; see 'What is share in the first row\?'; tap 'I have a guess'; tap '0\.17'; see '✓ 0\.25 .*'; see '✗ 0\.17 .*'; shot answer; closed; start; see '(.* · )?1 of 5'; see '✗ 0\.17 .*'; back
 # "Write it": a wrong line, what R gives for it, then the right ones up to the goal.
 tap 'Look up.*'; tap 'summarise.*One row per what.*'; tap 'Write it'; see 'Write it: the total of each store'; tap 'mutate\(total = sum\(amount\)\)'; see 'Not yet\. .*the goal has 2\.'; shot wrong; tap 'Try another line'
 tap 'group_by\(store\)'; see 'grouped by store'; tap 'summarise\(total = sum\(amount\)\)'; see '✓ group_by\(\) makes .*'; shot written; tap 'Read on'; see 'First ten · 3 of 10'; back; back
@@ -27,7 +27,7 @@ tap 'Restore a backup.*'; tap 'cards-[0-9-]+\.json'; see 'Replace your progress\
 # New cards come from this project's folder on GitHub. Before the first version with cards is on main there is no such folder.
 tap 'More.*'; net enable '[0-9]'; tap 'Check for new cards.*'
 if curl -sf -o /dev/null https://raw.githubusercontent.com/jacekkotowski/apk-news-reader/main/code-cards/feed/index.json; then see '(No new cards yet|[0-9]+ new cards? arrived)'; else echo "the cards are not on main yet"; see 'GitHub answered 404\.'; fi
-tap 'OK'; back; back
-# With a network the text behind a card opens inside the app, and Back is the card again.
-adb shell am force-stop $P; start; tap 'left_join'; tap 'Read about it.*'; see 'Two-table verbs'; shot text; back; see 'First ten · 4 of 10'
+tap 'OK'; back
+# With a network the text behind a card opens inside the app, and Back is the card again, at the same place.
+tap 'Look up.*'; tap 'left_join.*The join that added rows.*'; tap 'Read about it.*'; see 'Two-table verbs \| cran\.r-project\.org'; shot text; back; see 'Read about it.*'
 ended

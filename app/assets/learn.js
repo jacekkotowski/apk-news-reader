@@ -21,6 +21,7 @@ function overLeave() { var p = over(); if (!p) return; if (p.cards) p.place = C.
 function overShow() {
   var p = over();
   $('cards').style.display = p && p.cards ? 'block' : 'none'; $('pg').style.display = p && !p.cards ? 'flex' : 'none';
+  [].forEach.call(document.body.children, function (e) { if (e.id !== 'cards' && e.id !== 'pg') e.inert = !!p; }); // what is covered is out of reach for a screen reader too
   if (p && p.cards) { if (p.place) C.again(p.place); } else if (p) pgPaint();
   backState();
 }

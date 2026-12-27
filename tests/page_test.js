@@ -120,7 +120,9 @@ const parts = {
     const p = await open(), says = () => p.textContent('#stat'); is('the header has no number of what waits', '', await says());
     await p.evaluate(() => { T.failed = 2; show('sources'); }); is('a source that fails is named in Sources, at once', '2 sources with an error', await says());
     await p.evaluate(() => show('feed')); is('and not over the Feed', '', await says()); await p.evaluate(() => { T.failed = 1; show('sources'); }); is('one is one', '1 source with an error', await says());
-    await p.evaluate(() => { show('feed'); T.busy = true; status(); }); is('while it loads it says so', 'Refreshing...', await says()); p.done('with the header');
+    await p.evaluate(() => { show('feed'); T.busy = true; status(); }); is('while it loads it says so', 'Refreshing...', await says());
+    await p.evaluate(() => { T.busy = false; status(); }); const covered = () => p.evaluate(() => ['header', 'main', 'nav'].map(s => document.querySelector(s).inert)); await p.locator('.learn').first().click();
+    is('what a card covers is out of reach for a screen reader too', [true, true, true], await covered()); await p.back(); is('and back when it is closed', [false, false, false], await covered()); p.done('with the header');
   },
   /** Filters: cards stand among all texts, also among the short ones, and can be had alone. */
   async filter() {
@@ -148,10 +150,15 @@ const parts = {
     }
   }
 };
-(async () => {
+/** The page behind an address of its own, and a browser. */
+async function start() {
   const types = { html: 'text/html', js: 'text/javascript' }, server = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': (types[path.extname(f).slice(1)] || 'text/plain') + '; charset=utf-8' }); r.end(fs.readFileSync(f)); });
   await new Promise(f => server.listen(0, '127.0.0.1', f)); url = 'http://127.0.0.1:' + server.address().port + '/index.html'; br = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+  return () => { server.close(); return br.close(); };
+}
+if (require.main !== module) module.exports = { open, start, read }; else (async () => {
+  const stop = await start();
   const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(parts); let bad = 0;
   await Promise.all(names.map(async x => { try { await parts[x](); } catch (e) { bad++; console.log('FAIL page, ' + x + ': ' + (e.message || e).split('\n').slice(0, 14).join('\n')); } }));
-  await br.close(); server.close(); console.log('page: ' + n + ' passed' + (bad ? ', ' + bad + ' parts failed' : '')); process.exit(bad ? 1 : 0);
+  await stop(); console.log('page: ' + n + ' passed' + (bad ? ', ' + bad + ' parts failed' : '')); process.exit(bad ? 1 : 0);
 })();
