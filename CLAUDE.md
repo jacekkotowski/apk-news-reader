@@ -7,7 +7,7 @@ One app for reading and learning: articles, videos and podcasts from his sources
   - The next card of the subject stands first in the Feed and after every four texts; texts about the subject rise. Cards of other subjects never come by themselves.
   - Each leads to the other: a text shows the cards of its functions, a card its text ("Read about it"), and after two read cards the text behind them comes into the Feed once.
   - One swipe, one Stash, one search, one Back for both. No new tab, no new button where a place exists already.
-  - Nothing asks, nothing counts, nothing jumps under the eyes. What was kept comes back to be read. He refused tests and scores.
+  - Nothing asks, nothing counts (the header has no number of new texts either), nothing jumps under the eyes. What was kept comes back to be read. He refused tests and scores.
   - Only what teaches something he wants to keep gets in. News (Hacker News, GitHub projects, release notes) and questions are switched off in the Feed, not deleted; do not bring them back on your own.
 - The cards themselves (writing, running, Copilot, "check the new cards") have their own notes: read `code-cards/CLAUDE.md` before touching them. New cards need no new version of the app.
 - No third-party libraries in the app. The only vendored file is `app/assets/Readability.js` (see `THIRD_PARTY.md`).

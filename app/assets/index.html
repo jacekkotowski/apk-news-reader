@@ -969,7 +969,8 @@ window.sharedSaved=function(){if(over()){if(C)C.closed();pgStack=[];overShow()}s
 function status(){
   var s=J(A.status());
   if(!listenT&&A.listenState)listenPoll(0);
-  $('stat').textContent=s.refreshing?'Refreshing...':(s.fresh!=null?s.fresh+' new'+(s.failed?', '+s.failed+' source(s) with errors':''):'');
+  // no number of what waits: it only presses. A source that fails is said where something can be done about it
+  $('stat').textContent=s.refreshing?'Refreshing...':tab==='sources'&&s.failed?s.failed+(s.failed===1?' source':' sources')+' with an error':'';
   $('refresh').disabled=!!s.refreshing;
   if(wasBusy&&!s.refreshing){pending=true;relCache={}}
   wasBusy=!!s.refreshing;
@@ -979,7 +980,7 @@ function status(){
 function show(t){
   tab=t;pending=false;['feed','kept','topics','sources'].forEach(function(n){$(n).classList.toggle('on',n===t)});
   document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
-  swipeEnd();render();document.querySelector('main').scrollTop=0;
+  swipeEnd();render();document.querySelector('main').scrollTop=0;status();
 }
 document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){show(b.dataset.t)}});
 $('refresh').onclick=function(){asked=true;A.refresh();setTimeout(status,300)}; // then the Feed is drawn from its top; after a refresh in the background only below what is on the screen

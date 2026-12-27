@@ -21,7 +21,10 @@ Code Cards has moved into Stash Reader, with all of its 652 cards. There is one 
 2. Here: Topics, All cards, More, Restore a backup.
 3. Then Code Cards can be deleted.
 
-**Also corrected:** with large text the Refresh button no longer leaves the screen.
+**Calmer**
+- The header has no number of new texts any more. A source that fails is named in Sources, not over everything you read.
+- No blog fills the Feed: after two texts from one source comes the best one from elsewhere.
+- With large text the Refresh button no longer leaves the screen.
 
 **Known limits**
 - Not tested on a phone. The emulator in CI opens cards, keeps them, closes and restarts the app, saves and restores a backup, and reads an article.

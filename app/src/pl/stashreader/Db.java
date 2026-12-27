@@ -1578,8 +1578,6 @@ final class Db extends SQLiteOpenHelper {
     }
     JSONObject counts() throws Exception {
         JSONObject o = new JSONObject();
-        o.put("fresh", count("SELECT COUNT(*) FROM items i JOIN sources s ON s.id=i.source_id WHERE i.state=" + NEW + " AND s.enabled=1 AND s.kind<>'path'"));
-        o.put("kept", count("SELECT COUNT(*) FROM items WHERE state=" + KEPT));
         o.put("sources", count("SELECT COUNT(*) FROM sources WHERE enabled=1"));
         o.put("failed", count("SELECT COUNT(*) FROM sources WHERE enabled=1 AND last_error<>'' AND last_error NOT LIKE 'Note:%'"));
         return o;

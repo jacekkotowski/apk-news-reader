@@ -16,7 +16,7 @@ function bridge(o) {
   const S = sessionStorage; if (o.progress && !S.file) S.file = JSON.stringify(o.progress);
   const T = window.T = Object.assign({ calls: [], app: {}, disk: {}, net: {}, kept: [], gone: [], items: [], notes: [] }, o), later = f => setTimeout(f, 2), call = (...a) => T.calls.push(a.join(' ')), item = id => T.items.concat(T.kept).find(x => x.id === '' + id) || {};
   window.Android = {
-    dark: () => !!T.dark, status: () => JSON.stringify({ refreshing: !!T.busy, fresh: T.items.length, failed: 0 }), version: () => 'test', setBack: b => { T.back = b; }, refresh: () => { T.busy = true; call('refresh'); },
+    dark: () => !!T.dark, status: () => JSON.stringify({ refreshing: !!T.busy, failed: T.failed || 0 }), version: () => 'test', setBack: b => { T.back = b; }, refresh: () => { T.busy = true; call('refresh'); },
     feedFiltered: (type, topic, source, q) => JSON.stringify(T.items.filter(x => !T.gone.includes(x.id) && (!type || type === x.kind) && (!q || x.title.toLowerCase().includes(q.toLowerCase())))), kept: () => JSON.stringify(T.kept),
     item: id => JSON.stringify(Object.assign({ html: '', full: false, link: 'https://example.org/' + id, excerpt: 'About ' + id, article: '', note: '', ai: '' }, item(id).more)),
     swipe: (ids, right) => { call('swipe', ids, right); T.gone.push(...ids.split(',')); }, swipeUndo: () => { call('undo'); T.gone.pop(); }, swipeCommit: () => call('commit'), keep: id => call('keep', id), highlights: () => '[]', topics: () => JSON.stringify([{ id: 1, phrase: 'tidyverse', weight: 3 }]), sources: () => '[]',
@@ -114,6 +114,13 @@ const parts = {
     await p.locator('#askres .card').first().click(); is('a card that was found opens', 'stash', (await p.card()).from); await p.back(); ok('and Back is the search', await p.inputValue('#ask') === 'join' && await p.locator('#askres h3').count() === parseInt(label[0]));
     await p.tab('topics'); is('Topics says what is studied', ['Tidyverse'], await p.locator('#study .main').allTextContents()); await p.click('#study >> text="SQL"'); is('another subject is one tap', [['SQL'], 'study SQL SQL,window function'], [await p.locator('#study .main').allTextContents(), (await p.calls('study')).pop()]); await p.tab('feed'); is('then its cards come in the Feed', sql[1].topic, (await p.feed(1))[0]);
     await p.tab('topics'); await p.click('text=All cards'); ok('all cards have their own screens, with questions only when asked for', (await p.inside('#app').textContent()).includes('Ask me') && (await p.card()).view === 'home'); await p.inside('[data-study="Tidyverse"]').click(); await p.back(); is('a subject chosen there is chosen here', ['Tidyverse'], await p.locator('#study .main').allTextContents()); p.done('in the Stash, the search and Topics');
+  },
+  /** The header does not press: it says when something loads, and names a source that fails only where something can be done about it. */
+  async quiet() {
+    const p = await open(), says = () => p.textContent('#stat'); is('the header has no number of what waits', '', await says());
+    await p.evaluate(() => { T.failed = 2; show('sources'); }); is('a source that fails is named in Sources, at once', '2 sources with an error', await says());
+    await p.evaluate(() => show('feed')); is('and not over the Feed', '', await says()); await p.evaluate(() => { T.failed = 1; show('sources'); }); is('one is one', '1 source with an error', await says());
+    await p.evaluate(() => { show('feed'); T.busy = true; status(); }); is('while it loads it says so', 'Refreshing...', await says()); p.done('with the header');
   },
   /** Filters: cards stand among all texts, also among the short ones, and can be had alone. */
   async filter() {
