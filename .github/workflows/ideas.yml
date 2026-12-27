@@ -43,7 +43,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: written
-          path: code-cards/cards/idea-${{ github.event.issue.number }}
+          path: code-cards/cards/idea-${{ env.N }}
           if-no-files-found: error
 
   check:
@@ -84,7 +84,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - uses: actions/download-artifact@v4
-        with: { name: written, path: 'code-cards/cards/idea-${{ github.event.issue.number }}' }
+        with: { name: written, path: 'code-cards/cards/idea-${{ env.N }}' }
       - uses: actions/download-artifact@v4
         with: { name: result, path: '/tmp/result' }
       - name: Copilot corrects the refused cards
@@ -97,7 +97,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: written2
-          path: code-cards/cards/idea-${{ github.event.issue.number }}
+          path: code-cards/cards/idea-${{ env.N }}
           if-no-files-found: error
 
   recheck:
