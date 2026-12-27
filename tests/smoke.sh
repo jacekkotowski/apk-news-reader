@@ -17,13 +17,14 @@ for n in r.iter('node'):
 PY
 }
 to_text() { local k; for k in 1 2 3 4 5 6; do dump; T=$(first_text); [ -n "$T" ] && break; adb shell input swipe $((W/3)) $((H*7/10)) $((W/3)) $((H*4/10)) 1200; sleep 2; done; [ -n "$T" ] && echo "a text: $T" || { echo "NO TEXT in the Feed"; screen; F=1; }; }
-has() { python3 -c "import sys,xml.etree.ElementTree as E;sys.exit(not any(n.get('text')==sys.argv[1] for n in E.parse('smoke_ui.xml').getroot().iter('node')))" "$1"; }
+# A title with a marked word can come in pieces, so a part of it is enough.
+has() { python3 -c "import sys,xml.etree.ElementTree as E;sys.exit(not any(sys.argv[1].strip() in (n.get('text') or '') for n in E.parse('smoke_ui.xml').getroot().iter('node')))" "$1"; }
 
 # The version people have, with a text kept in it. A build with another key (a fork) cannot be installed over it: then only the new one is tested.
 WAS=; NEW=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' app/AndroidManifest.xml); is() { adb shell dumpsys package $P | sed -n 's/.*versionName=//p' | head -1 | tr -d '\r'; }
 if curl -sfL -o old.apk https://github.com/jacekkotowski/apk-news-reader/releases/latest/download/StashReader.apk && adb install old.apk; then
   echo "installed first: $(is)"; start; sleep 25; to_text; adb shell input tap $((W/2)) ${T%% *}; sleep 2; tap 'Keep'; sleep 5; WAS="${T#* }"; adb shell am force-stop $P
-  if adb install -r StashReader.apk; then echo "installed over it: $(is)"; else echo "Another key: the old one goes first"; adb uninstall $P; WAS=; adb install StashReader.apk || exit 1; fi
+  if adb install -r StashReader.apk; then echo "installed over it: $(is)"; else echo "Another key: the old one goes first"; [ "$GITHUB_REPOSITORY" != jacekkotowski/apk-news-reader ] || [ "$GITHUB_EVENT_NAME" = pull_request ] || { echo "NOT THE KEY OF THE RELEASES: no phone could take this as an update"; F=1; }; adb uninstall $P; WAS=; adb install StashReader.apk || exit 1; fi
 else adb install -r StashReader.apk || exit 1; fi
 [ "$(is)" = "$NEW" ] || { echo "NOT INSTALLED: $NEW"; F=1; }
 
