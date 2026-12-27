@@ -1,0 +1,69 @@
+{
+  "id": "dat-002",
+  "topic": "end - start",
+  "title": "Two what?",
+  "setup": [
+    "runs <- tibble(",
+    "  start = as_datetime(c(\"2026-05-01 10:00:00\", \"2026-05-01 10:00:00\")),",
+    "  end = as_datetime(c(\"2026-05-01 12:00:00\", \"2026-05-02 10:00:00\")))"
+  ],
+  "code": [
+    "runs |>",
+    "  slice(1) |>",
+    "  mutate(",
+    "    m = as.numeric(end - start),",
+    "    .keep = \"none\")"
+  ],
+  "notes": {
+    "2": "A run of two hours.",
+    "5": "R has chosen the unit by itself, and as.numeric() forgets it."
+  },
+  "ask": "The run took 120 minutes. What is m?",
+  "answer": "out$m",
+  "why": "A difference of times has a unit that R chooses from the smallest value: seconds, minutes, hours or days. With other rows the same code can give 120. Ask for a unit.",
+  "wrong": [
+    {
+      "code": [
+        "runs |>",
+        "  slice(1) |>",
+        "  mutate(m = as.numeric(",
+        "    end - start, units = \"mins\"),",
+        "    .keep = \"none\")"
+      ],
+      "why": "120 needs units = \"mins\"."
+    },
+    {
+      "code": [
+        "runs |>",
+        "  slice(1) |>",
+        "  mutate(m = as.numeric(",
+        "    end - start, units = \"secs\"),",
+        "    .keep = \"none\")"
+      ],
+      "why": "7200 are seconds."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "difftime()",
+      "code": [
+        "runs |>",
+        "  mutate(m = difftime(end, start,",
+        "    units = \"mins\"),",
+        "    .keep = \"none\")"
+      ],
+      "say": "The unit is fixed and stays with the column, for every row."
+    },
+    {
+      "label": "only the long run",
+      "code": [
+        "runs |>",
+        "  slice(2) |>",
+        "  mutate(",
+        "    m = as.numeric(end - start),",
+        "    .keep = \"none\")"
+      ],
+      "say": "The same line of code, and now the 1 is a day."
+    }
+  ]
+}

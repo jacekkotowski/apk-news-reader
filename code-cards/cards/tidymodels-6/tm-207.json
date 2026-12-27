@@ -1,0 +1,77 @@
+{
+  "id": "tm-207",
+  "topic": "step_pca_truncated()",
+  "title": "The help says scaled",
+  "setup": [],
+  "code": [
+    "recipe(~ ., data = mtcars) |>",
+    "  step_pca_truncated(",
+    "    all_predictors(),",
+    "    num_comp = 1) |>",
+    "  prep() |>",
+    "  tidy(1) |>",
+    "  mutate(value = abs(value)) |>",
+    "  select(terms, value) |>",
+    "  slice_max(value, n = 3)"
+  ],
+  "look": {
+    "1": "tibble(columns = nrow(summary(out)))",
+    "4": "tibble(steps = length(out$steps))",
+    "5": "summary(out) |> select(variable, role)",
+    "6": "out |> select(terms, value) |> mutate(value = abs(value)) |> head(4)",
+    "7": "out |> select(terms, value) |> head(4)",
+    "8": "head(out, 4)"
+  },
+  "notes": {
+    "4": "It works out one component only, not all eleven. That is faster with hundreds of columns.",
+    "6": "How much each column counts in PC1, without the sign."
+  },
+  "ask": "The help page says that each column is centered and scaled first. How much does disp, in cubic inches, count in PC1?",
+  "answer": "round(out$value[1], 2)",
+  "why": "Nothing was scaled (embed 1.2.2): disp and hp have the largest numbers and decide alone. The page says one thing and the step does another, so put step_normalize() before every PCA. It does no harm if the step should scale one day.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ ., data = mtcars) |>",
+        "  step_normalize(",
+        "    all_predictors()) |>",
+        "  step_pca_truncated(",
+        "    all_predictors(),",
+        "    num_comp = 1) |>",
+        "  prep() |>",
+        "  tidy(2) |>",
+        "  mutate(value = abs(value)) |>",
+        "  filter(terms == \"disp\") |>",
+        "  select(terms, value)"
+      ],
+      "answer": "round(out$value[1], 2)",
+      "why": "0.37 needs step_normalize()."
+    },
+    {
+      "code": [
+        "tibble(terms = \"disp\",",
+        "  value = sqrt(1 / 11))"
+      ],
+      "answer": "round(out$value[1], 1)",
+      "why": "0.3 would be the same for all eleven columns."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_normalize() first",
+      "code": [
+        "recipe(~ ., data = mtcars) |>",
+        "  step_normalize(",
+        "    all_predictors()) |>",
+        "  step_pca_truncated(",
+        "    all_predictors(),",
+        "    num_comp = 1) |>",
+        "  prep() |> tidy(2) |>",
+        "  mutate(value = abs(value)) |>",
+        "  select(terms, value) |>",
+        "  slice_max(value, n = 3)"
+      ],
+      "say": "Now cylinders, cubic inches and miles count nearly the same."
+    }
+  ]
+}

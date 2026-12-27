@@ -1,0 +1,99 @@
+{
+  "id": "gg-026",
+  "topic": "geom_text(check_overlap)",
+  "title": "The label that is not there",
+  "setup": [
+    "goods <- tibble(kg = c(1, 1.1, 3), eur = c(2, 2, 4), item = c(\"tea\", \"jam\", \"milk\"))"
+  ],
+  "code": [
+    "ggplot(goods,",
+    "  aes(kg, eur, label = item)) +",
+    "  geom_text(",
+    "    check_overlap = TRUE) +",
+    "  xlim(0, 4) + ylim(0, 6)"
+  ],
+  "notes": {
+    "2": "Only the axes.",
+    "4": "tea is drawn first. jam would lie over it and is left out.",
+    "5": "More room on all sides, but still not enough for both."
+  },
+  "ask": "Which label is missing?",
+  "answer": "{ s <- c(\"tea\", \"jam\", \"milk\"); m <- s[!vapply(s, \\(x) grepl(paste0(\">\", x, \"<\"), attr(out, \"shown\")$svg, fixed = TRUE), NA)]; if (length(m)) m else \"none\" }",
+  "why": "A label that would touch one already drawn is left out. Labels are drawn in the order of the rows, so the first one wins, and nothing warns.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(goods,",
+        "  aes(kg, eur, label = item)) +",
+        "  geom_text() +",
+        "  xlim(0, 4) + ylim(0, 6)"
+      ],
+      "why": "none is missing without check_overlap, but two of them cannot be read."
+    },
+    {
+      "code": [
+        "goods |>",
+        "  arrange(item) |>",
+        "  ggplot(aes(kg, eur,",
+        "    label = item)) +",
+        "  geom_text(",
+        "    check_overlap = TRUE) +",
+        "  xlim(0, 4) + ylim(0, 6)"
+      ],
+      "why": "tea would be missing if jam came first in the table."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the important ones first",
+      "code": [
+        "goods |>",
+        "  arrange(item) |>",
+        "  ggplot(aes(kg, eur,",
+        "    label = item)) +",
+        "  geom_text(",
+        "    check_overlap = TRUE) +",
+        "  xlim(0, 4) + ylim(0, 6)"
+      ],
+      "say": "Sort the rows so that the label you need comes first."
+    },
+    {
+      "label": "two heights",
+      "code": [
+        "ggplot(goods,",
+        "  aes(kg, eur, label = item)) +",
+        "  geom_text(vjust = c(0, 1, 0)) +",
+        "  xlim(0, 4) + ylim(0, 6)"
+      ],
+      "say": "For few labels it is safer to move one by hand: vjust takes one number for each row."
+    }
+  ],
+  "write": {
+    "goal": "all three labels, none over another",
+    "why": "vjust = 0 puts a label above its point, 1 below it.",
+    "code": [
+      "ggplot(goods,",
+      "  aes(kg, eur, label = item)) +",
+      "  geom_text(vjust = c(0, 1, 0)) +",
+      "  xlim(0, 4) + ylim(0, 6)"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "geom_text(check_overlap = TRUE)"
+        ],
+        "why": "Nothing lies over another then, because jam is left out."
+      },
+      {
+        "code": [
+          "geom_text(vjust = 1)"
+        ],
+        "why": "This moves all three alike."
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "gg-013",
+  "topic": "guide_legend(position)",
+  "title": "The guide knows better than the theme",
+  "setup": [
+    "sales <- tibble(kg = c(1, 2, 3, 4), eur = c(2, 3, 5, 4), shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\"))"
+  ],
+  "code": [
+    "ggplot(sales,",
+    "  aes(kg, eur, colour = shop)) +",
+    "  geom_point(size = 3) +",
+    "  guides(colour = guide_legend(",
+    "    position = \"bottom\")) +",
+    "  theme(legend.position = \"left\")"
+  ],
+  "notes": {
+    "2": "No layer yet, so there is no legend either.",
+    "3": "The legend stands on the right.",
+    "5": "This legend has its own place now.",
+    "6": "The theme speaks for all legends that have no place of their own. This one has."
+  },
+  "ask": "Where is the legend?",
+  "answer": "legend_at(out)",
+  "why": "A place given in the guide beats the place given in the theme, whatever comes last. So each legend can stand somewhere else (since 3.5).",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(kg, eur, colour = shop)) +",
+        "  geom_point(size = 3) +",
+        "  theme(legend.position = \"left\")"
+      ],
+      "why": "left would be right if the guide had no position of its own."
+    },
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(kg, eur, colour = shop)) +",
+        "  geom_point(size = 3)"
+      ],
+      "why": "right is the place when nobody says anything."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "two legends",
+      "code": [
+        "ggplot(sales,",
+        "  aes(kg, eur, colour = shop,",
+        "    size = eur)) +",
+        "  geom_point() +",
+        "  guides(colour = guide_legend(",
+        "    position = \"bottom\"))"
+      ],
+      "say": "Only the legend for colour moves. The one for size stays on the right."
+    },
+    {
+      "label": "the theme first",
+      "code": [
+        "ggplot(sales,",
+        "  aes(kg, eur, colour = shop)) +",
+        "  geom_point(size = 3) +",
+        "  theme(legend.position =",
+        "    \"left\") +",
+        "  guides(colour = guide_legend(",
+        "    position = \"bottom\"))"
+      ],
+      "say": "The same picture: the order does not matter here."
+    }
+  ]
+}

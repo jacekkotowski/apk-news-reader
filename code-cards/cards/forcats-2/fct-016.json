@@ -1,0 +1,57 @@
+{
+  "id": "fct-016",
+  "topic": "a level with a typo",
+  "title": "Nobody bought XLL",
+  "setup": [
+    "shirts <- tibble(size = factor(c(\"S\", \"XL\", \"XL\")), sold = c(5, 3, 2))"
+  ],
+  "code": [
+    "shirts |>",
+    "  filter(size == \"XLL\") |>",
+    "  summarise(total = sum(sold))"
+  ],
+  "notes": {
+    "2": "No row has this level. That is no mistake for R.",
+    "3": "The sum of nothing is 0."
+  },
+  "ask": "There is a typo in the code. What does it give?",
+  "answer": "as.character(out$total)",
+  "why": "A comparison with a level that does not exist is simply FALSE. So a typo looks like “nothing sold”. fct_match() knows the levels and stops when one is not there.",
+  "wrong": [
+    {
+      "code": [
+        "shirts |>",
+        "  filter(size == \"XL\") |>",
+        "  summarise(total = sum(sold))"
+      ],
+      "why": "5 needs the right name."
+    },
+    {
+      "code": [
+        "shirts |>",
+        "  filter(size == \"XLL\") |>",
+        "  summarise(total = mean(sold))"
+      ],
+      "why": "NaN is the mean of nothing. That would have shown the mistake."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "fct_match()",
+      "code": [
+        "shirts |>",
+        "  filter(fct_match(size, \"XLL\"))"
+      ],
+      "stops": true,
+      "say": "It stops and names the level that is not there."
+    },
+    {
+      "label": "which levels are there?",
+      "code": [
+        "shirts |>",
+        "  count(size, wt = sold)"
+      ],
+      "say": "One look before you filter."
+    }
+  ]
+}

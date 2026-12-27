@@ -1,0 +1,76 @@
+{
+  "id": "chk-003",
+  "topic": "action_levels(warn_at = )",
+  "title": "A warning at one hundred percent?",
+  "setup": [
+    "payments <- tibble(id = 1:100, eur = c(-3, -8, 1:98))"
+  ],
+  "long": {
+    "payments": "two of them below 0"
+  },
+  "code": [
+    "payments |>",
+    "  create_agent(actions =",
+    "    action_levels(warn_at = 1)) |>",
+    "  col_vals_gt(eur, 0) |>",
+    "  interrogate() |>",
+    "  get_agent_report(",
+    "    display_table = FALSE) |>",
+    "  select(units, n_pass, W)"
+  ],
+  "look": {
+    "1": "summarise(out, rows = n(), below_0 = sum(eur < 0))",
+    "7": "select(out, type, units, n_pass, W)"
+  },
+  "notes": {
+    "7": "The report as a table instead of a page. W is TRUE when there is a warning."
+  },
+  "ask": "2 of 100 rows are bad, and warn_at is 1. Is there a warning?",
+  "answer": "as.character(out$W)",
+  "why": "A number below 1 is a share, and 1 or more is a number of rows. So 1 means “one bad row”, not “all of them”, and 0.99 means 99 %. The same goes for stop_at and for threshold in the test_ functions.",
+  "wrong": [
+    {
+      "code": [
+        "payments |>",
+        "  create_agent(actions =",
+        "    action_levels(",
+        "      warn_at = 0.05)) |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  interrogate() |>",
+        "  get_agent_report(",
+        "    display_table = FALSE) |>",
+        "  select(units, n_pass, W)"
+      ],
+      "why": "That is with 0.05, five percent. Here only two percent are bad."
+    },
+    {
+      "code": [
+        "payments |>",
+        "  create_agent() |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  interrogate() |>",
+        "  get_agent_report(",
+        "    display_table = FALSE) |>",
+        "  select(units, n_pass, W)"
+      ],
+      "why": "That is without action_levels(): the rows are counted, and nobody judges them."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "two levels",
+      "code": [
+        "payments |>",
+        "  create_agent(actions =",
+        "    action_levels(warn_at = 1,",
+        "      stop_at = 0.05)) |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  interrogate() |>",
+        "  get_agent_report(",
+        "    display_table = FALSE) |>",
+        "  select(n_pass, W, S)"
+      ],
+      "say": "One bad row is worth a look, five percent are a reason to stop."
+    }
+  ]
+}

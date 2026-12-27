@@ -1,0 +1,60 @@
+{
+  "id": "tm-222",
+  "topic": "grid_space_filling()",
+  "title": "Twenty-five tries, five values",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "grid_regular(",
+    "  penalty(), mixture(),",
+    "  levels = 5) |>",
+    "  summarise(candidates = n(),",
+    "    penalties =",
+    "      n_distinct(penalty))"
+  ],
+  "look": {
+    "3": "head(out, 7)"
+  },
+  "notes": {
+    "3": "Five penalties, each with five mixtures."
+  },
+  "ask": "25 candidates. How many different penalties do you get to know?",
+  "answer": "out$penalties",
+  "why": "If only the penalty matters, a regular grid tries the same five values five times. A space-filling grid gives every candidate a value of its own, so you see 25. It is the default of tune_grid() when you only say grid = 25.",
+  "wrong": [
+    {
+      "code": [
+        "grid_space_filling(",
+        "  penalty(), mixture(),",
+        "  size = 25) |>",
+        "  summarise(candidates = n(),",
+        "    penalties =",
+        "      n_distinct(penalty))"
+      ],
+      "answer": "out$penalties",
+      "why": "25 is grid_space_filling()."
+    },
+    {
+      "code": [
+        "tibble(penalties = 10)"
+      ],
+      "answer": "out$penalties",
+      "why": "10 is five and five, not five times five."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "grid_space_filling()",
+      "code": [
+        "grid_space_filling(",
+        "  penalty(), mixture(),",
+        "  size = 25) |>",
+        "  summarise(candidates = n(),",
+        "    penalties =",
+        "      n_distinct(penalty))"
+      ],
+      "say": "The same price, five times as many values. For one free parameter, like penalty in glmnet, the regular grid can still be cheaper."
+    }
+  ]
+}

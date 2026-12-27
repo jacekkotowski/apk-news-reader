@@ -1,0 +1,87 @@
+{
+  "id": "tm-233",
+  "topic": "the smallest cluster",
+  "title": "A silhouette of 0.97",
+  "setup": [
+    "set.seed(8)",
+    "clients <- tibble(visits = c(rnorm(40, 5, 1), rnorm(40, 15, 1.5), rnorm(40, 10, 1), 200), eur = c(rnorm(40, 20, 4), rnorm(40, 30, 4), rnorm(40, 70, 4), 4000)) |>",
+    "  mutate(visits = as.numeric(scale(visits)), eur = as.numeric(scale(eur)))"
+  ],
+  "long": {
+    "clients": "normalized; three groups of 40, and one giant"
+  },
+  "code": [
+    "tibble(k = 2:6) |>",
+    "  mutate(fit = map(k, \\(k)",
+    "    k_means(num_clusters = k) |>",
+    "      set_engine(\"stats\",",
+    "        nstart = 20) |>",
+    "      fit(~ ., clients))) |>",
+    "  mutate(width = map_dbl(fit,",
+    "    silhouette_avg_vec, clients),",
+    "    smallest = map_int(fit, \\(m)",
+    "      min(m$fit$size)),",
+    "    fit = NULL) |>",
+    "  slice_max(width)"
+  ],
+  "look": {
+    "6": "tibble(k = out$k, fit = \"clusters\")"
+  },
+  "notes": {
+    "11": "width is the mean silhouette. Each k has a cluster with one client."
+  },
+  "ask": "Two clusters win with a silhouette of 0.97. How many clients are in the smaller one?",
+  "answer": "out$smallest",
+  "why": "The giant is so far away that all the others look like one tight group. A nearly perfect score is often this. Look at the sizes beside the score. Then take the giant out, or tame the scale with step_YeoJohnson() or a logarithm.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(smallest = 40L)"
+      ],
+      "why": "There are three groups of 40. Next to the giant they melt into one."
+    },
+    {
+      "code": [
+        "tibble(smallest = 60L)"
+      ],
+      "why": "Two halves would be 60 and 61."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with a logarithm of the scale",
+      "code": [
+        "workflow(",
+        "  recipe(~ ., clients) |>",
+        "    step_YeoJohnson(",
+        "      all_predictors()) |>",
+        "    step_normalize(",
+        "      all_predictors()),",
+        "  k_means(num_clusters = 4) |>",
+        "    set_engine(\"stats\",",
+        "      nstart = 20)) |>",
+        "  fit(clients) |>",
+        "  extract_cluster_assignment() |>",
+        "  count(.cluster)"
+      ],
+      "say": "The three groups are back, and the giant has a cluster of its own."
+    },
+    {
+      "label": "only useful sizes",
+      "code": [
+        "tibble(k = 2:6) |>",
+        "  mutate(smallest = map_int(k,",
+        "    \\(k) k_means(",
+        "        num_clusters = k) |>",
+        "      set_engine(\"stats\",",
+        "        nstart = 20) |>",
+        "      fit(~ ., slice_head(clients,",
+        "        n = -1)) |>",
+        "      pluck(\"fit\", \"size\") |>",
+        "      min())) |>",
+        "  filter(smallest >= 12)"
+      ],
+      "say": "Without the giant, and no cluster below 10 %: a group that is too small is not worth a campaign of its own."
+    }
+  ]
+}

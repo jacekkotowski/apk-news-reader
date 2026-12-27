@@ -1,0 +1,90 @@
+{
+  "id": "tv-029",
+  "topic": "recode_values",
+  "title": "What happens to the others?",
+  "setup": [
+    "shirts <- tibble(id = 1:3, size = c(\"S\", \"M\", \"XL\"))"
+  ],
+  "code": [
+    "shirts |>",
+    "  mutate(size = recode_values(",
+    "    size,",
+    "    \"S\" ~ \"small\",",
+    "    \"XL\" ~ \"big\"",
+    "  ))"
+  ],
+  "ask": "What is size in the second row?",
+  "answer": "out$size[2]",
+  "why": "recode_values() builds the column from the list alone. M is not in the list, so it becomes NA. It is new in dplyr 1.2.",
+  "notes": {
+    "6": "S and XL are translated, M is lost."
+  },
+  "wrong": [
+    {
+      "code": [
+        "shirts |>",
+        "  mutate(size = replace_values(",
+        "    size,",
+        "    \"S\" ~ \"small\",",
+        "    \"XL\" ~ \"big\"",
+        "  ))"
+      ],
+      "why": "M stays M with replace_values(), which changes only what is listed."
+    },
+    {
+      "code": [
+        "shirts |>",
+        "  mutate(size = recode_values(",
+        "    size,",
+        "    \"S\" ~ \"small\", \"XL\" ~ \"big\",",
+        "    default = \"other\"",
+        "  ))"
+      ],
+      "why": "other would need a default. Here there is none."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "replace_values",
+      "code": [
+        "shirts |>",
+        "  mutate(size = replace_values(",
+        "    size,",
+        "    \"S\" ~ \"small\",",
+        "    \"XL\" ~ \"big\"",
+        "  ))"
+      ],
+      "say": "recode_values() makes a new column, replace_values() repairs the old one."
+    }
+  ],
+  "write": {
+    "goal": "S and XL as words, M as it is",
+    "why": "replace_values() touches only the values in its list.",
+    "code": [
+      "shirts |>",
+      "  mutate(size = replace_values(",
+      "    size,",
+      "    \"S\" ~ \"small\",",
+      "    \"XL\" ~ \"big\"",
+      "  ))"
+    ],
+    "lines": [
+      4,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "\"small\" ~ \"S\""
+        ],
+        "why": "The old value stands on the left, the new one on the right. Nothing here is called small."
+      },
+      {
+        "code": [
+          "\"M\" ~ NA"
+        ],
+        "why": "This is what recode_values() does to M."
+      }
+    ]
+  }
+}

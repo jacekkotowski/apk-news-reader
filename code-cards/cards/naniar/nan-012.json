@@ -1,0 +1,74 @@
+{
+  "id": "nan-012",
+  "topic": "add_n_miss()",
+  "title": "The happiest client answered once",
+  "setup": [
+    "answers <- tibble(id = 1:4, q1 = c(4, 5, 5, 3), q2 = c(5, 4, NA, 3), q3 = c(5, 4, NA, NA))"
+  ],
+  "code": [
+    "answers |>",
+    "  add_n_miss(q1:q3) |>",
+    "  mutate(score = rowMeans(",
+    "    pick(q1:q3), na.rm = TRUE)) |>",
+    "  slice_max(score) |>",
+    "  select(id, n_miss_vars, score)"
+  ],
+  "look": {
+    "4": "select(out, id, n_miss_vars, score)",
+    "5": "select(out, id, n_miss_vars, score)"
+  },
+  "notes": {
+    "2": "How many of the three questions each client skipped.",
+    "4": "na.rm = TRUE takes the mean of what is there."
+  },
+  "ask": "Which client has the highest score?",
+  "answer": "out$id",
+  "why": "One single 5 beats three good answers, because na.rm = TRUE does not care how much is missing. Decide beforehand how many answers a score needs, count the gaps with add_n_miss() and leave out the others.",
+  "wrong": [
+    {
+      "code": [
+        "answers |>",
+        "  add_n_miss(q1:q3) |>",
+        "  mutate(score = rowMeans(",
+        "    pick(q1:q3), na.rm = TRUE)) |>",
+        "  filter(n_miss_vars <= 1) |>",
+        "  slice_max(score) |>",
+        "  select(id, n_miss_vars, score)"
+      ],
+      "why": "That is with at least two answers."
+    },
+    {
+      "code": [
+        "answers |>",
+        "  mutate(score = rowMeans(",
+        "    pick(q1:q3))) |>",
+        "  slice_min(score)"
+      ],
+      "why": "That is the lowest score of those who answered everything."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "at least two answers",
+      "code": [
+        "answers |>",
+        "  add_n_miss(q1:q3) |>",
+        "  mutate(score = rowMeans(",
+        "    pick(q1:q3), na.rm = TRUE)) |>",
+        "  filter(n_miss_vars <= 1) |>",
+        "  select(id, n_miss_vars, score)"
+      ],
+      "say": "Client 3 has no score now."
+    },
+    {
+      "label": "without na.rm",
+      "code": [
+        "answers |>",
+        "  mutate(score = rowMeans(",
+        "    pick(q1:q3))) |>",
+        "  select(id, score)"
+      ],
+      "say": "One gap, and there is no score at all. That is the other extreme."
+    }
+  ]
+}

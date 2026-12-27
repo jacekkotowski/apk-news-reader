@@ -1,0 +1,79 @@
+{
+  "id": "tm-027",
+  "topic": "metrics and missing predictions",
+  "title": "The hard rows do not count",
+  "setup": [
+    "forecast <- tibble(eur = c(10, 20, 30, 40), .pred = c(11, 21, NA, NA))"
+  ],
+  "code": [
+    "forecast |>",
+    "  rmse(eur, .pred)"
+  ],
+  "notes": {
+    "1": "For two of the four rows the model had no answer.",
+    "2": "Only the first two rows were counted, and nothing says so."
+  },
+  "ask": "What does rmse() say?",
+  "answer": "round(out$.estimate, 2)",
+  "why": "yardstick drops rows with NA by itself (na_rm = TRUE). A model that keeps silent on the hard rows looks better than one that tries.",
+  "wrong": [
+    {
+      "code": [
+        "forecast |>",
+        "  rmse(eur, .pred,",
+        "    na_rm = FALSE)"
+      ],
+      "why": "NA needs na_rm = FALSE. An annoying answer, but an honest one."
+    },
+    {
+      "code": [
+        "forecast |>",
+        "  mutate(.pred = coalesce(",
+        "    .pred, mean(eur))) |>",
+        "  rmse(eur, .pred)"
+      ],
+      "why": "This is the error when the gaps are filled with the mean of eur. Now all four rows count."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "how many were counted?",
+      "code": [
+        "forecast |>",
+        "  summarise(",
+        "    rows = n(),",
+        "    missing = sum(is.na(.pred)),",
+        "    rmse = rmse_vec(eur, .pred))"
+      ],
+      "say": "Put the number of missing predictions beside the error. rmse_vec() is the same metric for two vectors."
+    }
+  ],
+  "write": {
+    "goal": "NA when a prediction is missing",
+    "why": "na_rm = FALSE makes the gap visible in the result.",
+    "code": [
+      "forecast |>",
+      "  rmse(eur, .pred,",
+      "    na_rm = FALSE",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "na_rm = TRUE"
+        ],
+        "why": "This is the default: the gaps are dropped."
+      },
+      {
+        "code": [
+          "case_weights = NULL"
+        ],
+        "why": "This is the default too: every row weighs the same."
+      }
+    ]
+  }
+}

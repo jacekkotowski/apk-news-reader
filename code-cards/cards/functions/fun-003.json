@@ -1,0 +1,96 @@
+{
+  "id": "fun-003",
+  "topic": "a column given as a text",
+  "title": "One row called city",
+  "setup": [
+    "flats <- tibble(city = c(\"Oslo\", \"Oslo\", \"Rome\"), eur = c(9, 14, 20))"
+  ],
+  "code": [
+    "n_by <- function(d, col) {",
+    "  d |> count({{ col }})",
+    "}",
+    "flats |>",
+    "  n_by(\"city\")"
+  ],
+  "notes": {
+    "4": "The function is known now.",
+    "5": "{{ col }} hands over what was written, and that is a text: the same for each row."
+  },
+  "ask": "Two cities, given as a text. How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "count(\"city\") counts a constant. No error, only a silly table. {{ }} is for the bare name, n_by(city). .data[[col]] looks up the column with that name. Good for a list of names or an input of Shiny.",
+  "wrong": [
+    {
+      "code": [
+        "n_by <- function(d, col) {",
+        "  d |> count(.data[[col]])",
+        "}",
+        "flats |>",
+        "  n_by(\"city\")"
+      ],
+      "why": "2 needs .data[[col]]."
+    },
+    {
+      "code": [
+        "flats |>",
+        "  count(city, eur)"
+      ],
+      "why": "3 would be each row of its own."
+    }
+  ],
+  "whatif": [
+    {
+      "label": ".data[[col]]",
+      "code": [
+        "n_by <- function(d, col) {",
+        "  d |> count(.data[[col]])",
+        "}",
+        "flats |>",
+        "  n_by(\"city\")"
+      ],
+      "say": "And the new table has a column city again."
+    },
+    {
+      "label": "col alone",
+      "code": [
+        "n_by <- function(d, col) {",
+        "  d |> count(col)",
+        "}",
+        "flats |>",
+        "  n_by(\"city\")"
+      ],
+      "stops": true,
+      "say": "count() wants a column called col."
+    }
+  ],
+  "write": {
+    "goal": "the number of flats in each city",
+    "why": ".data[[col]] is the column whose name is in col.",
+    "code": [
+      "n_by <- function(d, col) {",
+      "  d |>",
+      "    count(.data[[col]])",
+      "}",
+      "flats |>",
+      "  n_by(\"city\")"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "count({{ col }})"
+        ],
+        "why": "{{ col }} hands over the text: one row for all."
+      },
+      {
+        "code": [
+          "count(col)"
+        ],
+        "why": "There is no column col."
+      }
+    ]
+  }
+}

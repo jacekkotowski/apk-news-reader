@@ -1,0 +1,71 @@
+{
+  "id": "tv-061",
+  "topic": "uncount()",
+  "title": "Zero tickets, zero rows",
+  "setup": [
+    "tickets <- tibble(name = c(\"Ana\", \"Bo\", \"Cy\"), n = c(2, 0, 1))"
+  ],
+  "code": [
+    "tickets |>",
+    "  uncount(n)"
+  ],
+  "ask": "How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "uncount() is count() backwards: as many rows as n says. Bo has 0 and is gone, without a word.",
+  "wrong": [
+    {
+      "code": [
+        "tickets |>",
+        "  uncount(pmax(n, 1))"
+      ],
+      "why": "4 would keep a row for Bo as well."
+    },
+    {
+      "code": [
+        "tickets |>",
+        "  filter(n > 0)"
+      ],
+      "why": "2 are the people who have a ticket."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "number the tickets",
+      "code": [
+        "tickets |>",
+        "  uncount(n, .id = \"ticket\")"
+      ],
+      "say": ".id counts the copies of each row."
+    },
+    {
+      "label": "nobody gets lost",
+      "code": [
+        "tickets |>",
+        "  uncount(pmax(n, 1))"
+      ],
+      "say": "With at least 1 everybody stays, but Bo now has a row that looks like a ticket."
+    }
+  ],
+  "write": {
+    "goal": "one row for each ticket, with its number",
+    "why": ".id tells the copies apart.",
+    "code": [
+      "tickets |>",
+      "  uncount(n, .id = \"ticket\")"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "uncount(n)"
+        ],
+        "why": "The two rows of Ana cannot be told apart."
+      },
+      {
+        "code": [
+          "mutate(ticket = row_number())"
+        ],
+        "why": "This numbers the people."
+      }
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "txt-008",
+  "topic": "arrange(.locale)",
+  "title": "Ł comes after Z",
+  "setup": [
+    "shops <- tibble(city = c(\"Zabrze\", \"augustów\", \"Łódź\", \"Lublin\"))"
+  ],
+  "code": [
+    "shops |>",
+    "  arrange(city)"
+  ],
+  "notes": {
+    "2": "First the capitals of A to Z, then the small ones, then all other letters."
+  },
+  "ask": "Which city is the last in the list?",
+  "answer": "out$city[4]",
+  "why": "arrange() sorts as computers number the letters, so that the result is the same on every machine and fast. For a list that people read, name the language: .locale = \"pl\".",
+  "wrong": [
+    {
+      "code": [
+        "shops |>",
+        "  arrange(city, .locale = \"pl\")"
+      ],
+      "why": "Zabrze needs .locale = \"pl\"."
+    },
+    {
+      "code": [
+        "shops |>",
+        "  arrange(desc(city))"
+      ],
+      "why": "Lublin is the last one when the order is turned round."
+    }
+  ],
+  "whatif": [
+    {
+      "label": ".locale = \"en\"",
+      "code": [
+        "shops |>",
+        "  arrange(city, .locale = \"en\")"
+      ],
+      "say": "English takes ł as an l, so Łódź comes before Lublin: o before u."
+    }
+  ],
+  "write": {
+    "goal": "the cities as in a Polish index",
+    "why": "With \"pl\" ł follows l, and capitals do not matter.",
+    "code": [
+      "shops |>",
+      "  arrange(",
+      "    city, .locale = \"pl\"",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "city"
+        ],
+        "why": "This puts all small letters and Ł after Z."
+      },
+      {
+        "code": [
+          "str_to_lower(city)"
+        ],
+        "why": "Capitals are solved, but ł still comes after z."
+      }
+    ]
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "id": "pur-012",
+  "topic": "map_chr() by name",
+  "title": "The answer without a city",
+  "setup": [
+    "users <- tibble(id = 1:3, reply = list(list(city = \"Rome\"), list(town = \"Bern\"), list(city = NA)))"
+  ],
+  "code": [
+    "users |>",
+    "  mutate(city = map_chr(reply,",
+    "    \"city\", .default = \"none\"))"
+  ],
+  "notes": {
+    "1": "Answers of a web service: each is a list, and not all have a city.",
+    "3": "A text in place of a function takes the part with that name."
+  },
+  "ask": "How many users have the city “none”?",
+  "answer": "sum(out$city %in% \"none\")",
+  "why": "map_chr(x, \"city\") takes the part called city. .default is for a part that is not there. A part that is there and says NA stays NA.",
+  "wrong": [
+    {
+      "code": [
+        "users |>",
+        "  mutate(city = map_chr(reply,",
+        "    \"city\", .default = NA),",
+        "    city = coalesce(city, \"none\"))"
+      ],
+      "why": "2 needs coalesce(): it fills both kinds of gaps."
+    },
+    {
+      "code": [
+        "users |>",
+        "  mutate(city = map_chr(",
+        "    reply, \\(x) coalesce(",
+        "      x$city, x$town, NA)))"
+      ],
+      "why": "0 would look for the town as well."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without .default",
+      "code": [
+        "users |>",
+        "  mutate(city = map_chr(",
+        "    reply, \"city\"))"
+      ],
+      "stops": true,
+      "say": "It stops at the first user without a city."
+    },
+    {
+      "label": "a way down",
+      "code": [
+        "tibble(reply = list(list(",
+        "  home = list(zip = \"1010\")))) |>",
+        "  mutate(zip = map_chr(",
+        "    reply, c(\"home\", \"zip\")))"
+      ],
+      "say": "Two names go two levels down."
+    }
+  ],
+  "write": {
+    "goal": "each user and the city, or “none”",
+    "why": "First take what is there, then fill all gaps.",
+    "code": [
+      "users |>",
+      "  mutate(",
+      "    city = map_chr(reply, \"city\",",
+      "      .default = NA),",
+      "    city = coalesce(city, \"none\")",
+      "  )"
+    ],
+    "lines": [
+      3,
+      5
+    ],
+    "early": {
+      "5": "city is not there yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "city = map_chr(reply, 1),"
+        ],
+        "why": "This takes the first part, whatever its name: Bern is a town."
+      }
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "id": "tv-045",
+  "topic": "arrange + group_by",
+  "title": "Sorting does not see the groups",
+  "setup": [
+    "sales <- tibble(store = c(\"A\", \"A\", \"B\", \"B\"), amount = c(30, 10, 20, 5))"
+  ],
+  "code": [
+    "sales |>",
+    "  group_by(store) |>",
+    "  arrange(amount)"
+  ],
+  "ask": "Which amount is in the second row?",
+  "answer": "out$amount[2]",
+  "why": "arrange() ignores the groups and sorts the whole table: 5, 10, 20, 30.",
+  "notes": {
+    "2": "Two groups, no row has moved.",
+    "3": "The stores are mixed: B, A, B, A."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  arrange(store, amount)"
+      ],
+      "why": "30 is second when each store is sorted for itself: 10, 30, 5, 20."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  arrange(desc(amount))"
+      ],
+      "why": "20 is second when the largest comes first."
+    }
+  ],
+  "whatif": [
+    {
+      "label": ".by_group = TRUE",
+      "code": [
+        "sales |>",
+        "  group_by(store) |>",
+        "  arrange(",
+        "    amount, .by_group = TRUE",
+        "  )"
+      ],
+      "say": "Now the groups count: A first, then B."
+    },
+    {
+      "label": "then the first of each",
+      "code": [
+        "sales |>",
+        "  group_by(store) |>",
+        "  arrange(amount) |>",
+        "  slice(1)"
+      ],
+      "say": "slice() does see the groups, so the smallest sale of each store is still right."
+    }
+  ],
+  "write": {
+    "goal": "store by store, the smallest sale first",
+    "why": ".by_group = TRUE makes arrange() sort by the groups first.",
+    "code": [
+      "sales |>",
+      "  group_by(store) |>",
+      "  arrange(amount, .by_group = TRUE)"
+    ],
+    "early": {
+      "3": "There are no groups yet that .by_group could use."
+    },
+    "wrong": [
+      {
+        "code": [
+          "arrange(amount)"
+        ],
+        "why": "arrange() alone ignores the groups."
+      }
+    ]
+  }
+}

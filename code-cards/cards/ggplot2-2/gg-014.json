@@ -1,0 +1,81 @@
+{
+  "id": "gg-014",
+  "topic": "the legend and drop = FALSE",
+  "title": "A name without a colour",
+  "setup": [
+    "sales <- tibble(shop = factor(c(\"Oslo\", \"Rome\"), levels = c(\"Oslo\", \"Rome\", \"Bergen\")), eur = c(3, 5))"
+  ],
+  "code": [
+    "ggplot(sales,",
+    "  aes(eur, shop, fill = shop)) +",
+    "  geom_col() +",
+    "  scale_fill_discrete(",
+    "    drop = FALSE)"
+  ],
+  "notes": {
+    "2": "Only the axes.",
+    "3": "The legend shows the two shops that have rows.",
+    "5": "Bergen is named now, but its key is empty: no bar has that colour."
+  },
+  "ask": "Bergen is a level of shop without any row. What does the legend show for it?",
+  "answer": "legend_shows(out, \"Bergen\")",
+  "why": "Since 3.5 a key is drawn only for values that the layer really has. drop = FALSE brings the name back, not the colour.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(eur, shop, fill = shop)) +",
+        "  geom_col(show.legend = TRUE) +",
+        "  scale_fill_discrete(",
+        "    drop = FALSE)"
+      ],
+      "why": "For name and colour the layer has to say show.legend = TRUE. Before 3.5 this was the default."
+    },
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(eur, shop, fill = shop)) +",
+        "  geom_col()"
+      ],
+      "why": "nothing is right without drop = FALSE: a scale leaves out levels without rows."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "show.legend = TRUE",
+      "code": [
+        "ggplot(sales,",
+        "  aes(eur, shop, fill = shop)) +",
+        "  geom_col(show.legend = TRUE) +",
+        "  scale_fill_discrete(",
+        "    drop = FALSE)"
+      ],
+      "say": "All three keys have a colour. Useful when two pictures should have the same legend."
+    }
+  ],
+  "write": {
+    "goal": "a legend with all three shops and colours",
+    "why": "drop = FALSE keeps the level in the scale, show.legend = TRUE draws its key.",
+    "code": [
+      "ggplot(sales,",
+      "  aes(eur, shop, fill = shop)) +",
+      "  geom_col(show.legend = TRUE) +",
+      "  scale_fill_discrete(",
+      "    drop = FALSE)"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "geom_col()"
+        ],
+        "why": "By itself a layer draws keys only for values that it has."
+      },
+      {
+        "code": [
+          "scale_y_discrete(drop = FALSE)"
+        ],
+        "why": "This is the scale of the y axis: Bergen gets a place there, not in the legend."
+      }
+    ]
+  }
+}

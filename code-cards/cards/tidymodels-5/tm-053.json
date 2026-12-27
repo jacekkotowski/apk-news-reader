@@ -1,0 +1,96 @@
+{
+  "id": "tm-053",
+  "topic": "step_relevel()",
+  "title": "Compared with whom?",
+  "setup": [
+    "flats <- tibble(city = c(\"Bern\", \"Oslo\", \"Rome\", \"Rome\"), rent = c(12, 7, 9, 11))"
+  ],
+  "code": [
+    "recipe(rent ~ city, flats) |>",
+    "  step_dummy(city) |>",
+    "  workflow(linear_reg()) |>",
+    "  fit(flats) |>",
+    "  tidy() |>",
+    "  select(term, estimate)"
+  ],
+  "look": {
+    "5": "select(out, term, estimate, p.value)"
+  },
+  "notes": {
+    "2": "The first level by the alphabet, Bern, gets no column.",
+    "6": "The intercept is Bern, the others are their distance from it."
+  },
+  "ask": "Rents are 12, 7 and 10 on average. What is the estimate of Rome?",
+  "answer": "filter(out, term == \"city_Rome\")$estimate",
+  "why": "An estimate of a dummy is a difference from the first level, and the alphabet chooses it. step_relevel() before step_dummy() makes the city that you care about the base.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(rent ~ city, flats) |>",
+        "  step_relevel(city,",
+        "    ref_level = \"Oslo\") |>",
+        "  step_dummy(city) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(flats) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "why": "3 is the distance from Oslo: ref_level = \"Oslo\"."
+    },
+    {
+      "code": [
+        "flats |>",
+        "  summarise(estimate = mean(rent),",
+        "    .by = city) |>",
+        "  mutate(term = str_c(\"city_\",",
+        "    city))"
+      ],
+      "why": "10 is the mean of Rome itself."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "ref_level = \"Rome\"",
+      "code": [
+        "recipe(rent ~ city, flats) |>",
+        "  step_relevel(city,",
+        "    ref_level = \"Rome\") |>",
+        "  step_dummy(city) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(flats) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "say": "The intercept is Rome now. The predictions stay the same."
+    }
+  ],
+  "write": {
+    "goal": "every city compared with Oslo",
+    "why": "The base has to be chosen before the columns are made.",
+    "code": [
+      "recipe(rent ~ city, flats) |>",
+      "  step_relevel(city,",
+      "    ref_level = \"Oslo\") |>",
+      "  step_dummy(city) |>",
+      "  workflow(linear_reg()) |>",
+      "  fit(flats) |>",
+      "  tidy() |>",
+      "  select(term, estimate)"
+    ],
+    "lines": [
+      2,
+      4
+    ],
+    "early": {
+      "4": "Bern is still the first level."
+    },
+    "wrong": [
+      {
+        "code": [
+          "step_novel(city)"
+        ],
+        "why": "This adds a level for cities that come later. Bern stays the base."
+      }
+    ]
+  }
+}

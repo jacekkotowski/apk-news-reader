@@ -1,0 +1,85 @@
+{
+  "id": "tm-122",
+  "topic": "step_lencode()",
+  "title": "The steadier the group, the less it counts",
+  "setup": [],
+  "code": [
+    "mtcars |>",
+    "  mutate(cyl = factor(cyl)) |>",
+    "  recipe(mpg ~ cyl, data = _) |>",
+    "  step_lencode(cyl,",
+    "    outcome = vars(mpg)) |>",
+    "  prep() |>",
+    "  tidy(1) |>",
+    "  select(level, value)"
+  ],
+  "look": {
+    "1": "tibble(cars = nrow(out))",
+    "2": "summarise(out, cars = n(), mean = round(mean(mpg), 1), sd = round(sd(mpg), 1), .by = cyl)",
+    "5": "tibble(steps = length(out$steps))",
+    "6": "tibble(steps = length(out$steps))",
+    "7": "select(out, level, value)"
+  },
+  "notes": {
+    "2": "The seven cars with 6 cylinders are very alike: their spread is only 1.5.",
+    "8": "The groups have moved towards 20.1, the mean of all, and the steady 6 the most for its distance."
+  },
+  "ask": "The 14 cars with 8 cylinders go 15.1 miles on average. Which number does the 8 get?",
+  "answer": "round(out$value[out$level == \"8\"], 1)",
+  "why": "smooth = TRUE is the default. In embed 1.2 it pulls a group towards the mean of all by variance of all / variance of the group. So a steady group is pulled hard, although you know it best. Look with tidy(), or take step_lencode_mixed().",
+  "wrong": [
+    {
+      "code": [
+        "mtcars |>",
+        "  mutate(cyl = factor(cyl)) |>",
+        "  recipe(mpg ~ cyl, data = _) |>",
+        "  step_lencode(cyl,",
+        "    outcome = vars(mpg),",
+        "    smooth = FALSE) |>",
+        "  prep() |>",
+        "  tidy(1) |>",
+        "  select(level, value)"
+      ],
+      "why": "15.1 needs smooth = FALSE."
+    },
+    {
+      "code": [
+        "mtcars |>",
+        "  summarise(value = mean(mpg)) |>",
+        "  mutate(level = \"8\")"
+      ],
+      "why": "20.1 is the mean of all cars."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "smooth = FALSE",
+      "code": [
+        "mtcars |>",
+        "  mutate(cyl = factor(cyl)) |>",
+        "  recipe(mpg ~ cyl, data = _) |>",
+        "  step_lencode(cyl,",
+        "    outcome = vars(mpg),",
+        "    smooth = FALSE) |>",
+        "  prep() |>",
+        "  tidy(1) |>",
+        "  select(level, value)"
+      ],
+      "say": "The bare means of the groups."
+    },
+    {
+      "label": "step_lencode_mixed()",
+      "code": [
+        "mtcars |>",
+        "  mutate(cyl = factor(cyl)) |>",
+        "  recipe(mpg ~ cyl, data = _) |>",
+        "  step_lencode_mixed(cyl,",
+        "    outcome = vars(mpg)) |>",
+        "  prep() |>",
+        "  tidy(1) |>",
+        "  select(level, value)"
+      ],
+      "say": "With seven cars or more a group nearly keeps its own mean."
+    }
+  ]
+}

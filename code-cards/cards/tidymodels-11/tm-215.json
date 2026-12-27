@@ -1,0 +1,62 @@
+{
+  "id": "tm-215",
+  "topic": "annealing: when worse is accepted",
+  "title": "Worse is allowed, at the start",
+  "setup": [],
+  "code": [
+    "tibble(step = c(1, 10, 50),",
+    "    worse_percent = 5) |>",
+    "  mutate(chance = exp(",
+    "    -worse_percent * 0.02 * step))"
+  ],
+  "look": {
+    "2": "out"
+  },
+  "notes": {
+    "2": "A new candidate has an error 5 % larger than the one before.",
+    "4": "The rule of tune_sim_anneal(). 0.02 is its cooling_coef."
+  },
+  "ask": "The new candidate is 5 % worse. How often does annealing go there all the same, at step 10?",
+  "answer": "round(out$chance[2], 2)",
+  "why": "A search that only accepts better candidates gets stuck in the first valley. Annealing walks out of it, often at the start and hardly ever at the end. A smaller cooling_coef in control_sim_anneal() keeps it curious for longer.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(step = 10, chance = 0)"
+      ],
+      "answer": "out$chance",
+      "why": "0 is a search that only goes to better ones."
+    },
+    {
+      "code": [
+        "tibble(step = 1, worse = 5) |>",
+        "  mutate(chance = exp(",
+        "    -worse * 0.02 * step))"
+      ],
+      "answer": "round(out$chance, 2)",
+      "why": "0.9 is the chance at the first step."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "cooling_coef = 0.005",
+      "code": [
+        "tibble(step = c(1, 10, 50),",
+        "    worse_percent = 5) |>",
+        "  mutate(chance = exp(-0.005 *",
+        "    worse_percent * step))"
+      ],
+      "say": "It stays curious for much longer."
+    },
+    {
+      "label": "20 % worse",
+      "code": [
+        "tibble(step = c(1, 10, 50),",
+        "    worse_percent = 20) |>",
+        "  mutate(chance = exp(",
+        "    -worse_percent * 0.02 * step))"
+      ],
+      "say": "Much worse is accepted only at the very start."
+    }
+  ]
+}

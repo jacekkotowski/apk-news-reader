@@ -1,0 +1,108 @@
+{
+  "id": "sql-016",
+  "topic": "EXCLUDE CURRENT ROW",
+  "title": "Compared with the others",
+  "setup": [
+    "sales <- tibble(id = 1:3, eur = c(3, 5, 10))"
+  ],
+  "order": [
+    "id"
+  ],
+  "code": [
+    "SELECT id, eur,",
+    "  avg(eur) OVER (",
+    "    ROWS BETWEEN",
+    "      UNBOUNDED PRECEDING AND",
+    "      UNBOUNDED FOLLOWING",
+    "    EXCLUDE CURRENT ROW",
+    "  ) AS others",
+    "FROM sales"
+  ],
+  "ask": "What is others for sale 3?",
+  "answer": "out$others[out$id == 3]",
+  "why": "EXCLUDE CURRENT ROW leaves the row itself out: (3 + 5) / 2. With the row inside, a large sale is compared partly with itself.",
+  "steps": [
+    {
+      "lines": [
+        8,
+        8
+      ],
+      "run": [
+        "FROM sales"
+      ],
+      "note": "Three sales."
+    },
+    {
+      "lines": [
+        1,
+        7
+      ],
+      "note": "The frame is the whole table, and then the row itself is taken out of it."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT id, eur,",
+        "  avg(eur) OVER () AS others",
+        "FROM sales"
+      ],
+      "why": "6 is the mean of all three, sale 3 too: OVER ()."
+    },
+    {
+      "code": [
+        "SELECT id, eur,",
+        "  avg(eur) OVER (",
+        "    ORDER BY id",
+        "    ROWS 1 PRECEDING",
+        "  ) AS others",
+        "FROM sales"
+      ],
+      "why": "7.5 is the row and the one before it: ROWS 1 PRECEDING."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without a frame",
+      "code": [
+        "SELECT id, eur,",
+        "  avg(eur) OVER (",
+        "    ORDER BY id",
+        "    EXCLUDE CURRENT ROW",
+        "  ) AS others",
+        "FROM sales"
+      ],
+      "stops": true,
+      "say": "EXCLUDE is a part of the frame. It must come after ROWS, RANGE or GROUPS."
+    }
+  ],
+  "write": {
+    "goal": "each sale and the mean of the others",
+    "why": "The frame is the whole table, without the row itself.",
+    "code": [
+      "SELECT id, eur,",
+      "  avg(eur) OVER (",
+      "    ROWS BETWEEN",
+      "      UNBOUNDED PRECEDING AND",
+      "      UNBOUNDED FOLLOWING",
+      "    EXCLUDE CURRENT ROW",
+      "  ) AS others",
+      "FROM sales"
+    ],
+    "lines": [
+      3,
+      6
+    ],
+    "early": {
+      "6": "EXCLUDE is the end of the frame, so ROWS comes first."
+    },
+    "wrong": [
+      {
+        "code": [
+          "ORDER BY id ROWS 1 PRECEDING"
+        ],
+        "why": "This is the row and the one before it."
+      }
+    ]
+  }
+}

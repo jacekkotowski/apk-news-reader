@@ -1,0 +1,66 @@
+{
+  "id": "tm-141",
+  "topic": "workflow_set(cross = FALSE)",
+  "title": "Each recipe with its own model",
+  "setup": [],
+  "code": [
+    "workflow_set(",
+    "    list(line = mpg ~ wt,",
+    "      all = mpg ~ .),",
+    "    list(lm = linear_reg(),",
+    "      tree = decision_tree(",
+    "        \"regression\"))) |>",
+    "  as_tibble() |>",
+    "  select(wflow_id)"
+  ],
+  "look": {
+    "6": "select(as_tibble(out), wflow_id)",
+    "7": "select(out, wflow_id)"
+  },
+  "notes": {
+    "6": "The names are made from both lists: formula_model."
+  },
+  "ask": "Two formulas and two models. How many workflows does the set have?",
+  "answer": "nrow(out)",
+  "why": "By default every formula or recipe meets every model. With five recipes and six models that is 30, each times folds times grid. cross = FALSE takes them in pairs, first with first: normalized data for the model that needs it.",
+  "wrong": [
+    {
+      "code": [
+        "workflow_set(",
+        "    list(line = mpg ~ wt,",
+        "      all = mpg ~ .),",
+        "    list(lm = linear_reg(),",
+        "      tree = decision_tree(",
+        "        \"regression\")),",
+        "    cross = FALSE) |>",
+        "  as_tibble() |>",
+        "  select(wflow_id)"
+      ],
+      "why": "2 needs cross = FALSE."
+    },
+    {
+      "code": [
+        "tibble(wflow_id = c(\"line_all_lm\",",
+        "  \"line_all_tree\", \"lm_tree\"))"
+      ],
+      "why": "3 would be a model for each list. A workflow has one formula and one model."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "cross = FALSE",
+      "code": [
+        "workflow_set(",
+        "    list(line = mpg ~ wt,",
+        "      all = mpg ~ .),",
+        "    list(lm = linear_reg(),",
+        "      tree = decision_tree(",
+        "        \"regression\")),",
+        "    cross = FALSE) |>",
+        "  as_tibble() |>",
+        "  select(wflow_id)"
+      ],
+      "say": "The first with the first, the second with the second."
+    }
+  ]
+}

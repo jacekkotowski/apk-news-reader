@@ -1,0 +1,89 @@
+{
+  "id": "ply-005",
+  "topic": "a missing value in a line",
+  "title": "The gap that was filtered away",
+  "setup": [
+    "temps <- tibble(day = c(1, 2, 3, 4, 5), temp = c(10, 12, NA, 15, 14))"
+  ],
+  "code": [
+    "temps |>",
+    "  filter(!is.na(temp)) |>",
+    "  plot_ly(x = ~day, y = ~temp) |>",
+    "  add_lines()"
+  ],
+  "notes": {
+    "2": "Day 3 is gone, not only its temperature.",
+    "3": "Four points.",
+    "4": "Day 2 is joined to day 4 as if day 3 had been measured."
+  },
+  "ask": "Day 3 was not measured. In how many pieces is the line drawn?",
+  "answer": "trace(out)$pieces",
+  "why": "A gap needs a row with NA. When the row is filtered away, plotly only sees that day 4 follows day 2.",
+  "wrong": [
+    {
+      "code": [
+        "plot_ly(temps,",
+        "    x = ~day, y = ~temp) |>",
+        "  add_lines()"
+      ],
+      "why": "2 comes without the filter: the NA breaks the line, and the reader sees that something is missing."
+    },
+    {
+      "code": [
+        "plot_ly(temps,",
+        "    x = ~day, y = ~temp) |>",
+        "  add_markers()"
+      ],
+      "why": "0 pieces: add_markers() draws only points. Then R warns that one row was ignored."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "connectgaps = TRUE",
+      "code": [
+        "plot_ly(temps,",
+        "    x = ~day, y = ~temp) |>",
+        "  add_lines(connectgaps = TRUE)"
+      ],
+      "say": "When you want the gap closed, say it in the code, not by losing a row."
+    },
+    {
+      "label": "a day without a row",
+      "code": [
+        "temps |>",
+        "  filter(day != 3) |>",
+        "  complete(day = 1:5) |>",
+        "  plot_ly(x = ~day, y = ~temp) |>",
+        "  add_lines()"
+      ],
+      "say": "complete() brings the missing day back with an NA, and with it the gap."
+    }
+  ],
+  "write": {
+    "goal": "the line with its gap at day 3",
+    "why": "complete() gives day 3 a row with NA, and an NA breaks the line.",
+    "code": [
+      "temps |>",
+      "  filter(!is.na(temp)) |>",
+      "  complete(day = 1:5) |>",
+      "  plot_ly(x = ~day, y = ~temp) |>",
+      "  add_lines()"
+    ],
+    "lines": [
+      3,
+      5
+    ],
+    "early": {
+      "4": "Day 3 has no row yet, and it has to come back before the chart takes the rows.",
+      "5": "There is no chart yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "arrange(day)"
+        ],
+        "why": "The rows are sorted already, so this changes nothing."
+      }
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "nan-003",
+  "topic": "prop_miss_case()",
+  "title": "Ten percent here, ten percent there",
+  "setup": [
+    "set.seed(1)",
+    "answers <- map(1:10, \\(q) replace(sample(1:5, 200, TRUE), sample(200, 20), NA)) |> set_names(paste0(\"q\", 1:10)) |> as_tibble()"
+  ],
+  "long": {
+    "answers": "one for each client; each question has 20 gaps"
+  },
+  "code": [
+    "answers |>",
+    "  summarise(",
+    "    values =",
+    "      prop_miss(pick(q1:q10)),",
+    "    clients = prop_miss_case(",
+    "      pick(q1:q10)))"
+  ],
+  "look": {
+    "1": "miss_var_summary(slice_sample(out, n = 200)[1:4])"
+  },
+  "notes": {
+    "1": "Four of the ten questions.",
+    "6": "The share of missing values, and the share of clients with at least one."
+  },
+  "ask": "10 % of the values are missing. What share of the clients does drop_na() throw away?",
+  "answer": "round(out$clients, 2)",
+  "why": "Each question loses other clients, so the gaps add up: with ten columns 1 - 0.9^10 is about 65 %. lm() and most models do this drop silently. Drop only by the columns that you use, or fill the gaps in the recipe.",
+  "wrong": [
+    {
+      "code": [
+        "answers |>",
+        "  summarise(clients =",
+        "    prop_miss(pick(q1:q10)))"
+      ],
+      "why": "That is the share of the values."
+    },
+    {
+      "code": [
+        "answers |>",
+        "  summarise(clients =",
+        "    prop_miss_case(pick(q1:q3)))"
+      ],
+      "why": "That is what drop_na(q1:q3) costs, with only three questions."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "how many gaps has a client?",
+      "code": [
+        "answers |>",
+        "  miss_case_table() |>",
+        "  select(gaps = n_miss_in_case,",
+        "    clients = n_cases)"
+      ],
+      "say": "Most have only one or two. It is a pity to lose nine good answers for one."
+    },
+    {
+      "label": "only three questions",
+      "code": [
+        "answers |>",
+        "  summarise(clients =",
+        "    prop_miss_case(pick(q1:q3)))"
+      ],
+      "say": "Name the columns that the question needs."
+    }
+  ]
+}

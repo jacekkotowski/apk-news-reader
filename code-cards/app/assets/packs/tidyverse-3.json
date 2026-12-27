@@ -1,0 +1,8333 @@
+{
+  "format": 1,
+  "id": "tidyverse-3",
+  "lang": "R",
+  "title": "Handy functions",
+  "subject": "Tidyverse",
+  "about": "Small functions that save a detour: count and keep, fill, rank, name, join safely.",
+  "rules": [
+    "add_count() keeps the rows, count() does not.",
+    "rowwise() stays until ungroup().",
+    "last() and first() need na_rm = TRUE to pass over a gap.",
+    "lead() and lag() want .by, or they look into the next group.",
+    "replace_when() changes only what fits; case_when() makes the rest NA.",
+    "any_of() forgives a missing column, all_of() stops."
+  ],
+  "cards": [
+    {
+      "id": "tv-051",
+      "topic": "add_count()",
+      "title": "Count, and keep the rows",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "client",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5"
+            ],
+            [
+              "Ana",
+              "7"
+            ],
+            [
+              "Ana",
+              "3"
+            ],
+            [
+              "Bo",
+              "9"
+            ],
+            [
+              "Cy",
+              "2"
+            ],
+            [
+              "Cy",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "orders |>",
+        "  add_count(client) |>",
+        "  filter(n > 1)"
+      ],
+      "ask": "You want the orders of clients who came again. How many rows are left?",
+      "right": "5",
+      "why": "add_count() is count() that keeps the rows. So you can filter by the size of a group and still see each order.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "orders |>",
+            "  count(client) |>",
+            "  filter(n > 1)"
+          ],
+          "why": "2 are the clients. count() has thrown the orders away.",
+          "cols": [
+            "client",
+            "n"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "3"
+            ],
+            [
+              "Cy",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "orders |>",
+            "  filter(duplicated(client))"
+          ],
+          "why": "With 3 the first order of each client is missing: duplicated() marks only the later ones.",
+          "cols": [
+            "client",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "7"
+            ],
+            [
+              "Ana",
+              "3"
+            ],
+            [
+              "Cy",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "client",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5"
+            ],
+            [
+              "Ana",
+              "7"
+            ],
+            [
+              "Ana",
+              "3"
+            ],
+            [
+              "Bo",
+              "9"
+            ],
+            [
+              "Cy",
+              "2"
+            ],
+            [
+              "Cy",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Every order now says how many its client has.",
+          "cols": [
+            "client",
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5",
+              "3"
+            ],
+            [
+              "Ana",
+              "7",
+              "3"
+            ],
+            [
+              "Ana",
+              "3",
+              "3"
+            ],
+            [
+              "Bo",
+              "9",
+              "1"
+            ],
+            [
+              "Cy",
+              "2",
+              "2"
+            ],
+            [
+              "Cy",
+              "4",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "client",
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5",
+              "3"
+            ],
+            [
+              "Ana",
+              "7",
+              "3"
+            ],
+            [
+              "Ana",
+              "3",
+              "3"
+            ],
+            [
+              "Cy",
+              "2",
+              "2"
+            ],
+            [
+              "Cy",
+              "4",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a sum in place of the number",
+          "code": [
+            "orders |>",
+            "  add_count(client, wt = eur,",
+            "    name = \"total\")"
+          ],
+          "say": "wt adds up a column, and name says what it is called.",
+          "cols": [
+            "client",
+            "eur",
+            "total"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5",
+              "15"
+            ],
+            [
+              "Ana",
+              "7",
+              "15"
+            ],
+            [
+              "Ana",
+              "3",
+              "15"
+            ],
+            [
+              "Bo",
+              "9",
+              "9"
+            ],
+            [
+              "Cy",
+              "2",
+              "6"
+            ],
+            [
+              "Cy",
+              "4",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "without the extra column",
+          "code": [
+            "orders |>",
+            "  filter(n() > 1, .by = client)"
+          ],
+          "say": "The same rows. Use this when you do not need the number itself.",
+          "cols": [
+            "client",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5"
+            ],
+            [
+              "Ana",
+              "7"
+            ],
+            [
+              "Ana",
+              "3"
+            ],
+            [
+              "Cy",
+              "2"
+            ],
+            [
+              "Cy",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the orders of clients who spent over 10",
+        "why": "The total stands in every row of the client, so each order can be kept.",
+        "first": [
+          "orders |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "client",
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5",
+              "15"
+            ],
+            [
+              "Ana",
+              "7",
+              "15"
+            ],
+            [
+              "Ana",
+              "3",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "add_count(client, wt = eur)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "filter(n > 10)"
+            ],
+            "why": "There is no n yet."
+          },
+          {
+            "code": [
+              "count(client, wt = eur)"
+            ],
+            "why": "count() leaves one row for each client."
+          },
+          {
+            "code": [
+              "filter(eur > 10)"
+            ],
+            "why": "This asks each order, not the client."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "client",
+              "eur",
+              "n"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "5",
+                "15"
+              ],
+              [
+                "Ana",
+                "7",
+                "15"
+              ],
+              [
+                "Ana",
+                "3",
+                "15"
+              ],
+              [
+                "Bo",
+                "9",
+                "9"
+              ],
+              [
+                "Cy",
+                "2",
+                "6"
+              ],
+              [
+                "Cy",
+                "4",
+                "6"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "client",
+              "eur",
+              "n"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "5",
+                "15"
+              ],
+              [
+                "Ana",
+                "7",
+                "15"
+              ],
+              [
+                "Ana",
+                "3",
+                "15"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "client",
+              "n"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "15"
+              ],
+              [
+                "Bo",
+                "9"
+              ],
+              [
+                "Cy",
+                "6"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "client",
+              "eur",
+              "n"
+            ],
+            "rows": [],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "comparison (>) is possible only for atomic and list types"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "client",
+              "n"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "15"
+              ],
+              [
+                "Bo",
+                "9"
+              ],
+              [
+                "Cy",
+                "6"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "client",
+              "eur"
+            ],
+            "rows": [],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-052",
+      "topic": "across(where(is.numeric))",
+      "title": "An id is a number too",
+      "data": [
+        {
+          "name": "stock",
+          "cols": [
+            "id",
+            "item",
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "7",
+              "tea",
+              "1",
+              "4"
+            ],
+            [
+              "8",
+              "jam",
+              "2",
+              "5"
+            ],
+            [
+              "9",
+              "oil",
+              "6",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "stock |>",
+        "  summarise(across(",
+        "    where(is.numeric), mean))"
+      ],
+      "ask": "How many columns come out?",
+      "right": "3",
+      "why": "where() asks only for the type, and the id is made of digits. A mean of ids says nothing, a rounded or scaled id is worse. Take it out with & !id.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "stock |>",
+            "  summarise(across(",
+            "    where(is.numeric) & !id,",
+            "    mean))"
+          ],
+          "why": "2 needs & !id.",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "3",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "stock |>",
+            "  mutate(across(",
+            "    where(is.numeric), mean))"
+          ],
+          "why": "4 would be all columns: mutate() keeps the text as well.",
+          "cols": [
+            "id",
+            "item",
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "8",
+              "tea",
+              "3",
+              "6"
+            ],
+            [
+              "8",
+              "jam",
+              "3",
+              "6"
+            ],
+            [
+              "8",
+              "oil",
+              "3",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "item",
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "7",
+              "tea",
+              "1",
+              "4"
+            ],
+            [
+              "8",
+              "jam",
+              "2",
+              "5"
+            ],
+            [
+              "9",
+              "oil",
+              "6",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "id",
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "8",
+              "3",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without the id",
+          "code": [
+            "stock |>",
+            "  summarise(across(",
+            "    where(is.numeric) & !id,",
+            "    mean))"
+          ],
+          "say": "The helpers can be joined with &, | and !.",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "3",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "two numbers for each column",
+          "code": [
+            "stock |>",
+            "  summarise(across(c(kg, eur),",
+            "    list(min = min, max = max),",
+            "    .names = \"{.fn}_{.col}\"))"
+          ],
+          "say": "A list of functions, and .names makes the names of the new columns.",
+          "cols": [
+            "min_kg",
+            "max_kg",
+            "min_eur",
+            "max_eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "6",
+              "4",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the largest number of each measure",
+        "why": "c(kg, eur) names the measures, so the id stays out.",
+        "first": [
+          "stock |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "6",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "select(!id)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "summarise(across(",
+              "  where(is.numeric), max))"
+            ],
+            "why": "The id is still there and would be counted as a measure."
+          },
+          {
+            "code": [
+              "mutate(across(",
+              "    where(is.numeric), max))"
+            ],
+            "why": "mutate() keeps every row."
+          },
+          {
+            "code": [
+              "select(where(is.numeric))"
+            ],
+            "why": "This picks columns by their type, and the id is a number too."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "item",
+              "kg",
+              "eur"
+            ],
+            "rows": [
+              [
+                "tea",
+                "1",
+                "4"
+              ],
+              [
+                "jam",
+                "2",
+                "5"
+              ],
+              [
+                "oil",
+                "6",
+                "9"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "kg",
+              "eur"
+            ],
+            "rows": [
+              [
+                "6",
+                "9"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "kg",
+              "eur"
+            ],
+            "rows": [
+              [
+                "tea",
+                "6",
+                "9"
+              ],
+              [
+                "jam",
+                "6",
+                "9"
+              ],
+              [
+                "oil",
+                "6",
+                "9"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "4"
+              ],
+              [
+                "2",
+                "5"
+              ],
+              [
+                "6",
+                "9"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id",
+              "kg",
+              "eur"
+            ],
+            "rows": [
+              [
+                "9",
+                "6",
+                "9"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "kg",
+              "eur"
+            ],
+            "rows": [
+              [
+                "6",
+                "9"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "kg",
+              "eur"
+            ],
+            "rows": [
+              [
+                "9",
+                "6",
+                "9"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "kg",
+              "eur"
+            ],
+            "rows": [
+              [
+                "9",
+                "6",
+                "9"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "item",
+              "kg",
+              "eur"
+            ],
+            "rows": [
+              [
+                "9",
+                "tea",
+                "6",
+                "9"
+              ],
+              [
+                "9",
+                "jam",
+                "6",
+                "9"
+              ],
+              [
+                "9",
+                "oil",
+                "6",
+                "9"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "kg",
+              "eur"
+            ],
+            "rows": [
+              [
+                "7",
+                "1",
+                "4"
+              ],
+              [
+                "8",
+                "2",
+                "5"
+              ],
+              [
+                "9",
+                "6",
+                "9"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-053",
+      "topic": "rowwise()",
+      "title": "The rows stay apart",
+      "data": [
+        {
+          "name": "marks",
+          "cols": [
+            "name",
+            "t1",
+            "t2"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5",
+              "8"
+            ],
+            [
+              "Bo",
+              "9",
+              "3"
+            ],
+            [
+              "Cy",
+              "4",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "marks |>",
+        "  rowwise() |>",
+        "  mutate(",
+        "    best = max(c_across(t1:t2))",
+        "  ) |>",
+        "  summarise(top = max(best))"
+      ],
+      "ask": "You want the highest mark of all. How many rows come out?",
+      "right": "3",
+      "why": "rowwise() stays until you say ungroup(). Until then every step works row by row, also summarise().",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "marks |>",
+            "  rowwise() |>",
+            "  mutate(",
+            "    best = max(c_across(t1:t2))",
+            "  ) |>",
+            "  ungroup() |>",
+            "  summarise(top = max(best))"
+          ],
+          "why": "1 needs ungroup() before the last step.",
+          "cols": [
+            "top"
+          ],
+          "rows": [
+            [
+              "9"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "6",
+          "code": [
+            "marks |>",
+            "  pivot_longer(t1:t2,",
+            "    names_to = \"test\")"
+          ],
+          "why": "6 are all marks, one below the other.",
+          "cols": [
+            "name",
+            "test",
+            "value"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "t1",
+              "5"
+            ],
+            [
+              "Ana",
+              "t2",
+              "8"
+            ],
+            [
+              "Bo",
+              "t1",
+              "9"
+            ],
+            [
+              "Bo",
+              "t2",
+              "3"
+            ],
+            [
+              "Cy",
+              "t1",
+              "4"
+            ],
+            [
+              "Cy",
+              "t2",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "name",
+            "t1",
+            "t2"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5",
+              "8"
+            ],
+            [
+              "Bo",
+              "9",
+              "3"
+            ],
+            [
+              "Cy",
+              "4",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "The table looks the same, but now every row is a group of its own.",
+          "cols": [
+            "name",
+            "t1",
+            "t2"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5",
+              "8"
+            ],
+            [
+              "Bo",
+              "9",
+              "3"
+            ],
+            [
+              "Cy",
+              "4",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "c_across() takes the columns of one row, so max() finds the best of each person.",
+          "cols": [
+            "name",
+            "t1",
+            "t2",
+            "best"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5",
+              "8",
+              "8"
+            ],
+            [
+              "Bo",
+              "9",
+              "3",
+              "9"
+            ],
+            [
+              "Cy",
+              "4",
+              "6",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "top"
+          ],
+          "rows": [
+            [
+              "8"
+            ],
+            [
+              "9"
+            ],
+            [
+              "6"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without rowwise()",
+          "code": [
+            "marks |>",
+            "  mutate(",
+            "    best = max(c_across(t1:t2))",
+            "  )"
+          ],
+          "say": "Now max() sees all rows at once: everybody has the 9 of Bo, and nothing warns.",
+          "cols": [
+            "name",
+            "t1",
+            "t2",
+            "best"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5",
+              "8",
+              "9"
+            ],
+            [
+              "Bo",
+              "9",
+              "3",
+              "9"
+            ],
+            [
+              "Cy",
+              "4",
+              "6",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "pmax()",
+          "code": [
+            "marks |>",
+            "  mutate(best = pmax(t1, t2))"
+          ],
+          "say": "For the largest or smallest of some columns pmax() and pmin() are shorter and faster.",
+          "cols": [
+            "name",
+            "t1",
+            "t2",
+            "best"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5",
+              "8",
+              "8"
+            ],
+            [
+              "Bo",
+              "9",
+              "3",
+              "9"
+            ],
+            [
+              "Cy",
+              "4",
+              "6",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the highest mark of all, in one row",
+        "why": "ungroup() puts the rows together again, so summarise() sees all of them.",
+        "first": [
+          "marks |>",
+          "  rowwise() |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "top"
+          ],
+          "rows": [
+            [
+              "9"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(",
+              "  best = max(c_across(t1:t2))",
+              ")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "ungroup()"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "summarise(top = max(best))"
+            ],
+            "why": "Two things have to come before this line."
+          },
+          {
+            "code": [
+              "group_by(name)"
+            ],
+            "why": "Each person is a group, so the rows stay apart."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "name",
+              "t1",
+              "t2",
+              "best"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "5",
+                "8",
+                "8"
+              ],
+              [
+                "Bo",
+                "9",
+                "3",
+                "9"
+              ],
+              [
+                "Cy",
+                "4",
+                "6",
+                "6"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "name",
+              "t1",
+              "t2",
+              "best"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "5",
+                "8",
+                "8"
+              ],
+              [
+                "Bo",
+                "9",
+                "3",
+                "9"
+              ],
+              [
+                "Cy",
+                "4",
+                "6",
+                "6"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "top"
+            ],
+            "rows": [
+              [
+                "9"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "t1",
+              "t2",
+              "best"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "5",
+                "8",
+                "8"
+              ],
+              [
+                "Bo",
+                "9",
+                "3",
+                "9"
+              ],
+              [
+                "Cy",
+                "4",
+                "6",
+                "6"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": [
+              "name"
+            ]
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "top"
+            ],
+            "rows": [
+              [
+                "8"
+              ],
+              [
+                "9"
+              ],
+              [
+                "6"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "t1",
+              "t2",
+              "best"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "5",
+                "8",
+                "8"
+              ],
+              [
+                "Bo",
+                "9",
+                "3",
+                "9"
+              ],
+              [
+                "Cy",
+                "4",
+                "6",
+                "6"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": [
+              "name"
+            ]
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "name",
+              "t1",
+              "t2"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "5",
+                "8"
+              ],
+              [
+                "Bo",
+                "9",
+                "3"
+              ],
+              [
+                "Cy",
+                "4",
+                "6"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "name",
+              "t1",
+              "t2",
+              "best"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "5",
+                "8",
+                "9"
+              ],
+              [
+                "Bo",
+                "9",
+                "3",
+                "9"
+              ],
+              [
+                "Cy",
+                "4",
+                "6",
+                "9"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1,
+              0
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "top"
+            ],
+            "rows": [
+              [
+                "9"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1,
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "t1",
+              "t2",
+              "best"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "5",
+                "8",
+                "9"
+              ],
+              [
+                "Bo",
+                "9",
+                "3",
+                "9"
+              ],
+              [
+                "Cy",
+                "4",
+                "6",
+                "9"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": [
+              "name"
+            ]
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column best"
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "t1",
+              "t2"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "5",
+                "8"
+              ],
+              [
+                "Bo",
+                "9",
+                "3"
+              ],
+              [
+                "Cy",
+                "4",
+                "6"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": [
+              "name"
+            ]
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column best"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "t1",
+              "t2"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "5",
+                "8"
+              ],
+              [
+                "Bo",
+                "9",
+                "3"
+              ],
+              [
+                "Cy",
+                "4",
+                "6"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": [
+              "name"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-054",
+      "topic": "last()",
+      "title": "The last price is unknown",
+      "data": [
+        {
+          "name": "prices",
+          "cols": [
+            "item",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "1",
+              "7"
+            ],
+            [
+              "tea",
+              "2",
+              "6"
+            ],
+            [
+              "tea",
+              "3",
+              "NA"
+            ],
+            [
+              "jam",
+              "1",
+              "3"
+            ],
+            [
+              "jam",
+              "2",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "prices |>",
+        "  summarise(now = last(eur),",
+        "    .by = item)"
+      ],
+      "ask": "On day 3 nobody wrote down the price of tea. What is now for tea?",
+      "right": "NA",
+      "why": "last() takes the last row, whether it knows something or not. na_rm = TRUE takes the last value that is known.",
+      "wrong": [
+        {
+          "text": "6",
+          "code": [
+            "prices |>",
+            "  summarise(",
+            "    now = last(eur, na_rm = TRUE),",
+            "    .by = item)"
+          ],
+          "why": "6 needs na_rm = TRUE.",
+          "cols": [
+            "item",
+            "now"
+          ],
+          "rows": [
+            [
+              "tea",
+              "6"
+            ],
+            [
+              "jam",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "7",
+          "code": [
+            "prices |>",
+            "  summarise(",
+            "    now = max(eur, na.rm = TRUE),",
+            "    .by = item)"
+          ],
+          "why": "7 is the highest price, not the last one.",
+          "cols": [
+            "item",
+            "now"
+          ],
+          "rows": [
+            [
+              "tea",
+              "7"
+            ],
+            [
+              "jam",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "item",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "1",
+              "7"
+            ],
+            [
+              "tea",
+              "2",
+              "6"
+            ],
+            [
+              "tea",
+              "3",
+              "NA"
+            ],
+            [
+              "jam",
+              "1",
+              "3"
+            ],
+            [
+              "jam",
+              "2",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "item",
+            "now"
+          ],
+          "rows": [
+            [
+              "tea",
+              "NA"
+            ],
+            [
+              "jam",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the last known one",
+          "code": [
+            "prices |>",
+            "  summarise(",
+            "    now = last(eur, na_rm = TRUE),",
+            "    .by = item)"
+          ],
+          "say": "In dplyr it is written na_rm, in max() and mean() na.rm.",
+          "cols": [
+            "item",
+            "now"
+          ],
+          "rows": [
+            [
+              "tea",
+              "6"
+            ],
+            [
+              "jam",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "in the order of another column",
+          "code": [
+            "prices |>",
+            "  summarise(",
+            "    first = first(eur,",
+            "      order_by = day),",
+            "    now = last(eur, na_rm = TRUE,",
+            "      order_by = day),",
+            "    .by = item)"
+          ],
+          "say": "order_by makes you safe when the table is not sorted.",
+          "cols": [
+            "item",
+            "first",
+            "now"
+          ],
+          "rows": [
+            [
+              "tea",
+              "7",
+              "6"
+            ],
+            [
+              "jam",
+              "3",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the last known price of each item",
+        "why": "na_rm passes over the gap, and .by makes one row for each item.",
+        "first": [
+          "prices |>",
+          "  summarise("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "item",
+            "now"
+          ],
+          "rows": [
+            [
+              "tea",
+              "6"
+            ],
+            [
+              "jam",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "now = last(eur, na_rm = TRUE)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              ".by = item"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "now = last(eur)"
+            ],
+            "why": "The last row of tea knows no price."
+          },
+          {
+            "code": [
+              "now = max(eur, na.rm = TRUE)"
+            ],
+            "why": "This is the highest price, not the last one."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "now"
+            ],
+            "rows": [
+              [
+                "4"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "item",
+              "now"
+            ],
+            "rows": [
+              [
+                "tea",
+                "6"
+              ],
+              [
+                "jam",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "now"
+            ],
+            "rows": [
+              [
+                "4"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "now"
+            ],
+            "rows": [
+              [
+                "7"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "item"
+            ],
+            "rows": [
+              [
+                "tea"
+              ],
+              [
+                "jam"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "item",
+              "now"
+            ],
+            "rows": [
+              [
+                "tea",
+                "6"
+              ],
+              [
+                "jam",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "now"
+            ],
+            "rows": [
+              [
+                "tea",
+                "NA"
+              ],
+              [
+                "jam",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "now"
+            ],
+            "rows": [
+              [
+                "tea",
+                "7"
+              ],
+              [
+                "jam",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "now"
+            ],
+            "rows": [
+              [
+                "4"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "now"
+            ],
+            "rows": [
+              [
+                "7"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-055",
+      "topic": "lead()",
+      "title": "Into the next client",
+      "data": [
+        {
+          "name": "visits",
+          "cols": [
+            "client",
+            "day"
+          ],
+          "rows": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "3"
+            ],
+            [
+              "1",
+              "20"
+            ],
+            [
+              "2",
+              "5"
+            ],
+            [
+              "2",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "visits |>",
+        "  mutate(wait = lead(day) - day)"
+      ],
+      "ask": "After day 20 client 1 never came again. What is wait there?",
+      "right": "-15",
+      "why": "The next row belongs to client 2. Without .by, lead() looks across the border: 5 - 20.",
+      "wrong": [
+        {
+          "text": "NA",
+          "code": [
+            "visits |>",
+            "  mutate(wait = lead(day) - day,",
+            "    .by = client)"
+          ],
+          "why": "NA needs .by = client: then there is no next visit.",
+          "cols": [
+            "client",
+            "day",
+            "wait"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "1",
+              "3",
+              "17"
+            ],
+            [
+              "1",
+              "20",
+              "NA"
+            ],
+            [
+              "2",
+              "5",
+              "4"
+            ],
+            [
+              "2",
+              "9",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "17",
+          "code": [
+            "visits |>",
+            "  mutate(wait = day - lag(day),",
+            "    .by = client)"
+          ],
+          "why": "17 are the days since the visit before.",
+          "cols": [
+            "client",
+            "day",
+            "wait"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "NA"
+            ],
+            [
+              "1",
+              "3",
+              "2"
+            ],
+            [
+              "1",
+              "20",
+              "17"
+            ],
+            [
+              "2",
+              "5",
+              "NA"
+            ],
+            [
+              "2",
+              "9",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The days of one month.",
+          "cols": [
+            "client",
+            "day"
+          ],
+          "rows": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "3"
+            ],
+            [
+              "1",
+              "20"
+            ],
+            [
+              "2",
+              "5"
+            ],
+            [
+              "2",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "lead() looks one row down, lag() one row up.",
+          "cols": [
+            "client",
+            "day",
+            "wait"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "1",
+              "3",
+              "17"
+            ],
+            [
+              "1",
+              "20",
+              "-15"
+            ],
+            [
+              "2",
+              "5",
+              "4"
+            ],
+            [
+              "2",
+              "9",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "for each client",
+          "code": [
+            "visits |>",
+            "  mutate(wait = lead(day) - day,",
+            "    .by = client)"
+          ],
+          "say": "The last visit of each client has nothing after it.",
+          "cols": [
+            "client",
+            "day",
+            "wait"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "1",
+              "3",
+              "17"
+            ],
+            [
+              "1",
+              "20",
+              "NA"
+            ],
+            [
+              "2",
+              "5",
+              "4"
+            ],
+            [
+              "2",
+              "9",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "until today",
+          "code": [
+            "visits |>",
+            "  mutate(wait = lead(day,",
+            "    default = 31) - day,",
+            "    .by = client)"
+          ],
+          "say": "default stands in where nothing follows, here day 31. So you see who has not been there for long.",
+          "cols": [
+            "client",
+            "day",
+            "wait"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "1",
+              "3",
+              "17"
+            ],
+            [
+              "1",
+              "20",
+              "11"
+            ],
+            [
+              "2",
+              "5",
+              "4"
+            ],
+            [
+              "2",
+              "9",
+              "22"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the last visit of each client",
+        "why": "Only the last visit has nothing after it.",
+        "first": [
+          "visits |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "client",
+            "day",
+            "after"
+          ],
+          "rows": [
+            [
+              "1",
+              "20",
+              "NA"
+            ],
+            [
+              "2",
+              "9",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(after = lead(day),",
+              "  .by = client)"
+            ],
+            "why": "This comes first, before rows are taken away."
+          },
+          {
+            "code": [
+              "filter(is.na(after))"
+            ],
+            "why": "There is no column after yet."
+          },
+          {
+            "code": [
+              "mutate(after = lead(day))"
+            ],
+            "why": "Without .by client 1 gets the first day of client 2."
+          },
+          {
+            "code": [
+              "filter(day == max(day))"
+            ],
+            "why": "This is the last visit of all."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "client",
+              "day",
+              "after"
+            ],
+            "rows": [
+              [
+                "1",
+                "1",
+                "3"
+              ],
+              [
+                "1",
+                "3",
+                "20"
+              ],
+              [
+                "1",
+                "20",
+                "NA"
+              ],
+              [
+                "2",
+                "5",
+                "9"
+              ],
+              [
+                "2",
+                "9",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "client",
+              "day",
+              "after"
+            ],
+            "rows": [
+              [
+                "1",
+                "20",
+                "NA"
+              ],
+              [
+                "2",
+                "9",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "client",
+              "day",
+              "after"
+            ],
+            "rows": [
+              [
+                "1",
+                "1",
+                "3"
+              ],
+              [
+                "1",
+                "3",
+                "20"
+              ],
+              [
+                "1",
+                "20",
+                "5"
+              ],
+              [
+                "2",
+                "5",
+                "9"
+              ],
+              [
+                "2",
+                "9",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "client",
+              "day",
+              "after"
+            ],
+            "rows": [
+              [
+                "1",
+                "20",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column after"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "client",
+              "day",
+              "after"
+            ],
+            "rows": [
+              [
+                "1",
+                "1",
+                "3"
+              ],
+              [
+                "1",
+                "3",
+                "20"
+              ],
+              [
+                "1",
+                "20",
+                "5"
+              ],
+              [
+                "2",
+                "5",
+                "9"
+              ],
+              [
+                "2",
+                "9",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "client",
+              "day"
+            ],
+            "rows": [
+              [
+                "1",
+                "20"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-056",
+      "topic": "na_if()",
+      "title": "-9 is no answer",
+      "data": [
+        {
+          "name": "survey",
+          "cols": [
+            "name",
+            "score"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5"
+            ],
+            [
+              "Bo",
+              "-9"
+            ],
+            [
+              "Cy",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "survey |>",
+        "  mutate(",
+        "    score = na_if(score, -9)",
+        "  ) |>",
+        "  summarise(mean = mean(score))"
+      ],
+      "ask": "In this survey -9 means no answer. What is mean?",
+      "right": "NA",
+      "why": "na_if() has made an honest gap, and mean() does not pass over a gap by itself. Say na.rm = TRUE, and count how many are missing.",
+      "wrong": [
+        {
+          "text": "6",
+          "code": [
+            "survey |>",
+            "  mutate(",
+            "    score = na_if(score, -9)",
+            "  ) |>",
+            "  summarise(mean = mean(score,",
+            "    na.rm = TRUE))"
+          ],
+          "why": "6 needs na.rm = TRUE.",
+          "cols": [
+            "mean"
+          ],
+          "rows": [
+            [
+              "6"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "survey |>",
+            "  summarise(mean = mean(score))"
+          ],
+          "why": "1 is what you get when -9 is taken for a score. No warning.",
+          "cols": [
+            "mean"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "name",
+            "score"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5"
+            ],
+            [
+              "Bo",
+              "-9"
+            ],
+            [
+              "Cy",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The code for “no answer” is now a real gap.",
+          "cols": [
+            "name",
+            "score"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5"
+            ],
+            [
+              "Bo",
+              "NA"
+            ],
+            [
+              "Cy",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "mean"
+          ],
+          "rows": [
+            [
+              "NA"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "two codes",
+          "code": [
+            "survey |>",
+            "  mutate(score = replace_values(",
+            "    score, c(-9, -1) ~ NA))"
+          ],
+          "say": "na_if() takes one code. replace_values(), new in dplyr 1.2, takes many.",
+          "cols": [
+            "name",
+            "score"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5"
+            ],
+            [
+              "Bo",
+              "NA"
+            ],
+            [
+              "Cy",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "how many answered",
+          "code": [
+            "survey |>",
+            "  mutate(score = na_if(score, -9)",
+            "  ) |>",
+            "  summarise(",
+            "    answers = sum(!is.na(score)),",
+            "    mean = mean(score,",
+            "      na.rm = TRUE))"
+          ],
+          "say": "A mean without its number of answers hides the gap again.",
+          "cols": [
+            "answers",
+            "mean"
+          ],
+          "rows": [
+            [
+              "2",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the scores, with a gap for no answer",
+        "why": "The code -9 becomes a gap, the other scores stay.",
+        "first": [
+          "survey |>",
+          "  mutate("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "name",
+            "score"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5"
+            ],
+            [
+              "Bo",
+              "NA"
+            ],
+            [
+              "Cy",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "score = na_if(score, -9)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "score = coalesce(score, 0)"
+            ],
+            "why": "coalesce() fills gaps. Here a gap has to be made."
+          },
+          {
+            "code": [
+              "score = pmax(score, 0)"
+            ],
+            "why": "Now it looks as if Bo had scored 0."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "name",
+              "score"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "5"
+              ],
+              [
+                "Bo",
+                "NA"
+              ],
+              [
+                "Cy",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "score"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "5"
+              ],
+              [
+                "Bo",
+                "-9"
+              ],
+              [
+                "Cy",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "score"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "5"
+              ],
+              [
+                "Bo",
+                "0"
+              ],
+              [
+                "Cy",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-057",
+      "topic": "if_else(missing)",
+      "title": "Two groups, and a third",
+      "data": [
+        {
+          "name": "people",
+          "cols": [
+            "name",
+            "age"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "34"
+            ],
+            [
+              "Bo",
+              "NA"
+            ],
+            [
+              "Cy",
+              "8"
+            ],
+            [
+              "Dee",
+              "41"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "people |>",
+        "  mutate(kind = if_else(",
+        "    age >= 18, \"adult\", \"child\")",
+        "  ) |>",
+        "  count(kind)"
+      ],
+      "ask": "How many rows does the result have?",
+      "right": "3",
+      "why": "A question to a gap has no answer: Bo gets NA, and count() shows it as a group of its own. missing gives such rows a name.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "people |>",
+            "  mutate(kind = if_else(",
+            "    age >= 18, \"adult\", \"child\",",
+            "    missing = \"child\")",
+            "  ) |>",
+            "  count(kind)"
+          ],
+          "why": "2 would need missing = \"child\". That is a decision, not a fact.",
+          "cols": [
+            "kind",
+            "n"
+          ],
+          "rows": [
+            [
+              "adult",
+              "2"
+            ],
+            [
+              "child",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "people |>",
+            "  mutate(kind = if_else(",
+            "    age >= 18, \"adult\", \"child\"))"
+          ],
+          "why": "4 are the people before they are counted.",
+          "cols": [
+            "name",
+            "age",
+            "kind"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "34",
+              "adult"
+            ],
+            [
+              "Bo",
+              "NA",
+              "NA"
+            ],
+            [
+              "Cy",
+              "8",
+              "child"
+            ],
+            [
+              "Dee",
+              "41",
+              "adult"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "name",
+            "age"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "34"
+            ],
+            [
+              "Bo",
+              "NA"
+            ],
+            [
+              "Cy",
+              "8"
+            ],
+            [
+              "Dee",
+              "41"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Nobody knows the age of Bo, so nobody knows the kind.",
+          "cols": [
+            "name",
+            "age",
+            "kind"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "34",
+              "adult"
+            ],
+            [
+              "Bo",
+              "NA",
+              "NA"
+            ],
+            [
+              "Cy",
+              "8",
+              "child"
+            ],
+            [
+              "Dee",
+              "41",
+              "adult"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "kind",
+            "n"
+          ],
+          "rows": [
+            [
+              "adult",
+              "2"
+            ],
+            [
+              "child",
+              "1"
+            ],
+            [
+              "NA",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a name for the gap",
+          "code": [
+            "people |>",
+            "  mutate(kind = if_else(",
+            "    age >= 18, \"adult\", \"child\",",
+            "    missing = \"unknown\")",
+            "  ) |>",
+            "  count(kind)"
+          ],
+          "say": "Now the reader of the table sees what the third row means.",
+          "cols": [
+            "kind",
+            "n"
+          ],
+          "rows": [
+            [
+              "adult",
+              "2"
+            ],
+            [
+              "child",
+              "1"
+            ],
+            [
+              "unknown",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "the other way round",
+          "code": [
+            "people |>",
+            "  filter(!(age >= 18))"
+          ],
+          "say": "Bo is in neither half: filter(age >= 18) drops him, and so does its opposite.",
+          "cols": [
+            "name",
+            "age"
+          ],
+          "rows": [
+            [
+              "Cy",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "each person as adult, child or unknown",
+        "why": "missing gives the gap a name.",
+        "first": [
+          "people |>",
+          "  mutate(kind = if_else("
+        ],
+        "last": [
+          "  ))"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "name",
+            "age",
+            "kind"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "34",
+              "adult"
+            ],
+            [
+              "Bo",
+              "NA",
+              "unknown"
+            ],
+            [
+              "Cy",
+              "8",
+              "child"
+            ],
+            [
+              "Dee",
+              "41",
+              "adult"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "age >= 18, \"adult\", \"child\""
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "missing = \"unknown\""
+            ],
+            "why": "First the question and its two answers."
+          },
+          {
+            "code": [
+              "missing = \"child\""
+            ],
+            "why": "Bo may be an adult."
+          },
+          {
+            "code": [
+              ".default = \"unknown\""
+            ],
+            "why": "This argument belongs to case_when()."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "name",
+              "age",
+              "kind"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "34",
+                "adult"
+              ],
+              [
+                "Bo",
+                "NA",
+                "NA"
+              ],
+              [
+                "Cy",
+                "8",
+                "child"
+              ],
+              [
+                "Dee",
+                "41",
+                "adult"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "name",
+              "age",
+              "kind"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "34",
+                "adult"
+              ],
+              [
+                "Bo",
+                "NA",
+                "unknown"
+              ],
+              [
+                "Cy",
+                "8",
+                "child"
+              ],
+              [
+                "Dee",
+                "41",
+                "adult"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "age",
+              "kind"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "34",
+                "adult"
+              ],
+              [
+                "Bo",
+                "NA",
+                "child"
+              ],
+              [
+                "Cy",
+                "8",
+                "child"
+              ],
+              [
+                "Dee",
+                "41",
+                "adult"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "`...` must be empty"
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "argument \"condition\" is missing, with no default"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "argument \"condition\" is missing, with no default"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "`...` must be empty"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-058",
+      "topic": "replace_when()",
+      "title": "Only these, the rest stays",
+      "data": [
+        {
+          "name": "bills",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "-2"
+            ],
+            [
+              "3",
+              "7"
+            ],
+            [
+              "4",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "bills |>",
+        "  mutate(eur = replace_when(eur,",
+        "    eur < 0 ~ 0)) |>",
+        "  summarise(total = sum(eur,",
+        "    na.rm = TRUE))"
+      ],
+      "ask": "What is total?",
+      "right": "12",
+      "why": "replace_when(), new in dplyr 1.2, changes only the rows that fit. case_when() would make the others NA unless you write .default = eur.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "bills |>",
+            "  mutate(eur = case_when(",
+            "    eur < 0 ~ 0)) |>",
+            "  summarise(total = sum(eur,",
+            "    na.rm = TRUE))"
+          ],
+          "why": "0 is what case_when() leaves: every other value has become NA, and na.rm hides it.",
+          "cols": [
+            "total"
+          ],
+          "rows": [
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "10",
+          "code": [
+            "bills |>",
+            "  summarise(total = sum(eur,",
+            "    na.rm = TRUE))"
+          ],
+          "why": "10 is the sum with the -2.",
+          "cols": [
+            "total"
+          ],
+          "rows": [
+            [
+              "10"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "-2"
+            ],
+            [
+              "3",
+              "7"
+            ],
+            [
+              "4",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The value below 0 is changed. All others stay as they are, the gap too.",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "0"
+            ],
+            [
+              "3",
+              "7"
+            ],
+            [
+              "4",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "total"
+          ],
+          "rows": [
+            [
+              "12"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "case_when()",
+          "code": [
+            "bills |>",
+            "  mutate(eur = case_when(",
+            "    eur < 0 ~ 0))"
+          ],
+          "say": "What fits no rule becomes NA.",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "NA"
+            ],
+            [
+              "2",
+              "0"
+            ],
+            [
+              "3",
+              "NA"
+            ],
+            [
+              "4",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "two rules",
+          "code": [
+            "bills |>",
+            "  mutate(eur = replace_when(eur,",
+            "    eur < 0 ~ 0,",
+            "    is.na(eur) ~ 1))"
+          ],
+          "say": "The rules are asked from the top, the first that fits wins.",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "0"
+            ],
+            [
+              "3",
+              "7"
+            ],
+            [
+              "4",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "all bills, those below 0 set to 0",
+        "why": "Only the row that fits is changed.",
+        "first": [
+          "bills |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "0"
+            ],
+            [
+              "3",
+              "7"
+            ],
+            [
+              "4",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(eur = replace_when(eur,",
+              "  eur < 0 ~ 0))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(eur = case_when(",
+              "    eur < 0 ~ 0))"
+            ],
+            "why": "case_when() makes the others NA."
+          },
+          {
+            "code": [
+              "filter(eur >= 0)"
+            ],
+            "why": "This drops rows. The bill should stay, with 0."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "5"
+              ],
+              [
+                "2",
+                "0"
+              ],
+              [
+                "3",
+                "7"
+              ],
+              [
+                "4",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "NA"
+              ],
+              [
+                "2",
+                "0"
+              ],
+              [
+                "3",
+                "NA"
+              ],
+              [
+                "4",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "5"
+              ],
+              [
+                "3",
+                "7"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-059",
+      "topic": "rows_upsert()",
+      "title": "The update that erased a city",
+      "data": [
+        {
+          "name": "old",
+          "cols": [
+            "id",
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome",
+              "5"
+            ],
+            [
+              "2",
+              "Oslo",
+              "7"
+            ],
+            [
+              "3",
+              "Bern",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "new",
+          "cols": [
+            "id",
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2",
+              "NA",
+              "8"
+            ],
+            [
+              "4",
+              "Bari",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "old |>",
+        "  rows_upsert(new, by = \"id\")"
+      ],
+      "ask": "The new table does not know the city of client 2. What is it afterwards?",
+      "right": "NA",
+      "why": "rows_upsert() writes over every column, also with a gap. What was known is gone. The function that only fills gaps is rows_patch().",
+      "wrong": [
+        {
+          "text": "Oslo",
+          "code": [
+            "old |>",
+            "  rows_patch(new, by = \"id\",",
+            "    unmatched = \"ignore\")"
+          ],
+          "why": "Oslo stays with rows_patch(), but then the new 8 euros are lost too: 7 was no gap.",
+          "cols": [
+            "id",
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome",
+              "5"
+            ],
+            [
+              "2",
+              "Oslo",
+              "7"
+            ],
+            [
+              "3",
+              "Bern",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "Bari",
+          "code": [
+            "old |>",
+            "  mutate(city = replace(",
+            "    city, 2, \"Bari\"))"
+          ],
+          "why": "Bari belongs to client 4. The rows are matched by id, not by their place.",
+          "cols": [
+            "id",
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome",
+              "5"
+            ],
+            [
+              "2",
+              "Bari",
+              "7"
+            ],
+            [
+              "3",
+              "Bern",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome",
+              "5"
+            ],
+            [
+              "2",
+              "Oslo",
+              "7"
+            ],
+            [
+              "3",
+              "Bern",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Client 2 is changed, client 4 is added.",
+          "cols": [
+            "id",
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome",
+              "5"
+            ],
+            [
+              "2",
+              "NA",
+              "8"
+            ],
+            [
+              "3",
+              "Bern",
+              "9"
+            ],
+            [
+              "4",
+              "Bari",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "only what is known",
+          "code": [
+            "bind_rows(new, old) |>",
+            "  summarise(across(everything(),",
+            "    \\(x) first(x, na_rm = TRUE)),",
+            "    .by = id) |>",
+            "  arrange(id)"
+          ],
+          "say": "The newest known value of each column: the new table on top, then the first that is no gap.",
+          "cols": [
+            "id",
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome",
+              "5"
+            ],
+            [
+              "2",
+              "Oslo",
+              "8"
+            ],
+            [
+              "3",
+              "Bern",
+              "9"
+            ],
+            [
+              "4",
+              "Bari",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "only change, add nobody",
+          "code": [
+            "old |>",
+            "  rows_update(new, by = \"id\",",
+            "    unmatched = \"ignore\")"
+          ],
+          "say": "rows_update() stops when an id is not there. With \"ignore\" it passes over it.",
+          "cols": [
+            "id",
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome",
+              "5"
+            ],
+            [
+              "2",
+              "NA",
+              "8"
+            ],
+            [
+              "3",
+              "Bern",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the old table with the new clients added",
+        "why": "Only the ids that are not there yet are added; the old rows stay as they were.",
+        "first": [
+          "old |>",
+          "  bind_rows("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome",
+              "5"
+            ],
+            [
+              "2",
+              "Oslo",
+              "7"
+            ],
+            [
+              "3",
+              "Bern",
+              "9"
+            ],
+            [
+              "4",
+              "Bari",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "anti_join(new, old, by = \"id\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "semi_join(new, old, by = \"id\")"
+            ],
+            "why": "These are the clients who are there already."
+          },
+          {
+            "code": [
+              "anti_join(old, new, by = \"id\")"
+            ],
+            "why": "These are old rows once more."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "city",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "Rome",
+                "5"
+              ],
+              [
+                "2",
+                "Oslo",
+                "7"
+              ],
+              [
+                "3",
+                "Bern",
+                "9"
+              ],
+              [
+                "4",
+                "Bari",
+                "3"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "city",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "Rome",
+                "5"
+              ],
+              [
+                "2",
+                "Oslo",
+                "7"
+              ],
+              [
+                "3",
+                "Bern",
+                "9"
+              ],
+              [
+                "2",
+                "NA",
+                "8"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "city",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "Rome",
+                "5"
+              ],
+              [
+                "2",
+                "Oslo",
+                "7"
+              ],
+              [
+                "3",
+                "Bern",
+                "9"
+              ],
+              [
+                "1",
+                "Rome",
+                "5"
+              ],
+              [
+                "3",
+                "Bern",
+                "9"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-060",
+      "topic": "expand()",
+      "title": "Only days that somebody sold",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "1",
+              "5"
+            ],
+            [
+              "A",
+              "3",
+              "7"
+            ],
+            [
+              "B",
+              "1",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  expand(shop, day)"
+      ],
+      "ask": "The days go from 1 to 3. How many rows come out?",
+      "right": "4",
+      "why": "expand() makes all pairs of the values that are in the table. On day 2 nobody sold anything, so it does not know the day.",
+      "wrong": [
+        {
+          "text": "6",
+          "code": [
+            "sales |>",
+            "  expand(shop,",
+            "    day = full_seq(day, 1))"
+          ],
+          "why": "6 needs full_seq(day, 1): every day from the first to the last.",
+          "cols": [
+            "shop",
+            "day"
+          ],
+          "rows": [
+            [
+              "A",
+              "1"
+            ],
+            [
+              "A",
+              "2"
+            ],
+            [
+              "A",
+              "3"
+            ],
+            [
+              "B",
+              "1"
+            ],
+            [
+              "B",
+              "2"
+            ],
+            [
+              "B",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "sales |>",
+            "  expand(nesting(shop, day))"
+          ],
+          "why": "3 are the pairs that are there. nesting() keeps them together.",
+          "cols": [
+            "shop",
+            "day"
+          ],
+          "rows": [
+            [
+              "A",
+              "1"
+            ],
+            [
+              "A",
+              "3"
+            ],
+            [
+              "B",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "shop",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "1",
+              "5"
+            ],
+            [
+              "A",
+              "3",
+              "7"
+            ],
+            [
+              "B",
+              "1",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "shop",
+            "day"
+          ],
+          "rows": [
+            [
+              "A",
+              "1"
+            ],
+            [
+              "A",
+              "3"
+            ],
+            [
+              "B",
+              "1"
+            ],
+            [
+              "B",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "every day",
+          "code": [
+            "sales |>",
+            "  expand(shop,",
+            "    day = full_seq(day, 1))"
+          ],
+          "say": "full_seq() fills the steps between the smallest and the largest value.",
+          "cols": [
+            "shop",
+            "day"
+          ],
+          "rows": [
+            [
+              "A",
+              "1"
+            ],
+            [
+              "A",
+              "2"
+            ],
+            [
+              "A",
+              "3"
+            ],
+            [
+              "B",
+              "1"
+            ],
+            [
+              "B",
+              "2"
+            ],
+            [
+              "B",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "which pairs are missing",
+          "code": [
+            "sales |>",
+            "  expand(shop, day) |>",
+            "  anti_join(sales,",
+            "    by = c(\"shop\", \"day\"))"
+          ],
+          "say": "All pairs, without those that exist: shop B sold nothing on day 3.",
+          "cols": [
+            "shop",
+            "day"
+          ],
+          "rows": [
+            [
+              "B",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "each shop on each day, 0 when nothing sold",
+        "why": "All pairs first, then the sales, then the gaps.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "shop",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "1",
+              "5"
+            ],
+            [
+              "A",
+              "3",
+              "7"
+            ],
+            [
+              "B",
+              "1",
+              "2"
+            ],
+            [
+              "B",
+              "3",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "expand(shop, day)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "left_join(sales,",
+              "  by = c(\"shop\", \"day\"))"
+            ],
+            "why": "Without the pairs every sale only finds itself."
+          },
+          {
+            "code": [
+              "mutate(eur = coalesce(eur, 0))"
+            ],
+            "why": "There is no gap yet that could be filled."
+          },
+          {
+            "code": [
+              "distinct(shop, day)"
+            ],
+            "why": "distinct() makes no new pairs."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "day"
+            ],
+            "rows": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "A",
+                "3"
+              ],
+              [
+                "B",
+                "1"
+              ],
+              [
+                "B",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "A",
+                "1",
+                "5"
+              ],
+              [
+                "A",
+                "3",
+                "7"
+              ],
+              [
+                "B",
+                "1",
+                "2"
+              ],
+              [
+                "B",
+                "3",
+                "NA"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "A",
+                "1",
+                "5"
+              ],
+              [
+                "A",
+                "3",
+                "7"
+              ],
+              [
+                "B",
+                "1",
+                "2"
+              ],
+              [
+                "B",
+                "3",
+                "0"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "day"
+            ],
+            "rows": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "A",
+                "3"
+              ],
+              [
+                "B",
+                "1"
+              ],
+              [
+                "B",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column eur"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "day"
+            ],
+            "rows": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "A",
+                "3"
+              ],
+              [
+                "B",
+                "1"
+              ],
+              [
+                "B",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "day",
+              "eur.x",
+              "eur.y"
+            ],
+            "rows": [
+              [
+                "A",
+                "1",
+                "5",
+                "5"
+              ],
+              [
+                "A",
+                "3",
+                "7",
+                "7"
+              ],
+              [
+                "B",
+                "1",
+                "2",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "A",
+                "1",
+                "5"
+              ],
+              [
+                "A",
+                "3",
+                "7"
+              ],
+              [
+                "B",
+                "1",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "day"
+            ],
+            "rows": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "A",
+                "3"
+              ],
+              [
+                "B",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-061",
+      "topic": "uncount()",
+      "title": "Zero tickets, zero rows",
+      "data": [
+        {
+          "name": "tickets",
+          "cols": [
+            "name",
+            "n"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "2"
+            ],
+            [
+              "Bo",
+              "0"
+            ],
+            [
+              "Cy",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "tickets |>",
+        "  uncount(n)"
+      ],
+      "ask": "How many rows come out?",
+      "right": "3",
+      "why": "uncount() is count() backwards: as many rows as n says. Bo has 0 and is gone, without a word.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "tickets |>",
+            "  uncount(pmax(n, 1))"
+          ],
+          "why": "4 would keep a row for Bo as well.",
+          "cols": [
+            "name",
+            "n"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "2"
+            ],
+            [
+              "Ana",
+              "2"
+            ],
+            [
+              "Bo",
+              "0"
+            ],
+            [
+              "Cy",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "tickets |>",
+            "  filter(n > 0)"
+          ],
+          "why": "2 are the people who have a ticket.",
+          "cols": [
+            "name",
+            "n"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "2"
+            ],
+            [
+              "Cy",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "name",
+            "n"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "2"
+            ],
+            [
+              "Bo",
+              "0"
+            ],
+            [
+              "Cy",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Ana"
+            ],
+            [
+              "Ana"
+            ],
+            [
+              "Cy"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "number the tickets",
+          "code": [
+            "tickets |>",
+            "  uncount(n, .id = \"ticket\")"
+          ],
+          "say": ".id counts the copies of each row.",
+          "cols": [
+            "name",
+            "ticket"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "1"
+            ],
+            [
+              "Ana",
+              "2"
+            ],
+            [
+              "Cy",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "nobody gets lost",
+          "code": [
+            "tickets |>",
+            "  uncount(pmax(n, 1))"
+          ],
+          "say": "With at least 1 everybody stays, but Bo now has a row that looks like a ticket.",
+          "cols": [
+            "name",
+            "n"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "2"
+            ],
+            [
+              "Ana",
+              "2"
+            ],
+            [
+              "Bo",
+              "0"
+            ],
+            [
+              "Cy",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "one row for each ticket, with its number",
+        "why": ".id tells the copies apart.",
+        "first": [
+          "tickets |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "name",
+            "ticket"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "1"
+            ],
+            [
+              "Ana",
+              "2"
+            ],
+            [
+              "Cy",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "uncount(n, .id = \"ticket\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "uncount(n)"
+            ],
+            "why": "The two rows of Ana cannot be told apart."
+          },
+          {
+            "code": [
+              "mutate(ticket = row_number())"
+            ],
+            "why": "This numbers the people."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "name",
+              "ticket"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "1"
+              ],
+              [
+                "Ana",
+                "2"
+              ],
+              [
+                "Cy",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name"
+            ],
+            "rows": [
+              [
+                "Ana"
+              ],
+              [
+                "Ana"
+              ],
+              [
+                "Cy"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "n",
+              "ticket"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "2",
+                "1"
+              ],
+              [
+                "Bo",
+                "0",
+                "2"
+              ],
+              [
+                "Cy",
+                "1",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-062",
+      "topic": "unite()",
+      "title": "The gap becomes a word",
+      "data": [
+        {
+          "name": "homes",
+          "cols": [
+            "street",
+            "city",
+            "land"
+          ],
+          "rows": [
+            [
+              "Via 1",
+              "Rome",
+              "IT"
+            ],
+            [
+              "NA",
+              "Oslo",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "homes |>",
+        "  unite(\"full\", street:land,",
+        "    sep = \", \")"
+      ],
+      "ask": "Of the second home only the city is known. What does full say?",
+      "right": "NA, Oslo, NA",
+      "why": "unite() writes a gap as the two letters NA. It is a text then, and is.na() no longer finds it. na.rm = TRUE leaves the gaps out.",
+      "wrong": [
+        {
+          "text": "Oslo",
+          "code": [
+            "homes |>",
+            "  unite(\"full\", street:land,",
+            "    sep = \", \", na.rm = TRUE)"
+          ],
+          "why": "Oslo alone needs na.rm = TRUE.",
+          "cols": [
+            "full"
+          ],
+          "rows": [
+            [
+              "Via 1, Rome, IT"
+            ],
+            [
+              "Oslo"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "NA",
+          "code": [
+            "homes |>",
+            "  mutate(full = str_c(street,",
+            "    city, land, sep = \", \"))"
+          ],
+          "why": "NA is what str_c() gives: one gap, and the whole text is gone.",
+          "cols": [
+            "street",
+            "city",
+            "land",
+            "full"
+          ],
+          "rows": [
+            [
+              "Via 1",
+              "Rome",
+              "IT",
+              "Via 1, Rome, IT"
+            ],
+            [
+              "NA",
+              "Oslo",
+              "NA",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "street",
+            "city",
+            "land"
+          ],
+          "rows": [
+            [
+              "Via 1",
+              "Rome",
+              "IT"
+            ],
+            [
+              "NA",
+              "Oslo",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "full"
+          ],
+          "rows": [
+            [
+              "Via 1, Rome, IT"
+            ],
+            [
+              "NA, Oslo, NA"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without the gaps",
+          "code": [
+            "homes |>",
+            "  unite(\"full\", street:land,",
+            "    sep = \", \", na.rm = TRUE)"
+          ],
+          "say": "No comma is left over either.",
+          "cols": [
+            "full"
+          ],
+          "rows": [
+            [
+              "Via 1, Rome, IT"
+            ],
+            [
+              "Oslo"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "keep the parts",
+          "code": [
+            "homes |>",
+            "  unite(\"full\", city, land,",
+            "    sep = \" / \", na.rm = TRUE,",
+            "    remove = FALSE)"
+          ],
+          "say": "unite() takes the old columns away unless you say remove = FALSE.",
+          "cols": [
+            "street",
+            "full",
+            "city",
+            "land"
+          ],
+          "rows": [
+            [
+              "Via 1",
+              "Rome / IT",
+              "Rome",
+              "IT"
+            ],
+            [
+              "NA",
+              "Oslo",
+              "Oslo",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "one address each, without gaps",
+        "why": "na.rm leaves out what is not known, with its comma.",
+        "first": [
+          "homes |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "full"
+          ],
+          "rows": [
+            [
+              "Via 1, Rome, IT"
+            ],
+            [
+              "Oslo"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "unite(\"full\", street:land,",
+              "  sep = \", \", na.rm = TRUE)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "unite(\"full\", street:land,",
+              "    sep = \", \")"
+            ],
+            "why": "The gaps are written as NA."
+          },
+          {
+            "code": [
+              "unite(\"full\", everything())"
+            ],
+            "why": "Without sep the parts are joined with _."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "full"
+            ],
+            "rows": [
+              [
+                "Via 1, Rome, IT"
+              ],
+              [
+                "Oslo"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "full"
+            ],
+            "rows": [
+              [
+                "Via 1, Rome, IT"
+              ],
+              [
+                "NA, Oslo, NA"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "full"
+            ],
+            "rows": [
+              [
+                "Via 1_Rome_IT"
+              ],
+              [
+                "NA_Oslo_NA"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-063",
+      "topic": "str_glue()",
+      "title": "A letter with a gap in it",
+      "data": [
+        {
+          "name": "debts",
+          "cols": [
+            "name",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "12.5"
+            ],
+            [
+              "Bo",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "debts |>",
+        "  mutate(text = str_glue(",
+        "    \"{name}: {eur}\"))"
+      ],
+      "ask": "Nobody knows what Bo owes. What does text say?",
+      "right": "Bo: NA",
+      "why": "str_glue() puts in what it finds, also NA. str_c() makes the whole text missing. Neither warns, so decide before you send a letter.",
+      "wrong": [
+        {
+          "text": "NA",
+          "code": [
+            "debts |>",
+            "  mutate(text = str_c(",
+            "    name, \": \", eur))"
+          ],
+          "why": "NA is what str_c() makes of it.",
+          "cols": [
+            "name",
+            "eur",
+            "text"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "12.5",
+              "Ana: 12.5"
+            ],
+            [
+              "Bo",
+              "NA",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "Bo: ?",
+          "code": [
+            "debts |>",
+            "  mutate(text = str_glue(",
+            "    \"{name}: {eur}\", .na = \"?\"))"
+          ],
+          "why": "Bo: ? needs .na = \"?\".",
+          "cols": [
+            "name",
+            "eur",
+            "text"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "12.5",
+              "Ana: 12.5"
+            ],
+            [
+              "Bo",
+              "NA",
+              "Bo: ?"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "name",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "12.5"
+            ],
+            [
+              "Bo",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "name",
+            "eur",
+            "text"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "12.5",
+              "Ana: 12.5"
+            ],
+            [
+              "Bo",
+              "NA",
+              "Bo: NA"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a word for the gap",
+          "code": [
+            "debts |>",
+            "  mutate(text = str_glue(",
+            "    \"{name}: {eur}\", .na = \"?\"))"
+          ],
+          "say": ".na says what stands there for a gap.",
+          "cols": [
+            "name",
+            "eur",
+            "text"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "12.5",
+              "Ana: 12.5"
+            ],
+            [
+              "Bo",
+              "NA",
+              "Bo: ?"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "work inside the braces",
+          "code": [
+            "debts |>",
+            "  mutate(text = str_glue(",
+            "    \"{str_to_upper(name)}: \",",
+            "    \"{round(eur)} euros\"))"
+          ],
+          "say": "Between the braces is R code. Several texts are joined.",
+          "cols": [
+            "name",
+            "eur",
+            "text"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "12.5",
+              "ANA: 12 euros"
+            ],
+            [
+              "Bo",
+              "NA",
+              "BO: NA euros"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "a text for each, with ? for a gap",
+        "why": ".na stands in for what is missing.",
+        "first": [
+          "debts |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "name",
+            "eur",
+            "text"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "12.5",
+              "Ana: 12.5"
+            ],
+            [
+              "Bo",
+              "NA",
+              "Bo: ?"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(text = str_glue(",
+              "  \"{name}: {eur}\", .na = \"?\"))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(text = str_glue(",
+              "    \"name: eur\", .na = \"?\"))"
+            ],
+            "why": "Without braces the words stay words."
+          },
+          {
+            "code": [
+              "mutate(text = str_glue(",
+              "    \"{name}: {eur}\"))"
+            ],
+            "why": "The gap is written as NA."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "name",
+              "eur",
+              "text"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "12.5",
+                "Ana: 12.5"
+              ],
+              [
+                "Bo",
+                "NA",
+                "Bo: ?"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "eur",
+              "text"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "12.5",
+                "name: eur"
+              ],
+              [
+                "Bo",
+                "NA",
+                "name: eur"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "eur",
+              "text"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "12.5",
+                "Ana: 12.5"
+              ],
+              [
+                "Bo",
+                "NA",
+                "Bo: NA"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-064",
+      "topic": "rename_with()",
+      "title": "A space at the end",
+      "data": [
+        {
+          "name": "raw",
+          "cols": [
+            "Shop Name",
+            "EUR "
+          ],
+          "rows": [
+            [
+              "A",
+              "5"
+            ],
+            [
+              "B",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "raw |>",
+        "  rename_with(\\(x) x |>",
+        "    str_to_lower() |>",
+        "    str_replace_all(\" \", \"_\"))"
+      ],
+      "ask": "What is the second column called now?",
+      "right": "eur_",
+      "why": "The space at the end becomes _ like every other one. str_squish() first takes away spaces at both ends and double ones inside.",
+      "wrong": [
+        {
+          "text": "eur",
+          "code": [
+            "raw |>",
+            "  rename_with(\\(x) x |>",
+            "    str_squish() |>",
+            "    str_to_lower() |>",
+            "    str_replace_all(\" \", \"_\"))"
+          ],
+          "why": "eur needs str_squish() first.",
+          "cols": [
+            "shop_name",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "5"
+            ],
+            [
+              "B",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "EUR_",
+          "code": [
+            "raw |>",
+            "  rename_with(\\(x) x |>",
+            "    str_replace_all(\" \", \"_\"))"
+          ],
+          "why": "EUR_ is still in capitals.",
+          "cols": [
+            "Shop_Name",
+            "EUR_"
+          ],
+          "rows": [
+            [
+              "A",
+              "5"
+            ],
+            [
+              "B",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Names as they come from Excel. The second one ends with a space that nobody sees.",
+          "cols": [
+            "Shop Name",
+            "EUR "
+          ],
+          "rows": [
+            [
+              "A",
+              "5"
+            ],
+            [
+              "B",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "shop_name",
+            "eur_"
+          ],
+          "rows": [
+            [
+              "A",
+              "5"
+            ],
+            [
+              "B",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "clean first",
+          "code": [
+            "raw |>",
+            "  rename_with(\\(x) x |>",
+            "    str_squish() |>",
+            "    str_to_lower() |>",
+            "    str_replace_all(\" \", \"_\"))"
+          ],
+          "say": "Three steps that fit nearly every table from Excel.",
+          "cols": [
+            "shop_name",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "5"
+            ],
+            [
+              "B",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "only some columns",
+          "code": [
+            "raw |>",
+            "  rename_with(str_to_upper,",
+            "    starts_with(\"Shop\"))"
+          ],
+          "say": "The second argument chooses the columns.",
+          "cols": [
+            "SHOP NAME",
+            "EUR "
+          ],
+          "rows": [
+            [
+              "A",
+              "5"
+            ],
+            [
+              "B",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the same table with the names shop and eur",
+        "why": "set_names() gives new names by their place.",
+        "first": [
+          "raw |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "5"
+            ],
+            [
+              "B",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "rename_with(str_squish)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "rename(shop = \"Shop Name\",",
+              "  eur = \"EUR\")"
+            ],
+            "why": "The name still has its space at the end, so R does not find EUR."
+          },
+          {
+            "code": [
+              "rename_with(str_to_lower)"
+            ],
+            "why": "Then the names are found in small letters only."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "Shop Name",
+              "EUR"
+            ],
+            "rows": [
+              [
+                "A",
+                "5"
+              ],
+              [
+                "B",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "A",
+                "5"
+              ],
+              [
+                "B",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop name",
+              "eur"
+            ],
+            "rows": [
+              [
+                "A",
+                "5"
+              ],
+              [
+                "B",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column EUR"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop name",
+              "eur "
+            ],
+            "rows": [
+              [
+                "A",
+                "5"
+              ],
+              [
+                "B",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-065",
+      "topic": "any_of()",
+      "title": "The column that did not come",
+      "data": [
+        {
+          "name": "june",
+          "cols": [
+            "id",
+            "eur",
+            "note"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "a"
+            ],
+            [
+              "2",
+              "7",
+              "b"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "june |>",
+        "  select(id,",
+        "    any_of(c(\"eur\", \"kg\")))"
+      ],
+      "ask": "In May there was a column kg, in June there is none. How many columns come out?",
+      "right": "2",
+      "why": "any_of() takes what is there and says nothing about the rest. Good for files that differ, bad when kg is needed. Then use all_of(): it stops.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "june |>",
+            "  mutate(kg = NA) |>",
+            "  select(id,",
+            "    any_of(c(\"eur\", \"kg\")))"
+          ],
+          "why": "3 would need a column kg.",
+          "cols": [
+            "id",
+            "eur",
+            "kg"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "NA"
+            ],
+            [
+              "2",
+              "7",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "june |>",
+            "  select(any_of(c(\"kg\", \"id\")))"
+          ],
+          "why": "1 would be the id alone.",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "eur",
+            "note"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "a"
+            ],
+            [
+              "2",
+              "7",
+              "b"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "all_of()",
+          "code": [
+            "june |>",
+            "  select(id,",
+            "    all_of(c(\"eur\", \"kg\")))"
+          ],
+          "say": "all_of() wants every one of them.",
+          "stop": "can't subset elements that don't exist"
+        },
+        {
+          "label": "drop it if it is there",
+          "code": [
+            "june |>",
+            "  select(!any_of(",
+            "    c(\"note\", \"kg\")))"
+          ],
+          "say": "With ! columns go that may or may not be there.",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the table without note, and without kg if any",
+        "why": "any_of() does not mind that kg is not there.",
+        "first": [
+          "june |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "select(!any_of(",
+              "  c(\"note\", \"kg\")))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "select(!all_of(",
+              "    c(\"note\", \"kg\")))"
+            ],
+            "why": "all_of() needs every column, also to drop it."
+          },
+          {
+            "code": [
+              "select(any_of(",
+              "    c(\"note\", \"kg\")))"
+            ],
+            "why": "Without ! only note is kept."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "5"
+              ],
+              [
+                "2",
+                "7"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "can't subset elements that don't exist"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "note"
+            ],
+            "rows": [
+              [
+                "a"
+              ],
+              [
+                "b"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-066",
+      "topic": "pick()",
+      "title": "Points first, then goals",
+      "data": [
+        {
+          "name": "league",
+          "cols": [
+            "team",
+            "pts",
+            "goals"
+          ],
+          "rows": [
+            [
+              "A",
+              "6",
+              "2"
+            ],
+            [
+              "B",
+              "6",
+              "5"
+            ],
+            [
+              "C",
+              "6",
+              "2"
+            ],
+            [
+              "D",
+              "3",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "league |>",
+        "  mutate(place = min_rank(",
+        "    -pick(pts, goals)))"
+      ],
+      "ask": "Which place has team C?",
+      "right": "2",
+      "why": "pick() hands several columns to min_rank(): points first, goals decide a tie. The minus puts the largest on top. A and C are equal in both and share place 2.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "league |>",
+            "  mutate(place = min_rank(",
+            "    desc(pts)))"
+          ],
+          "why": "1 is the place by points alone: three teams share it.",
+          "cols": [
+            "team",
+            "pts",
+            "goals",
+            "place"
+          ],
+          "rows": [
+            [
+              "A",
+              "6",
+              "2",
+              "1"
+            ],
+            [
+              "B",
+              "6",
+              "5",
+              "1"
+            ],
+            [
+              "C",
+              "6",
+              "2",
+              "1"
+            ],
+            [
+              "D",
+              "3",
+              "9",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "league |>",
+            "  mutate(place = row_number(",
+            "    -pick(pts, goals)))"
+          ],
+          "why": "3 is a number for each row. row_number() lets the order of the rows decide.",
+          "cols": [
+            "team",
+            "pts",
+            "goals",
+            "place"
+          ],
+          "rows": [
+            [
+              "A",
+              "6",
+              "2",
+              "2"
+            ],
+            [
+              "B",
+              "6",
+              "5",
+              "1"
+            ],
+            [
+              "C",
+              "6",
+              "2",
+              "3"
+            ],
+            [
+              "D",
+              "3",
+              "9",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "team",
+            "pts",
+            "goals"
+          ],
+          "rows": [
+            [
+              "A",
+              "6",
+              "2"
+            ],
+            [
+              "B",
+              "6",
+              "5"
+            ],
+            [
+              "C",
+              "6",
+              "2"
+            ],
+            [
+              "D",
+              "3",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "team",
+            "pts",
+            "goals",
+            "place"
+          ],
+          "rows": [
+            [
+              "A",
+              "6",
+              "2",
+              "2"
+            ],
+            [
+              "B",
+              "6",
+              "5",
+              "1"
+            ],
+            [
+              "C",
+              "6",
+              "2",
+              "2"
+            ],
+            [
+              "D",
+              "3",
+              "9",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "no gap after a tie",
+          "code": [
+            "league |>",
+            "  mutate(place = dense_rank(",
+            "    -pick(pts, goals)))"
+          ],
+          "say": "With dense_rank() D is third, although three teams are better.",
+          "cols": [
+            "team",
+            "pts",
+            "goals",
+            "place"
+          ],
+          "rows": [
+            [
+              "A",
+              "6",
+              "2",
+              "2"
+            ],
+            [
+              "B",
+              "6",
+              "5",
+              "1"
+            ],
+            [
+              "C",
+              "6",
+              "2",
+              "2"
+            ],
+            [
+              "D",
+              "3",
+              "9",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "desc()",
+          "code": [
+            "league |>",
+            "  mutate(place = min_rank(",
+            "    desc(pick(pts, goals))))"
+          ],
+          "say": "desc() does not take several columns. Use the minus, or tibble(desc(pts), desc(goals)).",
+          "stop": "cannot xtfrm data frames"
+        }
+      ],
+      "write": {
+        "goal": "the best team, by points, then goals",
+        "why": "The rank knows both columns, and place 1 is kept.",
+        "first": [
+          "league |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "team",
+            "pts",
+            "goals",
+            "place"
+          ],
+          "rows": [
+            [
+              "B",
+              "6",
+              "5",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(place = min_rank(",
+              "  -pick(pts, goals)))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "filter(place == 1)"
+            ],
+            "why": "There is no place yet."
+          },
+          {
+            "code": [
+              "mutate(place = min_rank(-pts))"
+            ],
+            "why": "By points alone three teams are first."
+          },
+          {
+            "code": [
+              "mutate(place = min_rank(",
+              "    -pick(goals, pts)))"
+            ],
+            "why": "Goals come first here, so D would win with 3 points."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "team",
+              "pts",
+              "goals",
+              "place"
+            ],
+            "rows": [
+              [
+                "A",
+                "6",
+                "2",
+                "2"
+              ],
+              [
+                "B",
+                "6",
+                "5",
+                "1"
+              ],
+              [
+                "C",
+                "6",
+                "2",
+                "2"
+              ],
+              [
+                "D",
+                "3",
+                "9",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "team",
+              "pts",
+              "goals",
+              "place"
+            ],
+            "rows": [
+              [
+                "B",
+                "6",
+                "5",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "team",
+              "pts",
+              "goals",
+              "place"
+            ],
+            "rows": [
+              [
+                "A",
+                "6",
+                "2",
+                "1"
+              ],
+              [
+                "B",
+                "6",
+                "5",
+                "1"
+              ],
+              [
+                "C",
+                "6",
+                "2",
+                "1"
+              ],
+              [
+                "D",
+                "3",
+                "9",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "team",
+              "pts",
+              "goals",
+              "place"
+            ],
+            "rows": [
+              [
+                "A",
+                "6",
+                "2",
+                "3"
+              ],
+              [
+                "B",
+                "6",
+                "5",
+                "2"
+              ],
+              [
+                "C",
+                "6",
+                "2",
+                "3"
+              ],
+              [
+                "D",
+                "3",
+                "9",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column place"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "team",
+              "pts",
+              "goals",
+              "place"
+            ],
+            "rows": [
+              [
+                "A",
+                "6",
+                "2",
+                "1"
+              ],
+              [
+                "B",
+                "6",
+                "5",
+                "1"
+              ],
+              [
+                "C",
+                "6",
+                "2",
+                "1"
+              ],
+              [
+                "D",
+                "3",
+                "9",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "team",
+              "pts",
+              "goals",
+              "place"
+            ],
+            "rows": [
+              [
+                "A",
+                "6",
+                "2",
+                "3"
+              ],
+              [
+                "B",
+                "6",
+                "5",
+                "2"
+              ],
+              [
+                "C",
+                "6",
+                "2",
+                "3"
+              ],
+              [
+                "D",
+                "3",
+                "9",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-067",
+      "topic": "inner_join(unmatched)",
+      "title": "An order without a client",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "id",
+            "client"
+          ],
+          "rows": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "2"
+            ],
+            [
+              "3",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "clients",
+          "cols": [
+            "client",
+            "name"
+          ],
+          "rows": [
+            [
+              "1",
+              "Ana"
+            ],
+            [
+              "2",
+              "Bo"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "orders |>",
+        "  inner_join(clients,",
+        "    by = \"client\")"
+      ],
+      "ask": "How many orders are left?",
+      "right": "2",
+      "why": "Client 9 is not in the list, and the order goes without a word. unmatched = \"error\" makes the join stop in place of losing rows.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "orders |>",
+            "  left_join(clients,",
+            "    by = \"client\")"
+          ],
+          "why": "3 would stay with left_join(), the last one without a name.",
+          "cols": [
+            "id",
+            "client",
+            "name"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "Ana"
+            ],
+            [
+              "2",
+              "2",
+              "Bo"
+            ],
+            [
+              "3",
+              "9",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "orders |>",
+            "  anti_join(clients,",
+            "    by = \"client\")"
+          ],
+          "why": "1 is the order that is lost. anti_join() finds it.",
+          "cols": [
+            "id",
+            "client"
+          ],
+          "rows": [
+            [
+              "3",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "client"
+          ],
+          "rows": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "2"
+            ],
+            [
+              "3",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "id",
+            "client",
+            "name"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "Ana"
+            ],
+            [
+              "2",
+              "2",
+              "Bo"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "unmatched = \"error\"",
+          "code": [
+            "orders |>",
+            "  inner_join(clients,",
+            "    by = \"client\",",
+            "    unmatched = \"error\")"
+          ],
+          "say": "A join that watches itself. Good in a script that runs every night.",
+          "stop": "each row of `x` must have a match in `y`"
+        },
+        {
+          "label": "at most one client each",
+          "code": [
+            "orders |>",
+            "  left_join(clients,",
+            "    by = \"client\",",
+            "    relationship = \"many-to-one\")"
+          ],
+          "say": "It would stop if a client were in the list twice. So no order can double.",
+          "cols": [
+            "id",
+            "client",
+            "name"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "Ana"
+            ],
+            [
+              "2",
+              "2",
+              "Bo"
+            ],
+            [
+              "3",
+              "9",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the orders whose client is not known",
+        "why": "anti_join() keeps the rows that find no partner.",
+        "first": [
+          "orders |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "client"
+          ],
+          "rows": [
+            [
+              "3",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "anti_join(clients,",
+              "  by = \"client\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "semi_join(clients,",
+              "    by = \"client\")"
+            ],
+            "why": "These are the orders that do have a client."
+          },
+          {
+            "code": [
+              "left_join(clients,",
+              "    by = \"client\")"
+            ],
+            "why": "This keeps every order and adds the name."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "client"
+            ],
+            "rows": [
+              [
+                "3",
+                "9"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "client"
+            ],
+            "rows": [
+              [
+                "1",
+                "1"
+              ],
+              [
+                "2",
+                "2"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "client",
+              "name"
+            ],
+            "rows": [
+              [
+                "1",
+                "1",
+                "Ana"
+              ],
+              [
+                "2",
+                "2",
+                "Bo"
+              ],
+              [
+                "3",
+                "9",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    }
+  ]
+}

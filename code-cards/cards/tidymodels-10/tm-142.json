@@ -1,0 +1,82 @@
+{
+  "id": "tm-142",
+  "topic": "rank_results()",
+  "title": "Four workflows, six ranks",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "workflow_set(",
+    "    list(wt = mpg ~ wt,",
+    "      all = mpg ~ .),",
+    "    list(lm = linear_reg(),",
+    "      tree = decision_tree(",
+    "        \"regression\",",
+    "        tree_depth = tune()))) |>",
+    "  workflow_map(grid = 2,",
+    "    resamples = vfold_cv(mtcars),",
+    "    metrics = metric_set(rmse)) |>",
+    "  rank_results() |>",
+    "  select(rank, wflow_id, mean)"
+  ],
+  "look": {
+    "7": "select(as_tibble(out), wflow_id)",
+    "10": "collect_metrics(out) |> count(wflow_id, name = \"candidates\")",
+    "11": "select(out, rank, wflow_id, mean, std_err)"
+  },
+  "notes": {
+    "7": "Two formulas times two models.",
+    "10": "A line has nothing to tune, a tree has two candidates.",
+    "12": "The same workflow comes back with other settings."
+  },
+  "ask": "Four workflows are compared. How many rows does the ranking have?",
+  "answer": "nrow(out)",
+  "why": "Every candidate of the tuning has its own rank. So “rank 2” may be the same tree with another depth. select_best = TRUE leaves the best one of each workflow, and that is the comparison you want.",
+  "wrong": [
+    {
+      "code": [
+        "workflow_set(",
+        "    list(wt = mpg ~ wt,",
+        "      all = mpg ~ .),",
+        "    list(lm = linear_reg(),",
+        "      tree = decision_tree(",
+        "        \"regression\",",
+        "        tree_depth = tune()))) |>",
+        "  workflow_map(grid = 2,",
+        "    resamples = vfold_cv(mtcars),",
+        "    metrics = metric_set(rmse)) |>",
+        "  rank_results(",
+        "    select_best = TRUE) |>",
+        "  select(rank, wflow_id, mean)"
+      ],
+      "why": "4 needs select_best = TRUE."
+    },
+    {
+      "code": [
+        "tibble(rank = 1:8)"
+      ],
+      "why": "8 would be two candidates for each of the four. A line has no setting to try."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "select_best = TRUE",
+      "code": [
+        "workflow_set(",
+        "    list(wt = mpg ~ wt,",
+        "      all = mpg ~ .),",
+        "    list(lm = linear_reg(),",
+        "      tree = decision_tree(",
+        "        \"regression\",",
+        "        tree_depth = tune()))) |>",
+        "  workflow_map(grid = 2,",
+        "    resamples = vfold_cv(mtcars),",
+        "    metrics = metric_set(rmse)) |>",
+        "  rank_results(",
+        "    select_best = TRUE) |>",
+        "  select(rank, wflow_id, mean)"
+      ],
+      "say": "One row for each workflow, the best candidate."
+    }
+  ]
+}

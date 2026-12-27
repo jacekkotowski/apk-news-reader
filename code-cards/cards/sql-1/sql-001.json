@@ -1,0 +1,131 @@
+{
+  "id": "sql-001",
+  "topic": "sum() OVER (ORDER BY …)",
+  "title": "Two sales on one day",
+  "setup": [
+    "sales <- tibble(id = 1:5, day = c(1L, 2L, 2L, 3L, 3L), eur = c(10, 20, 30, 5, 15))"
+  ],
+  "order": [
+    "id"
+  ],
+  "code": [
+    "SELECT id, day, eur,",
+    "  sum(eur) OVER (",
+    "    ORDER BY day",
+    "  ) AS total",
+    "FROM sales"
+  ],
+  "ask": "What is total for sale 2?",
+  "answer": "out$total[out$id == 2]",
+  "why": "With ORDER BY day the window ends with the day, not with the row. Sales 2 and 3 are on the same day, so both get 10 + 20 + 30.",
+  "steps": [
+    {
+      "lines": [
+        5,
+        5
+      ],
+      "run": [
+        "FROM sales"
+      ],
+      "note": "Sales 2 and 3 are on the same day."
+    },
+    {
+      "lines": [
+        1,
+        4
+      ],
+      "note": "Without a frame, the window goes up to the current row and its ties. All rows of one day are ties."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT id, day, eur,",
+        "  sum(eur) OVER (",
+        "    ORDER BY day",
+        "    ROWS UNBOUNDED PRECEDING",
+        "  ) AS total",
+        "FROM sales"
+      ],
+      "why": "30 is counted row by row. That needs ROWS: it does not look at ties."
+    },
+    {
+      "code": [
+        "SELECT id, day, eur,",
+        "  sum(eur) OVER (",
+        "    PARTITION BY day",
+        "  ) AS total",
+        "FROM sales"
+      ],
+      "why": "50 is day 2 alone: PARTITION BY day starts again each day."
+    },
+    {
+      "code": [
+        "SELECT id, day, eur,",
+        "  sum(eur) OVER () AS total",
+        "FROM sales"
+      ],
+      "why": "80 is the sum of all sales. Without ORDER BY the window is the whole table."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "no ties",
+      "code": [
+        "SELECT id, day, eur,",
+        "  sum(eur) OVER (",
+        "    ORDER BY day, id",
+        "  ) AS total",
+        "FROM sales"
+      ],
+      "say": "No two rows are equal in day and id, so the total grows with every sale."
+    },
+    {
+      "label": "row by row",
+      "code": [
+        "SELECT id, day, eur,",
+        "  sum(eur) OVER (",
+        "    ORDER BY day",
+        "    ROWS UNBOUNDED PRECEDING",
+        "  ) AS total",
+        "FROM sales"
+      ],
+      "say": "This grows row by row too, but which sale of a day comes first is left to chance."
+    }
+  ],
+  "write": {
+    "goal": "a total that grows with every sale",
+    "why": "id makes every row different, so the window ends at the row itself.",
+    "code": [
+      "SELECT id, eur,",
+      "  sum(eur) OVER (",
+      "    ORDER BY day, id",
+      "  ) AS total",
+      "FROM sales"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "ORDER BY day"
+        ],
+        "why": "Both sales of a day get the total of the whole day."
+      },
+      {
+        "code": [
+          "PARTITION BY day ORDER BY id"
+        ],
+        "why": "This begins again with each day."
+      },
+      {
+        "code": [
+          "ORDER BY eur"
+        ],
+        "why": "This adds up from the smallest sale to the largest."
+      }
+    ]
+  }
+}

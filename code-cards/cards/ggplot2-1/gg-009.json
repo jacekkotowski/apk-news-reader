@@ -1,0 +1,77 @@
+{
+  "id": "gg-009",
+  "topic": "geom_boxplot() without outliers",
+  "title": "Invisible, but still on the axis",
+  "setup": [
+    "visits <- tibble(page = \"home\", min = c(1, 2, 3, 4, 50))"
+  ],
+  "code": [
+    "ggplot(visits, aes(page, min)) +",
+    "  geom_boxplot(outlier.shape = NA)"
+  ],
+  "notes": {
+    "1": "The axis goes up to 50.",
+    "2": "The point at 50 is not drawn. The axis has not changed."
+  },
+  "ask": "The point at 50 is not drawn. Up to which number does the y axis reach?",
+  "answer": "max(get_panel_scales(out)$y$get_limits())",
+  "why": "outlier.shape = NA only makes the point invisible. The scale still knows it and keeps the room, so the box is flat.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(visits, aes(page, min)) +",
+        "  geom_boxplot(outliers = FALSE)"
+      ],
+      "why": "4 needs outliers = FALSE, new in 3.5. Then the scale does not see the 50 either."
+    },
+    {
+      "code": [
+        "ggplot(visits, aes(page, min)) +",
+        "  geom_boxplot() +",
+        "  ylim(0, 10)"
+      ],
+      "why": "10 is a limit of your own. It takes the 50 away before the quartiles are worked out, and the box changes."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "outliers = FALSE",
+      "code": [
+        "ggplot(visits, aes(page, min)) +",
+        "  geom_boxplot(outliers = FALSE)"
+      ],
+      "say": "The box is the same, worked out from all five rows, and the axis ends where the whisker ends."
+    },
+    {
+      "label": "ylim(0, 10)",
+      "code": [
+        "ggplot(visits, aes(page, min)) +",
+        "  geom_boxplot() +",
+        "  ylim(0, 10)"
+      ],
+      "say": "Another box: it is worked out from four rows, so its middle line is at 2.5, not at 3."
+    }
+  ],
+  "write": {
+    "goal": "the box of all rows, without the point at 50",
+    "why": "outliers = FALSE leaves the point out of the picture and of the scale. The box still knows all five rows.",
+    "code": [
+      "ggplot(visits, aes(page, min)) +",
+      "  geom_boxplot(outliers = FALSE)"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "geom_boxplot(outlier.shape = NA)"
+        ],
+        "why": "This hides the point, but the axis keeps room for it."
+      },
+      {
+        "code": [
+          "geom_boxplot() + ylim(0, 4)"
+        ],
+        "why": "This takes the 50 away before the box is worked out, so its middle line falls from 3 to 2.5."
+      }
+    ]
+  }
+}

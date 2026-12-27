@@ -1,0 +1,73 @@
+{
+  "id": "st-051",
+  "topic": "mars() and tune_grid()",
+  "title": "How many terms, and may they work together?",
+  "setup": [
+    "set.seed(3)",
+    "days <- tibble(ad = runif(300, 0, 10), weekend = rep(0:1, 150), sold = round(50 + 2 * ad + 6 * weekend * pmax(0, ad - 4) + rnorm(300, 0, 4)))"
+  ],
+  "long": {
+    "days": "one for each day; ad in hundreds of €"
+  },
+  "code": [
+    "workflow(sold ~ ad + weekend,",
+    "    mars(\"regression\",",
+    "      num_terms = tune(),",
+    "      prod_degree = tune())) |>",
+    "  tune_grid(vfold_cv(days, 5),",
+    "    grid = crossing(",
+    "      num_terms = 2:6,",
+    "      prod_degree = 1:2)) |>",
+    "  select_best(metric = \"rmse\") |>",
+    "  select(num_terms, prod_degree)"
+  ],
+  "look": {
+    "8": "collect_metrics(out) |> filter(.metric == \"rmse\") |> select(num_terms, prod_degree, mean) |> pivot_wider(names_from = prod_degree, values_from = mean, names_prefix = \"degree \")",
+    "9": "select(out, num_terms, prod_degree)"
+  },
+  "notes": {
+    "4": "num_terms is nprune of earth(), prod_degree is degree.",
+    "8": "The error of the ten models, on days that they have not seen."
+  },
+  "ask": "Up to 6 terms are allowed. Which number wins?",
+  "answer": "out$num_terms",
+  "why": "num_terms is only an upper limit, and the intercept is one of them. Beyond 4 the pruning of earth() keeps the same model, so the error stays the same. The step from degree 1 to 2 is worth more than any number of terms: look at it first.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(num_terms = 6)"
+      ],
+      "why": "6 is as good as 4 here, because the pruning takes the rest away. With a tie the first one wins."
+    },
+    {
+      "code": [
+        "workflow(sold ~ ad + weekend,",
+        "    mars(\"regression\",",
+        "      num_terms = tune())) |>",
+        "  tune_grid(vfold_cv(days, 5),",
+        "    grid = tibble(",
+        "      num_terms = 2:6)) |>",
+        "  select_best(metric = \"rmse\")"
+      ],
+      "why": "That is without prod_degree, so with degree 1."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the simplest good one",
+      "code": [
+        "workflow(sold ~ ad + weekend,",
+        "    mars(\"regression\",",
+        "      num_terms = tune(),",
+        "      prod_degree = 2)) |>",
+        "  tune_grid(vfold_cv(days, 5),",
+        "    grid = tibble(",
+        "      num_terms = 2:6)) |>",
+        "  select_by_one_std_err(num_terms,",
+        "    metric = \"rmse\") |>",
+        "  select(num_terms)"
+      ],
+      "say": "The fewest terms whose error is within one standard error of the best."
+    }
+  ]
+}

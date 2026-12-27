@@ -1,0 +1,6371 @@
+{
+  "format": 2,
+  "id": "dax-3",
+  "lang": "DAX",
+  "title": "Time: this year and last",
+  "subject": "DAX",
+  "about": "Compare periods, add up a year, take the last stock.",
+  "rules": [
+    "A row by month stands for the whole month, also when the month is not over.",
+    "SAMEPERIODLASTYEAR and DATEADD move the days of the row. PREVIOUSMONTH starts from its first day.",
+    "Dates needs every day, and has to be joined by its date or marked as a date table.",
+    "Ask Dates for the last day, not Sales: a month without sales has none.",
+    "A stock is not added up over days. Take the last count, shop by shop."
+  ],
+  "cards": [
+    {
+      "id": "dax-025",
+      "topic": "SAMEPERIODLASTYEAR",
+      "title": "Eight days against a whole month",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Day",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "20 Jan 25",
+              "30"
+            ],
+            [
+              "5 Mar 25",
+              "40"
+            ],
+            [
+              "25 Mar 25",
+              "60"
+            ],
+            [
+              "15 Jan 26",
+              "20"
+            ],
+            [
+              "8 Mar 26",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates: Day, Year, Month; a row for every day, 1 January 2025 to 31 December 2026",
+        "Dates 1 → * Sales, by Day"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "LY = CALCULATE(",
+        "  [Sold],",
+        "  SAMEPERIODLASTYEAR(Dates[Day])",
+        ")"
+      ],
+      "ask": "The last sale was on 8 March 2026. In a table by Month for 2026, what is LY for 2026-03?",
+      "right": "100",
+      "why": "The row stands for all 31 days of March, so LY is the whole March of last year. Eight days are compared with 31.",
+      "wrong": [
+        {
+          "text": "40",
+          "code": [
+            "LY =",
+            "VAR last = CALCULATE(",
+            "  MAX(Sales[Day]), ALL(Sales))",
+            "RETURN CALCULATE([Sold],",
+            "  SAMEPERIODLASTYEAR(FILTER(",
+            "    VALUES(Dates[Day]),",
+            "    Dates[Day] <= last)))"
+          ],
+          "why": "40 was sold up to 8 March 2025. For that the days after the last sale have to go first.",
+          "cols": [
+            "Month",
+            "Sold",
+            "LY"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "20",
+              "30"
+            ],
+            [
+              "2026-03",
+              "50",
+              "40"
+            ],
+            [
+              "Total",
+              "70",
+              "70"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "130",
+          "code": [
+            "LY = CALCULATE(",
+            "  [Sold],",
+            "  PARALLELPERIOD(Dates[Day],",
+            "    -1, YEAR)",
+            ")"
+          ],
+          "why": "130 is the whole of 2025. PARALLELPERIOD gives full years, whatever the row is.",
+          "cols": [
+            "Month",
+            "Sold",
+            "LY"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "20",
+              "130"
+            ],
+            [
+              "2026-02",
+              "blank",
+              "130"
+            ],
+            [
+              "2026-03",
+              "50",
+              "130"
+            ],
+            [
+              "Total",
+              "70",
+              "130"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 3,
+          "note": "For 2026-03: every day of the row, one year back.",
+          "cols": [
+            "First",
+            "Last",
+            "Days"
+          ],
+          "rows": [
+            [
+              "1 Mar 25",
+              "31 Mar 25",
+              "31"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Sold on those days. The total compares a year that has just begun with all of 2025.",
+          "cols": [
+            "Month",
+            "Sold",
+            "LY"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "20",
+              "30"
+            ],
+            [
+              "2026-03",
+              "50",
+              "100"
+            ],
+            [
+              "Total",
+              "70",
+              "130"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "up to the same day",
+          "code": [
+            "LY =",
+            "VAR last = CALCULATE(",
+            "  MAX(Sales[Day]), ALL(Sales))",
+            "RETURN CALCULATE([Sold],",
+            "  SAMEPERIODLASTYEAR(FILTER(",
+            "    VALUES(Dates[Day]),",
+            "    Dates[Day] <= last)))"
+          ],
+          "say": "Now March has eight days in both years, and the total is fair too.",
+          "cols": [
+            "Month",
+            "Sold",
+            "LY"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "20",
+              "30"
+            ],
+            [
+              "2026-03",
+              "50",
+              "40"
+            ],
+            [
+              "Total",
+              "70",
+              "70"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "last year, only up to the same day",
+        "why": "The days after the last sale are taken away before the year is moved back.",
+        "first": [
+          "LY =",
+          "VAR last = CALCULATE(",
+          "  MAX(Sales[Day]), ALL(Sales))",
+          "RETURN CALCULATE([Sold],",
+          "  SAMEPERIODLASTYEAR(FILTER(",
+          "    VALUES(Dates[Day]),"
+        ],
+        "last": [
+          "  )))"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Month",
+            "Sold",
+            "LY"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "20",
+              "30"
+            ],
+            [
+              "2026-03",
+              "50",
+              "40"
+            ],
+            [
+              "Total",
+              "70",
+              "70"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "not whole yet",
+          "part": true
+        },
+        "lines": [
+          {
+            "code": [
+              "Dates[Day] <= last"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Dates[Day] <= MAX(Sales[Day])"
+            ],
+            "why": "Here the last sale is asked month by month. In January it is the 15th, so 20 January 2025 is lost."
+          },
+          {
+            "code": [
+              "Dates[Day] = last"
+            ],
+            "why": "This is one single day."
+          },
+          {
+            "code": [
+              "Dates[Day] > last"
+            ],
+            "why": "These are the days that have not come yet."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Month",
+              "Sold",
+              "LY"
+            ],
+            "rows": [
+              [
+                "2026-01",
+                "20",
+                "30"
+              ],
+              [
+                "2026-03",
+                "50",
+                "40"
+              ],
+              [
+                "Total",
+                "70",
+                "70"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "LY"
+            ],
+            "rows": [
+              [
+                "2026-01",
+                "20",
+                "blank"
+              ],
+              [
+                "2026-03",
+                "50",
+                "40"
+              ],
+              [
+                "Total",
+                "70",
+                "70"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "LY"
+            ],
+            "rows": [
+              [
+                "2026-01",
+                "20",
+                "blank"
+              ],
+              [
+                "2026-03",
+                "50",
+                "blank"
+              ],
+              [
+                "Total",
+                "70",
+                "blank"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "LY"
+            ],
+            "rows": [
+              [
+                "2026-01",
+                "20",
+                "blank"
+              ],
+              [
+                "2026-03",
+                "50",
+                "60"
+              ],
+              [
+                "Total",
+                "70",
+                "60"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-026",
+      "topic": "DIVIDE([Sold] - [LY], [LY])",
+      "title": "A month that has not come yet",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Day",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "10 Feb 25",
+              "40"
+            ],
+            [
+              "10 Mar 25",
+              "50"
+            ],
+            [
+              "10 Apr 25",
+              "80"
+            ],
+            [
+              "10 Feb 26",
+              "50"
+            ],
+            [
+              "10 Mar 26",
+              "45"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates: Day, Year, Month; a row for every day, 1 January 2025 to 31 December 2026",
+        "Dates 1 → * Sales, by Day"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])",
+        "LY = CALCULATE([Sold],",
+        "  SAMEPERIODLASTYEAR(Dates[Day]))"
+      ],
+      "code": [
+        "Growth = DIVIDE(",
+        "  [Sold] - [LY],",
+        "  [LY]",
+        ")"
+      ],
+      "ask": "Sales end in March 2026. In a table by Month for 2026, what is Growth for 2026-04?",
+      "right": "-1",
+      "why": "Sold is blank in April, and blank minus 80 is -80. So a month that has not come yet shows a loss of 100 %, and it pulls the total down.",
+      "wrong": [
+        {
+          "text": "blank",
+          "code": [
+            "Growth = IF(",
+            "  NOT ISBLANK([Sold]),",
+            "  DIVIDE([Sold] - [LY], [LY])",
+            ")"
+          ],
+          "why": "blank needs a test first, such as IF(NOT ISBLANK([Sold]), …).",
+          "cols": [
+            "Month",
+            "Sold",
+            "LY",
+            "Growth"
+          ],
+          "rows": [
+            [
+              "2026-02",
+              "50",
+              "40",
+              "0.25"
+            ],
+            [
+              "2026-03",
+              "45",
+              "50",
+              "-0.1"
+            ],
+            [
+              "2026-04",
+              "blank",
+              "80",
+              "blank"
+            ],
+            [
+              "Total",
+              "95",
+              "170",
+              "-0.44"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "Growth = DIVIDE(",
+            "  [Sold] + 0,",
+            "  [LY]",
+            ")"
+          ],
+          "why": "0 is the share of last year that is reached, not the growth.",
+          "cols": [
+            "Month",
+            "Sold",
+            "LY",
+            "Growth"
+          ],
+          "rows": [
+            [
+              "2026-02",
+              "50",
+              "40",
+              "1.25"
+            ],
+            [
+              "2026-03",
+              "45",
+              "50",
+              "0.9"
+            ],
+            [
+              "2026-04",
+              "blank",
+              "80",
+              "0"
+            ],
+            [
+              "Total",
+              "95",
+              "170",
+              "0.56"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "In a subtraction a blank counts as 0.",
+          "cols": [
+            "Month",
+            "Sold",
+            "LY",
+            "Diff"
+          ],
+          "rows": [
+            [
+              "2026-02",
+              "50",
+              "40",
+              "10"
+            ],
+            [
+              "2026-03",
+              "45",
+              "50",
+              "-5"
+            ],
+            [
+              "2026-04",
+              "blank",
+              "80",
+              "-80"
+            ],
+            [
+              "Total",
+              "95",
+              "170",
+              "-75"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 1,
+          "from": 1,
+          "note": "DIVIDE gives a blank only when the number below is 0 or blank. Here it is 80.",
+          "cols": [
+            "Month",
+            "Sold",
+            "LY",
+            "Growth"
+          ],
+          "rows": [
+            [
+              "2026-02",
+              "50",
+              "40",
+              "0.25"
+            ],
+            [
+              "2026-03",
+              "45",
+              "50",
+              "-0.1"
+            ],
+            [
+              "2026-04",
+              "blank",
+              "80",
+              "-1"
+            ],
+            [
+              "Total",
+              "95",
+              "170",
+              "-0.44"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "only months with sales",
+          "code": [
+            "Growth = IF(",
+            "  NOT ISBLANK([Sold]),",
+            "  DIVIDE([Sold] - [LY], [LY])",
+            ")"
+          ],
+          "say": "April is empty now. The total still compares two months with three.",
+          "cols": [
+            "Month",
+            "Sold",
+            "LY",
+            "Growth"
+          ],
+          "rows": [
+            [
+              "2026-02",
+              "50",
+              "40",
+              "0.25"
+            ],
+            [
+              "2026-03",
+              "45",
+              "50",
+              "-0.1"
+            ],
+            [
+              "2026-04",
+              "blank",
+              "80",
+              "blank"
+            ],
+            [
+              "Total",
+              "95",
+              "170",
+              "-0.44"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "a fair total",
+          "code": [
+            "Growth =",
+            "VAR m = FILTER(",
+            "  VALUES(Dates[Month]),",
+            "  NOT ISBLANK([Sold]))",
+            "RETURN DIVIDE(",
+            "  SUMX(m, [Sold] - [LY]),",
+            "  SUMX(m, [LY]))"
+          ],
+          "say": "The total counts only the months that have sales: 95 against 90.",
+          "cols": [
+            "Month",
+            "Sold",
+            "LY",
+            "Growth"
+          ],
+          "rows": [
+            [
+              "2026-02",
+              "50",
+              "40",
+              "0.25"
+            ],
+            [
+              "2026-03",
+              "45",
+              "50",
+              "-0.1"
+            ],
+            [
+              "2026-04",
+              "blank",
+              "80",
+              "blank"
+            ],
+            [
+              "Total",
+              "95",
+              "170",
+              "0.06"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "growth, only for months with sales",
+        "why": "The difference stands above the line, last year below it.",
+        "first": [
+          "Growth = IF(",
+          "  NOT ISBLANK([Sold]),",
+          "  DIVIDE("
+        ],
+        "last": [
+          "  ))"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "Month",
+            "Sold",
+            "LY",
+            "Growth"
+          ],
+          "rows": [
+            [
+              "2026-02",
+              "50",
+              "40",
+              "0.25"
+            ],
+            [
+              "2026-03",
+              "45",
+              "50",
+              "-0.1"
+            ],
+            [
+              "2026-04",
+              "blank",
+              "80",
+              "blank"
+            ],
+            [
+              "Total",
+              "95",
+              "170",
+              "-0.44"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "not whole yet",
+          "part": true
+        },
+        "lines": [
+          {
+            "code": [
+              "[Sold] - [LY]"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "[LY]"
+            ],
+            "why": "DIVIDE takes the part above the line first."
+          },
+          {
+            "code": [
+              "[LY] - [Sold],"
+            ],
+            "why": "The sign is turned round: a gain looks like a loss."
+          },
+          {
+            "code": [
+              "[Sold]"
+            ],
+            "why": "This divides by this year. Growth is measured against the year before."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Month",
+              "Sold",
+              "LY",
+              "Growth"
+            ],
+            "rows": [
+              [
+                "2026-02",
+                "50",
+                "40",
+                "0.25"
+              ],
+              [
+                "2026-03",
+                "45",
+                "50",
+                "-0.1"
+              ],
+              [
+                "2026-04",
+                "blank",
+                "80",
+                "blank"
+              ],
+              [
+                "Total",
+                "95",
+                "170",
+                "-0.44"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "argument '3' in DIVIDE function is required"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "LY",
+              "Growth"
+            ],
+            "rows": [
+              [
+                "2026-02",
+                "50",
+                "40",
+                "0.2"
+              ],
+              [
+                "2026-03",
+                "45",
+                "50",
+                "-0.11"
+              ],
+              [
+                "2026-04",
+                "blank",
+                "80",
+                "blank"
+              ],
+              [
+                "Total",
+                "95",
+                "170",
+                "-0.79"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "argument '2' in DIVIDE function is required"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-027",
+      "topic": "TOTALYTD with a year end",
+      "title": "The year that ends in June",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Day",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "10 May",
+              "10"
+            ],
+            [
+              "10 Jun",
+              "20"
+            ],
+            [
+              "1 Jul",
+              "5"
+            ],
+            [
+              "10 Aug",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates: Day, Month; a row for every day, 1 January 2026 to 31 December 2026",
+        "Dates 1 → * Sales, by Day"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "YTD = TOTALYTD(",
+        "  [Sold],",
+        "  Dates[Day],",
+        "  \"6/30\"",
+        ")"
+      ],
+      "ask": "The business year ends on 30 June. In a table by Month, what is YTD for 2026-08?",
+      "right": "12",
+      "why": "After 30 June the sum starts again at 0, so August has 5 + 7. It then goes on to December, although nothing is sold any more.",
+      "wrong": [
+        {
+          "text": "42",
+          "code": [
+            "YTD = TOTALYTD(",
+            "  [Sold],",
+            "  Dates[Day]",
+            ")"
+          ],
+          "why": "42 is the sum since 1 January. Without the last line the year ends in December.",
+          "cols": [
+            "Month",
+            "Sold",
+            "YTD"
+          ],
+          "rows": [
+            [
+              "2026-05",
+              "10",
+              "10"
+            ],
+            [
+              "2026-06",
+              "20",
+              "30"
+            ],
+            [
+              "2026-07",
+              "5",
+              "35"
+            ],
+            [
+              "2026-08",
+              "7",
+              "42"
+            ],
+            [
+              "2026-09",
+              "blank",
+              "42"
+            ],
+            [
+              "2026-10",
+              "blank",
+              "42"
+            ],
+            [
+              "2026-11",
+              "blank",
+              "42"
+            ],
+            [
+              "2026-12",
+              "blank",
+              "42"
+            ],
+            [
+              "Total",
+              "42",
+              "42"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "7",
+          "code": [
+            "YTD = TOTALMTD(",
+            "  [Sold],",
+            "  Dates[Day]",
+            ")"
+          ],
+          "why": "7 is the month alone.",
+          "cols": [
+            "Month",
+            "Sold",
+            "YTD"
+          ],
+          "rows": [
+            [
+              "2026-05",
+              "10",
+              "10"
+            ],
+            [
+              "2026-06",
+              "20",
+              "20"
+            ],
+            [
+              "2026-07",
+              "5",
+              "5"
+            ],
+            [
+              "2026-08",
+              "7",
+              "7"
+            ],
+            [
+              "Total",
+              "42",
+              "blank"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "from": 3,
+          "note": "For 2026-08: from the first day of the business year to the last day of the row.",
+          "cols": [
+            "First",
+            "Last",
+            "Days"
+          ],
+          "rows": [
+            [
+              "1 Jul",
+              "31 Aug",
+              "62"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Sold on those days.",
+          "cols": [
+            "Month",
+            "Sold",
+            "YTD"
+          ],
+          "rows": [
+            [
+              "2026-05",
+              "10",
+              "10"
+            ],
+            [
+              "2026-06",
+              "20",
+              "30"
+            ],
+            [
+              "2026-07",
+              "5",
+              "5"
+            ],
+            [
+              "2026-08",
+              "7",
+              "12"
+            ],
+            [
+              "2026-09",
+              "blank",
+              "12"
+            ],
+            [
+              "2026-10",
+              "blank",
+              "12"
+            ],
+            [
+              "2026-11",
+              "blank",
+              "12"
+            ],
+            [
+              "2026-12",
+              "blank",
+              "12"
+            ],
+            [
+              "Total",
+              "42",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the calendar year",
+          "code": [
+            "YTD = TOTALYTD(",
+            "  [Sold],",
+            "  Dates[Day]",
+            ")"
+          ],
+          "say": "Without a year end the sum starts on 1 January.",
+          "cols": [
+            "Month",
+            "Sold",
+            "YTD"
+          ],
+          "rows": [
+            [
+              "2026-05",
+              "10",
+              "10"
+            ],
+            [
+              "2026-06",
+              "20",
+              "30"
+            ],
+            [
+              "2026-07",
+              "5",
+              "35"
+            ],
+            [
+              "2026-08",
+              "7",
+              "42"
+            ],
+            [
+              "2026-09",
+              "blank",
+              "42"
+            ],
+            [
+              "2026-10",
+              "blank",
+              "42"
+            ],
+            [
+              "2026-11",
+              "blank",
+              "42"
+            ],
+            [
+              "2026-12",
+              "blank",
+              "42"
+            ],
+            [
+              "Total",
+              "42",
+              "42"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "stop at the last sale",
+          "code": [
+            "YTD =",
+            "VAR last = CALCULATE(",
+            "  MAX(Sales[Day]), ALL(Sales))",
+            "RETURN IF(",
+            "  MIN(Dates[Day]) <= last,",
+            "  TOTALYTD([Sold], Dates[Day],",
+            "    \"6/30\"))"
+          ],
+          "say": "The months to come are empty. In a line chart the line ends where the sales end.",
+          "cols": [
+            "Month",
+            "Sold",
+            "YTD"
+          ],
+          "rows": [
+            [
+              "2026-05",
+              "10",
+              "10"
+            ],
+            [
+              "2026-06",
+              "20",
+              "30"
+            ],
+            [
+              "2026-07",
+              "5",
+              "5"
+            ],
+            [
+              "2026-08",
+              "7",
+              "12"
+            ],
+            [
+              "Total",
+              "42",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "a sum that starts again in July",
+        "why": "The text names the last day of the year: the month, then the day.",
+        "first": [
+          "YTD = TOTALYTD([Sold],",
+          "  Dates[Day],"
+        ],
+        "last": [
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Month",
+            "Sold",
+            "YTD"
+          ],
+          "rows": [
+            [
+              "2026-05",
+              "10",
+              "10"
+            ],
+            [
+              "2026-06",
+              "20",
+              "30"
+            ],
+            [
+              "2026-07",
+              "5",
+              "5"
+            ],
+            [
+              "2026-08",
+              "7",
+              "12"
+            ],
+            [
+              "Total",
+              "42",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "Month",
+            "Sold",
+            "YTD"
+          ],
+          "rows": [
+            [
+              "2026-05",
+              "10",
+              "10"
+            ],
+            [
+              "2026-06",
+              "20",
+              "30"
+            ],
+            [
+              "2026-07",
+              "5",
+              "35"
+            ],
+            [
+              "2026-08",
+              "7",
+              "42"
+            ],
+            [
+              "Total",
+              "42",
+              "42"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "\"6/30\""
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "\"7/1\""
+            ],
+            "why": "Then 1 July is the last day of the old year, and its sale is in the old sum."
+          },
+          {
+            "code": [
+              "\"12/31\""
+            ],
+            "why": "This is the calendar year."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Month",
+              "Sold",
+              "YTD"
+            ],
+            "rows": [
+              [
+                "2026-05",
+                "10",
+                "10"
+              ],
+              [
+                "2026-06",
+                "20",
+                "30"
+              ],
+              [
+                "2026-07",
+                "5",
+                "5"
+              ],
+              [
+                "2026-08",
+                "7",
+                "12"
+              ],
+              [
+                "Total",
+                "42",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "YTD"
+            ],
+            "rows": [
+              [
+                "2026-05",
+                "10",
+                "10"
+              ],
+              [
+                "2026-06",
+                "20",
+                "30"
+              ],
+              [
+                "2026-07",
+                "5",
+                "blank"
+              ],
+              [
+                "2026-08",
+                "7",
+                "7"
+              ],
+              [
+                "Total",
+                "42",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "YTD"
+            ],
+            "rows": [
+              [
+                "2026-05",
+                "10",
+                "10"
+              ],
+              [
+                "2026-06",
+                "20",
+                "30"
+              ],
+              [
+                "2026-07",
+                "5",
+                "35"
+              ],
+              [
+                "2026-08",
+                "7",
+                "42"
+              ],
+              [
+                "Total",
+                "42",
+                "42"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-028",
+      "topic": "DATEADD(…, -1, MONTH)",
+      "title": "There is no 31 February",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Day",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "10 Feb",
+              "10"
+            ],
+            [
+              "28 Feb",
+              "50"
+            ],
+            [
+              "1 Mar",
+              "5"
+            ],
+            [
+              "28 Mar",
+              "20"
+            ],
+            [
+              "30 Mar",
+              "25"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates: Day, Month; a row for every day, 1 January 2026 to 31 December 2026",
+        "Dates 1 → * Sales, by Day"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Prev = CALCULATE(",
+        "  [Sold],",
+        "  DATEADD(Dates[Day], -1, MONTH)",
+        ")"
+      ],
+      "ask": "In a table by Day for the end of March, what is Prev for 31 March?",
+      "right": "50",
+      "why": "February ends on the 28th, so 28, 29, 30 and 31 March all look at 28 February. Its sale stands in four rows and counts once in the total.",
+      "wrong": [
+        {
+          "text": "5",
+          "code": [
+            "Prev = CALCULATE(",
+            "  [Sold],",
+            "  DATEADD(Dates[Day], -30, DAY)",
+            ")"
+          ],
+          "why": "5 was sold on 1 March, 30 days before.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Prev"
+          ],
+          "rows": [
+            [
+              "28 Mar",
+              "20",
+              "blank"
+            ],
+            [
+              "30 Mar",
+              "25",
+              "50"
+            ],
+            [
+              "31 Mar",
+              "blank",
+              "5"
+            ],
+            [
+              "Total",
+              "45",
+              "55"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "60",
+          "code": [
+            "Prev = CALCULATE(",
+            "  [Sold],",
+            "  PREVIOUSMONTH(Dates[Day])",
+            ")"
+          ],
+          "why": "60 is the whole of February.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Prev"
+          ],
+          "rows": [
+            [
+              "27 Mar",
+              "blank",
+              "60"
+            ],
+            [
+              "28 Mar",
+              "20",
+              "60"
+            ],
+            [
+              "29 Mar",
+              "blank",
+              "60"
+            ],
+            [
+              "30 Mar",
+              "25",
+              "60"
+            ],
+            [
+              "31 Mar",
+              "blank",
+              "60"
+            ],
+            [
+              "Total",
+              "45",
+              "60"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 3,
+          "note": "The day of each row, one month back.",
+          "cols": [
+            "Day",
+            "Month_ago"
+          ],
+          "rows": [
+            [
+              "27 Mar",
+              "27 Feb"
+            ],
+            [
+              "28 Mar",
+              "28 Feb"
+            ],
+            [
+              "29 Mar",
+              "28 Feb"
+            ],
+            [
+              "30 Mar",
+              "28 Feb"
+            ],
+            [
+              "31 Mar",
+              "28 Feb"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Sold on that day.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Prev"
+          ],
+          "rows": [
+            [
+              "28 Mar",
+              "20",
+              "50"
+            ],
+            [
+              "29 Mar",
+              "blank",
+              "50"
+            ],
+            [
+              "30 Mar",
+              "25",
+              "50"
+            ],
+            [
+              "31 Mar",
+              "blank",
+              "50"
+            ],
+            [
+              "Total",
+              "45",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "four weeks back",
+          "code": [
+            "Prev = CALCULATE(",
+            "  [Sold],",
+            "  DATEADD(Dates[Day], -28, DAY)",
+            ")"
+          ],
+          "say": "Every day has its own partner, on the same day of the week.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Prev"
+          ],
+          "rows": [
+            [
+              "28 Mar",
+              "20",
+              "50"
+            ],
+            [
+              "29 Mar",
+              "blank",
+              "5"
+            ],
+            [
+              "30 Mar",
+              "25",
+              "blank"
+            ],
+            [
+              "Total",
+              "45",
+              "55"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "blank if there is no such day",
+          "code": [
+            "Prev =",
+            "VAR d = DATEADD(Dates[Day],",
+            "  -1, MONTH)",
+            "RETURN IF(",
+            "  DAY(MAX(Dates[Day])) =",
+            "    DAY(MAXX(d, Dates[Day])),",
+            "  CALCULATE([Sold], d))"
+          ],
+          "say": "28 February stands only beside 28 March.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Prev"
+          ],
+          "rows": [
+            [
+              "28 Mar",
+              "20",
+              "50"
+            ],
+            [
+              "30 Mar",
+              "25",
+              "blank"
+            ],
+            [
+              "Total",
+              "45",
+              "blank"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "dax-029",
+      "topic": "PREVIOUSMONTH in a quarter",
+      "title": "The month before the first day",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Day",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "10 Jan",
+              "10"
+            ],
+            [
+              "10 Feb",
+              "20"
+            ],
+            [
+              "10 Mar",
+              "30"
+            ],
+            [
+              "10 Apr",
+              "5"
+            ],
+            [
+              "10 May",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates: Day, Quarter; a row for every day, 1 January 2026 to 31 December 2026",
+        "Dates 1 → * Sales, by Day"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Prev = CALCULATE(",
+        "  [Sold],",
+        "  PREVIOUSMONTH(Dates[Day])",
+        ")"
+      ],
+      "ask": "Sales from January to May were 10, 20, 30, 5 and 6. In a table by Quarter, what is Prev for 2026-Q2?",
+      "right": "30",
+      "why": "PREVIOUSMONTH looks at the first day of the row, 1 April, and gives the month before it: March alone.",
+      "wrong": [
+        {
+          "text": "60",
+          "code": [
+            "Prev = CALCULATE(",
+            "  [Sold],",
+            "  PREVIOUSQUARTER(Dates[Day])",
+            ")"
+          ],
+          "why": "60 is the whole first quarter: PREVIOUSQUARTER.",
+          "cols": [
+            "Quarter",
+            "Sold",
+            "Prev"
+          ],
+          "rows": [
+            [
+              "2026-Q1",
+              "60",
+              "blank"
+            ],
+            [
+              "2026-Q2",
+              "11",
+              "60"
+            ],
+            [
+              "2026-Q3",
+              "blank",
+              "11"
+            ],
+            [
+              "Total",
+              "71",
+              "blank"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "41",
+          "code": [
+            "Prev = CALCULATE(",
+            "  [Sold],",
+            "  DATEADD(Dates[Day], -1, MONTH)",
+            ")"
+          ],
+          "why": "41 is March to May. DATEADD moves all three months of the row one month back.",
+          "cols": [
+            "Quarter",
+            "Sold",
+            "Prev"
+          ],
+          "rows": [
+            [
+              "2026-Q1",
+              "60",
+              "30"
+            ],
+            [
+              "2026-Q2",
+              "11",
+              "41"
+            ],
+            [
+              "Total",
+              "71",
+              "71"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 3,
+          "note": "For 2026-Q2: one month, not three.",
+          "cols": [
+            "First",
+            "Last",
+            "Days"
+          ],
+          "rows": [
+            [
+              "1 Mar",
+              "31 Mar",
+              "31"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Sold in that month.",
+          "cols": [
+            "Quarter",
+            "Sold",
+            "Prev"
+          ],
+          "rows": [
+            [
+              "2026-Q1",
+              "60",
+              "blank"
+            ],
+            [
+              "2026-Q2",
+              "11",
+              "30"
+            ],
+            [
+              "Total",
+              "71",
+              "blank"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "DATEADD",
+          "code": [
+            "Prev = CALCULATE(",
+            "  [Sold],",
+            "  DATEADD(Dates[Day], -1, MONTH)",
+            ")"
+          ],
+          "say": "The three months of the row, each moved back. In a table by month both give the same.",
+          "cols": [
+            "Quarter",
+            "Sold",
+            "Prev"
+          ],
+          "rows": [
+            [
+              "2026-Q1",
+              "60",
+              "30"
+            ],
+            [
+              "2026-Q2",
+              "11",
+              "41"
+            ],
+            [
+              "Total",
+              "71",
+              "71"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "PREVIOUSQUARTER",
+          "code": [
+            "Prev = CALCULATE(",
+            "  [Sold],",
+            "  PREVIOUSQUARTER(Dates[Day])",
+            ")"
+          ],
+          "say": "The quarter before. This is the one that a table by quarter needs.",
+          "cols": [
+            "Quarter",
+            "Sold",
+            "Prev"
+          ],
+          "rows": [
+            [
+              "2026-Q1",
+              "60",
+              "blank"
+            ],
+            [
+              "2026-Q2",
+              "11",
+              "60"
+            ],
+            [
+              "2026-Q3",
+              "blank",
+              "11"
+            ],
+            [
+              "Total",
+              "71",
+              "blank"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the sales of the quarter before",
+        "why": "The name of the function has to fit the rows of the table.",
+        "first": [
+          "Prev = CALCULATE(",
+          "  [Sold],"
+        ],
+        "last": [
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Quarter",
+            "Sold",
+            "Prev"
+          ],
+          "rows": [
+            [
+              "2026-Q1",
+              "60",
+              "blank"
+            ],
+            [
+              "2026-Q2",
+              "11",
+              "60"
+            ],
+            [
+              "2026-Q3",
+              "blank",
+              "11"
+            ],
+            [
+              "Total",
+              "71",
+              "blank"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "Quarter",
+            "Sold",
+            "Prev"
+          ],
+          "rows": [
+            [
+              "2026-Q1",
+              "60",
+              "60"
+            ],
+            [
+              "2026-Q2",
+              "11",
+              "11"
+            ],
+            [
+              "Total",
+              "71",
+              "71"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "PREVIOUSQUARTER(Dates[Day])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "PREVIOUSMONTH(Dates[Day])"
+            ],
+            "why": "This is only the last month of the quarter before."
+          },
+          {
+            "code": [
+              "DATEADD(Dates[Day], -1, MONTH)"
+            ],
+            "why": "This moves the three months by one."
+          },
+          {
+            "code": [
+              "DATESQTD(Dates[Day])"
+            ],
+            "why": "This is the row's own quarter."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Quarter",
+              "Sold",
+              "Prev"
+            ],
+            "rows": [
+              [
+                "2026-Q1",
+                "60",
+                "blank"
+              ],
+              [
+                "2026-Q2",
+                "11",
+                "60"
+              ],
+              [
+                "2026-Q3",
+                "blank",
+                "11"
+              ],
+              [
+                "Total",
+                "71",
+                "blank"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Quarter",
+              "Sold",
+              "Prev"
+            ],
+            "rows": [
+              [
+                "2026-Q1",
+                "60",
+                "blank"
+              ],
+              [
+                "2026-Q2",
+                "11",
+                "30"
+              ],
+              [
+                "Total",
+                "71",
+                "blank"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Quarter",
+              "Sold",
+              "Prev"
+            ],
+            "rows": [
+              [
+                "2026-Q1",
+                "60",
+                "30"
+              ],
+              [
+                "2026-Q2",
+                "11",
+                "41"
+              ],
+              [
+                "Total",
+                "71",
+                "71"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Quarter",
+              "Sold",
+              "Prev"
+            ],
+            "rows": [
+              [
+                "2026-Q1",
+                "60",
+                "60"
+              ],
+              [
+                "2026-Q2",
+                "11",
+                "11"
+              ],
+              [
+                "Total",
+                "71",
+                "blank"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-030",
+      "topic": "DATESINPERIOD, 12 months",
+      "title": "A good March, and the sum falls",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Day",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "10 Mar 25",
+              "40"
+            ],
+            [
+              "10 Jun 25",
+              "20"
+            ],
+            [
+              "10 Jan 26",
+              "10"
+            ],
+            [
+              "10 Mar 26",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates: Day, Year, Month; a row for every day, 1 January 2025 to 31 December 2026",
+        "Dates 1 → * Sales, by Day"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Sum12 = CALCULATE(",
+        "  [Sold],",
+        "  DATESINPERIOD(Dates[Day],",
+        "    MAX(Dates[Day]),",
+        "    -12, MONTH)",
+        ")"
+      ],
+      "ask": "In a table by Month for January to March 2026, what is Sum12 for 2026-03?",
+      "right": "60",
+      "why": "The window is 1 April 2025 to 31 March 2026. The 40 of March 2025 has just left it, so the sum falls although March was good.",
+      "wrong": [
+        {
+          "text": "100",
+          "code": [
+            "Sum12 = CALCULATE(",
+            "  [Sold],",
+            "  DATESINPERIOD(Dates[Day],",
+            "    MAX(Dates[Day]), -13, MONTH)",
+            ")"
+          ],
+          "why": "100 counts March twice, of 2025 and of 2026. These are 13 months.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Sum12"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "10",
+              "70"
+            ],
+            [
+              "2026-02",
+              "blank",
+              "70"
+            ],
+            [
+              "2026-03",
+              "30",
+              "100"
+            ],
+            [
+              "Total",
+              "40",
+              "100"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "40",
+          "code": [
+            "Sum12 = TOTALYTD(",
+            "  [Sold],",
+            "  Dates[Day]",
+            ")"
+          ],
+          "why": "40 is the sum since 1 January.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Sum12"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "10",
+              "10"
+            ],
+            [
+              "2026-02",
+              "blank",
+              "10"
+            ],
+            [
+              "2026-03",
+              "30",
+              "40"
+            ],
+            [
+              "Total",
+              "40",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "from": 3,
+          "note": "For 2026-03: 12 whole months, the row's own month among them.",
+          "cols": [
+            "First",
+            "Last",
+            "Days"
+          ],
+          "rows": [
+            [
+              "1 Apr 25",
+              "31 Mar 26",
+              "365"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Sold on those days. No season is left in such a sum, because each month is in it once.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Sum12"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "10",
+              "70"
+            ],
+            [
+              "2026-02",
+              "blank",
+              "70"
+            ],
+            [
+              "2026-03",
+              "30",
+              "60"
+            ],
+            [
+              "Total",
+              "40",
+              "60"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "back from the last sale",
+          "code": [
+            "Sum12 = CALCULATE(",
+            "  [Sold],",
+            "  DATESINPERIOD(Dates[Day],",
+            "    MAX(Sales[Day]), -12, MONTH)",
+            ")"
+          ],
+          "say": "February has no sale, so there is no day to start from. In January and March the window starts in the middle of a month.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Sum12"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "10",
+              "70"
+            ],
+            [
+              "2026-03",
+              "30",
+              "60"
+            ],
+            [
+              "Total",
+              "40",
+              "60"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "a mean for one month",
+          "code": [
+            "Mean12 = CALCULATE(",
+            "  [Sold],",
+            "  DATESINPERIOD(Dates[Day],",
+            "    MAX(Dates[Day]), -12, MONTH)",
+            ") / 12"
+          ],
+          "say": "A calm line for a chart. AVERAGEX over the months would leave out those without sales.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Mean12"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "10",
+              "5.83"
+            ],
+            [
+              "2026-02",
+              "blank",
+              "5.83"
+            ],
+            [
+              "2026-03",
+              "30",
+              "5"
+            ],
+            [
+              "Total",
+              "40",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the sum of the last 12 months",
+        "why": "From the last day of the row, 12 months back.",
+        "first": [
+          "Sum12 = CALCULATE(",
+          "  [Sold],",
+          "  DATESINPERIOD(",
+          "    Dates[Day],",
+          "    MAX(Dates[Day]),"
+        ],
+        "last": [
+          "  )",
+          ")"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Month",
+            "Sold",
+            "Sum12"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "10",
+              "70"
+            ],
+            [
+              "2026-02",
+              "blank",
+              "70"
+            ],
+            [
+              "2026-03",
+              "30",
+              "60"
+            ],
+            [
+              "Total",
+              "40",
+              "60"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "not whole yet",
+          "part": true
+        },
+        "lines": [
+          {
+            "code": [
+              "-12, MONTH"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "12, MONTH"
+            ],
+            "why": "This goes 12 months ahead."
+          },
+          {
+            "code": [
+              "-1, MONTH"
+            ],
+            "why": "This is the month alone."
+          },
+          {
+            "code": [
+              "-13, MONTH"
+            ],
+            "why": "Then the row's own month is in it twice, of this year and of the last."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Month",
+              "Sold",
+              "Sum12"
+            ],
+            "rows": [
+              [
+                "2026-01",
+                "10",
+                "70"
+              ],
+              [
+                "2026-02",
+                "blank",
+                "70"
+              ],
+              [
+                "2026-03",
+                "30",
+                "60"
+              ],
+              [
+                "Total",
+                "40",
+                "60"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "Sum12"
+            ],
+            "rows": [
+              [
+                "2026-01",
+                "10",
+                "30"
+              ],
+              [
+                "2026-02",
+                "blank",
+                "30"
+              ],
+              [
+                "2026-03",
+                "30",
+                "blank"
+              ],
+              [
+                "Total",
+                "40",
+                "blank"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "Sum12"
+            ],
+            "rows": [
+              [
+                "2026-01",
+                "10",
+                "10"
+              ],
+              [
+                "2026-03",
+                "30",
+                "30"
+              ],
+              [
+                "Total",
+                "40",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "Sum12"
+            ],
+            "rows": [
+              [
+                "2026-01",
+                "10",
+                "70"
+              ],
+              [
+                "2026-02",
+                "blank",
+                "70"
+              ],
+              [
+                "2026-03",
+                "30",
+                "100"
+              ],
+              [
+                "Total",
+                "40",
+                "100"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-031",
+      "topic": "DATESBETWEEN and a blank",
+      "title": "April is in March already",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Day",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "10 Jan",
+              "10"
+            ],
+            [
+              "10 Feb",
+              "20"
+            ],
+            [
+              "10 Apr",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates: Day, Month; a row for every day, 1 January 2026 to 30 April 2026",
+        "Dates 1 → * Sales, by Day"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Run = CALCULATE(",
+        "  [Sold],",
+        "  DATESBETWEEN(Dates[Day],",
+        "    BLANK(), MAX(Sales[Day]))",
+        ")"
+      ],
+      "ask": "Nothing was sold in March. In a table by Month, what is Run for 2026-03?",
+      "right": "70",
+      "why": "In March MAX(Sales[Day]) is blank. A blank start means from the first day, but a blank end means up to the last one. So the 40 of April is in it.",
+      "wrong": [
+        {
+          "text": "30",
+          "code": [
+            "Run = CALCULATE(",
+            "  [Sold],",
+            "  DATESBETWEEN(Dates[Day],",
+            "    BLANK(), MAX(Dates[Day]))",
+            ")"
+          ],
+          "why": "30 is right for a running total. It needs MAX(Dates[Day]), which is never blank.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Run"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "10",
+              "10"
+            ],
+            [
+              "2026-02",
+              "20",
+              "30"
+            ],
+            [
+              "2026-03",
+              "blank",
+              "30"
+            ],
+            [
+              "2026-04",
+              "40",
+              "70"
+            ],
+            [
+              "Total",
+              "70",
+              "70"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "blank",
+          "code": [
+            "Run = CALCULATE(",
+            "  [Sold],",
+            "  Dates[Day] <= MAX(Sales[Day])",
+            ")"
+          ],
+          "why": "blank is what <= gives: no day is before a blank.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Run"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "10",
+              "10"
+            ],
+            [
+              "2026-02",
+              "20",
+              "30"
+            ],
+            [
+              "2026-04",
+              "40",
+              "70"
+            ],
+            [
+              "Total",
+              "70",
+              "70"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "from": 3,
+          "note": "For 2026-03: all days that Dates has.",
+          "cols": [
+            "First",
+            "Last",
+            "Days"
+          ],
+          "rows": [
+            [
+              "1 Jan",
+              "30 Apr",
+              "120"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Sold on those days.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Run"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "10",
+              "10"
+            ],
+            [
+              "2026-02",
+              "20",
+              "30"
+            ],
+            [
+              "2026-03",
+              "blank",
+              "70"
+            ],
+            [
+              "2026-04",
+              "40",
+              "70"
+            ],
+            [
+              "Total",
+              "70",
+              "70"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "MAX(Dates[Day])",
+          "code": [
+            "Run = CALCULATE(",
+            "  [Sold],",
+            "  DATESBETWEEN(Dates[Day],",
+            "    BLANK(), MAX(Dates[Day]))",
+            ")"
+          ],
+          "say": "Ask the date table for the end, not the sales.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Run"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "10",
+              "10"
+            ],
+            [
+              "2026-02",
+              "20",
+              "30"
+            ],
+            [
+              "2026-03",
+              "blank",
+              "30"
+            ],
+            [
+              "2026-04",
+              "40",
+              "70"
+            ],
+            [
+              "Total",
+              "70",
+              "70"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "Dates[Day] <= …",
+          "code": [
+            "Run = CALCULATE(",
+            "  [Sold],",
+            "  Dates[Day] <= MAX(Sales[Day])",
+            ")"
+          ],
+          "say": "The same blank, and now March has nothing at all.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Run"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "10",
+              "10"
+            ],
+            [
+              "2026-02",
+              "20",
+              "30"
+            ],
+            [
+              "2026-04",
+              "40",
+              "70"
+            ],
+            [
+              "Total",
+              "70",
+              "70"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "a running total, March too",
+        "why": "Every month has a last day in Dates, also without a sale.",
+        "first": [
+          "Run = CALCULATE(",
+          "  [Sold],",
+          "  DATESBETWEEN(Dates[Day],",
+          "    BLANK(),"
+        ],
+        "last": [
+          "  )",
+          ")"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Month",
+            "Sold",
+            "Run"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "10",
+              "10"
+            ],
+            [
+              "2026-02",
+              "20",
+              "30"
+            ],
+            [
+              "2026-03",
+              "blank",
+              "30"
+            ],
+            [
+              "2026-04",
+              "40",
+              "70"
+            ],
+            [
+              "Total",
+              "70",
+              "70"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "not whole yet",
+          "part": true
+        },
+        "lines": [
+          {
+            "code": [
+              "MAX(Dates[Day])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "BLANK()"
+            ],
+            "why": "A blank end in every row: always all days."
+          },
+          {
+            "code": [
+              "MAX(Sales[Day])"
+            ],
+            "why": "In March this is blank, and a blank end means up to the last day."
+          },
+          {
+            "code": [
+              "MIN(Dates[Day])"
+            ],
+            "why": "This stops at the first day of the month."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Month",
+              "Sold",
+              "Run"
+            ],
+            "rows": [
+              [
+                "2026-01",
+                "10",
+                "10"
+              ],
+              [
+                "2026-02",
+                "20",
+                "30"
+              ],
+              [
+                "2026-03",
+                "blank",
+                "30"
+              ],
+              [
+                "2026-04",
+                "40",
+                "70"
+              ],
+              [
+                "Total",
+                "70",
+                "70"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "Run"
+            ],
+            "rows": [
+              [
+                "2026-01",
+                "10",
+                "70"
+              ],
+              [
+                "2026-02",
+                "20",
+                "70"
+              ],
+              [
+                "2026-03",
+                "blank",
+                "70"
+              ],
+              [
+                "2026-04",
+                "40",
+                "70"
+              ],
+              [
+                "Total",
+                "70",
+                "70"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "Run"
+            ],
+            "rows": [
+              [
+                "2026-01",
+                "10",
+                "10"
+              ],
+              [
+                "2026-02",
+                "20",
+                "30"
+              ],
+              [
+                "2026-03",
+                "blank",
+                "70"
+              ],
+              [
+                "2026-04",
+                "40",
+                "70"
+              ],
+              [
+                "Total",
+                "70",
+                "70"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "Run"
+            ],
+            "rows": [
+              [
+                "2026-01",
+                "10",
+                "blank"
+              ],
+              [
+                "2026-02",
+                "20",
+                "10"
+              ],
+              [
+                "2026-03",
+                "blank",
+                "30"
+              ],
+              [
+                "2026-04",
+                "40",
+                "30"
+              ],
+              [
+                "Total",
+                "70",
+                "blank"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-032",
+      "topic": "LASTDATE and a stock",
+      "title": "Nobody counted on the 30th",
+      "data": [
+        {
+          "name": "Stock",
+          "cols": [
+            "Day",
+            "Qty"
+          ],
+          "rows": [
+            [
+              "31 Mar",
+              "12"
+            ],
+            [
+              "5 Apr",
+              "20"
+            ],
+            [
+              "28 Apr",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates: Day, Month; a row for every day, 1 March 2026 to 30 April 2026",
+        "Dates 1 → * Stock, by Day"
+      ],
+      "given": [
+        "Counts = COUNTROWS(Stock)"
+      ],
+      "code": [
+        "End = CALCULATE(",
+        "  SUM(Stock[Qty]),",
+        "  LASTDATE(Dates[Day])",
+        ")"
+      ],
+      "ask": "A stock was counted on three days. In a table by Month, what is End for 2026-04?",
+      "right": "blank",
+      "why": "LASTDATE gives 30 April, the last day in Dates, and nobody counted on that day.",
+      "wrong": [
+        {
+          "text": "8",
+          "code": [
+            "End = LASTNONBLANKVALUE(",
+            "  Dates[Day], SUM(Stock[Qty])",
+            ")"
+          ],
+          "why": "8 is the last count, of 28 April. LASTNONBLANKVALUE looks for it.",
+          "cols": [
+            "Month",
+            "Counts",
+            "End"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "1",
+              "12"
+            ],
+            [
+              "2026-04",
+              "2",
+              "8"
+            ],
+            [
+              "Total",
+              "3",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "28",
+          "code": [
+            "End = CALCULATE(",
+            "  SUM(Stock[Qty])",
+            ")"
+          ],
+          "why": "28 adds up two counts of the same things.",
+          "cols": [
+            "Month",
+            "Counts",
+            "End"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "1",
+              "12"
+            ],
+            [
+              "2026-04",
+              "2",
+              "28"
+            ],
+            [
+              "Total",
+              "3",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 3,
+          "note": "For 2026-04: the last day of the calendar.",
+          "cols": [
+            "Day"
+          ],
+          "rows": [
+            [
+              "30 Apr"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "The stock on that day. In March it was counted on the last day, so March looks fine.",
+          "cols": [
+            "Month",
+            "Counts",
+            "End"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "1",
+              "12"
+            ],
+            [
+              "2026-04",
+              "2",
+              "blank"
+            ],
+            [
+              "Total",
+              "3",
+              "blank"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "LASTNONBLANKVALUE",
+          "code": [
+            "End = LASTNONBLANKVALUE(",
+            "  Dates[Day], SUM(Stock[Qty])",
+            ")"
+          ],
+          "say": "It goes back from the last day until there is a value.",
+          "cols": [
+            "Month",
+            "Counts",
+            "End"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "1",
+              "12"
+            ],
+            [
+              "2026-04",
+              "2",
+              "8"
+            ],
+            [
+              "Total",
+              "3",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "LASTDATE(Stock[Day])",
+          "code": [
+            "End = CALCULATE(",
+            "  SUM(Stock[Qty]),",
+            "  LASTDATE(Stock[Day])",
+            ")"
+          ],
+          "say": "The last day of the counts, not of the calendar. Here the result is the same.",
+          "cols": [
+            "Month",
+            "Counts",
+            "End"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "1",
+              "12"
+            ],
+            [
+              "2026-04",
+              "2",
+              "8"
+            ],
+            [
+              "Total",
+              "3",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the last count of each month",
+        "why": "It takes the last day that has a value.",
+        "first": [
+          "End = LASTNONBLANKVALUE(",
+          "  Dates[Day],"
+        ],
+        "last": [
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Month",
+            "Counts",
+            "End"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "1",
+              "12"
+            ],
+            [
+              "2026-04",
+              "2",
+              "8"
+            ],
+            [
+              "Total",
+              "3",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "not whole yet",
+          "part": true
+        },
+        "lines": [
+          {
+            "code": [
+              "SUM(Stock[Qty])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "MAX(Stock[Day])"
+            ],
+            "why": "This is the day of the last count, not the stock."
+          },
+          {
+            "code": [
+              "[Counts]"
+            ],
+            "why": "This is how many counts there were on that day."
+          },
+          {
+            "code": [
+              "SUM(Stock[Qty]) + 0"
+            ],
+            "why": "With + 0 every day has a value, so the last day gives 0."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Month",
+              "Counts",
+              "End"
+            ],
+            "rows": [
+              [
+                "2026-03",
+                "1",
+                "12"
+              ],
+              [
+                "2026-04",
+                "2",
+                "8"
+              ],
+              [
+                "Total",
+                "3",
+                "8"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Counts",
+              "End"
+            ],
+            "rows": [
+              [
+                "2026-03",
+                "1",
+                "31 Mar"
+              ],
+              [
+                "2026-04",
+                "2",
+                "28 Apr"
+              ],
+              [
+                "Total",
+                "3",
+                "28 Apr"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Counts",
+              "End"
+            ],
+            "rows": [
+              [
+                "2026-03",
+                "1",
+                "1"
+              ],
+              [
+                "2026-04",
+                "2",
+                "1"
+              ],
+              [
+                "Total",
+                "3",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Counts",
+              "End"
+            ],
+            "rows": [
+              [
+                "2026-03",
+                "1",
+                "12"
+              ],
+              [
+                "2026-04",
+                "2",
+                "0"
+              ],
+              [
+                "Total",
+                "3",
+                "0"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-033",
+      "topic": "LASTNONBLANKVALUE and two shops",
+      "title": "The total forgets a shop",
+      "data": [
+        {
+          "name": "Stock",
+          "cols": [
+            "Shop",
+            "Day",
+            "Qty"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5 Apr",
+              "20"
+            ],
+            [
+              "Rome",
+              "20 Apr",
+              "15"
+            ],
+            [
+              "Oslo",
+              "28 Apr",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "given": [
+        "N = SUM(Stock[Qty])"
+      ],
+      "code": [
+        "End = LASTNONBLANKVALUE(",
+        "  Stock[Day],",
+        "  [N]",
+        ")"
+      ],
+      "ask": "Rome was counted on 20 April, Oslo last on 28 April. In a table by Shop, what is End in the Total row?",
+      "right": "8",
+      "why": "The total asks once for the last day with a count, 28 April. On that day only Oslo was counted.",
+      "wrong": [
+        {
+          "text": "23",
+          "code": [
+            "End = SUMX(",
+            "  VALUES(Stock[Shop]),",
+            "  LASTNONBLANKVALUE(Stock[Day],",
+            "    [N])",
+            ")"
+          ],
+          "why": "23 is right for a stock: 8 in Oslo and 15 in Rome. For that every shop has to be asked by itself.",
+          "cols": [
+            "Shop",
+            "End"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "8"
+            ],
+            [
+              "Rome",
+              "15"
+            ],
+            [
+              "Total",
+              "23"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "43",
+          "code": [
+            "End = SUMX(",
+            "  VALUES(Stock[Day]),",
+            "  [N]",
+            ")"
+          ],
+          "why": "43 adds up all counts.",
+          "cols": [
+            "Shop",
+            "End"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "28"
+            ],
+            [
+              "Rome",
+              "15"
+            ],
+            [
+              "Total",
+              "43"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 2,
+          "note": "In the total: what was counted on each day, both shops together.",
+          "cols": [
+            "Day",
+            "N"
+          ],
+          "rows": [
+            [
+              "5 Apr",
+              "20"
+            ],
+            [
+              "20 Apr",
+              "15"
+            ],
+            [
+              "28 Apr",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 1,
+          "from": 1,
+          "note": "The last of these values. In the rows of the shops it is right.",
+          "cols": [
+            "Shop",
+            "End"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "8"
+            ],
+            [
+              "Rome",
+              "15"
+            ],
+            [
+              "Total",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "shop by shop",
+          "code": [
+            "End = SUMX(",
+            "  VALUES(Stock[Shop]),",
+            "  LASTNONBLANKVALUE(Stock[Day],",
+            "    [N])",
+            ")"
+          ],
+          "say": "First the last count of each shop, then the sum. The rows stay as they are.",
+          "cols": [
+            "Shop",
+            "End"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "8"
+            ],
+            [
+              "Rome",
+              "15"
+            ],
+            [
+              "Total",
+              "23"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the last count of each shop, added up",
+        "why": "SUMX goes from shop to shop and asks each for its last count.",
+        "first": [
+          "End = SUMX(",
+          "  VALUES(Stock[Shop]),"
+        ],
+        "last": [
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Shop",
+            "End"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "8"
+            ],
+            [
+              "Rome",
+              "15"
+            ],
+            [
+              "Total",
+              "23"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "not whole yet",
+          "part": true
+        },
+        "lines": [
+          {
+            "code": [
+              "LASTNONBLANKVALUE(Stock[Day], [N])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "[N]"
+            ],
+            "why": "This adds up every count of the shop."
+          },
+          {
+            "code": [
+              "MAX(Stock[Qty])"
+            ],
+            "why": "This is the largest count, not the last one."
+          },
+          {
+            "code": [
+              "LASTDATE(Stock[Day])"
+            ],
+            "why": "This is a day, not a number of things."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Shop",
+              "End"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "8"
+              ],
+              [
+                "Rome",
+                "15"
+              ],
+              [
+                "Total",
+                "23"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Shop",
+              "End"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "28"
+              ],
+              [
+                "Rome",
+                "15"
+              ],
+              [
+                "Total",
+                "43"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Shop",
+              "End"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "20"
+              ],
+              [
+                "Rome",
+                "15"
+              ],
+              [
+                "Total",
+                "40"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Shop",
+              "End"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "28 Apr"
+              ],
+              [
+                "Rome",
+                "20 Apr"
+              ],
+              [
+                "Total",
+                "17 Aug"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-034",
+      "topic": "new clients",
+      "title": "Every client is new again",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Client",
+            "Day"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "10 Jan"
+            ],
+            [
+              "Ana",
+              "5 Feb"
+            ],
+            [
+              "Bo",
+              "20 Feb"
+            ],
+            [
+              "Bo",
+              "3 Mar"
+            ],
+            [
+              "Cy",
+              "15 Mar"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates: Day, Month; a row for every day, 1 January 2026 to 31 March 2026",
+        "Dates 1 → * Sales, by Day"
+      ],
+      "given": [
+        "Clients = DISTINCTCOUNT(Sales[Client])"
+      ],
+      "code": [
+        "New = COUNTROWS(FILTER(",
+        "  VALUES(Sales[Client]),",
+        "  CALCULATE(MIN(Sales[Day]))",
+        "    >= MIN(Dates[Day])",
+        "))"
+      ],
+      "ask": "Ana first bought in January, Bo in February. In a table by Month, what is New for 2026-02?",
+      "right": "2",
+      "why": "MIN sees only the sales of February. There the first day of Ana is 5 February, so she counts as new again.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "New = COUNTROWS(FILTER(",
+            "  VALUES(Sales[Client]),",
+            "  CALCULATE(MIN(Sales[Day]),",
+            "    REMOVEFILTERS(Dates))",
+            "    >= MIN(Dates[Day])",
+            "))"
+          ],
+          "why": "1 is right: only Bo is new. For that the first day has to be looked for in all months.",
+          "cols": [
+            "Month",
+            "Clients",
+            "New"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "1",
+              "1"
+            ],
+            [
+              "2026-02",
+              "2",
+              "1"
+            ],
+            [
+              "2026-03",
+              "2",
+              "1"
+            ],
+            [
+              "Total",
+              "3",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "New = COUNTROWS(",
+            "  ALL(Sales[Client])",
+            ")"
+          ],
+          "why": "3 are all clients of all months.",
+          "cols": [
+            "Month",
+            "Clients",
+            "New"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "1",
+              "3"
+            ],
+            [
+              "2026-02",
+              "2",
+              "3"
+            ],
+            [
+              "2026-03",
+              "2",
+              "3"
+            ],
+            [
+              "Total",
+              "3",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 3,
+          "note": "For 2026-02: the first day of each client in this month.",
+          "cols": [
+            "Client",
+            "First"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "5 Feb"
+            ],
+            [
+              "Bo",
+              "20 Feb"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "from": 1,
+          "note": "Every client of the month passes, so New is the same as Clients.",
+          "cols": [
+            "Month",
+            "Clients",
+            "New"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "1",
+              "1"
+            ],
+            [
+              "2026-02",
+              "2",
+              "2"
+            ],
+            [
+              "2026-03",
+              "2",
+              "2"
+            ],
+            [
+              "Total",
+              "3",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "look at all months",
+          "code": [
+            "New = COUNTROWS(FILTER(",
+            "  VALUES(Sales[Client]),",
+            "  CALCULATE(MIN(Sales[Day]),",
+            "    REMOVEFILTERS(Dates))",
+            "    >= MIN(Dates[Day])",
+            "))"
+          ],
+          "say": "Now it is the very first day of each client. The new ones of all months add up to the total.",
+          "cols": [
+            "Month",
+            "Clients",
+            "New"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "1",
+              "1"
+            ],
+            [
+              "2026-02",
+              "2",
+              "1"
+            ],
+            [
+              "2026-03",
+              "2",
+              "1"
+            ],
+            [
+              "Total",
+              "3",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the clients who bought for the first time",
+        "why": "REMOVEFILTERS opens all months, the client stays.",
+        "first": [
+          "New = COUNTROWS(FILTER(",
+          "  VALUES(Sales[Client]),",
+          "  CALCULATE(",
+          "    MIN(Sales[Day]),"
+        ],
+        "last": [
+          "  ) >= MIN(Dates[Day])",
+          "))"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Month",
+            "Clients",
+            "New"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "1",
+              "1"
+            ],
+            [
+              "2026-02",
+              "2",
+              "1"
+            ],
+            [
+              "2026-03",
+              "2",
+              "1"
+            ],
+            [
+              "Total",
+              "3",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "Month",
+            "Clients",
+            "New"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "1",
+              "1"
+            ],
+            [
+              "2026-02",
+              "2",
+              "2"
+            ],
+            [
+              "2026-03",
+              "2",
+              "2"
+            ],
+            [
+              "Total",
+              "3",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "REMOVEFILTERS(Dates)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "ALL(Sales)"
+            ],
+            "why": "This takes the client away too: the first sale of all, for everybody."
+          },
+          {
+            "code": [
+              "KEEPFILTERS(Dates)"
+            ],
+            "why": "The month stays, so every client is new again."
+          },
+          {
+            "code": [
+              "ALL(Dates[Day])"
+            ],
+            "why": "The filter stands on Month, and that one stays."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Month",
+              "Clients",
+              "New"
+            ],
+            "rows": [
+              [
+                "2026-01",
+                "1",
+                "1"
+              ],
+              [
+                "2026-02",
+                "2",
+                "1"
+              ],
+              [
+                "2026-03",
+                "2",
+                "1"
+              ],
+              [
+                "Total",
+                "3",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Clients",
+              "New"
+            ],
+            "rows": [
+              [
+                "2026-01",
+                "1",
+                "1"
+              ],
+              [
+                "2026-02",
+                "2",
+                "blank"
+              ],
+              [
+                "2026-03",
+                "2",
+                "blank"
+              ],
+              [
+                "Total",
+                "3",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Clients",
+              "New"
+            ],
+            "rows": [
+              [
+                "2026-01",
+                "1",
+                "1"
+              ],
+              [
+                "2026-02",
+                "2",
+                "2"
+              ],
+              [
+                "2026-03",
+                "2",
+                "2"
+              ],
+              [
+                "Total",
+                "3",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Clients",
+              "New"
+            ],
+            "rows": [
+              [
+                "2026-01",
+                "1",
+                "1"
+              ],
+              [
+                "2026-02",
+                "2",
+                "2"
+              ],
+              [
+                "2026-03",
+                "2",
+                "2"
+              ],
+              [
+                "Total",
+                "3",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-035",
+      "topic": "DATEADD(…, -364, DAY)",
+      "title": "Monday meets Monday",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Day",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "11 Apr 25",
+              "40"
+            ],
+            [
+              "12 Apr 25",
+              "80"
+            ],
+            [
+              "14 Apr 25",
+              "30"
+            ],
+            [
+              "11 Apr 26",
+              "90"
+            ],
+            [
+              "13 Apr 26",
+              "35"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates: Day, Wday; a row for every day, 1 January 2025 to 31 December 2026",
+        "Dates 1 → * Sales, by Day"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "LY = CALCULATE(",
+        "  [Sold],",
+        "  DATEADD(Dates[Day], -364, DAY)",
+        ")"
+      ],
+      "ask": "The shop is closed on Sundays. In a table by Day, what is LY for Monday, 13 April 2026?",
+      "right": "30",
+      "why": "364 days are 52 whole weeks, so Monday is compared with Monday, 14 April 2025. The same date one year before was a Sunday.",
+      "wrong": [
+        {
+          "text": "blank",
+          "code": [
+            "LY = CALCULATE(",
+            "  [Sold],",
+            "  SAMEPERIODLASTYEAR(Dates[Day])",
+            ")"
+          ],
+          "why": "blank is what SAMEPERIODLASTYEAR gives: 13 April 2025 was a Sunday.",
+          "cols": [
+            "Day",
+            "Wday",
+            "Sold",
+            "LY"
+          ],
+          "rows": [
+            [
+              "11 Apr 26",
+              "Sat",
+              "90",
+              "40"
+            ],
+            [
+              "12 Apr 26",
+              "Sun",
+              "blank",
+              "80"
+            ],
+            [
+              "13 Apr 26",
+              "Mon",
+              "35",
+              "blank"
+            ],
+            [
+              "Total",
+              "",
+              "125",
+              "120"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "150",
+          "code": [
+            "LY = CALCULATE(",
+            "  [Sold],",
+            "  PREVIOUSYEAR(Dates[Day])",
+            ")"
+          ],
+          "why": "150 is the whole of 2025.",
+          "cols": [
+            "Day",
+            "Wday",
+            "Sold",
+            "LY"
+          ],
+          "rows": [
+            [
+              "11 Apr 26",
+              "Sat",
+              "90",
+              "150"
+            ],
+            [
+              "12 Apr 26",
+              "Sun",
+              "blank",
+              "150"
+            ],
+            [
+              "13 Apr 26",
+              "Mon",
+              "35",
+              "150"
+            ],
+            [
+              "Total",
+              "",
+              "125",
+              "150"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 3,
+          "note": "For each row the day 52 weeks before.",
+          "cols": [
+            "Day",
+            "Then",
+            "Wday_then"
+          ],
+          "rows": [
+            [
+              "11 Apr 26",
+              "12 Apr 25",
+              "Sat"
+            ],
+            [
+              "12 Apr 26",
+              "13 Apr 25",
+              "Sun"
+            ],
+            [
+              "13 Apr 26",
+              "14 Apr 25",
+              "Mon"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Sold on that day.",
+          "cols": [
+            "Day",
+            "Wday",
+            "Sold",
+            "LY"
+          ],
+          "rows": [
+            [
+              "11 Apr 26",
+              "Sat",
+              "90",
+              "80"
+            ],
+            [
+              "13 Apr 26",
+              "Mon",
+              "35",
+              "30"
+            ],
+            [
+              "Total",
+              "",
+              "125",
+              "110"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the same date",
+          "code": [
+            "LY = CALCULATE(",
+            "  [Sold],",
+            "  SAMEPERIODLASTYEAR(Dates[Day])",
+            ")"
+          ],
+          "say": "Saturday is compared with a Friday, and the closed Sunday with a Saturday. For whole months that hardly matters, for days it does.",
+          "cols": [
+            "Day",
+            "Wday",
+            "Sold",
+            "LY"
+          ],
+          "rows": [
+            [
+              "11 Apr 26",
+              "Sat",
+              "90",
+              "40"
+            ],
+            [
+              "12 Apr 26",
+              "Sun",
+              "blank",
+              "80"
+            ],
+            [
+              "13 Apr 26",
+              "Mon",
+              "35",
+              "blank"
+            ],
+            [
+              "Total",
+              "",
+              "125",
+              "120"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "last year, on the same day of the week",
+        "why": "52 weeks back is always the same day of the week.",
+        "first": [
+          "LY = CALCULATE(",
+          "  [Sold],"
+        ],
+        "last": [
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Day",
+            "Wday",
+            "Sold",
+            "LY"
+          ],
+          "rows": [
+            [
+              "11 Apr 26",
+              "Sat",
+              "90",
+              "80"
+            ],
+            [
+              "13 Apr 26",
+              "Mon",
+              "35",
+              "30"
+            ],
+            [
+              "Total",
+              "",
+              "125",
+              "110"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "Day",
+            "Wday",
+            "Sold",
+            "LY"
+          ],
+          "rows": [
+            [
+              "11 Apr 26",
+              "Sat",
+              "90",
+              "90"
+            ],
+            [
+              "13 Apr 26",
+              "Mon",
+              "35",
+              "35"
+            ],
+            [
+              "Total",
+              "",
+              "125",
+              "125"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "DATEADD(Dates[Day], -364, DAY)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "DATEADD(Dates[Day], -365, DAY)"
+            ],
+            "why": "365 days are 52 weeks and one day."
+          },
+          {
+            "code": [
+              "DATEADD(Dates[Day], -1, YEAR)"
+            ],
+            "why": "This is the same date, on another day of the week."
+          },
+          {
+            "code": [
+              "DATEADD(Dates[Day], -7, DAY)"
+            ],
+            "why": "This is one week back."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Day",
+              "Wday",
+              "Sold",
+              "LY"
+            ],
+            "rows": [
+              [
+                "11 Apr 26",
+                "Sat",
+                "90",
+                "80"
+              ],
+              [
+                "13 Apr 26",
+                "Mon",
+                "35",
+                "30"
+              ],
+              [
+                "Total",
+                "",
+                "125",
+                "110"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Day",
+              "Wday",
+              "Sold",
+              "LY"
+            ],
+            "rows": [
+              [
+                "11 Apr 26",
+                "Sat",
+                "90",
+                "40"
+              ],
+              [
+                "12 Apr 26",
+                "Sun",
+                "blank",
+                "80"
+              ],
+              [
+                "13 Apr 26",
+                "Mon",
+                "35",
+                "blank"
+              ],
+              [
+                "Total",
+                "",
+                "125",
+                "120"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Day",
+              "Wday",
+              "Sold",
+              "LY"
+            ],
+            "rows": [
+              [
+                "11 Apr 26",
+                "Sat",
+                "90",
+                "40"
+              ],
+              [
+                "12 Apr 26",
+                "Sun",
+                "blank",
+                "80"
+              ],
+              [
+                "13 Apr 26",
+                "Mon",
+                "35",
+                "blank"
+              ],
+              [
+                "Total",
+                "",
+                "125",
+                "120"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Day",
+              "Wday",
+              "Sold",
+              "LY"
+            ],
+            "rows": [
+              [
+                "11 Apr 26",
+                "Sat",
+                "90",
+                "blank"
+              ],
+              [
+                "13 Apr 26",
+                "Mon",
+                "35",
+                "blank"
+              ],
+              [
+                "Total",
+                "",
+                "125",
+                "blank"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-036",
+      "topic": "a date table that is not marked",
+      "title": "Last year is empty",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Key",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "20250310",
+              "40"
+            ],
+            [
+              "20260312",
+              "50"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates: Day, Key, Year, Month; a row for every day, 1 January 2025 to 31 December 2026",
+        "Dates 1 → * Sales, by Key"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "LY = CALCULATE(",
+        "  [Sold],",
+        "  SAMEPERIODLASTYEAR(Dates[Day])",
+        ")"
+      ],
+      "ask": "The tables are joined by a number, not by the date. In a table by Month for 2026, what is LY for 2026-03?",
+      "right": "blank",
+      "why": "The days move to March 2025, but the filter on Month still says 2026-03. No day is in both.",
+      "wrong": [
+        {
+          "text": "40",
+          "code": [
+            "LY = CALCULATE(",
+            "  [Sold],",
+            "  SAMEPERIODLASTYEAR(Dates[Day]),",
+            "  REMOVEFILTERS(Dates)",
+            ")"
+          ],
+          "why": "40 is what it should be. For that the filter of the row has to go.",
+          "cols": [
+            "Month",
+            "Sold",
+            "LY"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "50",
+              "40"
+            ],
+            [
+              "Total",
+              "50",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "50",
+          "code": [
+            "LY = CALCULATE(",
+            "  [Sold],",
+            "  VALUES(Dates[Day])",
+            ")"
+          ],
+          "why": "50 are the sales of this year.",
+          "cols": [
+            "Month",
+            "Sold",
+            "LY"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "50",
+              "50"
+            ],
+            [
+              "Total",
+              "50",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 3,
+          "note": "For 2026-03: the right days, one year back.",
+          "cols": [
+            "First",
+            "Last",
+            "Days"
+          ],
+          "rows": [
+            [
+              "1 Mar 25",
+              "31 Mar 25",
+              "31"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "These days and the month of the row together: nothing. DAX clears the row's filter by itself only when Dates is marked as a date table or joined by its date.",
+          "cols": [
+            "Month",
+            "Sold",
+            "LY"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "50",
+              "blank"
+            ],
+            [
+              "Total",
+              "50",
+              "blank"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "mark it as a date table",
+          "code": [
+            "LY = CALCULATE(",
+            "  [Sold],",
+            "  SAMEPERIODLASTYEAR(Dates[Day])",
+            ")"
+          ],
+          "say": "In Power BI: right-click the table, Mark as date table, choose Day. Now every time function clears the other filters on Dates.",
+          "cols": [
+            "Month",
+            "Sold",
+            "LY"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "50",
+              "40"
+            ],
+            [
+              "Total",
+              "50",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "REMOVEFILTERS(Dates)",
+          "code": [
+            "LY = CALCULATE(",
+            "  [Sold],",
+            "  SAMEPERIODLASTYEAR(Dates[Day]),",
+            "  REMOVEFILTERS(Dates)",
+            ")"
+          ],
+          "say": "The same by hand, in one measure. It would have to stand in each of them.",
+          "cols": [
+            "Month",
+            "Sold",
+            "LY"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "50",
+              "40"
+            ],
+            [
+              "Total",
+              "50",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "dax-037",
+      "topic": "NETWORKDAYS",
+      "title": "Easter is no holiday for DAX",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Day",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "10 Mar",
+              "330"
+            ],
+            [
+              "15 Apr",
+              "440"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "Holidays",
+          "cols": [
+            "Day"
+          ],
+          "rows": [
+            [
+              "3 Apr"
+            ],
+            [
+              "6 Apr"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates: Day, Month; a row for every day, 1 March 2026 to 30 April 2026",
+        "Dates 1 → * Sales, by Day"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "PerDay = DIVIDE([Sold],",
+        "  NETWORKDAYS(",
+        "    MIN(Dates[Day]),",
+        "    MAX(Dates[Day])",
+        "  )",
+        ")"
+      ],
+      "ask": "April 2026 has 22 days from Monday to Friday, two of them holidays. In a table by Month, what is PerDay for 2026-04?",
+      "right": "20",
+      "why": "NETWORKDAYS leaves out only Saturdays and Sundays: 440 / 22. It knows no holidays until you give it a table of them.",
+      "wrong": [
+        {
+          "text": "22",
+          "code": [
+            "PerDay = DIVIDE([Sold],",
+            "  NETWORKDAYS(",
+            "    MIN(Dates[Day]),",
+            "    MAX(Dates[Day]),",
+            "    1, Holidays",
+            "  )",
+            ")"
+          ],
+          "why": "22 needs the holidays: 440 / 20.",
+          "cols": [
+            "Month",
+            "Sold",
+            "PerDay"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "330",
+              "15"
+            ],
+            [
+              "2026-04",
+              "440",
+              "22"
+            ],
+            [
+              "Total",
+              "770",
+              "18.33"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "14.67",
+          "code": [
+            "PerDay = DIVIDE([Sold],",
+            "  COUNTROWS(Dates))"
+          ],
+          "why": "14.67 divides by all 30 days.",
+          "cols": [
+            "Month",
+            "Sold",
+            "PerDay"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "330",
+              "10.65"
+            ],
+            [
+              "2026-04",
+              "440",
+              "14.67"
+            ],
+            [
+              "Total",
+              "770",
+              "12.62"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "from": 2,
+          "note": "Monday to Friday, from the first to the last day of the row.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Days"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "330",
+              "22"
+            ],
+            [
+              "2026-04",
+              "440",
+              "22"
+            ],
+            [
+              "Total",
+              "770",
+              "44"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 1,
+          "from": 1,
+          "note": "Sold for each of these days.",
+          "cols": [
+            "Month",
+            "Sold",
+            "PerDay"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "330",
+              "15"
+            ],
+            [
+              "2026-04",
+              "440",
+              "20"
+            ],
+            [
+              "Total",
+              "770",
+              "17.5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with holidays",
+          "code": [
+            "PerDay = DIVIDE([Sold],",
+            "  NETWORKDAYS(",
+            "    MIN(Dates[Day]),",
+            "    MAX(Dates[Day]),",
+            "    1, Holidays",
+            "  )",
+            ")"
+          ],
+          "say": "The third part says which days are the weekend, 1 is Saturday and Sunday. The fourth is a table with one column of days.",
+          "cols": [
+            "Month",
+            "Sold",
+            "PerDay"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "330",
+              "15"
+            ],
+            [
+              "2026-04",
+              "440",
+              "22"
+            ],
+            [
+              "Total",
+              "770",
+              "18.33"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "a six-day week",
+          "code": [
+            "PerDay = DIVIDE([Sold],",
+            "  NETWORKDAYS(",
+            "    MIN(Dates[Day]),",
+            "    MAX(Dates[Day]),",
+            "    11, Holidays",
+            "  )",
+            ")"
+          ],
+          "say": "11 makes only Sunday a day off.",
+          "cols": [
+            "Month",
+            "Sold",
+            "PerDay"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "330",
+              "12.69"
+            ],
+            [
+              "2026-04",
+              "440",
+              "18.33"
+            ],
+            [
+              "Total",
+              "770",
+              "15.4"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "sales per working day, without holidays",
+        "why": "1 is the usual weekend, then comes the table of holidays.",
+        "first": [
+          "PerDay = DIVIDE([Sold],",
+          "  NETWORKDAYS(",
+          "    MIN(Dates[Day]),",
+          "    MAX(Dates[Day]),"
+        ],
+        "last": [
+          "  )",
+          ")"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Month",
+            "Sold",
+            "PerDay"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "330",
+              "15"
+            ],
+            [
+              "2026-04",
+              "440",
+              "22"
+            ],
+            [
+              "Total",
+              "770",
+              "18.33"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "Month",
+            "Sold",
+            "PerDay"
+          ],
+          "rows": [
+            [
+              "2026-03",
+              "330",
+              "15"
+            ],
+            [
+              "2026-04",
+              "440",
+              "20"
+            ],
+            [
+              "Total",
+              "770",
+              "17.5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "1, Holidays"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "1"
+            ],
+            "why": "The holidays are missing."
+          },
+          {
+            "code": [
+              "7, Holidays"
+            ],
+            "why": "7 makes Friday and Saturday the weekend."
+          },
+          {
+            "code": [
+              "11, Holidays"
+            ],
+            "why": "11 makes only Sunday a day off."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Month",
+              "Sold",
+              "PerDay"
+            ],
+            "rows": [
+              [
+                "2026-03",
+                "330",
+                "15"
+              ],
+              [
+                "2026-04",
+                "440",
+                "22"
+              ],
+              [
+                "Total",
+                "770",
+                "18.33"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "PerDay"
+            ],
+            "rows": [
+              [
+                "2026-03",
+                "330",
+                "15"
+              ],
+              [
+                "2026-04",
+                "440",
+                "20"
+              ],
+              [
+                "Total",
+                "770",
+                "17.5"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "PerDay"
+            ],
+            "rows": [
+              [
+                "2026-03",
+                "330",
+                "14.35"
+              ],
+              [
+                "2026-04",
+                "440",
+                "20.95"
+              ],
+              [
+                "Total",
+                "770",
+                "17.5"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "PerDay"
+            ],
+            "rows": [
+              [
+                "2026-03",
+                "330",
+                "12.69"
+              ],
+              [
+                "2026-04",
+                "440",
+                "18.33"
+              ],
+              [
+                "Total",
+                "770",
+                "15.4"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    }
+  ]
+}

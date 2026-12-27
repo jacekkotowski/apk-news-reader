@@ -1,0 +1,65 @@
+{
+  "id": "tm-223",
+  "topic": "the range of learn_rate()",
+  "title": "Seven of ten go nowhere",
+  "setup": [],
+  "code": [
+    "learn_rate() |>",
+    "  grid_regular(levels = 10) |>",
+    "  transmute(",
+    "    power = log10(learn_rate),",
+    "    learned = round(1 - (1 -",
+    "      learn_rate)^1000, 2)) |>",
+    "  filter(learned >= 0.5)"
+  ],
+  "look": {
+    "1": "tibble(from = out$range$lower, to = out$range$upper)",
+    "2": "transmute(out, power = log10(learn_rate))",
+    "6": "out"
+  },
+  "notes": {
+    "1": "In powers of ten: from 10^-10 to 10^-1.",
+    "6": "learned: how much of the way to the data 1000 trees go. Each tree goes learn_rate of what is left."
+  },
+  "ask": "Ten learning rates from the default range. How many go at least half the way with 1000 trees?",
+  "answer": "nrow(out)",
+  "why": "With 10^-6 a thousand trees have hardly left the mean. Most of this grid is thrown away. Give a range yourself: learn_rate(c(-3, -0.5)). parsnip uses this one for xgboost when you only say grid = 10, but learn_rate() alone does not know the engine.",
+  "wrong": [
+    {
+      "code": [
+        "learn_rate(c(-3, -0.5)) |>",
+        "  grid_regular(levels = 10) |>",
+        "  transmute(",
+        "    power = log10(learn_rate),",
+        "    learned = round(1 - (1 -",
+        "      learn_rate)^1000, 2)) |>",
+        "  filter(learned >= 0.5)"
+      ],
+      "answer": "nrow(out)",
+      "why": "10 needs a better range."
+    },
+    {
+      "code": [
+        "learn_rate() |>",
+        "  grid_regular(levels = 10) |>",
+        "  filter(learn_rate >= 1e-6)"
+      ],
+      "answer": "nrow(out)",
+      "why": "10^-5 with 1000 trees goes one percent of the way."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "learn_rate(c(-3, -0.5))",
+      "code": [
+        "learn_rate(c(-3, -0.5)) |>",
+        "  grid_regular(levels = 5) |>",
+        "  transmute(",
+        "    power = log10(learn_rate),",
+        "    learned = round(1 - (1 -",
+        "      learn_rate)^1000, 2))"
+      ],
+      "say": "Every candidate gets somewhere."
+    }
+  ]
+}

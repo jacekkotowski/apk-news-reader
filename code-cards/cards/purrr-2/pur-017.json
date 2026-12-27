@@ -1,0 +1,101 @@
+{
+  "id": "pur-017",
+  "topic": "safely()",
+  "title": "Which half is empty?",
+  "setup": [
+    "files <- tibble(id = c(\"a\", \"b\", \"c\"), data = list(5, \"x\", 7))"
+  ],
+  "code": [
+    "files |>",
+    "  mutate(res = map(data,",
+    "    safely(sum))) |>",
+    "  filter(map_lgl(res, \\(x)",
+    "    is.null(x$result))) |>",
+    "  select(id)"
+  ],
+  "notes": {
+    "1": "File b holds a text, and a text has no sum.",
+    "3": "Each res is a list with two parts, result and error. One of them is NULL.",
+    "5": "result is NULL where it failed."
+  },
+  "ask": "Which files does the code keep?",
+  "answer": "str_flatten(out$id, \", \")",
+  "why": "With safely() a mistake does not stop the others. Every element has result and error: error is NULL for the good ones, result is NULL for the bad ones.",
+  "wrong": [
+    {
+      "code": [
+        "files |>",
+        "  mutate(res = map(data,",
+        "    safely(sum))) |>",
+        "  filter(map_lgl(res, \\(x)",
+        "    is.null(x$error))) |>",
+        "  select(id)"
+      ],
+      "why": "a, c are the good ones: is.null(x$error)."
+    },
+    {
+      "code": [
+        "files |>",
+        "  mutate(res = map(data,",
+        "    safely(sum))) |>",
+        "  filter(map_lgl(res, is.list)) |>",
+        "  select(id)"
+      ],
+      "why": "a, b, c: every res is a list, the bad one too."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "what did it say?",
+      "code": [
+        "files |>",
+        "  mutate(res = map(data,",
+        "    safely(sum))) |>",
+        "  mutate(why = map_chr(res, \\(x)",
+        "    toString(x$error$message))) |>",
+        "  select(id, why)"
+      ],
+      "say": "The message of each error, and an empty text where all is well."
+    },
+    {
+      "label": "possibly()",
+      "code": [
+        "files |>",
+        "  mutate(sum = map_dbl(data,",
+        "    possibly(sum, NA)))"
+      ],
+      "say": "When you do not need the reason: a value in place of the error."
+    }
+  ],
+  "write": {
+    "goal": "the files that have a sum",
+    "why": "No error: x$error is NULL.",
+    "code": [
+      "files |>",
+      "  mutate(res = map(data,",
+      "    safely(sum))) |>",
+      "  filter(map_lgl(res,",
+      "    \\(x) is.null(x$error)",
+      "  )) |>",
+      "  select(id)"
+    ],
+    "lines": [
+      5,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "\\(x) is.null(x$result)"
+        ],
+        "why": "These are the ones that failed."
+      },
+      {
+        "code": [
+          "\\(x) !is.null(x)"
+        ],
+        "why": "No element is NULL itself."
+      }
+    ]
+  }
+}

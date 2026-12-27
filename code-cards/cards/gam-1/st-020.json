@@ -1,0 +1,99 @@
+{
+  "id": "st-020",
+  "topic": "a curve beyond the data",
+  "title": "Fewer than nothing sold",
+  "setup": [
+    "set.seed(4)",
+    "shops <- tibble(price = round(runif(80, 5, 15), 1), sold = rpois(80, exp(5.2 - 0.17 * price)))"
+  ],
+  "long": {
+    "shops": "one for each shop; prices from 5 to 15 €"
+  },
+  "code": [
+    "gam(sold ~ s(price),",
+    "    data = shops) |>",
+    "  augment(newdata = tibble(",
+    "    price = seq(5, 25, 5))) |>",
+    "  select(price, .fitted)"
+  ],
+  "look": {
+    "2": "curve_of(out, shops, \"price\", \"sold\", to = 25)"
+  },
+  "notes": {
+    "2": "Up to 15 € there are shops. After that the curve is only a guess."
+  },
+  "ask": "No shop was dearer than 15 €. How many pieces does the model promise at 25 €?",
+  "answer": "round(out$.fitted[out$price == 25])",
+  "why": "Where the data end, the curve goes on as a straight line with its last slope. Nothing warns you. Ask only inside the range of the data, or give the model what you know: a number of pieces is never below 0.",
+  "wrong": [
+    {
+      "code": [
+        "gam(sold ~ s(price), poisson,",
+        "    data = shops) |>",
+        "  augment(newdata = tibble(",
+        "    price = seq(5, 25, 5)),",
+        "    type.predict = \"response\") |>",
+        "  select(price, .fitted)"
+      ],
+      "why": "2 is what a model for counts says, poisson. It cannot go below 0."
+    },
+    {
+      "code": [
+        "gam(sold ~ s(price),",
+        "    data = shops) |>",
+        "  augment(newdata = tibble(",
+        "    price = seq(5, 15, 5))) |>",
+        "  select(price, .fitted)"
+      ],
+      "answer": "round(out$.fitted[out$price == 15])",
+      "why": "That is the value at 15 €. A forest would stay flat there, a GAM goes on."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the standard error",
+      "code": [
+        "gam(sold ~ s(price),",
+        "    data = shops) |>",
+        "  augment(newdata = tibble(",
+        "    price = seq(5, 25, 5)))"
+      ],
+      "say": ".se.fit is the only sign: it grows many times over outside the data."
+    },
+    {
+      "label": "family = poisson",
+      "code": [
+        "gam(sold ~ s(price), poisson,",
+        "    data = shops) |>",
+        "  augment(newdata = tibble(",
+        "    price = seq(5, 25, 5)),",
+        "    type.predict = \"response\")"
+      ],
+      "say": "Never below 0. Still a guess at 25 €, and its small .se.fit looks far too sure."
+    }
+  ],
+  "write": {
+    "goal": "pieces at 15 and 25 €, never below 0",
+    "why": "poisson keeps the curve above 0, and \"response\" gives pieces in place of their logarithm.",
+    "code": [
+      "shops |>",
+      "  gam(sold ~ s(price), poisson,",
+      "    data = _) |>",
+      "  augment(newdata =",
+      "      tibble(price = c(15, 25)),",
+      "    type.predict = \"response\")"
+    ],
+    "early": {
+      "6": "This needs a model, not a table."
+    },
+    "wrong": [
+      {
+        "code": [
+          "gam(sold ~ s(price),",
+          "    data = _)"
+        ],
+        "why": "Without a family the curve may go below 0."
+      }
+    ]
+  }
+}

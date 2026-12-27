@@ -1,0 +1,79 @@
+{
+  "id": "dat-017",
+  "topic": "wday()",
+  "title": "The weekend starts on Friday",
+  "setup": [
+    "sales <- tibble(day = as.Date(\"2026-05-01\") + 0:3, wd = c(\"Fri\", \"Sat\", \"Sun\", \"Mon\"), eur = c(5, 9, 8, 4))"
+  ],
+  "code": [
+    "sales |>",
+    "  filter(wday(day) %in% 6:7) |>",
+    "  summarise(total = sum(eur))"
+  ],
+  "notes": {
+    "2": "6 and 7 are Friday and Saturday.",
+    "3": "5 + 9."
+  },
+  "ask": "The code should add up the weekend, 9 and 8. What does it give?",
+  "answer": "out$total",
+  "why": "wday() counts from Sunday, which is 1. With week_start = 1 Monday is 1 and the weekend 6 and 7. Look at the numbers beside the names once, before you filter by them.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  filter(wday(day,",
+        "    week_start = 1) %in% 6:7) |>",
+        "  summarise(total = sum(eur))"
+      ],
+      "why": "17 needs week_start = 1."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  filter(wday(day) %in% 0:1) |>",
+        "  summarise(total = sum(eur))"
+      ],
+      "why": "8 is only Sunday: there is no day 0."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with names",
+      "code": [
+        "sales |>",
+        "  mutate(n = wday(day), name =",
+        "    wday(day, label = TRUE),",
+        "    .keep = \"none\")"
+      ],
+      "say": "label = TRUE gives a factor in the order of the week, in the language of the machine."
+    }
+  ],
+  "write": {
+    "goal": "the sales of Saturday and Sunday",
+    "why": "With Monday as 1 the weekend is 6 and 7.",
+    "code": [
+      "sales |>",
+      "  filter(",
+      "    wday(day, week_start = 1) > 5",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "wday(day) > 5"
+        ],
+        "why": "This is Friday and Saturday."
+      },
+      {
+        "code": [
+          "wday(day, week_start = 1) > 6"
+        ],
+        "why": "This is Sunday alone."
+      }
+    ]
+  }
+}

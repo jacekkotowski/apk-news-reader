@@ -1,0 +1,65 @@
+{
+  "id": "st-041",
+  "topic": "exp(fixef())",
+  "title": "The typical client is not the mean",
+  "setup": [
+    "set.seed(5)",
+    "clients <- tibble(client = 1:300, orders = rpois(300, exp(0.5 + rnorm(300))))"
+  ],
+  "long": {
+    "clients": "the orders of a year"
+  },
+  "code": [
+    "glmer(orders ~ 1 + (1 | client),",
+    "    data = clients,",
+    "    family = poisson) |>",
+    "  tidy(effects = \"fixed\",",
+    "    exponentiate = TRUE) |>",
+    "  select(term, estimate)"
+  ],
+  "look": {
+    "3": "count(clients, orders = pmin(orders, 8)) |> ggplot(aes(orders, n)) + geom_col() + labs(x = \"orders (8: 8 or more)\", y = \"clients\")",
+    "5": "select(out, term, estimate, std.error)"
+  },
+  "notes": {
+    "3": "Many clients order once or never, a few order very often.",
+    "5": "exponentiate = TRUE turns the logarithm back into orders."
+  },
+  "ask": "The clients order 2.73 times a year on average. What does the model say?",
+  "answer": "round(out$estimate, 2)",
+  "why": "The model speaks of the client in the middle, and few who order very often pull the mean up. For “what will this client do” take the model’s number. For a budget you need the mean over all clients, so predict for each one and take the mean.",
+  "wrong": [
+    {
+      "code": [
+        "clients |>",
+        "  summarise(estimate =",
+        "    mean(orders))"
+      ],
+      "why": "2.73 is the plain mean, for a budget the right one."
+    },
+    {
+      "code": [
+        "glmer(orders ~ 1 + (1 | client),",
+        "    data = clients,",
+        "    family = poisson) |>",
+        "  tidy(effects = \"fixed\") |>",
+        "  select(term, estimate)"
+      ],
+      "why": "That is the logarithm of it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "back to the mean",
+      "code": [
+        "glmer(orders ~ 1 + (1 | client),",
+        "    data = clients,",
+        "    family = poisson) |>",
+        "  predict(type = \"response\") |>",
+        "  as_tibble() |>",
+        "  summarise(mean = mean(value))"
+      ],
+      "say": "The mean over the forecasts of all clients is near the plain mean again."
+    }
+  ]
+}

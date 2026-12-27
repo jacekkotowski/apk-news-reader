@@ -1,0 +1,128 @@
+{
+  "id": "dax-006",
+  "topic": "ALL, ALLSELECTED and a slicer",
+  "title": "ALL does not see the slicer",
+  "setup": [
+    "Sales <- tibble(Shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\"), Item = c(\"tea\", \"jam\", \"tea\", \"jam\"), Eur = c(10, 20, 5, 15))"
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Sales[Item]"
+    ],
+    "show": [
+      "Sold"
+    ],
+    "slicer": [
+      "TREATAS({\"Oslo\"}, Sales[Shop])"
+    ]
+  },
+  "code": [
+    "All = CALCULATE(",
+    "  [Sold],",
+    "  ALL(Sales)",
+    ")"
+  ],
+  "ask": "A slicer is set to Oslo. In a table by Item, what is All for tea?",
+  "answer": "out$All[out$Item == \"tea\"]",
+  "why": "ALL takes every filter on Sales away, the one of the slicer too. Shares of this total would not add up to 1.",
+  "steps": [
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "run": [
+        "EVALUATE",
+        "ALL(Sales)",
+        "ORDER BY Sales[Shop], Sales[Item]"
+      ],
+      "note": "ALL takes every filter on Sales away, so all four sales count again."
+    },
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "note": "Sold is the same in every row, more than the sales in Oslo."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "All = CALCULATE(",
+        "  [Sold],",
+        "  ALLSELECTED(Sales)",
+        ")"
+      ],
+      "why": "30 are all sales in Oslo. That is ALLSELECTED: it keeps what the slicer has chosen."
+    },
+    {
+      "code": [
+        "All = [Sold]"
+      ],
+      "why": "10 is the row itself: tea in Oslo."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "only Item",
+      "code": [
+        "All = CALCULATE(",
+        "  [Sold],",
+        "  ALL(Sales[Item])",
+        ")"
+      ],
+      "say": "Only the filter on Item goes. The slicer is on Shop, so it stays."
+    },
+    {
+      "label": "ALLSELECTED",
+      "code": [
+        "All = CALCULATE(",
+        "  [Sold],",
+        "  ALLSELECTED(Sales)",
+        ")"
+      ],
+      "say": "The filter of the row goes, the slicer stays."
+    }
+  ],
+  "write": {
+    "goal": "shares that add up to 1, whatever the slicer",
+    "why": "ALLSELECTED takes away the filter of the row and keeps the slicer.",
+    "code": [
+      "Share = DIVIDE(",
+      "  [Sold],",
+      "  CALCULATE(",
+      "    [Sold],",
+      "    ALLSELECTED(Sales)",
+      "  )",
+      ")"
+    ],
+    "lines": [
+      5,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "ALL(Sales)"
+        ],
+        "why": "ALL ignores the slicer, so the shares are too small."
+      },
+      {
+        "code": [
+          "VALUES(Sales[Item])"
+        ],
+        "why": "This keeps the item of the row, so every share is 1."
+      },
+      {
+        "code": [
+          "ALL(Sales[Shop])"
+        ],
+        "why": "This takes the slicer away and keeps the item."
+      }
+    ]
+  }
+}

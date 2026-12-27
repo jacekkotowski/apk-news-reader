@@ -1,0 +1,88 @@
+{
+  "id": "dat-001",
+  "topic": "+ months(1)",
+  "title": "There is no 31 February",
+  "setup": [
+    "bills <- tibble(id = 1:2, start = as.Date(c(\"2026-01-15\", \"2026-01-31\")))"
+  ],
+  "code": [
+    "bills |>",
+    "  mutate(",
+    "    due = start + months(1)) |>",
+    "  filter(!is.na(due))"
+  ],
+  "notes": {
+    "3": "The same day of the next month. 31 February does not exist, so due is NA.",
+    "4": "The bill is lost."
+  },
+  "ask": "How many of the two bills are left?",
+  "answer": "nrow(out)",
+  "why": "months(1) keeps the day of the month. If that day does not exist the result is NA, without a warning. %m+% takes the last day of the month in place of it.",
+  "wrong": [
+    {
+      "code": [
+        "bills |>",
+        "  mutate(",
+        "    due = start %m+% months(1)) |>",
+        "  filter(!is.na(due))"
+      ],
+      "why": "2 needs %m+%: 28 February for the second bill."
+    },
+    {
+      "code": [
+        "bills |>",
+        "  mutate(",
+        "    due = start + months(1)) |>",
+        "  filter(due > \"2026-03-01\")"
+      ],
+      "why": "0 would be bills due in March, and there is none."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "%m+%",
+      "code": [
+        "bills |>",
+        "  mutate(",
+        "    due = start %m+% months(1))"
+      ],
+      "say": "It rolls back to the end of the month."
+    },
+    {
+      "label": "+ 30 days",
+      "code": [
+        "bills |>",
+        "  mutate(due = start + days(30))"
+      ],
+      "say": "Another agreement: never missing, but not the same day of the month."
+    }
+  ],
+  "write": {
+    "goal": "each bill and its day one month later",
+    "why": "%m+% never makes a day that does not exist.",
+    "code": [
+      "bills |>",
+      "  mutate(",
+      "    due = start %m+% months(1)",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "due = start + months(1)"
+        ],
+        "why": "31 February does not exist: NA."
+      },
+      {
+        "code": [
+          "due = start + days(31)"
+        ],
+        "why": "January has 31 days, February has not."
+      }
+    ]
+  }
+}

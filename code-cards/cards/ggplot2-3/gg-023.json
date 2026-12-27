@@ -1,0 +1,80 @@
+{
+  "id": "gg-023",
+  "topic": "scale_size()",
+  "title": "Nothing sold, and still a point",
+  "setup": [
+    "shops <- tibble(km = c(1, 2, 3), n = c(0, 10, 40))"
+  ],
+  "code": [
+    "ggplot(shops,",
+    "  aes(km, 1, size = n)) +",
+    "  geom_point()"
+  ],
+  "notes": {
+    "2": "Only the axes.",
+    "3": "The smallest number gets the size 1, the largest 6."
+  },
+  "ask": "The shop at 1 km sold nothing. How large is its point (in mm)?",
+  "answer": "get_layer_data(out)$size[1]",
+  "why": "size stretches the column to 1 to 6, whatever its smallest number is. So 0 is visible, and 40 is not four times 10.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(shops,",
+        "  aes(km, 1, size = n)) +",
+        "  geom_point() +",
+        "  scale_size_area()"
+      ],
+      "why": "0 needs scale_size_area(): the area is then as large as the number, and nothing is nothing."
+    },
+    {
+      "code": [
+        "ggplot(shops,",
+        "  aes(km, 1, size = n)) +",
+        "  geom_point() +",
+        "  scale_size(range = c(2, 9))"
+      ],
+      "why": "2 is the smallest size of range = c(2, 9)."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "scale_size_area()",
+      "code": [
+        "ggplot(shops,",
+        "  aes(km, 1, size = n)) +",
+        "  geom_point() +",
+        "  scale_size_area(max_size = 9)"
+      ],
+      "say": "The point of 0 is gone, and 40 has four times the area of 10."
+    }
+  ],
+  "write": {
+    "goal": "points whose area is as large as n says",
+    "why": "scale_size_area() begins at 0, so the areas can be compared.",
+    "code": [
+      "ggplot(shops,",
+      "  aes(km, 1, size = n)) +",
+      "  geom_point() +",
+      "  scale_size_area()"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "scale_size(range = c(1, 6))"
+        ],
+        "why": "This is the default: the smallest number gets the size 1, also when it is 0."
+      },
+      {
+        "code": [
+          "scale_radius()"
+        ],
+        "why": "This makes the width grow with n, so the area grows much faster."
+      }
+    ]
+  }
+}

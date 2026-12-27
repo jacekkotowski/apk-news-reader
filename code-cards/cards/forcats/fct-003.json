@@ -1,0 +1,88 @@
+{
+  "id": "fct-003",
+  "topic": "fct_infreq",
+  "title": "Most rows or most sold?",
+  "setup": [
+    "sold <- tibble(item = c(\"jam\", \"tea\", \"tea\", \"tea\", \"jam\", \"milk\"), eur = c(20, 1, 1, 1, 30, 90))"
+  ],
+  "code": [
+    "sold |>",
+    "  count(item = fct_infreq(item),",
+    "    wt = eur)"
+  ],
+  "ask": "Which item is in the first row?",
+  "answer": "as.character(out$item[1])",
+  "why": "fct_infreq() puts the item with the most rows first, and tea has three. That count() adds up eur changes the numbers, not the order.",
+  "notes": {
+    "1": "tea was sold three times, one at a time.",
+    "3": "The smallest total stands on top."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sold |>",
+        "  count(",
+        "    item = fct_infreq(item, eur),",
+        "    wt = eur",
+        "  )"
+      ],
+      "why": "milk is first when eur is given to fct_infreq() as well. Then the total decides."
+    },
+    {
+      "code": [
+        "sold |>",
+        "  count(item, wt = eur)"
+      ],
+      "why": "jam is first by the alphabet, which is the order without fct_infreq()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with weights",
+      "code": [
+        "sold |>",
+        "  count(",
+        "    item = fct_infreq(item, eur),",
+        "    wt = eur",
+        "  )"
+      ],
+      "say": "The second argument is the weight: milk 90, jam 50, tea 3."
+    },
+    {
+      "label": "as in the data",
+      "code": [
+        "sold |>",
+        "  count(item = fct_inorder(item),",
+        "    wt = eur)"
+      ],
+      "say": "fct_inorder() keeps the order in which the items first appear."
+    }
+  ],
+  "write": {
+    "goal": "the total of each item, the most sold first",
+    "why": "With eur as weight the levels are ordered by the totals, and count() keeps that order.",
+    "code": [
+      "sold |>",
+      "  mutate(item =",
+      "    fct_infreq(item, eur)) |>",
+      "  count(item, wt = eur)"
+    ],
+    "early": {
+      "4": "After count() the euros are in n, and the rows are sorted by the alphabet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(item = fct_infreq(item))"
+        ],
+        "why": "Without the weight the number of rows decides, and tea is first."
+      },
+      {
+        "code": [
+          "mutate(item = fct_inorder(item))"
+        ],
+        "why": "This keeps the order of the data: jam, tea, milk."
+      }
+    ]
+  }
+}

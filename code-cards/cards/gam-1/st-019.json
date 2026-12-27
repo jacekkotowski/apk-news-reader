@@ -1,0 +1,92 @@
+{
+  "id": "st-019",
+  "topic": "method = \"REML\"",
+  "title": "A curve made of noise",
+  "setup": [
+    "set.seed(35)",
+    "shops <- tibble(ad = runif(40, 0, 10), sold = 50 + 3 * ad + rnorm(40, 0, 8))"
+  ],
+  "long": {
+    "shops": "one for each shop; ad in hundreds of €"
+  },
+  "code": [
+    "gam(sold ~ s(ad), data = shops,",
+    "    method = \"REML\") |>",
+    "  tidy() |>",
+    "  select(term, edf)"
+  ],
+  "look": {
+    "2": "curve_of(out, shops, \"ad\", \"sold\", point = 1.8)",
+    "3": "select(out, term, edf, p.value)"
+  },
+  "notes": {
+    "2": "method says how the curve decides on its smoothness."
+  },
+  "ask": "In truth each 100 € of ads sell 3 pieces more, a straight line. How bent is the curve?",
+  "answer": "round(out$edf, 1)",
+  "why": "With few rows the default, GCV, sometimes takes noise for a wave. REML does that less often: look at the 100 new samples in the what ifs. GCV is still the default, so write method = \"REML\" each time.",
+  "wrong": [
+    {
+      "code": [
+        "gam(sold ~ s(ad),",
+        "    data = shops) |>",
+        "  tidy() |>",
+        "  select(term, edf)"
+      ],
+      "why": "7.4 is what the default makes of the same 40 shops."
+    },
+    {
+      "code": [
+        "gam(sold ~ s(ad, fx = TRUE),",
+        "    data = shops) |>",
+        "  tidy() |>",
+        "  select(term, edf)"
+      ],
+      "why": "9 would be a curve without a penalty. fx = TRUE takes it away."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the default, drawn",
+      "code": [
+        "gam(sold ~ s(ad),",
+        "    data = shops) |>",
+        "  augment() |>",
+        "  ggplot(aes(ad, sold)) +",
+        "  geom_point() +",
+        "  geom_line(aes(y = .fitted))"
+      ],
+      "say": "It looks like a finding: a best sum for ads. It is noise."
+    },
+    {
+      "label": "100 new samples, REML",
+      "code": [
+        "tibble(run = 1:100) |>",
+        "  mutate(edf = map_dbl(run, \\(i)",
+        "    tibble(ad = runif(40, 0, 10),",
+        "      sold = 50 + 3 * ad +",
+        "        rnorm(40, 0, 8)) |>",
+        "      gam(sold ~ s(ad), data = _,",
+        "        method = \"REML\") |>",
+        "      tidy() |> pull(edf))) |>",
+        "  count(bent = edf > 3)"
+      ],
+      "say": "The truth is a line each time. REML bends it now and then."
+    },
+    {
+      "label": "100 new samples, GCV",
+      "code": [
+        "tibble(run = 1:100) |>",
+        "  mutate(edf = map_dbl(run, \\(i)",
+        "    tibble(ad = runif(40, 0, 10),",
+        "      sold = 50 + 3 * ad +",
+        "        rnorm(40, 0, 8)) |>",
+        "      gam(sold ~ s(ad),",
+        "        data = _) |>",
+        "      tidy() |> pull(edf))) |>",
+        "  count(bent = edf > 3)"
+      ],
+      "say": "The default bends it more often."
+    }
+  ]
+}

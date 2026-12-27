@@ -1,0 +1,143 @@
+{
+ "id": "dax-037",
+ "topic": "NETWORKDAYS",
+ "title": "Easter is no holiday for DAX",
+ "setup": [
+  "Sales <- tibble(Day = as.Date(c(\"2026-03-10\", \"2026-04-15\")), Eur = c(330, 440))",
+  "Holidays <- tibble(Day = as.Date(c(\"2026-04-03\", \"2026-04-06\")))",
+  "Dates <- tibble(Day = seq(as.Date(\"2026-03-01\"), as.Date(\"2026-04-30\"), \"day\"), Month = format(Day, \"%Y-%m\"))"
+ ],
+ "relations": [
+  {
+   "from": "Dates[Day]",
+   "to": "Sales[Day]"
+  }
+ ],
+ "measures": [
+  "Sold = SUM(Sales[Eur])"
+ ],
+ "visual": {
+  "by": [
+   "Dates[Month]"
+  ],
+  "show": [
+   "Sold"
+  ]
+ },
+ "code": [
+  "PerDay = DIVIDE([Sold],",
+  "  NETWORKDAYS(",
+  "    MIN(Dates[Day]),",
+  "    MAX(Dates[Day])",
+  "  )",
+  ")"
+ ],
+ "ask": "April 2026 has 22 days from Monday to Friday, two of them holidays. In a table by Month, what is PerDay for 2026-04?",
+ "answer": "out$PerDay[out$Month == \"2026-04\"]",
+ "why": "NETWORKDAYS leaves out only Saturdays and Sundays: 440 / 22. It knows no holidays until you give it a table of them.",
+ "steps": [
+  {
+   "lines": [
+    2,
+    5
+   ],
+   "run": [
+    "Days = NETWORKDAYS(MIN(Dates[Day]), MAX(Dates[Day]))"
+   ],
+   "note": "Monday to Friday, from the first to the last day of the row."
+  },
+  {
+   "lines": [
+    1,
+    1
+   ],
+   "note": "Sold for each of these days."
+  }
+ ],
+ "wrong": [
+  {
+   "code": [
+    "PerDay = DIVIDE([Sold],",
+    "  NETWORKDAYS(",
+    "    MIN(Dates[Day]),",
+    "    MAX(Dates[Day]),",
+    "    1, Holidays",
+    "  )",
+    ")"
+   ],
+   "why": "22 needs the holidays: 440 / 20."
+  },
+  {
+   "code": [
+    "PerDay = DIVIDE([Sold],",
+    "  COUNTROWS(Dates))"
+   ],
+   "why": "14.67 divides by all 30 days."
+  }
+ ],
+ "whatif": [
+  {
+   "label": "with holidays",
+   "code": [
+    "PerDay = DIVIDE([Sold],",
+    "  NETWORKDAYS(",
+    "    MIN(Dates[Day]),",
+    "    MAX(Dates[Day]),",
+    "    1, Holidays",
+    "  )",
+    ")"
+   ],
+   "say": "The third part says which days are the weekend, 1 is Saturday and Sunday. The fourth is a table with one column of days."
+  },
+  {
+   "label": "a six-day week",
+   "code": [
+    "PerDay = DIVIDE([Sold],",
+    "  NETWORKDAYS(",
+    "    MIN(Dates[Day]),",
+    "    MAX(Dates[Day]),",
+    "    11, Holidays",
+    "  )",
+    ")"
+   ],
+   "say": "11 makes only Sunday a day off."
+  }
+ ],
+ "write": {
+  "goal": "sales per working day, without holidays",
+  "why": "1 is the usual weekend, then comes the table of holidays.",
+  "code": [
+   "PerDay = DIVIDE([Sold],",
+   "  NETWORKDAYS(",
+   "    MIN(Dates[Day]),",
+   "    MAX(Dates[Day]),",
+   "    1, Holidays",
+   "  )",
+   ")"
+  ],
+  "lines": [
+   5,
+   5
+  ],
+  "wrong": [
+   {
+    "code": [
+     "1"
+    ],
+    "why": "The holidays are missing."
+   },
+   {
+    "code": [
+     "7, Holidays"
+    ],
+    "why": "7 makes Friday and Saturday the weekend."
+   },
+   {
+    "code": [
+     "11, Holidays"
+    ],
+    "why": "11 makes only Sunday a day off."
+   }
+  ]
+ }
+}

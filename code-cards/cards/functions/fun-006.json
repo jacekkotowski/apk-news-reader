@@ -1,0 +1,58 @@
+{
+  "id": "fun-006",
+  "topic": "...",
+  "title": "What the dots carry along",
+  "setup": [
+    "calls <- tibble(city = c(\"Bern\", \"Rome\", \"Rome\"))"
+  ],
+  "code": [
+    "n_by <- function(d, ...) {",
+    "  d |> count(..., name = \"calls\")",
+    "}",
+    "calls |>",
+    "  n_by(city, sort = TRUE)"
+  ],
+  "notes": {
+    "4": "The function is known now.",
+    "5": "city and sort = TRUE both go on to count(), as they were written."
+  },
+  "ask": "Bern has one call, Rome two. Which city is in the first row?",
+  "answer": "out$city[1]",
+  "why": "The dots hand over everything, also named arguments. So n_by() can do all that count() can, without {{ }}. The price: a mistyped argument goes along as well, and becomes a column.",
+  "wrong": [
+    {
+      "code": [
+        "n_by <- function(d, ...) {",
+        "  d |> count(..., name = \"calls\")",
+        "}",
+        "calls |>",
+        "  n_by(city)"
+      ],
+      "why": "Bern comes first without sort = TRUE: then the order is the alphabet."
+    },
+    {
+      "code": [
+        "n_by <- function(d, ...) {",
+        "  d |> count(name = \"calls\")",
+        "}",
+        "calls |>",
+        "  n_by(city, sort = TRUE)"
+      ],
+      "answer": "if (\"city\" %in% names(out)) out$city[1] else \"none\"",
+      "why": "No city at all, when the dots are not used inside."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a typing mistake",
+      "code": [
+        "n_by <- function(d, ...) {",
+        "  d |> count(..., name = \"calls\")",
+        "}",
+        "calls |>",
+        "  n_by(city, sorted = TRUE)"
+      ],
+      "say": "count() has no argument sorted, so it makes a column of it."
+    }
+  ]
+}

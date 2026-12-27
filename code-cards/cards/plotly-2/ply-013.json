@@ -1,0 +1,97 @@
+{
+  "id": "ply-013",
+  "topic": "hovertemplate",
+  "title": "Where does trace 0 come from?",
+  "setup": [
+    "sales <- tibble(item = c(\"tea\", \"jam\"), eur = c(3.14159, 5), n = c(12, 4))"
+  ],
+  "touch": [
+    [
+      0,
+      0
+    ]
+  ],
+  "code": [
+    "plot_ly(sales,",
+    "    x = ~item, y = ~eur) |>",
+    "  add_bars(hovertemplate =",
+    "    \"%{y:.1f} euros\")"
+  ],
+  "notes": {
+    "2": "By itself the label shows x and y with all digits.",
+    "4": "The number is written as you like it, but beside the label stands the name of the trace."
+  },
+  "ask": "The finger is on the bar of tea. What can be read there?",
+  "answer": "sub(\"^(.*) \\\\| (.*)$\", \"\\\\2 and \\\\1\", hover(out))",
+  "why": "A template changes only the label itself. The name of the trace stands in a second box, and <extra></extra> empties it.",
+  "wrong": [
+    {
+      "code": [
+        "plot_ly(sales,",
+        "    x = ~item, y = ~eur) |>",
+        "  add_bars(hovertemplate =",
+        "\"%{y:.1f} euros<extra></extra>\")"
+      ],
+      "why": "3.1 euros alone needs <extra></extra> at the end of the template."
+    },
+    {
+      "code": [
+        "plot_ly(sales,",
+        "    x = ~item, y = ~eur) |>",
+        "  add_bars()"
+      ],
+      "why": "This is the label without a template: x and y, not rounded."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "text = ~n",
+      "code": [
+        "plot_ly(sales,",
+        "    x = ~item, y = ~eur) |>",
+        "  add_bars(text = ~n)"
+      ],
+      "say": "text is added to the label, and for bars it is also written on them."
+    },
+    {
+      "label": "hovertext = ~n",
+      "code": [
+        "plot_ly(sales,",
+        "    x = ~item, y = ~eur) |>",
+        "  add_bars(hovertext = ~n,",
+        "    hoverinfo = \"text\")"
+      ],
+      "say": "Only in the label, and hoverinfo = \"text\" leaves x and y out."
+    }
+  ],
+  "write": {
+    "goal": "only the number sold, only under the finger",
+    "why": "hovertext is not written on the bars, and hoverinfo = \"text\" leaves out everything else.",
+    "code": [
+      "plot_ly(sales,",
+      "    x = ~item, y = ~eur) |>",
+      "  add_bars(",
+      "    hovertext = ~n,",
+      "    hoverinfo = \"text\"",
+      "  )"
+    ],
+    "lines": [
+      4,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "text = ~n"
+        ],
+        "why": "This writes the number on the bars too."
+      },
+      {
+        "code": [
+          "hoverinfo = \"y\""
+        ],
+        "why": "This leaves only the euros."
+      }
+    ]
+  }
+}

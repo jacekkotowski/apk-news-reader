@@ -1,0 +1,83 @@
+{
+  "id": "lf-012",
+  "topic": "radius = ~eur",
+  "title": "Four times becomes sixteen",
+  "setup": [
+    "shops <- tribble(~city, ~lat, ~lng, ~eur,",
+    "  \"Bern\", 46.9, 7.4, 10,",
+    "  \"Oslo\", 59.9, 10.8, 40)"
+  ],
+  "code": [
+    "leaflet(shops) |>",
+    "  addTiles() |>",
+    "  addCircleMarkers(radius = ~eur)"
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "2": "The background.",
+    "3": "The radius is 4 times as long, and the eye sees the area."
+  },
+  "ask": "Oslo sold 4 times as much as Bern. How many times as large is its circle?",
+  "answer": "(shape(out, 2)$pixels / shape(out, 1)$pixels)^2",
+  "why": "The area grows with the square of the radius: 4 × 4. Give radius the square root, and the areas tell the truth.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addCircleMarkers(",
+        "    radius = ~5 * sqrt(eur))"
+      ],
+      "why": "4 needs a square root: radius = ~sqrt(eur), times what looks good."
+    },
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addCircleMarkers(radius = 10)"
+      ],
+      "why": "1 is one size for all."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "sqrt()",
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addCircleMarkers(",
+        "    radius = ~5 * sqrt(eur))"
+      ],
+      "say": "Now the circle of Oslo is as large as four of Bern."
+    }
+  ],
+  "write": {
+    "goal": "circles whose area shows the sales",
+    "why": "The square root turns the number into a length.",
+    "code": [
+      "leaflet(shops) |>",
+      "  addTiles() |>",
+      "  addCircleMarkers(",
+      "    radius = ~5 * sqrt(eur)",
+      "  )"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "radius = ~eur"
+        ],
+        "why": "The area grows with the square of the radius."
+      },
+      {
+        "code": [
+          "radius = 5 * sqrt(shops$eur)^2"
+        ],
+        "why": "A square root and a square: the number itself again."
+      }
+    ]
+  }
+}

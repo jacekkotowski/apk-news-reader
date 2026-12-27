@@ -1,0 +1,104 @@
+{
+  "id": "gg-007",
+  "topic": "labels on stacked bars",
+  "title": "Bars are stacked, labels are not",
+  "setup": [
+    "sales <- tibble(shop = \"Oslo\", item = c(\"tea\", \"jam\"), eur = c(30, 10))"
+  ],
+  "code": [
+    "ggplot(sales,",
+    "  aes(shop, eur, fill = item)) +",
+    "  geom_col() +",
+    "  geom_text(aes(label = eur))"
+  ],
+  "notes": {
+    "2": "The axis goes to 30, the largest number.",
+    "3": "geom_col() puts jam on top of tea.",
+    "4": "Each label stands at its own number."
+  },
+  "ask": "The bar of jam stands on the bar of tea. At what height is the label 10?",
+  "answer": "{ d <- get_layer_data(out, 2); d$y[d$label == 10] }",
+  "why": "geom_col() stacks, geom_text() does not. It writes 10 at the height 10, and that is inside the bar of tea.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(shop, eur, fill = item)) +",
+        "  geom_col() +",
+        "  geom_text(aes(label = eur),",
+        "    position = \"stack\")"
+      ],
+      "why": "40 is the top of jam. For that the labels have to be stacked too."
+    },
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(shop, eur, fill = item)) +",
+        "  geom_col() +",
+        "  geom_text(aes(label = eur),",
+        "    position =",
+        "      position_stack(0.5))"
+      ],
+      "why": "35 is the middle of jam. That is position_stack(0.5)."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "position_stack(0.5)",
+      "code": [
+        "ggplot(sales,",
+        "  aes(shop, eur, fill = item)) +",
+        "  geom_col() +",
+        "  geom_text(aes(label = eur),",
+        "    position =",
+        "      position_stack(0.5))"
+      ],
+      "say": "Stacked like the bars, and in the middle of each one."
+    },
+    {
+      "label": "position = \"stack\"",
+      "code": [
+        "ggplot(sales,",
+        "  aes(shop, eur, fill = item)) +",
+        "  geom_col() +",
+        "  geom_text(aes(label = eur),",
+        "    position = \"stack\")"
+      ],
+      "say": "The labels stand at the top of their bars, on the line."
+    }
+  ],
+  "write": {
+    "goal": "each label in the middle of its bar",
+    "why": "The labels are stacked like the bars, and 0.5 is half of the height.",
+    "code": [
+      "ggplot(sales,",
+      "  aes(shop, eur, fill = item)) +",
+      "  geom_col() +",
+      "  geom_text(",
+      "    aes(label = eur),",
+      "    position = position_stack(0.5)",
+      "  )"
+    ],
+    "lines": [
+      5,
+      6
+    ],
+    "early": {
+      "6": "geom_text() first needs to know what it should write."
+    },
+    "wrong": [
+      {
+        "code": [
+          "position = \"stack\""
+        ],
+        "why": "This stacks, but the labels stand at the top of their bars."
+      },
+      {
+        "code": [
+          "vjust = 0.5"
+        ],
+        "why": "This moves a label around its point. It does not stack."
+      }
+    ]
+  }
+}

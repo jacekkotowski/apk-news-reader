@@ -1,0 +1,84 @@
+{
+  "id": "pur-008",
+  "topic": "%in% + list-column",
+  "title": "Who bought milk?",
+  "setup": [
+    "orders <- tibble(id = 1:3, items = list(c(\"milk\", \"tea\"), \"milk\", \"jam\"))"
+  ],
+  "code": [
+    "orders |>",
+    "  filter(\"milk\" %in% items)"
+  ],
+  "ask": "How many rows are left?",
+  "answer": "nrow(out)",
+  "why": "%in% gives one answer for what stands on its left. \"milk\" is found in the column, so there is one TRUE, and it keeps all three rows.",
+  "notes": {
+    "1": "Orders 1 and 2 have milk, order 3 has not.",
+    "2": "Nothing was filtered. Order 3 is still there."
+  },
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  filter(map_lgl(",
+        "    items, \\(x) \"milk\" %in% x",
+        "  ))"
+      ],
+      "why": "Two is right, but then each order has to be asked for itself, with map_lgl()."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  filter(items %in% \"milk\")"
+      ],
+      "why": "One comes out when the sides are swapped. It finds only an order that is milk and nothing else."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "each order for itself",
+      "code": [
+        "orders |>",
+        "  filter(map_lgl(",
+        "    items, \\(x) \"milk\" %in% x",
+        "  ))"
+      ],
+      "say": "One question for each row, one answer for each row."
+    },
+    {
+      "label": "tea",
+      "code": [
+        "orders |>",
+        "  filter(\"tea\" %in% items)"
+      ],
+      "say": "No row at all, although order 1 has tea: %in% compares whole cells, and no order is just tea."
+    }
+  ],
+  "write": {
+    "goal": "how many orders have milk in them",
+    "why": "map_lgl() asks each order, and two of them say TRUE.",
+    "code": [
+      "orders |>",
+      "  filter(map_lgl(items,",
+      "    \\(x) \"milk\" %in% x)) |>",
+      "  summarise(n = n())"
+    ],
+    "early": {
+      "4": "This counts all orders, and afterwards there is no items left to look into."
+    },
+    "wrong": [
+      {
+        "code": [
+          "filter(\"milk\" %in% items)"
+        ],
+        "why": "This is one TRUE for all rows."
+      },
+      {
+        "code": [
+          "filter(items %in% \"milk\")"
+        ],
+        "why": "This finds only order 2, which is milk and nothing else."
+      }
+    ]
+  }
+}

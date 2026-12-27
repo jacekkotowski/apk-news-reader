@@ -1,0 +1,93 @@
+{
+  "id": "tv-050",
+  "topic": "separate_wider_delim",
+  "title": "Three words, two columns",
+  "setup": [
+    "people <- tibble(name = c(\"Bo Lee\", \"Ana Maria Ruiz\"))"
+  ],
+  "code": [
+    "people |>",
+    "  separate_wider_delim(",
+    "    name, \" \",",
+    "    names = c(\"first\", \"last\"),",
+    "    too_many = \"merge\"",
+    "  )"
+  ],
+  "ask": "What is last in the second row?",
+  "answer": "out$last[2]",
+  "why": "With merge only the first space splits, and everything after it stays together.",
+  "notes": {
+    "1": "The second name has three words.",
+    "6": "Two columns, and no word is lost."
+  },
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  separate_wider_delim(",
+        "    name, \" \",",
+        "    names = c(\"first\", \"last\"),",
+        "    too_many = \"drop\"",
+        "  )"
+      ],
+      "why": "Maria alone is too_many = \"drop\": the third word is thrown away."
+    },
+    {
+      "code": [
+        "people |>",
+        "  mutate(last = word(name, -1))"
+      ],
+      "why": "Ruiz is the last word of the name. The function here splits at the first space."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "drop",
+      "code": [
+        "people |>",
+        "  separate_wider_delim(",
+        "    name, \" \",",
+        "    names = c(\"first\", \"last\"),",
+        "    too_many = \"drop\"",
+        "  )"
+      ],
+      "say": "Ruiz is gone, and nothing tells you. Without too_many the function stops and says which rows do not fit."
+    },
+    {
+      "label": "split at the last space",
+      "code": [
+        "people |>",
+        "  separate_wider_regex(name, c(",
+        "    first = \".+\", \" \", last = \".+\"",
+        "  ))"
+      ],
+      "say": "The first .+ takes as much as it can, so the last space splits."
+    }
+  ],
+  "write": {
+    "goal": "the first word, and all the rest",
+    "why": "The first space splits, and merge keeps the rest in one piece.",
+    "code": [
+      "people |>",
+      "  separate_wider_delim(name, \" \",",
+      "    names = c(\"first\", \"last\"),",
+      "    too_many = \"merge\")"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "separate_wider_delim(name, \" \",",
+          "  names = c(\"first\", \"last\"),",
+          "  too_many = \"drop\")"
+        ],
+        "why": "drop throws the third word away."
+      },
+      {
+        "code": [
+          "mutate(last = word(name, -1))"
+        ],
+        "why": "This takes only the last word, and Maria is in neither part."
+      }
+    ]
+  }
+}

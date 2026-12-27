@@ -1,0 +1,83 @@
+{
+  "id": "ply-008",
+  "topic": "size = ~n",
+  "title": "The largest is always ten times the smallest",
+  "setup": [
+    "shops <- tibble(km = c(1, 2, 3), eur = c(1, 2, 1), n = c(10, 20, 40))"
+  ],
+  "code": [
+    "plot_ly(shops,",
+    "    x = ~km, y = ~eur) |>",
+    "  add_markers(size = ~n)"
+  ],
+  "notes": {
+    "2": "Three points of the same size.",
+    "3": "The smallest n is set to 10 and the largest to 100, whatever they are. The warning is about the edges of the points and does no harm."
+  },
+  "ask": "n is 4 times as large at 3 km as at 1 km. How many times as large is the area of its point?",
+  "answer": "round((trace(out)$size[3] / trace(out)$size[1])^2)",
+  "why": "size = stretches every column to the areas 10 to 100 (sizes = c(10, 100)). With n from 10 to 11 it would be ten times as well.",
+  "wrong": [
+    {
+      "code": [
+        "plot_ly(shops,",
+        "    x = ~km, y = ~eur) |>",
+        "  add_markers(marker = list(",
+        "    size = ~n, sizemode = \"area\"))"
+      ],
+      "why": "4 needs an area that is not stretched: size inside marker, with sizemode = \"area\"."
+    },
+    {
+      "code": [
+        "plot_ly(shops,",
+        "    x = ~km, y = ~eur) |>",
+        "  add_markers(marker =",
+        "    list(size = ~n))"
+      ],
+      "why": "16 comes when n is the diameter: 4 times as wide is 16 times as much ink."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the area is n",
+      "code": [
+        "plot_ly(shops,",
+        "    x = ~km, y = ~eur) |>",
+        "  add_markers(marker = list(",
+        "    size = ~n, sizeref = 0.1,",
+        "    sizemode = \"area\"))"
+      ],
+      "say": "An honest picture: the areas are as 10, 20 and 40. A smaller sizeref makes all points larger."
+    }
+  ],
+  "write": {
+    "goal": "points whose area is as large as n says",
+    "why": "Inside marker nothing is stretched, and sizemode = \"area\" makes n the area.",
+    "code": [
+      "plot_ly(shops,",
+      "    x = ~km, y = ~eur) |>",
+      "  add_markers(marker = list(",
+      "    size = ~n,",
+      "    sizemode = \"area\"",
+      "  ))"
+    ],
+    "lines": [
+      4,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "sizemode = \"diameter\""
+        ],
+        "why": "This is the default: n would be the width of a point."
+      },
+      {
+        "code": [
+          "sizes = c(10, 40)"
+        ],
+        "why": "sizes belongs to size = outside of marker."
+      }
+    ]
+  }
+}

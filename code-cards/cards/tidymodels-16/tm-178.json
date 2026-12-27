@@ -1,0 +1,71 @@
+{
+  "id": "tm-178",
+  "topic": "a workflow in explain_tidymodels()",
+  "title": "One town, not two dummies",
+  "setup": [
+    "set.seed(1)",
+    "flats <- tibble(m2 = c(30, 50, 40, 60), town = c(\"A\", \"B\", \"C\", \"A\"), eur = c(300, 900, 200, 640))"
+  ],
+  "code": [
+    "recipe(eur ~ ., data = flats) |>",
+    "  step_dummy(town) |>",
+    "  workflow(linear_reg()) |>",
+    "  fit(flats) |>",
+    "  explain_tidymodels(flats[1:2],",
+    "    flats$eur, verbose = FALSE) |>",
+    "  model_parts() |>",
+    "  distinct(variable)"
+  ],
+  "look": {
+    "1": "select(summary(out), variable, role)",
+    "2": "tibble(steps = length(out$steps))",
+    "3": "tibble(fitted = out$trained)",
+    "4": "select(tidy(out), term, estimate)",
+    "6": "tibble(rows = nrow(out$data))",
+    "7": "as_tibble(out) |> filter(permutation == 0) |> select(variable, dropout_loss)"
+  },
+  "notes": {
+    "4": "The model has two columns for the town: town_B and town_C."
+  },
+  "ask": "The model has two dummies for the town. How many lines does town get here?",
+  "answer": "sum(grepl(\"town\", out$variable))",
+  "why": "The whole workflow is explained, so the column is shuffled before the recipe makes dummies of it. That is one fair number for town. If you explain the bare model on baked rows, each dummy gets its own small part, and town looks unimportant.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(eur ~ ., data = flats) |>",
+        "  step_dummy(town) |>",
+        "  prep() |> bake(NULL) |>",
+        "  select(-eur) |>",
+        "  names() |>",
+        "  enframe(value = \"variable\")"
+      ],
+      "answer": "sum(grepl(\"town\", out$variable))",
+      "why": "2 are the columns after the recipe: what you would get for the bare model."
+    },
+    {
+      "code": [
+        "flats |>",
+        "  distinct(town)"
+      ],
+      "answer": "nrow(out)",
+      "why": "3 are the towns."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the bare model",
+      "code": [
+        "recipe(eur ~ ., data = flats) |>",
+        "  step_dummy(town) |>",
+        "  prep() |> bake(NULL) |>",
+        "  (\\(d) explain(lm(eur ~ ., d),",
+        "    select(d, -eur), d$eur,",
+        "    verbose = FALSE))() |>",
+        "  model_parts() |>",
+        "  distinct(variable)"
+      ],
+      "say": "Each dummy has a line of its own."
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "tm-239",
+  "topic": "a test after clustering",
+  "title": "Significant, and invented",
+  "setup": [
+    "set.seed(4)",
+    "clients <- tibble(eur = rnorm(100, 50, 10), age = rnorm(100, 45, 12))"
+  ],
+  "long": {
+    "clients": "one crowd: eur is a single bell, age has nothing to do with it"
+  },
+  "code": [
+    "k_means(num_clusters = 2) |>",
+    "  fit(~ eur, clients) |>",
+    "  augment(clients) |>",
+    "  lm(eur ~ .pred_cluster,",
+    "    data = _) |>",
+    "  glance() |>",
+    "  select(r.squared, p.value)"
+  ],
+  "look": {
+    "3": "summarise(out, n = n(), eur = mean(eur), .by = .pred_cluster)",
+    "6": "select(out, r.squared, p.value, nobs)"
+  },
+  "notes": {
+    "3": "The mean € of the two clusters."
+  },
+  "ask": "There are no groups in eur. How small is the p-value between the two clusters?",
+  "answer": "format(signif(out$p.value, 1))",
+  "why": "The clusters were made to differ in eur, so a test on eur must find it. This p-value proves nothing, and still it stands in many reports. Test a column that the clusters have not seen, or on new clients.",
+  "wrong": [
+    {
+      "code": [
+        "k_means(num_clusters = 2) |>",
+        "  fit(~ eur, clients) |>",
+        "  augment(clients) |>",
+        "  lm(age ~ .pred_cluster,",
+        "    data = _) |>",
+        "  glance() |>",
+        "  select(r.squared, p.value)"
+      ],
+      "why": "That is the test on age, which the clusters have not seen."
+    },
+    {
+      "code": [
+        "clients |>",
+        "  mutate(half =",
+        "    rep(1:2, each = 50)) |>",
+        "  lm(eur ~ half, data = _) |>",
+        "  glance() |>",
+        "  select(r.squared, p.value)"
+      ],
+      "why": "That is with two groups by the row number, an honest test."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a column it has not seen",
+      "code": [
+        "k_means(num_clusters = 2) |>",
+        "  fit(~ eur, clients) |>",
+        "  augment(clients) |>",
+        "  summarise(age = mean(age),",
+        "    n = n(), .by = .pred_cluster)"
+      ],
+      "say": "Three years of difference is chance here. The clusters tell you nothing about the age."
+    }
+  ]
+}

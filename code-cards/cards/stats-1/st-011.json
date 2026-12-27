@@ -1,0 +1,55 @@
+{
+  "id": "st-011",
+  "topic": "rows with a gap",
+  "title": "Two models, not the same people",
+  "setup": [
+    "people <- tibble(y = c(3, 5, 4, 8, 7, 9), age = 1:6, eur = c(2, NA, 4, NA, 5, 9))"
+  ],
+  "code": [
+    "lm(y ~ age + eur, people) |>",
+    "  glance() |>",
+    "  select(nobs)"
+  ],
+  "look": {
+    "2": "select(out, r.squared, nobs)"
+  },
+  "notes": {
+    "1": "A row with a gap in any column of the formula is left out.",
+    "2": "One row about the whole model.",
+    "3": "Four of the six."
+  },
+  "ask": "The table has 6 rows. How many does the model use?",
+  "answer": "out$nobs",
+  "why": "lm() drops incomplete rows without a warning, only summary() mentions it. A model with age alone uses all six, so their AIC or R² cannot be compared: they are about other people.",
+  "wrong": [
+    {
+      "code": [
+        "lm(y ~ age, people) |>",
+        "  glance() |>",
+        "  select(nobs)"
+      ],
+      "why": "6 is the model without eur."
+    },
+    {
+      "code": [
+        "lm(y ~ age + eur, people,",
+        "    subset = age > 1) |>",
+        "  glance() |>",
+        "  select(nobs)"
+      ],
+      "why": "3 would be left if the first row were taken out as well."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "refuse gaps",
+      "code": [
+        "lm(y ~ age + eur, people,",
+        "    na.action = na.fail) |>",
+        "  glance()"
+      ],
+      "stops": true,
+      "say": "Now R stops, and you decide what to do with the gaps."
+    }
+  ]
+}

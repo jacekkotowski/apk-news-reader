@@ -1,0 +1,76 @@
+{
+  "id": "big-002",
+  "topic": "options = list(union_by_name = TRUE)",
+  "title": "The new column nobody saw",
+  "setup": [],
+  "texts": {
+    "may.csv": [
+      "shop,eur",
+      "A,5",
+      "B,7"
+    ],
+    "june.csv": [
+      "shop,eur,tip",
+      "A,6,1",
+      "B,8,2"
+    ]
+  },
+  "code": [
+    "c(\"may.csv\", \"june.csv\") |>",
+    "  read_csv_duckdb() |>",
+    "  collect()"
+  ],
+  "look": {
+    "1": "tibble(files = out)"
+  },
+  "notes": {
+    "1": "Since June the tills also write down the tips.",
+    "2": "The first file decides which columns there are."
+  },
+  "ask": "How many columns come out?",
+  "answer": "ncol(out)",
+  "why": "The first file has two columns, so the tips of June are left out without a word. With union_by_name = TRUE DuckDB takes every column of every file and puts NA where a file has none. For files that grow over the years, write it always.",
+  "wrong": [
+    {
+      "code": [
+        "c(\"may.csv\", \"june.csv\") |>",
+        "  read_csv_duckdb(options = list(",
+        "    union_by_name = TRUE)) |>",
+        "  collect()"
+      ],
+      "why": "That needs union_by_name = TRUE."
+    },
+    {
+      "code": [
+        "c(\"may.csv\", \"june.csv\") |>",
+        "  read_csv_duckdb(options = list(",
+        "    union_by_name = TRUE,",
+        "    filename = TRUE)) |>",
+        "  collect()"
+      ],
+      "why": "That is with filename = TRUE on top."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "union_by_name",
+      "code": [
+        "c(\"may.csv\", \"june.csv\") |>",
+        "  read_csv_duckdb(options = list(",
+        "    union_by_name = TRUE)) |>",
+        "  collect()"
+      ],
+      "say": "All columns, and NA for the time before the tips."
+    },
+    {
+      "label": "June first",
+      "code": [
+        "c(\"june.csv\", \"may.csv\") |>",
+        "  read_csv_duckdb() |>",
+        "  collect()"
+      ],
+      "stops": true,
+      "say": "Now it stops: the first file promises a tip that the second one does not have. So the order of the files decides between an error and silence."
+    }
+  ]
+}

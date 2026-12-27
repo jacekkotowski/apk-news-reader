@@ -1,0 +1,54 @@
+{
+  "id": "st-010",
+  "topic": "a confounder",
+  "title": "The sign turns round",
+  "setup": [
+    "shops <- tibble(big = c(0, 0, 0, 1, 1, 1), price = c(1, 2, 3, 6, 7, 8), sold = c(5, 3, 3, 13, 11, 11))"
+  ],
+  "code": [
+    "lm(sold ~ price, shops) |>",
+    "  tidy() |>",
+    "  select(term, estimate)"
+  ],
+  "look": {
+    "2": "select(out, term, estimate, p.value) |> mutate(across(-term, \\(x) round(x, 3)))"
+  },
+  "notes": {
+    "1": "Only the price is in the model.",
+    "2": "Broom turns the model into a table: one row for each coefficient.",
+    "3": "A higher price seems to sell more, because the dear shops are the big ones."
+  },
+  "ask": "Among small shops, and among big ones, one euro more sells one piece less. What is the estimate for price?",
+  "answer": "round(out$estimate[out$term == \"price\"], 2)",
+  "why": "Big shops have high prices and many clients. Without big in the model, price takes the credit. Put in what drives both, and the sign turns.",
+  "wrong": [
+    {
+      "code": [
+        "lm(sold ~ price + big, shops) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "why": "-1 needs big in the model."
+    },
+    {
+      "code": [
+        "shops |>",
+        "  summarise(price = mean(sold),",
+        "    .by = big)"
+      ],
+      "answer": "diff(out$price)",
+      "why": "8 is how much more a big shop sells on the whole."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with big",
+      "code": [
+        "lm(sold ~ price + big, shops) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "say": "One euro more, one piece less, and a big shop sells 13 more at the same price."
+    }
+  ]
+}

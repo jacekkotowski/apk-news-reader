@@ -1,0 +1,62 @@
+{
+  "id": "st-054",
+  "topic": "power.prop.test(n = )",
+  "title": "What can this test see at all?",
+  "setup": [],
+  "code": [
+    "power.prop.test(",
+    "  n = 2000, p1 = 0.10,",
+    "  power = 0.8) |>",
+    "  tidy() |>",
+    "  mutate(",
+    "    lift = 100 * (p2 - p1)) |>",
+    "  select(n, p1, p2, lift)"
+  ],
+  "look": {
+    "4": "select(out, n, p1, p2)",
+    "6": "select(out, n, p1, p2, lift)"
+  },
+  "notes": {
+    "3": "You have 2000 clients for each group and no more. Leave p2 out, and it is worked out."
+  },
+  "ask": "From which lift on, in points, will such a test probably notice it?",
+  "answer": "round(out$lift, 1)",
+  "why": "Below 2.8 points the test will mostly say “not significant”, also when the lift is real. If you expect one point, do not start: test something bolder, wait for more clients, or measure something that scatters less.",
+  "wrong": [
+    {
+      "code": [
+        "power.prop.test(",
+        "  n = 20000, p1 = 0.10,",
+        "  power = 0.8) |>",
+        "  tidy() |>",
+        "  transmute(p1, p2,",
+        "    lift = 100 * (p2 - p1))"
+      ],
+      "why": "That is with ten times as many clients."
+    },
+    {
+      "code": [
+        "power.prop.test(",
+        "  n = 2000, p1 = 0.50,",
+        "  power = 0.8) |>",
+        "  tidy() |>",
+        "  transmute(p1, p2,",
+        "    lift = 100 * (p2 - p1))"
+      ],
+      "why": "That is when half of the clients order: the scatter is largest there."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "for euros",
+      "code": [
+        "power.t.test(",
+        "  n = 2000, sd = 60,",
+        "  power = 0.8) |>",
+        "  tidy() |>",
+        "  select(n, sd, delta)"
+      ],
+      "say": "Euros for each client scatter a lot. A lift below 5 € stays invisible."
+    }
+  ]
+}

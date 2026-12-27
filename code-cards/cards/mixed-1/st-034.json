@@ -1,0 +1,76 @@
+{
+  "id": "st-034",
+  "topic": "(price | shop)",
+  "title": "Each shop reacts in its own way",
+  "setup": [
+    "set.seed(7)",
+    "weeks <- tibble(shop = rep(LETTERS[1:6], each = 20), price = round(runif(120, 8, 12), 1), sold = round(100 + rep(rnorm(6, 0, 10), each = 20) + rep(c(-9, -6, -1, -4, -8, -2), each = 20) * (price - 10) + rnorm(120, 0, 5)))"
+  ],
+  "long": {
+    "weeks": "20 weeks of 6 shops"
+  },
+  "code": [
+    "lmer(sold ~ price +",
+    "      (price | shop),",
+    "    data = weeks) |>",
+    "  tidy(effects = \"fixed\") |>",
+    "  filter(term == \"price\") |>",
+    "  select(estimate, std.error)"
+  ],
+  "look": {
+    "3": "ggplot(weeks, aes(price, sold, colour = shop)) + geom_smooth(method = \"lm\", formula = y ~ x, se = FALSE)",
+    "4": "select(out, any_of(c(\"term\", \"estimate\", \"std.error\")))",
+    "5": "select(out, term, estimate, std.error)"
+  },
+  "notes": {
+    "3": "In some shops a higher price costs many buyers, in others hardly any."
+  },
+  "ask": "One € more costs 5 pieces, on average. What is its standard error?",
+  "answer": "round(out$std.error, 1)",
+  "why": "(1 | shop) lets only the heights differ and takes one slope as given for all. But six shops with six different slopes say little about the seventh. (price | shop) knows that, so the effect is three times less certain.",
+  "wrong": [
+    {
+      "code": [
+        "lmer(sold ~ price + (1 | shop),",
+        "    data = weeks) |>",
+        "  tidy(effects = \"fixed\") |>",
+        "  filter(term == \"price\") |>",
+        "  select(estimate, std.error)"
+      ],
+      "why": "0.5 comes from (1 | shop), with the same slope for each shop."
+    },
+    {
+      "code": [
+        "weeks |>",
+        "  summarise(std.error = sd(price))"
+      ],
+      "why": "That is how much the prices scatter."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the slope of each shop",
+      "code": [
+        "lmer(sold ~ price +",
+        "      (price | shop),",
+        "    data = weeks) |>",
+        "  coef() |>",
+        "  pluck(\"shop\") |>",
+        "  rownames_to_column(\"shop\") |>",
+        "  select(shop, price)"
+      ],
+      "say": "In C and F you can raise the price, in A and E better not."
+    },
+    {
+      "label": "a strange correlation",
+      "code": [
+        "lmer(sold ~ price +",
+        "      (price | shop),",
+        "    data = weeks) |>",
+        "  tidy(effects = \"ran_pars\") |>",
+        "  select(term, estimate)"
+      ],
+      "say": "cor is almost -1, and it is no finding. The height is the sales at a price of 0, where no shop has ever been. With I(price - 10) it is the sales at 10 €."
+    }
+  ]
+}

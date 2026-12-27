@@ -1,0 +1,59 @@
+{
+  "id": "ply-017",
+  "topic": "ggplotly() and boxplots",
+  "title": "Another box than in ggplot2",
+  "setup": [
+    "visits <- tibble(page = c(\"home\", \"home\", \"home\", \"home\", \"home\"), min = c(1, 2, 3, 4, 20))"
+  ],
+  "code": [
+    "ggplotly(",
+    "  ggplot(visits,",
+    "    aes(page, min)) +",
+    "    geom_boxplot())"
+  ],
+  "notes": {
+    "4": "The box ends at 8. In the ggplot itself it ends at 4."
+  },
+  "ask": "Where does the box end at the top?",
+  "answer": "trace(out)$box[4]",
+  "why": "ggplotly() hands over the rows, and plotly.js works out the quartiles again, in another way than R: between 4 and 20, not at 4. With few rows the difference is large.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(visits,",
+        "  aes(page, min)) +",
+        "  geom_boxplot()"
+      ],
+      "answer": "get_layer_data(out)$upper",
+      "why": "4 is the upper quartile of R, and the box in the ggplot. quantile() gives the same."
+    },
+    {
+      "code": [
+        "plot_ly(visits, y = ~min) |>",
+        "  add_boxplot(quartilemethod =",
+        "    \"exclusive\")"
+      ],
+      "why": "12 is a third way: quartilemethod = \"exclusive\", the middle of 4 and 20."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without ggplotly()",
+      "code": [
+        "ggplot(visits,",
+        "  aes(page, min)) +",
+        "  geom_boxplot()"
+      ],
+      "say": "The same rows, another box. So do not put the two pictures into one report."
+    },
+    {
+      "label": "\"inclusive\"",
+      "code": [
+        "plot_ly(visits, y = ~min) |>",
+        "  add_boxplot(quartilemethod =",
+        "    \"inclusive\")"
+      ],
+      "say": "For these rows this gives the box of R: from 2 to 4."
+    }
+  ]
+}

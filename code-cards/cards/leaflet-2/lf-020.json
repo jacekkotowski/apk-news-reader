@@ -1,0 +1,63 @@
+{
+  "id": "lf-020",
+  "topic": "markerClusterOptions()",
+  "title": "It counts pins, not sales",
+  "setup": [
+    "sales <- tribble(~lat, ~lng, ~n,",
+    "  41.9, 12.5, 40,",
+    "  41.8, 12.6, 25,",
+    "  42.0, 12.4, 35,",
+    "  59.9, 10.8, 7)"
+  ],
+  "code": [
+    "leaflet(sales) |>",
+    "  addTiles() |>",
+    "  setView(12, 50, zoom = 3) |>",
+    "  addMarkers(clusterOptions =",
+    "    markerClusterOptions())"
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "2": "The background.",
+    "3": "Europe.",
+    "5": "The three rows near Rome are one bubble now."
+  },
+  "ask": "Three rows near Rome, with n 40, 25 and 35. What stands in the bubble?",
+  "answer": "max(as.integer(unlist(facts(out)$clusters)))",
+  "why": "A cluster says how many markers it hides. It does not know your column n. A sum needs a function in JavaScript, or a table that has one row for each sale.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(sales |> uncount(n)) |>",
+        "  addTiles() |>",
+        "  setView(12, 50, zoom = 3) |>",
+        "  addMarkers(clusterOptions =",
+        "    markerClusterOptions())"
+      ],
+      "why": "100 needs one row for each sale: uncount(n)."
+    },
+    {
+      "code": [
+        "leaflet(sales[c(1, 1:4), ]) |>",
+        "  addTiles() |>",
+        "  setView(12, 50, zoom = 3) |>",
+        "  addMarkers(clusterOptions =",
+        "    markerClusterOptions())"
+      ],
+      "why": "4 would be every row of the table, and here one row near Rome comes twice. Oslo has a pin of its own."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "closer",
+      "code": [
+        "leaflet(sales) |>",
+        "  addTiles() |>",
+        "  setView(12.5, 42, zoom = 10) |>",
+        "  addMarkers(clusterOptions =",
+        "    markerClusterOptions())"
+      ],
+      "say": "The bubble opens as soon as the pins are 80 pixels apart. maxClusterRadius changes that."
+    }
+  ]
+}

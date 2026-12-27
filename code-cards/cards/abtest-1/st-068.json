@@ -1,0 +1,79 @@
+{
+  "id": "st-068",
+  "topic": "only those who bought",
+  "title": "The basket got smaller, the till fuller",
+  "setup": [
+    "ab <- tibble(group = c(\"A\", \"B\"), clients = 1000, buyers = c(100, 150), eur = c(5000, 6300))"
+  ],
+  "code": [
+    "ab |>",
+    "  mutate(",
+    "    basket = eur / buyers) |>",
+    "  summarise(more = diff(basket))"
+  ],
+  "notes": {
+    "1": "B shows a small coupon.",
+    "3": "What a buyer spends on average.",
+    "4": "B minus A."
+  },
+  "ask": "How many euros more does a buyer of B spend?",
+  "answer": "out$more",
+  "why": "8 € less, so B looks like the loser. But the coupon brought fifty more people to buy, with small baskets, and by client B has 6.30 € against 5 €. The page itself changes who buys, so the buyers of A and of B are different people. Divide by everybody who was in the test.",
+  "wrong": [
+    {
+      "code": [
+        "ab |>",
+        "  mutate(",
+        "    each = eur / clients) |>",
+        "  summarise(more = diff(each))"
+      ],
+      "why": "That is by client, the honest way."
+    },
+    {
+      "code": [
+        "ab |>",
+        "  summarise(more = diff(eur))"
+      ],
+      "why": "That is what the till of B has more."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "by client",
+      "code": [
+        "ab |>",
+        "  mutate(",
+        "    each = eur / clients) |>",
+        "  select(group, each)"
+      ],
+      "say": "A quarter more from each client."
+    }
+  ],
+  "write": {
+    "goal": "the group that earns more by client",
+    "why": "Divide by everybody in the test.",
+    "code": [
+      "ab |>",
+      "  mutate(",
+      "    each = eur / clients) |>",
+      "  slice_max(each)"
+    ],
+    "early": {
+      "4": "There is no column each yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "filter(buyers > 100)"
+        ],
+        "why": "That looks at the buyers, not at the euros."
+      },
+      {
+        "code": [
+          "slice_max(buyers)"
+        ],
+        "why": "More buyers do not have to bring more money."
+      }
+    ]
+  }
+}

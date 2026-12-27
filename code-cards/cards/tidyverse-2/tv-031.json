@@ -1,0 +1,84 @@
+{
+  "id": "tv-031",
+  "topic": "mean of means",
+  "title": "Every store counts the same",
+  "setup": [
+    "sales <- tibble(store = c(\"A\", \"B\", \"B\", \"B\"), amount = c(10, 20, 30, 40))"
+  ],
+  "code": [
+    "sales |>",
+    "  group_by(store) |>",
+    "  summarise(avg = mean(amount)) |>",
+    "  summarise(avg = mean(avg))"
+  ],
+  "ask": "What is avg at the end?",
+  "answer": "out$avg",
+  "why": "The averages of the stores are 10 and 30, and each counts once: (10 + 30) / 2. That B sold three times and A once is lost.",
+  "notes": {
+    "3": "One row per store. How many sales are behind it cannot be seen any more.",
+    "4": "The average of two averages."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  summarise(avg = mean(amount))"
+      ],
+      "why": "25 is the average sale: all four sales count the same, 100 / 4."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  group_by(store) |>",
+        "  summarise(avg = sum(amount)) |>",
+        "  summarise(avg = mean(avg))"
+      ],
+      "why": "50 is the average total of a store: (10 + 90) / 2."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "all sales at once",
+      "code": [
+        "sales |>",
+        "  summarise(avg = mean(amount))"
+      ],
+      "say": "Two honest numbers: 20 for the average store, 25 for the average sale. Say which one you mean."
+    },
+    {
+      "label": "with weights",
+      "code": [
+        "sales |>",
+        "  summarise(",
+        "    avg = mean(amount),",
+        "    n = n(), .by = store",
+        "  ) |>",
+        "  summarise(weighted.mean(avg, n))"
+      ],
+      "say": "With the number of sales as weights the averages of the stores give the average sale again."
+    }
+  ],
+  "write": {
+    "goal": "the average sale, from one row per store",
+    "why": "Sums and counts can be added up over the stores, averages cannot: 100 / 4.",
+    "code": [
+      "sales |>",
+      "  summarise(",
+      "    s = sum(amount),",
+      "    n = n(), .by = store",
+      "  ) |>",
+      "  summarise(avg = sum(s) / sum(n))"
+    ],
+    "early": {
+      "6": "There is no s and no n yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "summarise(avg = mean(s / n))"
+        ],
+        "why": "This is the average of the two store averages, and A counts as much as B."
+      }
+    ]
+  }
+}

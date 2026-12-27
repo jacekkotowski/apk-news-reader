@@ -1,0 +1,57 @@
+{
+  "id": "dat-008",
+  "topic": "as_date() of a time",
+  "title": "Sold today, booked yesterday",
+  "setup": [
+    "sales <- tibble(id = 1L, at = ymd_hms(\"2026-05-02 00:30:00\", tz = \"Europe/Warsaw\"))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(at = with_tz(at, \"UTC\"),",
+    "    day = as_date(at))"
+  ],
+  "notes": {
+    "3": "Half past midnight in Warsaw is 22:30 of the day before in UTC."
+  },
+  "ask": "Sold in Warsaw on 2 May at 0:30, stored in UTC. Which day is it?",
+  "answer": "as.character(out$day)",
+  "why": "A database often keeps UTC. The date of a moment depends on the place, so go back to the local time before you take the date.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(day = as_date(at))"
+      ],
+      "why": "2026-05-02 is the date in Warsaw."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  mutate(at = with_tz(at, \"UTC\"),",
+        "    day = as_date(at - days(1)))"
+      ],
+      "why": "2026-04-30 would be two days back."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "back to Warsaw",
+      "code": [
+        "sales |>",
+        "  mutate(at = with_tz(at, \"UTC\"),",
+        "    day = as_date(at,",
+        "      tz = \"Europe/Warsaw\"))"
+      ],
+      "say": "The same moment, and the day of the shop."
+    },
+    {
+      "label": "force_tz()",
+      "code": [
+        "sales |>",
+        "  mutate(at = force_tz(at, \"UTC\"),",
+        "    day = as_date(at))"
+      ],
+      "say": "with_tz() shows the same moment elsewhere. force_tz() keeps the clock and changes the moment: only to repair a wrong label."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "id": "tm-209",
+  "topic": "step_pca_sparse()",
+  "title": "Four and four are eight",
+  "setup": [],
+  "code": [
+    "recipe(mpg ~ ., mtcars) |>",
+    "  step_normalize(",
+    "    all_predictors()) |>",
+    "  step_pca_sparse(",
+    "    all_predictors(),",
+    "    num_comp = 2,",
+    "    predictor_prop = 0.4) |>",
+    "  prep() |>",
+    "  tidy(2) |>",
+    "  filter(value != 0) |>",
+    "  count(component)"
+  ],
+  "look": {
+    "1": "tibble(columns = nrow(summary(out)))",
+    "3": "tibble(steps = length(out$steps))",
+    "7": "tibble(steps = length(out$steps))",
+    "8": "summary(out) |> select(variable, role)",
+    "9": "out |> select(terms, component, value) |> pivot_wider(names_from = component, values_from = value) |> mutate(across(c(PC1, PC2), abs))",
+    "10": "out |> summarise(terms = paste(terms, collapse = \" \"), .by = component)"
+  },
+  "notes": {
+    "7": "Each component may use 40 % of the columns. The others get exactly 0.",
+    "9": "Without the signs. An ordinary PCA has no zero in this table.",
+    "11": "No column is in both."
+  },
+  "ask": "Ten columns, and 40 % for each of two components. How many columns do you still have to collect for a new car?",
+  "answer": "sum(out$n)",
+  "why": "predictor_prop holds for one component. Each one picks its own columns, and here no column is in both. Count the columns over all components before you promise to measure less. An ordinary PCA needs all ten even for one component.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(mpg ~ ., mtcars) |>",
+        "  step_normalize(",
+        "    all_predictors()) |>",
+        "  step_pca_sparse(",
+        "    all_predictors(),",
+        "    num_comp = 1,",
+        "    predictor_prop = 0.4) |>",
+        "  prep() |>",
+        "  tidy(2) |>",
+        "  filter(value != 0) |>",
+        "  count(component)"
+      ],
+      "answer": "sum(out$n)",
+      "why": "4 are enough for one component."
+    },
+    {
+      "code": [
+        "recipe(mpg ~ ., mtcars) |>",
+        "  step_normalize(",
+        "    all_predictors()) |>",
+        "  step_pca(all_predictors(),",
+        "    num_comp = 2) |>",
+        "  prep() |>",
+        "  tidy(2) |>",
+        "  filter(component == \"PC1\",",
+        "    value != 0) |>",
+        "  count(component)"
+      ],
+      "answer": "sum(out$n)",
+      "why": "10 is an ordinary PCA."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "predictor_prop = 0.2",
+      "code": [
+        "recipe(mpg ~ ., mtcars) |>",
+        "  step_normalize(",
+        "    all_predictors()) |>",
+        "  step_pca_sparse(",
+        "    all_predictors(),",
+        "    num_comp = 2,",
+        "    predictor_prop = 0.2) |>",
+        "  prep() |>",
+        "  tidy(2) |>",
+        "  filter(value != 0) |>",
+        "  select(component, terms)"
+      ],
+      "say": "Two columns each. This is easy to explain, and easy to measure."
+    }
+  ]
+}

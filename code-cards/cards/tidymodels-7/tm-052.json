@@ -1,0 +1,82 @@
+{
+  "id": "tm-052",
+  "topic": "step_date() and dummies",
+  "title": "Two days, eleven columns",
+  "setup": [
+    "sales <- tibble(day = as.Date(c(\"2026-05-30\", \"2026-06-02\")), eur = c(5, 8))"
+  ],
+  "code": [
+    "recipe(eur ~ day, data = sales) |>",
+    "  step_date(day,",
+    "    features = \"month\") |>",
+    "  step_dummy(day_month) |>",
+    "  prep() |>",
+    "  bake(NULL, contains(\"month\")) |>",
+    "  summarise(columns =",
+    "    ncol(pick(everything())))"
+  ],
+  "look": {
+    "6": "tibble(column = head(names(out), 4))"
+  },
+  "notes": {
+    "3": "The month becomes a factor with all twelve levels.",
+    "6": "The first four of the names. January is the first level and has no column."
+  },
+  "ask": "There are two dates. How many columns does the month make?",
+  "answer": "out$columns",
+  "why": "A factor brings its levels along, also those that no row has. Columns full of zeros slow the model down and give NA as coefficients. step_zv() after step_dummy() drops them.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(eur ~ day, data = sales) |>",
+        "  step_date(day,",
+        "    features = \"month\") |>",
+        "  step_dummy(day_month) |>",
+        "  step_zv(all_predictors()) |>",
+        "  prep() |>",
+        "  bake(NULL, contains(\"month\")) |>",
+        "  summarise(columns =",
+        "    ncol(pick(everything())))"
+      ],
+      "why": "2 needs step_zv() after it."
+    },
+    {
+      "code": [
+        "recipe(eur ~ day, data = sales) |>",
+        "  step_date(day, label = FALSE,",
+        "    features = \"month\") |>",
+        "  prep() |>",
+        "  bake(NULL, contains(\"month\")) |>",
+        "  summarise(columns =",
+        "    ncol(pick(everything())))"
+      ],
+      "why": "1 is the month as a number: label = FALSE."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_zv()",
+      "code": [
+        "recipe(eur ~ day, data = sales) |>",
+        "  step_date(day,",
+        "    features = \"month\") |>",
+        "  step_dummy(day_month) |>",
+        "  step_zv(all_predictors()) |>",
+        "  prep() |>",
+        "  bake(NULL, contains(\"month\"))"
+      ],
+      "say": "Only the months that are there."
+    },
+    {
+      "label": "the month as a number",
+      "code": [
+        "recipe(eur ~ day, data = sales) |>",
+        "  step_date(day, label = FALSE,",
+        "    features = \"month\") |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "say": "One column, but for the model December is then twelve times January."
+    }
+  ]
+}

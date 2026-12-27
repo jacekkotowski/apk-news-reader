@@ -1,0 +1,73 @@
+{
+  "id": "st-049",
+  "topic": "earth(glm = )",
+  "title": "A chance of minus 16 %",
+  "setup": [
+    "set.seed(5)",
+    "clients <- tibble(visits = round(runif(300, 0, 30)), buys = rbinom(300, 1, plogis(-4 + 0.45 * pmin(visits, 15))))"
+  ],
+  "long": {
+    "clients": "one for each client; buys is 1 or 0"
+  },
+  "code": [
+    "earth(buys ~ visits,",
+    "    data = clients) |>",
+    "  predict(tibble(",
+    "    visits = c(0, 10, 20))) |>",
+    "  as_tibble()"
+  ],
+  "look": {
+    "2": "curve_of(out, clients, \"visits\", \"buys\", point = .9)",
+    "4": "as_tibble(out)"
+  },
+  "notes": {
+    "2": "More visits, more buyers, up to about 14 visits.",
+    "4": "For 0, 10 and 20 visits."
+  },
+  "ask": "What chance to buy does this model give to a client without a visit?",
+  "answer": "round(out$buys[1], 2)",
+  "why": "earth() treats 0 and 1 as plain numbers, so its lines leave the range of a chance. Add glm = list(family = binomial): the same corners, but on the scale of the log odds, and with type = \"response\" always between 0 and 1.",
+  "wrong": [
+    {
+      "code": [
+        "earth(buys ~ visits,",
+        "    data = clients,",
+        "    glm = list(",
+        "      family = binomial)) |>",
+        "  predict(tibble(",
+        "    visits = c(0, 10, 20)),",
+        "    type = \"response\") |>",
+        "  as_tibble()"
+      ],
+      "why": "That needs glm = list(family = binomial)."
+    },
+    {
+      "code": [
+        "earth(buys ~ visits,",
+        "    data = clients,",
+        "    glm = list(",
+        "      family = binomial)) |>",
+        "  predict(tibble(",
+        "    visits = c(0, 10, 20))) |>",
+        "  as_tibble()"
+      ],
+      "why": "These are log odds. type = \"response\" is missing."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with binomial",
+      "code": [
+        "earth(buys ~ visits,",
+        "    data = clients,",
+        "    glm = list(",
+        "      family = binomial)) |>",
+        "  predict(tibble(",
+        "    visits = c(0, 10, 20)),",
+        "    type = \"response\") |>",
+        "  as_tibble()"
+      ],
+      "say": "All three are chances now."
+    }
+  ]
+}

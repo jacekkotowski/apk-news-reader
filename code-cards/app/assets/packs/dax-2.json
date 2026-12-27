@@ -1,0 +1,5655 @@
+{
+  "format": 2,
+  "id": "dax-2",
+  "lang": "DAX",
+  "title": "Two fact tables",
+  "subject": "DAX",
+  "about": "Sales by day and item, a budget by month and category: how both can be filtered together.",
+  "rules": [
+    "The same number in every row means: the filter does not reach this table.",
+    "A filter goes from 1 to *. Put the column of the shared table into the report.",
+    "Below its own level a budget repeats itself or stands on the first day. Hide it with ISINSCOPE or share it out.",
+    "TREATAS is a relationship for one measure.",
+    "A test in a measure is made once for the total. Use SUMX to test each month by itself."
+  ],
+  "cards": [
+    {
+      "id": "dax-014",
+      "topic": "two fact tables, no relationship",
+      "title": "The same number in every row",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Item",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "30"
+            ],
+            [
+              "jam",
+              "10"
+            ],
+            [
+              "soap",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "Product",
+          "cols": [
+            "Item",
+            "Kind"
+          ],
+          "rows": [
+            [
+              "tea",
+              "food"
+            ],
+            [
+              "jam",
+              "food"
+            ],
+            [
+              "soap",
+              "home"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "Budget",
+          "cols": [
+            "Kind",
+            "Plan"
+          ],
+          "rows": [
+            [
+              "food",
+              "80"
+            ],
+            [
+              "home",
+              "10"
+            ],
+            [
+              "toys",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Product 1 → * Sales, by Item"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Planned =",
+        "SUM(Budget[Plan])"
+      ],
+      "ask": "Budget has no relationship. In a table by Product[Kind], what is Planned for home?",
+      "right": "95",
+      "why": "The filter Kind = home stands on Product and has no way to Budget, so all plans are added up: 80 + 10 + 5. The same number in every row is the sign of a missing relationship.",
+      "wrong": [
+        {
+          "text": "10",
+          "code": [
+            "Planned = CALCULATE(",
+            "  SUM(Budget[Plan]),",
+            "  TREATAS(",
+            "    VALUES(Product[Kind]),",
+            "    Budget[Kind]",
+            "  )",
+            ")"
+          ],
+          "why": "10 is the plan of home. The two columns have the same name, but DAX does not connect them by itself.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "80"
+            ],
+            [
+              "home",
+              "5",
+              "10"
+            ],
+            [
+              "Total",
+              "45",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "90",
+          "code": [
+            "Planned = CALCULATE(",
+            "  SUM(Budget[Plan]),",
+            "  TREATAS(",
+            "    ALL(Product[Kind]),",
+            "    Budget[Kind]",
+            "  )",
+            ")"
+          ],
+          "why": "90 leaves toys out. Without a relationship nothing compares Budget with the products.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "90"
+            ],
+            [
+              "home",
+              "5",
+              "90"
+            ],
+            [
+              "Total",
+              "45",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "For home: the filter stands on Product and has no way to Budget. All its rows are left.",
+          "cols": [
+            "Kind",
+            "Plan"
+          ],
+          "rows": [
+            [
+              "food",
+              "80"
+            ],
+            [
+              "home",
+              "10"
+            ],
+            [
+              "toys",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 1,
+          "from": 1,
+          "note": "So every row shows the whole budget.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "95"
+            ],
+            [
+              "home",
+              "5",
+              "95"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "by Budget[Kind]",
+          "code": [
+            "Planned =",
+            "SUM(Budget[Plan])"
+          ],
+          "say": "Now Planned is right, but Sold is the same in every row: the filter has no way to Sales either.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "45",
+              "80"
+            ],
+            [
+              "home",
+              "45",
+              "10"
+            ],
+            [
+              "toys",
+              "45",
+              "5"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "dax-015",
+      "topic": "many-to-many by category",
+      "title": "Each item shows the plan of its kind",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Item",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "30"
+            ],
+            [
+              "jam",
+              "10"
+            ],
+            [
+              "soap",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "Product",
+          "cols": [
+            "Item",
+            "Kind"
+          ],
+          "rows": [
+            [
+              "tea",
+              "food"
+            ],
+            [
+              "jam",
+              "food"
+            ],
+            [
+              "soap",
+              "home"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "Budget",
+          "cols": [
+            "Kind",
+            "Plan"
+          ],
+          "rows": [
+            [
+              "food",
+              "80"
+            ],
+            [
+              "home",
+              "10"
+            ],
+            [
+              "toys",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Product 1 → * Sales, by Item",
+        "Product * → * Budget, by Kind"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Planned =",
+        "SUM(Budget[Plan])"
+      ],
+      "ask": "In a table by Product[Item], what is Planned for jam?",
+      "right": "80",
+      "why": "The relationship goes by Kind, and jam is food. Budget knows nothing smaller than a kind, so jam and tea both show the whole plan of food.",
+      "wrong": [
+        {
+          "text": "20",
+          "code": [
+            "Planned = SUM(Budget[Plan]) *",
+            "  DIVIDE([Sold], CALCULATE(",
+            "    [Sold],",
+            "    ALL(Product),",
+            "    VALUES(Product[Kind])))"
+          ],
+          "why": "20 shares the plan by sales: 10 of 40. Nobody has planned that, so DAX does not do it by itself.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "jam",
+              "10",
+              "20"
+            ],
+            [
+              "soap",
+              "5",
+              "10"
+            ],
+            [
+              "tea",
+              "30",
+              "60"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "blank",
+          "code": [
+            "Planned = IF(",
+            "  NOT ISINSCOPE(Product[Item]),",
+            "  SUM(Budget[Plan])",
+            ")"
+          ],
+          "why": "blank would be honest, but it needs a test such as ISINSCOPE.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "jam",
+              "10",
+              "blank"
+            ],
+            [
+              "soap",
+              "5",
+              "blank"
+            ],
+            [
+              "tea",
+              "30",
+              "blank"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "For jam: the filter goes through its kind to Budget. The row food is left.",
+          "cols": [
+            "Kind",
+            "Plan"
+          ],
+          "rows": [
+            [
+              "food",
+              "80"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 1,
+          "from": 1,
+          "note": "jam and tea both show the plan of food. The total counts it once.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "jam",
+              "10",
+              "80"
+            ],
+            [
+              "soap",
+              "5",
+              "10"
+            ],
+            [
+              "tea",
+              "30",
+              "80"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "by Product[Kind]",
+          "code": [
+            "Planned =",
+            "SUM(Budget[Plan])"
+          ],
+          "say": "This is the level at which the budget was made. Here every number is right.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "80"
+            ],
+            [
+              "home",
+              "5",
+              "10"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "shared by sales",
+          "code": [
+            "Planned = SUM(Budget[Plan]) *",
+            "  DIVIDE([Sold], CALCULATE(",
+            "    [Sold],",
+            "    ALL(Product),",
+            "    VALUES(Product[Kind])))"
+          ],
+          "say": "Each item gets a part of the plan of its kind, as large as its part of the sales.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "jam",
+              "10",
+              "20"
+            ],
+            [
+              "soap",
+              "5",
+              "10"
+            ],
+            [
+              "tea",
+              "30",
+              "60"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the plan, but not for single items",
+        "why": "ISINSCOPE asks whether the row is one item. Only the total shows the plan.",
+        "first": [
+          "Planned = IF("
+        ],
+        "last": [
+          "  SUM(Budget[Plan])",
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": ",",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Item",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "jam",
+              "10",
+              "blank"
+            ],
+            [
+              "soap",
+              "5",
+              "blank"
+            ],
+            [
+              "tea",
+              "30",
+              "blank"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "not whole yet",
+          "part": true
+        },
+        "lines": [
+          {
+            "code": [
+              "NOT ISINSCOPE(Product[Item])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "ISINSCOPE(Product[Item])"
+            ],
+            "why": "This shows the plan for the items and hides it in the total."
+          },
+          {
+            "code": [
+              "HASONEVALUE(Product[Kind])"
+            ],
+            "why": "An item has one kind, so this is true for the items and false in the total."
+          },
+          {
+            "code": [
+              "NOT ISBLANK([Sold])"
+            ],
+            "why": "Every row has sales, so the plan is shown everywhere."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Item",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "jam",
+                "10",
+                "blank"
+              ],
+              [
+                "soap",
+                "5",
+                "blank"
+              ],
+              [
+                "tea",
+                "30",
+                "blank"
+              ],
+              [
+                "Total",
+                "45",
+                "95"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "jam",
+                "10",
+                "80"
+              ],
+              [
+                "soap",
+                "5",
+                "10"
+              ],
+              [
+                "tea",
+                "30",
+                "80"
+              ],
+              [
+                "Total",
+                "45",
+                "blank"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "jam",
+                "10",
+                "80"
+              ],
+              [
+                "soap",
+                "5",
+                "10"
+              ],
+              [
+                "tea",
+                "30",
+                "80"
+              ],
+              [
+                "Total",
+                "45",
+                "blank"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "jam",
+                "10",
+                "80"
+              ],
+              [
+                "soap",
+                "5",
+                "10"
+              ],
+              [
+                "tea",
+                "30",
+                "80"
+              ],
+              [
+                "Total",
+                "45",
+                "95"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-016",
+      "topic": "the total of a budget",
+      "title": "A plan without a product",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Item",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "30"
+            ],
+            [
+              "jam",
+              "10"
+            ],
+            [
+              "soap",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "Product",
+          "cols": [
+            "Item",
+            "Kind"
+          ],
+          "rows": [
+            [
+              "tea",
+              "food"
+            ],
+            [
+              "jam",
+              "food"
+            ],
+            [
+              "soap",
+              "home"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "Budget",
+          "cols": [
+            "Kind",
+            "Plan"
+          ],
+          "rows": [
+            [
+              "food",
+              "80"
+            ],
+            [
+              "home",
+              "10"
+            ],
+            [
+              "toys",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Product 1 → * Sales, by Item",
+        "Product * → * Budget, by Kind"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Planned = SUM(Budget[Plan])"
+      ],
+      "ask": "No product is a toy. In a table by Product[Kind], what is Planned in the total?",
+      "right": "95",
+      "why": "The total has no filter on Kind, so Budget is not filtered and toys counts: 80 + 10 + 5. A many-to-many relationship adds no blank row that would tell you.",
+      "wrong": [
+        {
+          "text": "90",
+          "code": [
+            "Planned = CALCULATE(",
+            "  SUM(Budget[Plan]),",
+            "  VALUES(Product[Kind])",
+            ")"
+          ],
+          "why": "90 are the two rows above. The total does not add them up, it asks Budget again.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "80"
+            ],
+            [
+              "home",
+              "5",
+              "10"
+            ],
+            [
+              "Total",
+              "45",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "blank",
+          "code": [
+            "Planned = IF(",
+            "  HASONEVALUE(Product[Kind]),",
+            "  SUM(Budget[Plan])",
+            ")"
+          ],
+          "why": "blank needs a test such as HASONEVALUE.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "80"
+            ],
+            [
+              "home",
+              "5",
+              "10"
+            ],
+            [
+              "Total",
+              "45",
+              "blank"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "from": 1,
+          "note": "food and home have their rows. toys has a plan but no product, so it has none. The total has no filter and counts it.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "80"
+            ],
+            [
+              "home",
+              "5",
+              "10"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "only kinds with a product",
+          "code": [
+            "Planned = CALCULATE(",
+            "  SUM(Budget[Plan]),",
+            "  VALUES(Product[Kind])",
+            ")"
+          ],
+          "say": "VALUES puts the kinds of the products into the total as a filter.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "80"
+            ],
+            [
+              "home",
+              "5",
+              "10"
+            ],
+            [
+              "Total",
+              "45",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "by Budget[Kind]",
+          "code": [
+            "Planned = SUM(Budget[Plan])"
+          ],
+          "say": "toys is here now. But the filter does not go back to Product, so Sold is the same in every row.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "45",
+              "80"
+            ],
+            [
+              "home",
+              "45",
+              "10"
+            ],
+            [
+              "toys",
+              "45",
+              "5"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "a total without plans that have no product",
+        "why": "VALUES gives the kinds of the products, in the total too, and they filter Budget.",
+        "first": [
+          "Planned = CALCULATE(",
+          "  SUM(Budget[Plan]),"
+        ],
+        "last": [
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "80"
+            ],
+            [
+              "home",
+              "5",
+              "10"
+            ],
+            [
+              "Total",
+              "45",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "80"
+            ],
+            [
+              "home",
+              "5",
+              "10"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "VALUES(Product[Kind])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "ALL(Product[Kind])"
+            ],
+            "why": "ALL takes the filter on Kind away, so every row shows all plans."
+          },
+          {
+            "code": [
+              "ALLSELECTED(Product)"
+            ],
+            "why": "No slicer is set, so this takes the filter of the row away, like ALL."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Kind",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "food",
+                "40",
+                "80"
+              ],
+              [
+                "home",
+                "5",
+                "10"
+              ],
+              [
+                "Total",
+                "45",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Kind",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "food",
+                "40",
+                "95"
+              ],
+              [
+                "home",
+                "5",
+                "95"
+              ],
+              [
+                "Total",
+                "45",
+                "95"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Kind",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "food",
+                "40",
+                "95"
+              ],
+              [
+                "home",
+                "5",
+                "95"
+              ],
+              [
+                "Total",
+                "45",
+                "95"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-017",
+      "topic": "a bridge between two fact tables",
+      "title": "Which Kind goes into the report",
+      "data": [
+        {
+          "name": "Product",
+          "cols": [
+            "Item",
+            "Kind"
+          ],
+          "rows": [
+            [
+              "tea",
+              "food"
+            ],
+            [
+              "jam",
+              "food"
+            ],
+            [
+              "soap",
+              "home"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "Kinds",
+          "cols": [
+            "Kind"
+          ],
+          "rows": [
+            [
+              "food"
+            ],
+            [
+              "home"
+            ],
+            [
+              "toys"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "Budget",
+          "cols": [
+            "Kind",
+            "Plan"
+          ],
+          "rows": [
+            [
+              "food",
+              "80"
+            ],
+            [
+              "home",
+              "10"
+            ],
+            [
+              "toys",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "Sales",
+          "cols": [
+            "Item",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "30"
+            ],
+            [
+              "jam",
+              "10"
+            ],
+            [
+              "soap",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Product 1 → * Sales, by Item",
+        "Kinds 1 → * Product, by Kind",
+        "Kinds 1 → * Budget, by Kind"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Planned =",
+        "SUM(Budget[Plan])"
+      ],
+      "ask": "In a table by Product[Kind], what is Planned for home?",
+      "right": "95",
+      "why": "A filter goes from 1 to *, not back. Product stands on the * side of Kinds, so home does not reach Kinds and Budget. Kinds[Kind] is the column for the report: it filters both.",
+      "wrong": [
+        {
+          "text": "10",
+          "code": [
+            "Planned = CALCULATE(",
+            "  SUM(Budget[Plan]),",
+            "  CROSSFILTER(Product[Kind],",
+            "    Kinds[Kind], BOTH)",
+            ")"
+          ],
+          "why": "10 is right for home. For that the filter has to go up to Kinds, against the arrow.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "80"
+            ],
+            [
+              "home",
+              "5",
+              "10"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "90",
+          "code": [
+            "Planned = CALCULATE(",
+            "  SUM(Budget[Plan]),",
+            "  TREATAS(",
+            "    ALL(Product[Kind]),",
+            "    Budget[Kind]",
+            "  )",
+            ")"
+          ],
+          "why": "90 are food and home. But toys is not left out, because nothing filters Budget.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "90"
+            ],
+            [
+              "home",
+              "5",
+              "90"
+            ],
+            [
+              "Total",
+              "45",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "For home: the filter stands on Product. It goes down to Sales, but not up to Kinds, so Budget keeps all its rows.",
+          "cols": [
+            "Kind",
+            "Plan"
+          ],
+          "rows": [
+            [
+              "food",
+              "80"
+            ],
+            [
+              "home",
+              "10"
+            ],
+            [
+              "toys",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 1,
+          "from": 1,
+          "note": "Sold is right, Planned is the same in every row.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "95"
+            ],
+            [
+              "home",
+              "5",
+              "95"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "by Kinds[Kind]",
+          "code": [
+            "Planned =",
+            "SUM(Budget[Plan])"
+          ],
+          "say": "The bridge filters both fact tables. Even toys has a row, though nothing was sold.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "80"
+            ],
+            [
+              "home",
+              "5",
+              "10"
+            ],
+            [
+              "toys",
+              "blank",
+              "5"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "by Budget[Kind]",
+          "code": [
+            "Planned =",
+            "SUM(Budget[Plan])"
+          ],
+          "say": "Now it is the other way round: the filter does not reach Sales.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "45",
+              "80"
+            ],
+            [
+              "home",
+              "45",
+              "10"
+            ],
+            [
+              "toys",
+              "45",
+              "5"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the plan of the kind, by Product[Kind]",
+        "why": "BOTH lets the filter go up from Product to Kinds, only for this measure.",
+        "first": [
+          "Planned = CALCULATE(",
+          "  SUM(Budget[Plan]),"
+        ],
+        "last": [
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "80"
+            ],
+            [
+              "home",
+              "5",
+              "10"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "95"
+            ],
+            [
+              "home",
+              "5",
+              "95"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "CROSSFILTER(Product[Kind],",
+              "  Kinds[Kind], BOTH)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "USERELATIONSHIP(",
+              "  Product[Kind], Kinds[Kind])"
+            ],
+            "why": "This relationship is active already, and it still goes one way."
+          },
+          {
+            "code": [
+              "ALL(Product)"
+            ],
+            "why": "This takes the filter home away, and Budget had no filter anyway."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Kind",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "food",
+                "40",
+                "80"
+              ],
+              [
+                "home",
+                "5",
+                "10"
+              ],
+              [
+                "Total",
+                "45",
+                "95"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Kind",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "food",
+                "40",
+                "95"
+              ],
+              [
+                "home",
+                "5",
+                "95"
+              ],
+              [
+                "Total",
+                "45",
+                "95"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Kind",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "food",
+                "40",
+                "95"
+              ],
+              [
+                "home",
+                "5",
+                "95"
+              ],
+              [
+                "Total",
+                "45",
+                "95"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-018",
+      "topic": "TREATAS",
+      "title": "A relationship only for one measure",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Item",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "30"
+            ],
+            [
+              "jam",
+              "10"
+            ],
+            [
+              "soap",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "Product",
+          "cols": [
+            "Item",
+            "Kind"
+          ],
+          "rows": [
+            [
+              "tea",
+              "food"
+            ],
+            [
+              "jam",
+              "food"
+            ],
+            [
+              "soap",
+              "home"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "Budget",
+          "cols": [
+            "Kind",
+            "Plan"
+          ],
+          "rows": [
+            [
+              "food",
+              "80"
+            ],
+            [
+              "home",
+              "10"
+            ],
+            [
+              "toys",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Product 1 → * Sales, by Item"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Planned = CALCULATE(",
+        "  SUM(Budget[Plan]),",
+        "  TREATAS(",
+        "    VALUES(Product[Kind]),",
+        "    Budget[Kind]",
+        "  )",
+        ")"
+      ],
+      "ask": "There is no relationship to Budget. In a table by Product[Kind], what is Planned in the total?",
+      "right": "90",
+      "why": "TREATAS takes the kinds it finds in Product and filters Budget with them. In the total these are food and home: 80 + 10. toys has no product, so its plan is left out.",
+      "wrong": [
+        {
+          "text": "95",
+          "code": [
+            "Planned =",
+            "SUM(Budget[Plan])"
+          ],
+          "why": "95 is the whole budget. TREATAS filters it in the total too.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "95"
+            ],
+            [
+              "home",
+              "5",
+              "95"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "10",
+          "code": [
+            "Planned = CALCULATE(",
+            "  SUM(Budget[Plan]),",
+            "  Budget[Kind] =",
+            "    MAX(Product[Kind])",
+            ")"
+          ],
+          "why": "10 is the plan of one kind. MAX gives a single one: right in a row, wrong in the total.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "80"
+            ],
+            [
+              "home",
+              "5",
+              "10"
+            ],
+            [
+              "Total",
+              "45",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "from": 4,
+          "note": "In the total: these are the kinds of the products.",
+          "cols": [
+            "Kind"
+          ],
+          "rows": [
+            [
+              "food"
+            ],
+            [
+              "home"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "from": 3,
+          "note": "TREATAS puts them on Budget[Kind] as a filter. toys is not among them.",
+          "cols": [
+            "Kind",
+            "Plan"
+          ],
+          "rows": [
+            [
+              "food",
+              "80"
+            ],
+            [
+              "home",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "The plan of these rows. In a row of the report there is only one kind.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "80"
+            ],
+            [
+              "home",
+              "5",
+              "10"
+            ],
+            [
+              "Total",
+              "45",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "MAX",
+          "code": [
+            "Planned = CALCULATE(",
+            "  SUM(Budget[Plan]),",
+            "  Budget[Kind] =",
+            "    MAX(Product[Kind])",
+            ")"
+          ],
+          "say": "MAX gives the last kind of the alphabet. The rows look right, the total is the plan of home.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "80"
+            ],
+            [
+              "home",
+              "5",
+              "10"
+            ],
+            [
+              "Total",
+              "45",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "by Product[Item]",
+          "code": [
+            "Planned = CALCULATE(",
+            "  SUM(Budget[Plan]),",
+            "  TREATAS(",
+            "    VALUES(Product[Kind]),",
+            "    Budget[Kind]",
+            "  )",
+            ")"
+          ],
+          "say": "An item has one kind, so it shows the whole plan of this kind.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "jam",
+              "10",
+              "80"
+            ],
+            [
+              "soap",
+              "5",
+              "10"
+            ],
+            [
+              "tea",
+              "30",
+              "80"
+            ],
+            [
+              "Total",
+              "45",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the plan of each kind, without a relationship",
+        "why": "First the values, then the column that they should filter.",
+        "first": [
+          "Planned = CALCULATE(",
+          "  SUM(Budget[Plan]),",
+          "  TREATAS("
+        ],
+        "last": [
+          "  )",
+          ")"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "40",
+              "80"
+            ],
+            [
+              "home",
+              "5",
+              "10"
+            ],
+            [
+              "Total",
+              "45",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "not whole yet",
+          "part": true
+        },
+        "lines": [
+          {
+            "code": [
+              "VALUES(Product[Kind])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Budget[Kind]"
+            ],
+            "why": "TREATAS first needs the values. Budget[Kind] is where they go."
+          },
+          {
+            "code": [
+              "ALL(Product[Kind])"
+            ],
+            "why": "ALL gives every kind in every row."
+          },
+          {
+            "code": [
+              "VALUES(Budget[Kind])"
+            ],
+            "why": "These are the kinds of the budget itself. The row home does not filter them."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Kind",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "food",
+                "40",
+                "80"
+              ],
+              [
+                "home",
+                "5",
+                "10"
+              ],
+              [
+                "Total",
+                "45",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "TREATAS needs a column after the values"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "TREATAS needs a column after the values"
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-019",
+      "topic": "ISFILTERED and ISINSCOPE",
+      "title": "A slicer hides the plan",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Item",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "30"
+            ],
+            [
+              "jam",
+              "10"
+            ],
+            [
+              "soap",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "Product",
+          "cols": [
+            "Item",
+            "Kind"
+          ],
+          "rows": [
+            [
+              "tea",
+              "food"
+            ],
+            [
+              "jam",
+              "food"
+            ],
+            [
+              "soap",
+              "home"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "Budget",
+          "cols": [
+            "Kind",
+            "Plan"
+          ],
+          "rows": [
+            [
+              "food",
+              "80"
+            ],
+            [
+              "home",
+              "10"
+            ],
+            [
+              "toys",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Product 1 → * Sales, by Item",
+        "Product * → * Budget, by Kind"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Planned = IF(",
+        "  NOT ISFILTERED(Product[Item]),",
+        "  SUM(Budget[Plan])",
+        ")"
+      ],
+      "ask": "A slicer is set to tea. In a table by Product[Kind], what is Planned for food?",
+      "right": "blank",
+      "why": "ISFILTERED asks whether Item has any filter, and the slicer is one. The table shows no items, but the plan is hidden all the same.",
+      "wrong": [
+        {
+          "text": "80",
+          "code": [
+            "Planned = IF(",
+            "  NOT ISINSCOPE(Product[Item]),",
+            "  SUM(Budget[Plan])",
+            ")"
+          ],
+          "why": "80 is the plan of food. ISINSCOPE would show it: the table is not split by Item.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "30",
+              "80"
+            ],
+            [
+              "Total",
+              "30",
+              "80"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "60",
+          "code": [
+            "Planned = SUM(Budget[Plan]) *",
+            "  DIVIDE([Sold], CALCULATE(",
+            "    [Sold],",
+            "    ALL(Product),",
+            "    VALUES(Product[Kind])))"
+          ],
+          "why": "60 is the part of tea in the plan of food: 30 of 40. That needs a formula of its own.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "30",
+              "60"
+            ],
+            [
+              "Total",
+              "30",
+              "60"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "The slicer is a filter on Item, so the answer is True everywhere, in the total too.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Test"
+          ],
+          "rows": [
+            [
+              "food",
+              "30",
+              "True"
+            ],
+            [
+              "Total",
+              "30",
+              "True"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "from": 3,
+          "note": "IF never comes to the plan.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "30",
+              "blank"
+            ],
+            [
+              "Total",
+              "30",
+              "blank"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "ISINSCOPE",
+          "code": [
+            "Planned = IF(",
+            "  NOT ISINSCOPE(Product[Item]),",
+            "  SUM(Budget[Plan])",
+            ")"
+          ],
+          "say": "ISINSCOPE asks whether the table is split by Item. A slicer does not matter to it.",
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "30",
+              "80"
+            ],
+            [
+              "Total",
+              "30",
+              "80"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "by Product[Item]",
+          "code": [
+            "Planned = IF(",
+            "  NOT ISFILTERED(Product[Item]),",
+            "  SUM(Budget[Plan])",
+            ")"
+          ],
+          "say": "Here both tests hide the plan: the table is split by Item.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "jam",
+              "10",
+              "blank"
+            ],
+            [
+              "soap",
+              "5",
+              "blank"
+            ],
+            [
+              "tea",
+              "30",
+              "blank"
+            ],
+            [
+              "Total",
+              "45",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the plan of the kind, whatever the slicer",
+        "why": "The table is split by Kind, not by Item, so ISINSCOPE is false and the plan is shown.",
+        "first": [
+          "Planned = IF("
+        ],
+        "last": [
+          "  SUM(Budget[Plan])",
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": ",",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Kind",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "food",
+              "30",
+              "80"
+            ],
+            [
+              "Total",
+              "30",
+              "80"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "not whole yet",
+          "part": true
+        },
+        "lines": [
+          {
+            "code": [
+              "NOT ISINSCOPE(Product[Item])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "NOT ISFILTERED(Product[Item])"
+            ],
+            "why": "The slicer is a filter on Item too."
+          },
+          {
+            "code": [
+              "NOT HASONEVALUE(Product[Item])"
+            ],
+            "why": "The slicer leaves one item, so the plan is hidden."
+          },
+          {
+            "code": [
+              "ISINSCOPE(Product[Item])"
+            ],
+            "why": "The table is not split by Item, so this is false."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Kind",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "food",
+                "30",
+                "80"
+              ],
+              [
+                "Total",
+                "30",
+                "80"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Kind",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "food",
+                "30",
+                "blank"
+              ],
+              [
+                "Total",
+                "30",
+                "blank"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Kind",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "food",
+                "30",
+                "blank"
+              ],
+              [
+                "Total",
+                "30",
+                "blank"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Kind",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "food",
+                "30",
+                "blank"
+              ],
+              [
+                "Total",
+                "30",
+                "blank"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-020",
+      "topic": "a monthly budget on the first day",
+      "title": "The slicer cuts the plan off",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Day",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "10"
+            ],
+            [
+              "20 Apr",
+              "30"
+            ],
+            [
+              "5 May",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "Dates",
+          "cols": [
+            "Day",
+            "Month"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "Apr"
+            ],
+            [
+              "20 Apr",
+              "Apr"
+            ],
+            [
+              "1 May",
+              "May"
+            ],
+            [
+              "5 May",
+              "May"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "Budget",
+          "cols": [
+            "Start",
+            "Plan"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "50"
+            ],
+            [
+              "1 May",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates 1 → * Sales, by Day",
+        "Dates 1 → * Budget, by Day = Start"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Planned =",
+        "SUM(Budget[Plan])"
+      ],
+      "ask": "A slicer starts on 10 April. In a table by Month, what is Planned for Apr?",
+      "right": "blank",
+      "why": "The plan for April stands on 1 April, and the slicer has cut that day off. The sales after 10 April are still there, so April looks as if it had no plan.",
+      "wrong": [
+        {
+          "text": "50",
+          "code": [
+            "Planned = CALCULATE(",
+            "  SUM(Budget[Plan]),",
+            "  REMOVEFILTERS(Dates[Day])",
+            ")"
+          ],
+          "why": "50 is the plan of the whole month. For that the filter on the day has to go.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "30",
+              "50"
+            ],
+            [
+              "May",
+              "20",
+              "40"
+            ],
+            [
+              "Total",
+              "50",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "40",
+          "code": [
+            "Planned = CALCULATE(",
+            "  SUM(Budget[Plan]),",
+            "  ALL(Dates[Month])",
+            ")"
+          ],
+          "why": "40 is the plan of May, the only one that the slicer leaves.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "30",
+              "40"
+            ],
+            [
+              "May",
+              "20",
+              "40"
+            ],
+            [
+              "Total",
+              "50",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "From 10 April on, Budget has only the row of 1 May.",
+          "cols": [
+            "Plan",
+            "Start"
+          ],
+          "rows": [
+            [
+              "40",
+              "1 May"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 1,
+          "from": 1,
+          "note": "April has sales but no plan.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "30",
+              "blank"
+            ],
+            [
+              "May",
+              "20",
+              "40"
+            ],
+            [
+              "Total",
+              "50",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "by Day",
+          "code": [
+            "Planned =",
+            "SUM(Budget[Plan])"
+          ],
+          "say": "Without a slicer, a table by day shows it: the whole plan stands on the first day.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "10",
+              "50"
+            ],
+            [
+              "20 Apr",
+              "30",
+              "blank"
+            ],
+            [
+              "1 May",
+              "blank",
+              "40"
+            ],
+            [
+              "5 May",
+              "20",
+              "blank"
+            ],
+            [
+              "Total",
+              "60",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "without the days",
+          "code": [
+            "Planned = CALCULATE(",
+            "  SUM(Budget[Plan]),",
+            "  REMOVEFILTERS(Dates[Day])",
+            ")"
+          ],
+          "say": "The month counts as a whole again. But its sales are still only those after 10 April.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "30",
+              "50"
+            ],
+            [
+              "May",
+              "20",
+              "40"
+            ],
+            [
+              "Total",
+              "50",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the plan of whole months, whatever the days",
+        "why": "Only the filter on Day goes. The month of the row stays.",
+        "first": [
+          "Planned = CALCULATE(",
+          "  SUM(Budget[Plan]),"
+        ],
+        "last": [
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Month",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "30",
+              "50"
+            ],
+            [
+              "May",
+              "20",
+              "40"
+            ],
+            [
+              "Total",
+              "50",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "Month",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "30",
+              "blank"
+            ],
+            [
+              "May",
+              "20",
+              "40"
+            ],
+            [
+              "Total",
+              "50",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "REMOVEFILTERS(Dates[Day])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "REMOVEFILTERS(Dates)"
+            ],
+            "why": "This takes the month away too, so every row shows both plans."
+          },
+          {
+            "code": [
+              "REMOVEFILTERS(Dates[Month])"
+            ],
+            "why": "The slicer is on Day. This takes the month of the row away."
+          },
+          {
+            "code": [
+              "ALLSELECTED(Dates[Day])"
+            ],
+            "why": "ALLSELECTED keeps the slicer."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Month",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "Apr",
+                "30",
+                "50"
+              ],
+              [
+                "May",
+                "20",
+                "40"
+              ],
+              [
+                "Total",
+                "50",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "Apr",
+                "30",
+                "90"
+              ],
+              [
+                "May",
+                "20",
+                "90"
+              ],
+              [
+                "Total",
+                "50",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "Apr",
+                "30",
+                "40"
+              ],
+              [
+                "May",
+                "20",
+                "40"
+              ],
+              [
+                "Total",
+                "50",
+                "40"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "Apr",
+                "30",
+                "blank"
+              ],
+              [
+                "May",
+                "20",
+                "40"
+              ],
+              [
+                "Total",
+                "50",
+                "40"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-021",
+      "topic": "the plan of the month on each day",
+      "title": "ALLEXCEPT finds no month",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Day",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "10"
+            ],
+            [
+              "20 Apr",
+              "30"
+            ],
+            [
+              "5 May",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "Dates",
+          "cols": [
+            "Day",
+            "Month"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "Apr"
+            ],
+            [
+              "20 Apr",
+              "Apr"
+            ],
+            [
+              "1 May",
+              "May"
+            ],
+            [
+              "5 May",
+              "May"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "Budget",
+          "cols": [
+            "Start",
+            "Plan"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "50"
+            ],
+            [
+              "1 May",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates 1 → * Sales, by Day",
+        "Dates 1 → * Budget, by Day = Start"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Planned = CALCULATE(",
+        "  SUM(Budget[Plan]),",
+        "  ALLEXCEPT(Dates, Dates[Month])",
+        ")"
+      ],
+      "ask": "In a table by Day, what is Planned for 20 April?",
+      "right": "90",
+      "why": "The row filters Day, not Month. ALLEXCEPT keeps a filter on Month, but there is none, so both plans count: 50 + 40.",
+      "wrong": [
+        {
+          "text": "50",
+          "code": [
+            "Planned = CALCULATE(",
+            "  SUM(Budget[Plan]),",
+            "  ALL(Dates),",
+            "  VALUES(Dates[Month])",
+            ")"
+          ],
+          "why": "50 is the plan of April. For that the month has to be looked up first, with VALUES.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "10",
+              "50"
+            ],
+            [
+              "20 Apr",
+              "30",
+              "50"
+            ],
+            [
+              "1 May",
+              "blank",
+              "40"
+            ],
+            [
+              "5 May",
+              "20",
+              "40"
+            ],
+            [
+              "Total",
+              "60",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "blank",
+          "code": [
+            "Planned =",
+            "SUM(Budget[Plan])"
+          ],
+          "why": "blank is right without CALCULATE: the plan stands on 1 April.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "10",
+              "50"
+            ],
+            [
+              "20 Apr",
+              "30",
+              "blank"
+            ],
+            [
+              "1 May",
+              "blank",
+              "40"
+            ],
+            [
+              "5 May",
+              "20",
+              "blank"
+            ],
+            [
+              "Total",
+              "60",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 3,
+          "note": "For 20 April: the filter on Day goes. The row has no filter on Month that could stay, so all days are left.",
+          "cols": [
+            "Day",
+            "Month"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "Apr"
+            ],
+            [
+              "20 Apr",
+              "Apr"
+            ],
+            [
+              "1 May",
+              "May"
+            ],
+            [
+              "5 May",
+              "May"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "So every day shows both plans.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "10",
+              "90"
+            ],
+            [
+              "20 Apr",
+              "30",
+              "90"
+            ],
+            [
+              "1 May",
+              "blank",
+              "90"
+            ],
+            [
+              "5 May",
+              "20",
+              "90"
+            ],
+            [
+              "Total",
+              "60",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "by Month and Day",
+          "code": [
+            "Planned = CALCULATE(",
+            "  SUM(Budget[Plan]),",
+            "  ALLEXCEPT(Dates, Dates[Month])",
+            ")"
+          ],
+          "say": "Now the row filters Month too, and ALLEXCEPT keeps it.",
+          "cols": [
+            "Month",
+            "Day",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "1 Apr",
+              "10",
+              "50"
+            ],
+            [
+              "Apr",
+              "20 Apr",
+              "30",
+              "50"
+            ],
+            [
+              "May",
+              "1 May",
+              "blank",
+              "40"
+            ],
+            [
+              "May",
+              "5 May",
+              "20",
+              "40"
+            ],
+            [
+              "Total",
+              "",
+              "60",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "ALL and VALUES",
+          "code": [
+            "Planned = CALCULATE(",
+            "  SUM(Budget[Plan]),",
+            "  ALL(Dates),",
+            "  VALUES(Dates[Month])",
+            ")"
+          ],
+          "say": "VALUES gives the month of the day, before ALL takes the day away.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "10",
+              "50"
+            ],
+            [
+              "20 Apr",
+              "30",
+              "50"
+            ],
+            [
+              "1 May",
+              "blank",
+              "40"
+            ],
+            [
+              "5 May",
+              "20",
+              "40"
+            ],
+            [
+              "Total",
+              "60",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "on each day the plan of its month",
+        "why": "VALUES finds the month of the day, ALL takes the day away. Their order does not matter.",
+        "first": [
+          "Planned = CALCULATE(",
+          "  SUM(Budget[Plan]),"
+        ],
+        "last": [
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "Day",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "10",
+              "50"
+            ],
+            [
+              "20 Apr",
+              "30",
+              "50"
+            ],
+            [
+              "1 May",
+              "blank",
+              "40"
+            ],
+            [
+              "5 May",
+              "20",
+              "40"
+            ],
+            [
+              "Total",
+              "60",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "Day",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "10",
+              "50"
+            ],
+            [
+              "20 Apr",
+              "30",
+              "blank"
+            ],
+            [
+              "1 May",
+              "blank",
+              "40"
+            ],
+            [
+              "5 May",
+              "20",
+              "blank"
+            ],
+            [
+              "Total",
+              "60",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "ALL(Dates)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "VALUES(Dates[Month])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "VALUES(Dates[Day])"
+            ],
+            "why": "This keeps the day, and most days have no plan."
+          },
+          {
+            "code": [
+              "Dates[Month] = \"Apr\""
+            ],
+            "why": "This is right for the days of April only."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "Day",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "10",
+                "90"
+              ],
+              [
+                "20 Apr",
+                "30",
+                "90"
+              ],
+              [
+                "1 May",
+                "blank",
+                "90"
+              ],
+              [
+                "5 May",
+                "20",
+                "90"
+              ],
+              [
+                "Total",
+                "60",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Day",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "10",
+                "50"
+              ],
+              [
+                "20 Apr",
+                "30",
+                "50"
+              ],
+              [
+                "1 May",
+                "blank",
+                "40"
+              ],
+              [
+                "5 May",
+                "20",
+                "40"
+              ],
+              [
+                "Total",
+                "60",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Day",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "10",
+                "50"
+              ],
+              [
+                "20 Apr",
+                "30",
+                "blank"
+              ],
+              [
+                "1 May",
+                "blank",
+                "40"
+              ],
+              [
+                "5 May",
+                "20",
+                "blank"
+              ],
+              [
+                "Total",
+                "60",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Day",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "10",
+                "50"
+              ],
+              [
+                "20 Apr",
+                "30",
+                "50"
+              ],
+              [
+                "1 May",
+                "blank",
+                "50"
+              ],
+              [
+                "5 May",
+                "20",
+                "50"
+              ],
+              [
+                "Total",
+                "60",
+                "50"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "Day",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "10",
+                "50"
+              ],
+              [
+                "20 Apr",
+                "30",
+                "blank"
+              ],
+              [
+                "1 May",
+                "blank",
+                "40"
+              ],
+              [
+                "5 May",
+                "20",
+                "blank"
+              ],
+              [
+                "Total",
+                "60",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Day",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "10",
+                "50"
+              ],
+              [
+                "20 Apr",
+                "30",
+                "50"
+              ],
+              [
+                "1 May",
+                "blank",
+                "40"
+              ],
+              [
+                "5 May",
+                "20",
+                "40"
+              ],
+              [
+                "Total",
+                "60",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Day",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "10",
+                "50"
+              ],
+              [
+                "20 Apr",
+                "30",
+                "blank"
+              ],
+              [
+                "1 May",
+                "blank",
+                "40"
+              ],
+              [
+                "5 May",
+                "20",
+                "blank"
+              ],
+              [
+                "Total",
+                "60",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Day",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "10",
+                "50"
+              ],
+              [
+                "20 Apr",
+                "30",
+                "blank"
+              ],
+              [
+                "5 May",
+                "20",
+                "blank"
+              ],
+              [
+                "Total",
+                "60",
+                "50"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Day",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "10",
+                "50"
+              ],
+              [
+                "20 Apr",
+                "30",
+                "blank"
+              ],
+              [
+                "1 May",
+                "blank",
+                "40"
+              ],
+              [
+                "5 May",
+                "20",
+                "blank"
+              ],
+              [
+                "Total",
+                "60",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Day",
+              "Sold",
+              "Planned"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "10",
+                "50"
+              ],
+              [
+                "20 Apr",
+                "30",
+                "blank"
+              ],
+              [
+                "5 May",
+                "20",
+                "blank"
+              ],
+              [
+                "Total",
+                "60",
+                "50"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-022",
+      "topic": "a monthly plan for some days",
+      "title": "Only a part of the month",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Day",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "10"
+            ],
+            [
+              "20 Apr",
+              "30"
+            ],
+            [
+              "5 May",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "Dates",
+          "cols": [
+            "Day",
+            "Month"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "Apr"
+            ],
+            [
+              "20 Apr",
+              "Apr"
+            ],
+            [
+              "1 May",
+              "May"
+            ],
+            [
+              "5 May",
+              "May"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "Budget",
+          "cols": [
+            "Month",
+            "Plan"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "50"
+            ],
+            [
+              "May",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates 1 → * Sales, by Day",
+        "Dates * → * Budget, by Month"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])",
+        "Plan = SUM(Budget[Plan])"
+      ],
+      "code": [
+        "Planned = SUMX(",
+        "  VALUES(Dates[Month]),",
+        "  [Plan] * DIVIDE(",
+        "    CALCULATE(COUNTROWS(Dates)),",
+        "    CALCULATE(COUNTROWS(Dates),",
+        "      ALL(Dates[Day])))",
+        ")"
+      ],
+      "ask": "A slicer starts on 10 April. In a table by Month, what is Planned for Apr?",
+      "right": "25",
+      "why": "Dates has two days of April, and the slicer leaves one. So April gets half of its plan: 50 * 1 / 2.",
+      "wrong": [
+        {
+          "text": "50",
+          "code": [
+            "Planned = [Plan]"
+          ],
+          "why": "50 is the plan of the whole month, too much for the sales of a part of it.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "30",
+              "50"
+            ],
+            [
+              "May",
+              "20",
+              "40"
+            ],
+            [
+              "Total",
+              "50",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "12.5",
+          "code": [
+            "Planned = SUMX(",
+            "  VALUES(Dates[Month]),",
+            "  [Plan] / CALCULATE(",
+            "    COUNTROWS(Dates), ALL(Dates)))"
+          ],
+          "why": "12.5 divides by all four days, not by the days of April.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "30",
+              "12.5"
+            ],
+            [
+              "May",
+              "20",
+              "10"
+            ],
+            [
+              "Total",
+              "50",
+              "22.5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "SUMX goes through the months.",
+          "cols": [
+            "Month"
+          ],
+          "rows": [
+            [
+              "Apr"
+            ],
+            [
+              "May"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "from": 3,
+          "note": "The plan of the month, times the days that the slicer leaves, divided by all days of the month.",
+          "cols": [
+            "Month",
+            "Plan",
+            "days",
+            "all"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "50",
+              "1",
+              "2"
+            ],
+            [
+              "May",
+              "40",
+              "2",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 1,
+          "from": 1,
+          "note": "Then the months are added up, also in the total.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "30",
+              "25"
+            ],
+            [
+              "May",
+              "20",
+              "40"
+            ],
+            [
+              "Total",
+              "50",
+              "65"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "[Plan] alone",
+          "code": [
+            "Planned = [Plan]"
+          ],
+          "say": "Every month shows its whole plan, whatever the slicer leaves.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "30",
+              "50"
+            ],
+            [
+              "May",
+              "20",
+              "40"
+            ],
+            [
+              "Total",
+              "50",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "by Day",
+          "code": [
+            "Planned = SUMX(",
+            "  VALUES(Dates[Month]),",
+            "  [Plan] * DIVIDE(",
+            "    CALCULATE(COUNTROWS(Dates)),",
+            "    CALCULATE(COUNTROWS(Dates),",
+            "      ALL(Dates[Day])))",
+            ")"
+          ],
+          "say": "Without a slicer each day gets its part, and the total is the whole plan.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "10",
+              "25"
+            ],
+            [
+              "20 Apr",
+              "30",
+              "25"
+            ],
+            [
+              "1 May",
+              "blank",
+              "20"
+            ],
+            [
+              "5 May",
+              "20",
+              "20"
+            ],
+            [
+              "Total",
+              "60",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "dax-023",
+      "topic": "actual minus plan",
+      "title": "A quarter without a plan",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Day",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "1 Jan",
+              "60"
+            ],
+            [
+              "1 Apr",
+              "30"
+            ],
+            [
+              "1 Jul",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "Dates",
+          "cols": [
+            "Day",
+            "Q"
+          ],
+          "rows": [
+            [
+              "1 Jan",
+              "Q1"
+            ],
+            [
+              "1 Apr",
+              "Q2"
+            ],
+            [
+              "1 Jul",
+              "Q3"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "Budget",
+          "cols": [
+            "Start",
+            "Plan"
+          ],
+          "rows": [
+            [
+              "1 Jan",
+              "50"
+            ],
+            [
+              "1 Apr",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates 1 → * Sales, by Day",
+        "Dates 1 → * Budget, by Day = Start"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])",
+        "Planned = SUM(Budget[Plan])"
+      ],
+      "code": [
+        "Diff = IF(",
+        "  NOT ISBLANK([Planned]),",
+        "  [Sold] - [Planned]",
+        ")"
+      ],
+      "ask": "Q3 has no plan yet. In a table by Q, what is Diff in the total?",
+      "right": "20",
+      "why": "The test is made once for the total, and there is a plan of 90. So all sales count, those of Q3 too: 110 - 90.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "Diff = SUMX(",
+            "  VALUES(Dates[Q]),",
+            "  IF([Planned],",
+            "    [Sold] - [Planned])",
+            ")"
+          ],
+          "why": "0 is 10 and -10. For that every quarter has to be tested by itself.",
+          "cols": [
+            "Q",
+            "Sold",
+            "Planned",
+            "Diff"
+          ],
+          "rows": [
+            [
+              "Q1",
+              "60",
+              "50",
+              "10"
+            ],
+            [
+              "Q2",
+              "30",
+              "40",
+              "-10"
+            ],
+            [
+              "Q3",
+              "20",
+              "blank",
+              "blank"
+            ],
+            [
+              "Total",
+              "110",
+              "90",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "blank",
+          "code": [
+            "Diff = IF(",
+            "  HASONEVALUE(Dates[Q]),",
+            "  IF([Planned],",
+            "    [Sold] - [Planned])",
+            ")"
+          ],
+          "why": "blank needs a test such as HASONEVALUE.",
+          "cols": [
+            "Q",
+            "Sold",
+            "Planned",
+            "Diff"
+          ],
+          "rows": [
+            [
+              "Q1",
+              "60",
+              "50",
+              "10"
+            ],
+            [
+              "Q2",
+              "30",
+              "40",
+              "-10"
+            ],
+            [
+              "Q3",
+              "20",
+              "blank",
+              "blank"
+            ],
+            [
+              "Total",
+              "110",
+              "90",
+              "blank"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "The test is False in Q3, but True in the total: there is a plan of 90.",
+          "cols": [
+            "Q",
+            "Sold",
+            "Planned",
+            "Test"
+          ],
+          "rows": [
+            [
+              "Q1",
+              "60",
+              "50",
+              "True"
+            ],
+            [
+              "Q2",
+              "30",
+              "40",
+              "True"
+            ],
+            [
+              "Q3",
+              "20",
+              "blank",
+              "False"
+            ],
+            [
+              "Total",
+              "110",
+              "90",
+              "True"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "from": 3,
+          "note": "So the total takes all sales, those of Q3 too.",
+          "cols": [
+            "Q",
+            "Sold",
+            "Planned",
+            "Diff"
+          ],
+          "rows": [
+            [
+              "Q1",
+              "60",
+              "50",
+              "10"
+            ],
+            [
+              "Q2",
+              "30",
+              "40",
+              "-10"
+            ],
+            [
+              "Q3",
+              "20",
+              "blank",
+              "blank"
+            ],
+            [
+              "Total",
+              "110",
+              "90",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "quarter by quarter",
+          "code": [
+            "Diff = SUMX(",
+            "  VALUES(Dates[Q]),",
+            "  IF([Planned],",
+            "    [Sold] - [Planned])",
+            ")"
+          ],
+          "say": "SUMX tests each quarter by itself, so Q3 stays out of the total.",
+          "cols": [
+            "Q",
+            "Sold",
+            "Planned",
+            "Diff"
+          ],
+          "rows": [
+            [
+              "Q1",
+              "60",
+              "50",
+              "10"
+            ],
+            [
+              "Q2",
+              "30",
+              "40",
+              "-10"
+            ],
+            [
+              "Q3",
+              "20",
+              "blank",
+              "blank"
+            ],
+            [
+              "Total",
+              "110",
+              "90",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "without the test",
+          "code": [
+            "Diff = [Sold] - [Planned]"
+          ],
+          "say": "A blank counts as 0, so Q3 looks 20 better than its plan.",
+          "cols": [
+            "Q",
+            "Sold",
+            "Planned",
+            "Diff"
+          ],
+          "rows": [
+            [
+              "Q1",
+              "60",
+              "50",
+              "10"
+            ],
+            [
+              "Q2",
+              "30",
+              "40",
+              "-10"
+            ],
+            [
+              "Q3",
+              "20",
+              "blank",
+              "20"
+            ],
+            [
+              "Total",
+              "110",
+              "90",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "a total without the quarter that has no plan",
+        "why": "SUMX goes through the quarters, and IF gives a blank where there is no plan.",
+        "first": [
+          "Diff = SUMX(",
+          "  VALUES(Dates[Q]),"
+        ],
+        "last": [
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Q",
+            "Sold",
+            "Planned",
+            "Diff"
+          ],
+          "rows": [
+            [
+              "Q1",
+              "60",
+              "50",
+              "10"
+            ],
+            [
+              "Q2",
+              "30",
+              "40",
+              "-10"
+            ],
+            [
+              "Q3",
+              "20",
+              "blank",
+              "blank"
+            ],
+            [
+              "Total",
+              "110",
+              "90",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "not whole yet",
+          "part": true
+        },
+        "lines": [
+          {
+            "code": [
+              "IF([Planned],",
+              "  [Sold] - [Planned])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "[Sold] - [Planned]"
+            ],
+            "why": "Without the test Q3 adds its 20."
+          },
+          {
+            "code": [
+              "IF([Sold],",
+              "    [Sold] - [Planned])"
+            ],
+            "why": "Q3 has sales, so this test lets it through."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Q",
+              "Sold",
+              "Planned",
+              "Diff"
+            ],
+            "rows": [
+              [
+                "Q1",
+                "60",
+                "50",
+                "10"
+              ],
+              [
+                "Q2",
+                "30",
+                "40",
+                "-10"
+              ],
+              [
+                "Q3",
+                "20",
+                "blank",
+                "blank"
+              ],
+              [
+                "Total",
+                "110",
+                "90",
+                "0"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Q",
+              "Sold",
+              "Planned",
+              "Diff"
+            ],
+            "rows": [
+              [
+                "Q1",
+                "60",
+                "50",
+                "10"
+              ],
+              [
+                "Q2",
+                "30",
+                "40",
+                "-10"
+              ],
+              [
+                "Q3",
+                "20",
+                "blank",
+                "20"
+              ],
+              [
+                "Total",
+                "110",
+                "90",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Q",
+              "Sold",
+              "Planned",
+              "Diff"
+            ],
+            "rows": [
+              [
+                "Q1",
+                "60",
+                "50",
+                "10"
+              ],
+              [
+                "Q2",
+                "30",
+                "40",
+                "-10"
+              ],
+              [
+                "Q3",
+                "20",
+                "blank",
+                "20"
+              ],
+              [
+                "Total",
+                "110",
+                "90",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-024",
+      "topic": "a filter in both directions",
+      "title": "A plan that depends on the day of a sale",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Day",
+            "Item",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "tea",
+              "10"
+            ],
+            [
+              "20 Apr",
+              "jam",
+              "30"
+            ],
+            [
+              "1 May",
+              "tea",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "Dates",
+          "cols": [
+            "Day",
+            "Month"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "Apr"
+            ],
+            [
+              "20 Apr",
+              "Apr"
+            ],
+            [
+              "1 May",
+              "May"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "Budget",
+          "cols": [
+            "Start",
+            "Plan"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "50"
+            ],
+            [
+              "1 May",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates 1 ↔ * Sales, by Day",
+        "Dates 1 → * Budget, by Day = Start"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Planned =",
+        "SUM(Budget[Plan])"
+      ],
+      "ask": "Sales and Dates filter each other. In a table by Item, what is Planned for jam?",
+      "right": "blank",
+      "why": "jam was sold on 20 April. In both directions this filters Dates to that day, and no plan stands there. Whether an item has a plan depends on the day of its sale: nonsense that looks like a result.",
+      "wrong": [
+        {
+          "text": "90",
+          "code": [
+            "Planned =",
+            "SUM(Budget[Plan])"
+          ],
+          "why": "90 is the whole budget. With a filter in one direction every item shows it.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "jam",
+              "30",
+              "90"
+            ],
+            [
+              "tea",
+              "30",
+              "90"
+            ],
+            [
+              "Total",
+              "60",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "50",
+          "code": [
+            "Planned =",
+            "VAR m = VALUES(Dates[Month])",
+            "RETURN CALCULATE(",
+            "  SUM(Budget[Plan]),",
+            "  CROSSFILTER(Dates[Day],",
+            "    Sales[Day], ONEWAY), m)"
+          ],
+          "why": "50 is the plan of the month in which jam was sold. For that the measure has to look the month up first.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "jam",
+              "30",
+              "50"
+            ],
+            [
+              "tea",
+              "30",
+              "90"
+            ],
+            [
+              "Total",
+              "60",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "For jam: the filter goes up to Dates. Only the day on which jam was sold is left.",
+          "cols": [
+            "Day",
+            "Month"
+          ],
+          "rows": [
+            [
+              "20 Apr",
+              "Apr"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 1,
+          "from": 1,
+          "note": "On 20 April no plan stands, so jam has none. tea was sold on both first days and gets everything.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "jam",
+              "30",
+              "blank"
+            ],
+            [
+              "tea",
+              "30",
+              "90"
+            ],
+            [
+              "Total",
+              "60",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "one direction",
+          "code": [
+            "Planned =",
+            "SUM(Budget[Plan])"
+          ],
+          "say": "The arrow goes from Dates to Sales only. Every item shows the whole budget, and you see at once that it does not know items.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Planned"
+          ],
+          "rows": [
+            [
+              "jam",
+              "30",
+              "90"
+            ],
+            [
+              "tea",
+              "30",
+              "90"
+            ],
+            [
+              "Total",
+              "60",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

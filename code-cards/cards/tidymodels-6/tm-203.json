@@ -1,0 +1,65 @@
+{
+  "id": "tm-203",
+  "topic": "two encoded columns",
+  "title": "Two shops, one number",
+  "setup": [
+    "sales <- tibble(shop = c(\"A\", \"A\", \"B\", \"B\"), day = c(\"Mon\", \"Sun\", \"Mon\", \"Sun\"), eur = c(10, 50, 50, 10))"
+  ],
+  "code": [
+    "recipe(eur ~ ., sales) |>",
+    "  step_lencode_glm(shop, day,",
+    "    outcome = vars(eur)) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL)"
+  ],
+  "look": {
+    "1": "select(summary(out), variable, role)",
+    "3": "tibble(steps = length(out$steps))",
+    "4": "select(tidy(out, 1), terms, level, value)"
+  },
+  "notes": {
+    "3": "Each column is looked at alone.",
+    "5": "The model cannot tell one row from another."
+  },
+  "ask": "Shop A sells on Sundays, shop B on Mondays. Which number does shop B get?",
+  "answer": "out$shop[3]",
+  "why": "An encoding keeps the mean of a value and nothing else. “It depends on the day” is lost: here even a random forest sees two shops that are the same. Join the two columns into one before you encode them, or keep the smaller one as dummies.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(eur ~ ., sales) |>",
+        "  step_mutate(both =",
+        "    paste(shop, day)) |>",
+        "  step_lencode_glm(both,",
+        "    outcome = vars(eur)) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "answer": "out$both[3]",
+      "why": "50 is one number for shop and day together."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  slice(4)"
+      ],
+      "answer": "out$eur",
+      "why": "10 is what shop B sells on a Sunday."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "one column for both",
+      "code": [
+        "recipe(eur ~ ., sales) |>",
+        "  step_mutate(both =",
+        "    paste(shop, day)) |>",
+        "  step_lencode_glm(both,",
+        "    outcome = vars(eur)) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "say": "Now it fits. With one row for each pair it even fits too well: take step_lencode_mixed() for real data."
+    }
+  ]
+}

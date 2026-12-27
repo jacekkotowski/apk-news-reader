@@ -1,0 +1,83 @@
+{
+  "id": "tv-066",
+  "topic": "pick()",
+  "title": "Points first, then goals",
+  "setup": [
+    "league <- tibble(team = c(\"A\", \"B\", \"C\", \"D\"), pts = c(6, 6, 6, 3), goals = c(2, 5, 2, 9))"
+  ],
+  "code": [
+    "league |>",
+    "  mutate(place = min_rank(",
+    "    -pick(pts, goals)))"
+  ],
+  "ask": "Which place has team C?",
+  "answer": "out$place[3]",
+  "why": "pick() hands several columns to min_rank(): points first, goals decide a tie. The minus puts the largest on top. A and C are equal in both and share place 2.",
+  "wrong": [
+    {
+      "code": [
+        "league |>",
+        "  mutate(place = min_rank(",
+        "    desc(pts)))"
+      ],
+      "why": "1 is the place by points alone: three teams share it."
+    },
+    {
+      "code": [
+        "league |>",
+        "  mutate(place = row_number(",
+        "    -pick(pts, goals)))"
+      ],
+      "why": "3 is a number for each row. row_number() lets the order of the rows decide."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "no gap after a tie",
+      "code": [
+        "league |>",
+        "  mutate(place = dense_rank(",
+        "    -pick(pts, goals)))"
+      ],
+      "say": "With dense_rank() D is third, although three teams are better."
+    },
+    {
+      "label": "desc()",
+      "code": [
+        "league |>",
+        "  mutate(place = min_rank(",
+        "    desc(pick(pts, goals))))"
+      ],
+      "stops": true,
+      "say": "desc() does not take several columns. Use the minus, or tibble(desc(pts), desc(goals))."
+    }
+  ],
+  "write": {
+    "goal": "the best team, by points, then goals",
+    "why": "The rank knows both columns, and place 1 is kept.",
+    "code": [
+      "league |>",
+      "  mutate(place = min_rank(",
+      "    -pick(pts, goals))) |>",
+      "  filter(place == 1)"
+    ],
+    "early": {
+      "4": "There is no place yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(place = min_rank(-pts))"
+        ],
+        "why": "By points alone three teams are first."
+      },
+      {
+        "code": [
+          "mutate(place = min_rank(",
+          "    -pick(goals, pts)))"
+        ],
+        "why": "Goals come first here, so D would win with 3 points."
+      }
+    ]
+  }
+}

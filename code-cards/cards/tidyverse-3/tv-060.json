@@ -1,0 +1,76 @@
+{
+  "id": "tv-060",
+  "topic": "expand()",
+  "title": "Only days that somebody sold",
+  "setup": [
+    "sales <- tibble(shop = c(\"A\", \"A\", \"B\"), day = c(1, 3, 1), eur = c(5, 7, 2))"
+  ],
+  "code": [
+    "sales |>",
+    "  expand(shop, day)"
+  ],
+  "ask": "The days go from 1 to 3. How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "expand() makes all pairs of the values that are in the table. On day 2 nobody sold anything, so it does not know the day.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  expand(shop,",
+        "    day = full_seq(day, 1))"
+      ],
+      "why": "6 needs full_seq(day, 1): every day from the first to the last."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  expand(nesting(shop, day))"
+      ],
+      "why": "3 are the pairs that are there. nesting() keeps them together."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "every day",
+      "code": [
+        "sales |>",
+        "  expand(shop,",
+        "    day = full_seq(day, 1))"
+      ],
+      "say": "full_seq() fills the steps between the smallest and the largest value."
+    },
+    {
+      "label": "which pairs are missing",
+      "code": [
+        "sales |>",
+        "  expand(shop, day) |>",
+        "  anti_join(sales,",
+        "    by = c(\"shop\", \"day\"))"
+      ],
+      "say": "All pairs, without those that exist: shop B sold nothing on day 3."
+    }
+  ],
+  "write": {
+    "goal": "each shop on each day, 0 when nothing sold",
+    "why": "All pairs first, then the sales, then the gaps.",
+    "code": [
+      "sales |>",
+      "  expand(shop, day) |>",
+      "  left_join(sales,",
+      "    by = c(\"shop\", \"day\")) |>",
+      "  mutate(eur = coalesce(eur, 0))"
+    ],
+    "early": {
+      "4": "Without the pairs every sale only finds itself.",
+      "5": "There is no gap yet that could be filled."
+    },
+    "wrong": [
+      {
+        "code": [
+          "distinct(shop, day)"
+        ],
+        "why": "distinct() makes no new pairs."
+      }
+    ]
+  }
+}

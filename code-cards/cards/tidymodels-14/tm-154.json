@@ -1,0 +1,68 @@
+{
+  "id": "tm-154",
+  "topic": "residuals along a predictor",
+  "title": "Wrong in the same direction",
+  "setup": [],
+  "code": [
+    "linear_reg() |>",
+    "  fit(mpg ~ wt, mtcars) |>",
+    "  augment(mtcars) |>",
+    "  mutate(part = ntile(wt, 4)) |>",
+    "  summarise(miss = mean(.resid),",
+    "    .by = part) |>",
+    "  arrange(part)"
+  ],
+  "look": {
+    "1": "tibble(model = class(out)[1])",
+    "2": "select(tidy(out), term, estimate)",
+    "3": "head(select(out, wt, mpg, .pred, .resid), 4)",
+    "4": "head(select(out, wt, mpg, .resid, part), 4)"
+  },
+  "notes": {
+    "3": ".resid is truth minus prediction.",
+    "4": "Four parts of eight cars, 1 is the lightest.",
+    "6": "The lightest and the heaviest cars go farther than the line says, the ones in the middle less far."
+  },
+  "ask": "Over all cars the mean residual is 0. How large is it in the third of four parts by weight?",
+  "answer": "round(out$miss[3], 1)",
+  "why": "A line through a curve is too low at both ends and too high in the middle. No single score shows that, the mean of the residuals over all rows is always 0. A pattern along a predictor says: here a bend is missing.",
+  "wrong": [
+    {
+      "code": [
+        "linear_reg() |>",
+        "  fit(mpg ~ wt, mtcars) |>",
+        "  augment(mtcars) |>",
+        "  summarise(miss = mean(.resid))"
+      ],
+      "answer": "round(out$miss, 1)",
+      "why": "0 is the mean over all cars, in every linear model."
+    },
+    {
+      "code": [
+        "linear_reg() |>",
+        "  fit(mpg ~ wt, mtcars) |>",
+        "  augment(mtcars) |>",
+        "  summarise(miss = sqrt(mean(",
+        "    .resid^2)))"
+      ],
+      "answer": "round(out$miss, 1)",
+      "why": "2.9 is the rmse: the size of the misses, without their sign."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with a bend",
+      "code": [
+        "linear_reg() |>",
+        "  fit(mpg ~ poly(wt, 2),",
+        "    data = mtcars) |>",
+        "  augment(mtcars) |>",
+        "  mutate(part = ntile(wt, 4)) |>",
+        "  summarise(miss = mean(.resid),",
+        "    .by = part) |>",
+        "  arrange(part)"
+      ],
+      "say": "The ends are better, and the pattern is much weaker."
+    }
+  ]
+}

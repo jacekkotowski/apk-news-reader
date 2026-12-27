@@ -1,0 +1,152 @@
+{
+  "id": "dax-017",
+  "topic": "a bridge between two fact tables",
+  "title": "Which Kind goes into the report",
+  "setup": [
+    "Product <- tibble(Item = c(\"tea\", \"jam\", \"soap\"), Kind = c(\"food\", \"food\", \"home\"))",
+    "Kinds <- tibble(Kind = c(\"food\", \"home\", \"toys\"))",
+    "Budget <- tibble(Kind = c(\"food\", \"home\", \"toys\"), Plan = c(80, 10, 5))",
+    "Sales <- tibble(Item = c(\"tea\", \"jam\", \"soap\"), Eur = c(30, 10, 5))"
+  ],
+  "relations": [
+    {
+      "from": "Product[Item]",
+      "to": "Sales[Item]"
+    },
+    {
+      "from": "Kinds[Kind]",
+      "to": "Product[Kind]"
+    },
+    {
+      "from": "Kinds[Kind]",
+      "to": "Budget[Kind]"
+    }
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Product[Kind]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "Planned =",
+    "SUM(Budget[Plan])"
+  ],
+  "ask": "In a table by Product[Kind], what is Planned for home?",
+  "answer": "out$Planned[out$Kind == \"home\"]",
+  "why": "A filter goes from 1 to *, not back. Product stands on the * side of Kinds, so home does not reach Kinds and Budget. Kinds[Kind] is the column for the report: it filters both.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "run": [
+        "EVALUATE",
+        "CALCULATETABLE(Budget, Product[Kind] = \"home\")",
+        "ORDER BY Budget[Kind]"
+      ],
+      "note": "For home: the filter stands on Product. It goes down to Sales, but not up to Kinds, so Budget keeps all its rows."
+    },
+    {
+      "lines": [
+        1,
+        1
+      ],
+      "note": "Sold is right, Planned is the same in every row."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Planned = CALCULATE(",
+        "  SUM(Budget[Plan]),",
+        "  CROSSFILTER(Product[Kind],",
+        "    Kinds[Kind], BOTH)",
+        ")"
+      ],
+      "why": "10 is right for home. For that the filter has to go up to Kinds, against the arrow."
+    },
+    {
+      "code": [
+        "Planned = CALCULATE(",
+        "  SUM(Budget[Plan]),",
+        "  TREATAS(",
+        "    ALL(Product[Kind]),",
+        "    Budget[Kind]",
+        "  )",
+        ")"
+      ],
+      "why": "90 are food and home. But toys is not left out, because nothing filters Budget."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "by Kinds[Kind]",
+      "code": [
+        "Planned =",
+        "SUM(Budget[Plan])"
+      ],
+      "visual": {
+        "by": [
+          "Kinds[Kind]"
+        ],
+        "show": [
+          "Sold"
+        ]
+      },
+      "say": "The bridge filters both fact tables. Even toys has a row, though nothing was sold."
+    },
+    {
+      "label": "by Budget[Kind]",
+      "code": [
+        "Planned =",
+        "SUM(Budget[Plan])"
+      ],
+      "visual": {
+        "by": [
+          "Budget[Kind]"
+        ],
+        "show": [
+          "Sold"
+        ]
+      },
+      "say": "Now it is the other way round: the filter does not reach Sales."
+    }
+  ],
+  "write": {
+    "goal": "the plan of the kind, by Product[Kind]",
+    "why": "BOTH lets the filter go up from Product to Kinds, only for this measure.",
+    "code": [
+      "Planned = CALCULATE(",
+      "  SUM(Budget[Plan]),",
+      "  CROSSFILTER(Product[Kind],",
+      "    Kinds[Kind], BOTH)",
+      ")"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "USERELATIONSHIP(",
+          "  Product[Kind], Kinds[Kind])"
+        ],
+        "why": "This relationship is active already, and it still goes one way."
+      },
+      {
+        "code": [
+          "ALL(Product)"
+        ],
+        "why": "This takes the filter home away, and Budget had no filter anyway."
+      }
+    ]
+  }
+}

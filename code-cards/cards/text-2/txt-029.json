@@ -1,0 +1,85 @@
+{
+  "id": "txt-029",
+  "topic": "str_count() of words",
+  "title": "I don’t know is four words",
+  "setup": [
+    "posts <- tibble(text = c(\"I don't know\", \"Yes\"))"
+  ],
+  "code": [
+    "posts |>",
+    "  mutate(n = str_count(",
+    "    text, \"\\\\w+\"))"
+  ],
+  "notes": {
+    "3": "I, don, t, know: the sign ’ is no letter."
+  },
+  "ask": "How many words does the code count in the first text?",
+  "answer": "out$n[1]",
+  "why": "\\\\w is a letter, a digit or _. Everything else ends the word. For words between spaces count \"\\\\S+\", or use boundary(\"word\"), which knows the rules of the language.",
+  "wrong": [
+    {
+      "code": [
+        "posts |>",
+        "  mutate(n = str_count(",
+        "    text, \"\\\\S+\"))"
+      ],
+      "why": "3 needs \"\\\\S+\": everything between spaces."
+    },
+    {
+      "code": [
+        "posts |>",
+        "  mutate(n = str_count(text, \" \"))"
+      ],
+      "why": "2 are the spaces, one less than the words."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "boundary(\"word\")",
+      "code": [
+        "posts |>",
+        "  mutate(n = str_count(",
+        "    text, boundary(\"word\")))"
+      ],
+      "say": "It keeps don’t together and does not count signs."
+    },
+    {
+      "label": "two spaces",
+      "code": [
+        "tibble(text = \"Yes  no\") |>",
+        "  mutate(",
+        "    a = str_count(text, \" \") + 1,",
+        "    b = str_count(text, \"\\\\S+\"))"
+      ],
+      "say": "Spaces plus one is wrong as soon as somebody types two of them."
+    }
+  ],
+  "write": {
+    "goal": "each text and its number of words",
+    "why": "A word is what stands between spaces.",
+    "code": [
+      "posts |>",
+      "  mutate(",
+      "    n = str_count(text, \"\\\\S+\")",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "n = str_count(text, \"\\\\w+\")"
+        ],
+        "why": "This makes two words of don’t."
+      },
+      {
+        "code": [
+          "n = str_count(text)"
+        ],
+        "why": "Without a pattern it counts the signs."
+      }
+    ]
+  }
+}

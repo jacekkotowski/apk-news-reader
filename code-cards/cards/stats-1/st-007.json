@@ -1,0 +1,55 @@
+{
+  "id": "st-007",
+  "topic": "log(y) in lm()",
+  "title": "The mean of the logs",
+  "setup": [
+    "sales <- tibble(ad = c(0, 0, 1, 1), eur = c(1, 100, 10, 40))"
+  ],
+  "code": [
+    "lm(log(eur) ~ ad, sales) |>",
+    "  augment(",
+    "    newdata = tibble(ad = 0:1)) |>",
+    "  mutate(eur = exp(.fitted))"
+  ],
+  "notes": {
+    "1": "The model works with logarithms.",
+    "3": "The predictions, still as logarithms.",
+    "4": "Back in euros: 10 and 20, the geometric means."
+  },
+  "ask": "Without the ad the sales are 1 and 100. What does the model predict for ad 0?",
+  "answer": "round(out$eur[1], 2)",
+  "why": "The mean of the logarithms, turned back, is the geometric mean: the root of 1 × 100. It is always below the mean, so totals built from it are too small.",
+  "wrong": [
+    {
+      "code": [
+        "lm(eur ~ ad, sales) |>",
+        "  augment(",
+        "    newdata = tibble(ad = 0:1)) |>",
+        "  mutate(eur = .fitted)"
+      ],
+      "why": "50.5 is the mean, from a model of eur itself."
+    },
+    {
+      "code": [
+        "lm(log(eur) ~ ad, sales) |>",
+        "  augment(",
+        "    newdata = tibble(ad = 0:1)) |>",
+        "  mutate(eur = .fitted)"
+      ],
+      "why": "2.3 is the logarithm."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a mean with a log link",
+      "code": [
+        "glm(eur ~ ad, sales,",
+        "    family = quasi(\"log\")) |>",
+        "  augment(",
+        "    newdata = tibble(ad = 0:1),",
+        "    type.predict = \"response\")"
+      ],
+      "say": "glm() takes the logarithm of the mean, not the mean of the logarithms. So the means come back: 50.5 and 25."
+    }
+  ]
+}

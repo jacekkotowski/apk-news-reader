@@ -1,0 +1,82 @@
+{
+  "id": "fct-001",
+  "topic": "factor + as.numeric",
+  "title": "The number behind the year",
+  "setup": [
+    "sales <- tibble(year = factor(c(\"2024\", \"2026\", \"2024\")), eur = c(5, 6, 7))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(n = as.numeric(year))"
+  ],
+  "ask": "year is a factor. What is n in the second row (2026)?",
+  "answer": "out$n[2]",
+  "why": "A factor stores the number of its level, and as.numeric() gives that number: 2024 is level 1, 2026 is level 2. R does not warn.",
+  "notes": {
+    "1": "year looks like a number here, but it is a factor with two levels, 2024 and 2026.",
+    "2": "Any average or difference made from n is nonsense."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(n = as.numeric(",
+        "    as.character(year)",
+        "  ))"
+      ],
+      "why": "2026 comes out when the factor is made text first."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  mutate(n = as.numeric(",
+        "    fct_rev(year)",
+        "  ))"
+      ],
+      "why": "1 would need the levels the other way round, with 2026 first."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "text first",
+      "code": [
+        "sales |>",
+        "  mutate(n = as.numeric(",
+        "    as.character(year)",
+        "  ))"
+      ],
+      "say": "as.character() gives what you read, and as.numeric() makes the number of it."
+    },
+    {
+      "label": "three years",
+      "code": [
+        "tibble(",
+        "  year = factor(2024:2026),",
+        "  n = as.numeric(year)",
+        ")"
+      ],
+      "say": "The numbers are always 1, 2, 3 in the order of the levels, whatever the levels are called."
+    }
+  ],
+  "write": {
+    "goal": "year as text, and the year after it",
+    "why": "As text the year is 2024 again, so as.numeric() can read it.",
+    "code": [
+      "sales |>",
+      "  mutate(year =",
+      "    as.character(year)) |>",
+      "  mutate(end = as.numeric(year) + 1)"
+    ],
+    "early": {
+      "4": "year is still a factor here, so this counts from the numbers of its levels."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(year = fct_inorder(year))"
+        ],
+        "why": "This changes the order of the levels. year stays a factor."
+      }
+    ]
+  }
+}

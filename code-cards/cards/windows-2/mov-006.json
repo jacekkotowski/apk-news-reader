@@ -1,0 +1,79 @@
+{
+  "id": "mov-006",
+  "topic": "slide_dbl + .after",
+  "title": "The average that knows tomorrow",
+  "setup": [
+    "sales <- tibble(day = 1:4, sold = c(10, 20, 30, 100))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(avg = slide_dbl(",
+    "    sold, mean,",
+    "    .before = 1, .after = 1",
+    "  ))"
+  ],
+  "ask": "What is avg on day 3?",
+  "answer": "out$avg[3]",
+  "why": ".after = 1 takes the next row too: (20 + 30 + 100) / 3. That is fine for a smooth line, but on day 3 nobody knew the 100.",
+  "notes": {
+    "1": "Day 4 was a surprise.",
+    "5": "The average goes up on day 3 already, one day before the good day."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, mean, .before = 1",
+        "  ))"
+      ],
+      "why": "25 is yesterday and today: (20 + 30) / 2. The day after is missing."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, mean, .before = 2",
+        "  ))"
+      ],
+      "why": "20 is a 3-day average that ends today: (10 + 20 + 30) / 3."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "only the past",
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, mean, .before = 2",
+        "  ))"
+      ],
+      "say": "For a forecast the window has to end today. A model that is given the other average learns from the future."
+    }
+  ],
+  "write": {
+    "goal": "day before, day, day after; NA at both ends",
+    "why": "One row on each side, and .complete leaves out the ends, where one side is missing.",
+    "code": [
+      "sales |>",
+      "  mutate(avg = slide_dbl(",
+      "    sold, mean,",
+      "    .before = 1,",
+      "    .after = 1,",
+      "    .complete = TRUE",
+      "  ))"
+    ],
+    "lines": [
+      4,
+      6
+    ],
+    "wrong": [
+      {
+        "code": [
+          ".before = 2"
+        ],
+        "why": "This looks two days back, and only one is wanted."
+      }
+    ]
+  }
+}

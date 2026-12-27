@@ -1,0 +1,82 @@
+{
+  "id": "st-043",
+  "topic": "s(shop, bs = \"re\")",
+  "title": "Shops and a season in one model",
+  "setup": [
+    "set.seed(17)",
+    "weeks <- tibble(shop = factor(rep(1:8, each = 52)), week = rep(1:52, 8), sold = round(100 + rep(rnorm(8, 0, 15), each = 52) + 20 * sin(2 * pi * week / 52) + rnorm(416, 0, 8)))"
+  ],
+  "long": {
+    "weeks": "a year of 8 shops"
+  },
+  "code": [
+    "mgcv::gam(sold ~ s(week) +",
+    "      s(shop, bs = \"re\"),",
+    "    data = weeks,",
+    "    method = \"REML\") |>",
+    "  augment(newdata = tibble(",
+    "    shop = \"1\",",
+    "    week = c(13, 39))) |>",
+    "  select(shop, week, .fitted)"
+  ],
+  "look": {
+    "4": "mutate(weeks, sold = sold - ave(sold, shop) + mean(sold)) |> ggplot(aes(week, sold)) + geom_point(size = .8, colour = \"grey60\") + geom_smooth(method = \"gam\", formula = y ~ s(x))"
+  },
+  "notes": {
+    "4": "The curve of the year. \"re\" is (1 | shop) in the language of gam().",
+    "7": "A week in spring and one in autumn."
+  },
+  "ask": "How many pieces does shop 1 sell more in week 13 than in week 39?",
+  "answer": "round(out$.fitted[1] - out$.fitted[2])",
+  "why": "lmer() has only straight lines. In gam() a shop can be a random effect beside the curves: the same numbers as (1 | shop), and shops with few weeks are pulled to the middle. shop has to be a factor.",
+  "wrong": [
+    {
+      "code": [
+        "lmer(sold ~ week + (1 | shop),",
+        "    data = weeks) |>",
+        "  augment(newdata = tibble(",
+        "    shop = \"1\",",
+        "    week = c(13, 39))) |>",
+        "  select(shop, week, .fitted)"
+      ],
+      "why": "That is lmer(): a straight line through a wave."
+    },
+    {
+      "code": [
+        "tibble(.fitted = c(1, 1))"
+      ],
+      "why": "0 would be a year without a season."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the same as lmer()?",
+      "code": [
+        "tibble(",
+        "  gam = mgcv::gam(sold ~",
+        "      s(shop, bs = \"re\"),",
+        "    data = weeks,",
+        "    method = \"REML\") |>",
+        "      predict(tibble(shop = \"1\")),",
+        "  lmer = lmer(sold ~ 1 +",
+        "      (1 | shop), data = weeks) |>",
+        "      predict(tibble(shop = \"1\")))"
+      ],
+      "say": "Both give the shop the same height. lmer() is much faster with thousands of groups."
+    },
+    {
+      "label": "a new shop",
+      "code": [
+        "mgcv::gam(sold ~ s(week) +",
+        "      s(shop, bs = \"re\"),",
+        "    data = weeks,",
+        "    method = \"REML\") |>",
+        "  predict(tibble(shop = \"1\",",
+        "      week = c(13, 39)),",
+        "    exclude = \"s(shop)\") |>",
+        "  enframe()"
+      ],
+      "say": "exclude leaves the shop out: the forecast for a typical one. Some shop has to stand in the table all the same."
+    }
+  ]
+}

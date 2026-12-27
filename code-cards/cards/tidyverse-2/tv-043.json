@@ -1,0 +1,74 @@
+{
+  "id": "tv-043",
+  "topic": "rows_patch",
+  "title": "Fill the gap or overwrite?",
+  "setup": [
+    "items <- tibble(id = 1:3, price = c(5, NA, 8))",
+    "new <- tibble(id = c(1, 2), price = c(6, 7))"
+  ],
+  "code": [
+    "items |>",
+    "  rows_patch(new, by = \"id\")"
+  ],
+  "ask": "What is price for item 1?",
+  "answer": "out$price[1]",
+  "why": "rows_patch() only fills gaps. Item 2 gets its 7, item 1 has a price already and keeps it.",
+  "notes": {
+    "1": "Item 2 has no price yet.",
+    "2": "One gap filled, nothing overwritten."
+  },
+  "wrong": [
+    {
+      "code": [
+        "items |>",
+        "  rows_update(new, by = \"id\")"
+      ],
+      "why": "6 is rows_update(): it writes the new price over the old one."
+    },
+    {
+      "code": [
+        "items |>",
+        "  bind_rows(new) |>",
+        "  summarise(price = sum(price),",
+        "    .by = id)"
+      ],
+      "why": "11 comes out when the new rows are put below the old ones and added up."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "rows_update",
+      "code": [
+        "items |>",
+        "  rows_update(new, by = \"id\")"
+      ],
+      "say": "Both prices are taken over, also the one that was there already."
+    },
+    {
+      "label": "a join",
+      "code": [
+        "items |>",
+        "  left_join(new, by = \"id\")"
+      ],
+      "say": "A join gives two price columns, and choosing between them is left to you."
+    }
+  ],
+  "write": {
+    "goal": "only the missing price taken from new",
+    "why": "rows_patch() writes only where there is NA.",
+    "wrong": [
+      {
+        "code": [
+          "rows_update(new, by = \"id\")"
+        ],
+        "why": "This also changes the price of item 1."
+      },
+      {
+        "code": [
+          "fill(price)"
+        ],
+        "why": "fill() copies the price of the row above and never looks at new."
+      }
+    ]
+  }
+}

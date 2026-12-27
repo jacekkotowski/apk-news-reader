@@ -1,0 +1,90 @@
+{
+  "id": "pq-004",
+  "topic": "numbers and a culture",
+  "title": "A hundred times the price",
+  "setup": [
+    "menu <- tibble(item = c(\"tea\", \"milk\"), eur = c(\"4.00\", \"1.50\"))"
+  ],
+  "code": [
+    "let",
+    "  Typed =",
+    "    Table.TransformColumnTypes(",
+    "      menu, {\"eur\", type number},",
+    "      \"de-DE\")",
+    "in Typed"
+  ],
+  "notes": {
+    "5": "No error, no warning, only another number."
+  },
+  "ask": "The third argument says how the numbers are written. What is eur for milk?",
+  "answer": "out$eur[out$item == \"milk\"]",
+  "why": "In German the comma is the decimal sign, and a point only groups the digits. So the point of 1.50 is passed over.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Typed =",
+        "    Table.TransformColumnTypes(",
+        "      menu, {\"eur\", type number},",
+        "      \"en-US\")",
+        "in Typed"
+      ],
+      "why": "1.5 needs \"en-US\": the culture in which the file was written, not the one of the reader."
+    },
+    {
+      "code": [
+        "let",
+        "  Typed =",
+        "    Table.TransformColumnTypes(",
+        "      menu, {\"eur\", Int64.Type},",
+        "      \"en-US\")",
+        "in Typed"
+      ],
+      "why": "2 comes from Int64.Type, a whole number: the cents are rounded away."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without a culture",
+      "code": [
+        "let",
+        "  Typed =",
+        "    Table.TransformColumnTypes(",
+        "      menu, {\"eur\", type number})",
+        "in Typed"
+      ],
+      "say": "Now the settings of the computer or of the file decide. Here they are English. On a German one it is 150."
+    }
+  ],
+  "write": {
+    "goal": "the prices as numbers, read as English",
+    "why": "The culture is that of the file.",
+    "code": [
+      "let",
+      "  Typed =",
+      "    Table.TransformColumnTypes(",
+      "      menu, {\"eur\", type number},",
+      "      \"en-US\"",
+      "    )",
+      "in Typed"
+    ],
+    "lines": [
+      5,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "\"de-DE\""
+        ],
+        "why": "In German the point of 1.50 only groups the digits."
+      },
+      {
+        "code": [
+          "\"pl-PL\""
+        ],
+        "why": "In Polish the comma is the decimal sign."
+      }
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "id": "ply-003",
+  "topic": "add_lines() and add_paths()",
+  "title": "The walk back is missing",
+  "setup": [
+    "walk <- tibble(km = c(1, 3, 2), min = c(10, 20, 30))"
+  ],
+  "code": [
+    "plot_ly(walk,",
+    "    x = ~km, y = ~min) |>",
+    "  add_lines()"
+  ],
+  "notes": {
+    "2": "Three points: out to 3 km, then back to 2 km.",
+    "3": "The line goes from left to right, not in the order of the walk."
+  },
+  "ask": "In which order are the km joined?",
+  "answer": "paste(trace(out)$x, collapse = \", \")",
+  "why": "add_lines() first sorts the rows by x. That is right for time, but here it changes the story: at 2 km after 30 minutes, then on to 3 km.",
+  "wrong": [
+    {
+      "code": [
+        "plot_ly(walk,",
+        "    x = ~km, y = ~min) |>",
+        "  add_paths()"
+      ],
+      "why": "1, 3, 2 is the order of the rows. add_paths() keeps it, like geom_path()."
+    },
+    {
+      "code": [
+        "walk |>",
+        "  arrange(desc(min)) |>",
+        "  plot_ly(x = ~km, y = ~min) |>",
+        "  add_paths()"
+      ],
+      "why": "2, 3, 1 is the walk from its end. Only add_paths() cares how the rows are sorted."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "add_paths()",
+      "code": [
+        "plot_ly(walk,",
+        "    x = ~km, y = ~min) |>",
+        "  add_paths()"
+      ],
+      "say": "The line turns back at 3 km, as the walk did."
+    },
+    {
+      "label": "mode = \"lines\"",
+      "code": [
+        "plot_ly(walk,",
+        "    x = ~km, y = ~min,",
+        "    type = \"scatter\",",
+        "    mode = \"lines\")"
+      ],
+      "say": "Without add_lines() nobody sorts, so this is a path too."
+    }
+  ],
+  "write": {
+    "goal": "the walk as it went: out to 3, back to 2",
+    "why": "add_paths() joins the rows in the order in which they stand.",
+    "code": [
+      "plot_ly(walk,",
+      "    x = ~km, y = ~min) |>",
+      "  add_paths()"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "add_lines()"
+        ],
+        "why": "This sorts by km first."
+      },
+      {
+        "code": [
+          "arrange(min) |> add_lines()"
+        ],
+        "why": "add_lines() sorts by km again, whatever stands before it."
+      }
+    ]
+  }
+}

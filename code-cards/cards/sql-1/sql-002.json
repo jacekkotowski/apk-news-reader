@@ -1,0 +1,127 @@
+{
+  "id": "sql-002",
+  "topic": "last_value()",
+  "title": "The last one so far",
+  "setup": [
+    "prices <- tibble(item = c(\"jam\", \"jam\", \"tea\", \"tea\", \"tea\"), day = c(1L, 2L, 1L, 2L, 3L), price = c(3, 2, 4, 5, 7))"
+  ],
+  "order": [
+    "item",
+    "day"
+  ],
+  "code": [
+    "SELECT item, day, price,",
+    "  last_value(price) OVER (",
+    "    PARTITION BY item",
+    "    ORDER BY day",
+    "  ) AS last",
+    "FROM prices"
+  ],
+  "ask": "What is last for tea on day 1?",
+  "answer": "out$last[out$item == \"tea\" & out$day == 1]",
+  "why": "With ORDER BY the window ends at the current row, so the last value it sees is the row’s own price, 4.",
+  "steps": [
+    {
+      "lines": [
+        6,
+        6
+      ],
+      "run": [
+        "FROM prices"
+      ],
+      "note": "Jam ends at 2, tea at 7."
+    },
+    {
+      "lines": [
+        1,
+        5
+      ],
+      "note": "last is simply the price of the same row."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT item, day, price,",
+        "  first_value(price) OVER (",
+        "    PARTITION BY item",
+        "    ORDER BY day DESC",
+        "  ) AS last",
+        "FROM prices"
+      ],
+      "why": "7 is the last price of tea. The safe way to it is the first value in the opposite order."
+    },
+    {
+      "code": [
+        "SELECT item, day, price,",
+        "  lead(price) OVER (",
+        "    PARTITION BY item",
+        "    ORDER BY day",
+        "  ) AS last",
+        "FROM prices"
+      ],
+      "why": "5 is the price of the next day, and that is lead()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "turned round",
+      "code": [
+        "SELECT item, day, price,",
+        "  first_value(price) OVER (",
+        "    PARTITION BY item",
+        "    ORDER BY day DESC",
+        "  ) AS last",
+        "FROM prices"
+      ],
+      "say": "The newest row comes first, and the first row is always in the window."
+    },
+    {
+      "label": "up to the end",
+      "code": [
+        "SELECT item, day, price,",
+        "  last_value(price) OVER (",
+        "    PARTITION BY item",
+        "    ORDER BY day",
+        "    ROWS BETWEEN CURRENT ROW",
+        "      AND UNBOUNDED FOLLOWING",
+        "  ) AS last",
+        "FROM prices"
+      ],
+      "say": "Here the window goes on to the end of the group. It is right, but long."
+    }
+  ],
+  "write": {
+    "goal": "each price beside the last price of its item",
+    "why": "Newest first inside each item: then the first value is the last price.",
+    "code": [
+      "SELECT item, day, price,",
+      "  first_value(price) OVER (",
+      "    PARTITION BY item",
+      "    ORDER BY day DESC",
+      "  ) AS last",
+      "FROM prices"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "early": {
+      "4": "The items have to be separated first: PARTITION BY cannot stand after ORDER BY."
+    },
+    "wrong": [
+      {
+        "code": [
+          "ORDER BY day"
+        ],
+        "why": "The oldest price comes first."
+      },
+      {
+        "code": [
+          "ORDER BY price DESC"
+        ],
+        "why": "The highest price comes first, not the newest."
+      }
+    ]
+  }
+}

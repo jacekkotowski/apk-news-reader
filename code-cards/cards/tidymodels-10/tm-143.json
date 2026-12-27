@@ -1,0 +1,88 @@
+{
+  "id": "tm-143",
+  "topic": "rank_results() and the first metric",
+  "title": "First place with the largest error",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "workflow_set(",
+    "    list(wt = mpg ~ wt,",
+    "      hp = mpg ~ hp,",
+    "      all = mpg ~ .),",
+    "    list(lm = linear_reg())) |>",
+    "  workflow_map(\"fit_resamples\",",
+    "    resamples = vfold_cv(mtcars),",
+    "    metrics =",
+    "      metric_set(rsq, rmse)) |>",
+    "  rank_results() |>",
+    "  select(rank, wflow_id,",
+    "    .metric, mean)"
+  ],
+  "look": {
+    "5": "select(as_tibble(out), wflow_id)",
+    "9": "collect_metrics(out) |> select(wflow_id, .metric, mean)",
+    "10": "select(out, rank, wflow_id, .metric, mean)"
+  },
+  "notes": {
+    "9": "Three workflows, two metrics.",
+    "12": "Both metrics of a workflow have the same rank."
+  },
+  "ask": "You look at the rmse. Which error has the winner, at rank 1?",
+  "answer": "round(out$mean[out$rank == 1 & out$.metric == \"rmse\"], 2)",
+  "why": "The first metric in metric_set() makes the order, here rsq. By rmse the winner is the last one. In a fold of three cars R² is mostly noise anyway. Say what you mean: rank_results(rank_metric = \"rmse\").",
+  "wrong": [
+    {
+      "code": [
+        "workflow_set(",
+        "    list(wt = mpg ~ wt,",
+        "      hp = mpg ~ hp,",
+        "      all = mpg ~ .),",
+        "    list(lm = linear_reg())) |>",
+        "  workflow_map(\"fit_resamples\",",
+        "    resamples = vfold_cv(mtcars),",
+        "    metrics =",
+        "      metric_set(rsq, rmse)) |>",
+        "  rank_results(\"rmse\") |>",
+        "  select(rank, wflow_id, .metric,",
+        "    mean)"
+      ],
+      "answer": "round(out$mean[out$rank == 1 & out$.metric == \"rmse\"], 2)",
+      "why": "3.04 needs rank_metric = \"rmse\". That is the model with wt."
+    },
+    {
+      "code": [
+        "workflow_set(",
+        "    list(all = mpg ~ .),",
+        "    list(lm = linear_reg())) |>",
+        "  workflow_map(\"fit_resamples\",",
+        "    resamples = vfold_cv(mtcars),",
+        "    metrics = metric_set(rmse)) |>",
+        "  rank_results() |>",
+        "  select(rank, wflow_id, mean)"
+      ],
+      "answer": "round(out$mean, 2)",
+      "why": "3.43 is the model with all columns."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "rank_metric = \"rmse\"",
+      "code": [
+        "workflow_set(",
+        "    list(wt = mpg ~ wt,",
+        "      hp = mpg ~ hp,",
+        "      all = mpg ~ .),",
+        "    list(lm = linear_reg())) |>",
+        "  workflow_map(\"fit_resamples\",",
+        "    resamples = vfold_cv(mtcars),",
+        "    metrics =",
+        "      metric_set(rsq, rmse)) |>",
+        "  rank_results(\"rmse\") |>",
+        "  select(rank, wflow_id, .metric,",
+        "    mean)"
+      ],
+      "say": "Now the ranks follow the error."
+    }
+  ]
+}

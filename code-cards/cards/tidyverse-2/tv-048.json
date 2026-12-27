@@ -1,0 +1,96 @@
+{
+  "id": "tv-048",
+  "topic": "str_extract",
+  "title": "As much as it can get",
+  "setup": [
+    "posts <- tibble(id = 1:2, text = c(\"<b>big</b> sale\", \"<i>new</i>\"))"
+  ],
+  "code": [
+    "posts |>",
+    "  mutate(tag = str_extract(",
+    "    text, \"<.+>\"",
+    "  ))"
+  ],
+  "ask": "What is tag in the first row?",
+  "answer": "out$tag[1]",
+  "why": ".+ takes as much as it can: from the first < to the last > in the text.",
+  "notes": {
+    "4": "Not the tag, but everything between the first < and the last >."
+  },
+  "wrong": [
+    {
+      "code": [
+        "posts |>",
+        "  mutate(tag = str_extract(",
+        "    text, \"<.+?>\"",
+        "  ))"
+      ],
+      "why": "For the first tag alone the pattern needs .+? which takes as little as it can."
+    },
+    {
+      "code": [
+        "posts |>",
+        "  mutate(tag = str_extract(",
+        "    text, \"[a-z]+\"",
+        "  ))"
+      ],
+      "why": "b is the first run of letters. The < in the pattern has to be found too."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "as little as it can",
+      "code": [
+        "posts |>",
+        "  mutate(tag = str_extract(",
+        "    text, \"<.+?>\"",
+        "  ))"
+      ],
+      "say": "One question mark after the + stops at the first > instead of the last."
+    },
+    {
+      "label": "anything but >",
+      "code": [
+        "posts |>",
+        "  mutate(tag = str_extract(",
+        "    text, \"<[^>]+>\"",
+        "  ))"
+      ],
+      "say": "The same result, and it says what is meant: a <, then no >, then the >."
+    }
+  ],
+  "write": {
+    "goal": "the first tag of each text",
+    "why": ".+? stops at the first > that it finds.",
+    "code": [
+      "posts |>",
+      "  mutate(",
+      "    tag = str_extract(text, \"<.+?>\")",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "tag = str_extract(text, \"<.+>\")"
+        ],
+        "why": ".+ runs on to the last > of the text."
+      },
+      {
+        "code": [
+          "tag = str_extract(text, \"<b>\")"
+        ],
+        "why": "This finds only the tag b."
+      },
+      {
+        "code": [
+          "tag = str_extract(text, \".+?\")"
+        ],
+        "why": "As little as it can, of anything, is one character."
+      }
+    ]
+  }
+}

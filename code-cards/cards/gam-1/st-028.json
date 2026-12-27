@@ -1,0 +1,105 @@
+{
+  "id": "st-028",
+  "topic": "the slope of a curve",
+  "title": "What does one euro more bring?",
+  "setup": [
+    "set.seed(3)",
+    "shops <- tibble(price = round(runif(120, 4, 20), 1), eur = round(40 * price - 1.7 * price^2 + rnorm(120, 0, 18)))"
+  ],
+  "long": {
+    "shops": "one for each shop"
+  },
+  "code": [
+    "gam(eur ~ s(price),",
+    "    data = shops) |>",
+    "  augment(newdata = tibble(",
+    "    price = c(6, 7, 16, 17))) |>",
+    "  mutate(one_more =",
+    "    lead(.fitted) - .fitted) |>",
+    "  filter(price %in% c(6, 16)) |>",
+    "  select(price, one_more)"
+  ],
+  "look": {
+    "2": "curve_of(out, shops, \"price\", \"eur\")"
+  },
+  "notes": {
+    "4": "Each price and the next one.",
+    "6": "The step from 7 to 16 means nothing, so it goes in the next line."
+  },
+  "ask": "A shop takes 16 € and thinks of 17. How many € more or less will it take?",
+  "answer": "round(out$one_more[2])",
+  "why": "A curve has no single slope. One € more brings money at 6 € and costs money at 16 €. So ask the model twice, at the price of today and at the new one, and take the difference.",
+  "wrong": [
+    {
+      "code": [
+        "lm(eur ~ price,",
+        "    data = shops) |>",
+        "  tidy() |>",
+        "  filter(term == \"price\") |>",
+        "  select(estimate, std.error)"
+      ],
+      "answer": "abs(round(out$estimate))",
+      "why": "0 is the slope of lm(). It says that the price does not matter at all."
+    },
+    {
+      "code": [
+        "gam(eur ~ s(price),",
+        "    data = shops) |>",
+        "  augment(newdata = tibble(",
+        "    price = c(6, 7))) |>",
+        "  mutate(one_more =",
+        "    lead(.fitted) - .fitted)"
+      ],
+      "answer": "round(out$one_more[1])",
+      "why": "That is what one € more brings at 6 €."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "at every price",
+      "code": [
+        "gam(eur ~ s(price),",
+        "    data = shops) |>",
+        "  augment(newdata = tibble(",
+        "    price = 4:20)) |>",
+        "  mutate(one_more =",
+        "    lead(.fitted) - .fitted) |>",
+        "  filter(!is.na(one_more)) |>",
+        "  ggplot(aes(price, one_more)) +",
+        "  geom_col()"
+      ],
+      "say": "Where the bars change sides is the best price."
+    }
+  ],
+  "write": {
+    "goal": "what one € more brings at 6 and at 16",
+    "why": "The difference of two forecasts is the effect of the step.",
+    "code": [
+      "gam(eur ~ s(price),",
+      "    data = shops) |>",
+      "  augment(newdata = tibble(",
+      "    price = c(6, 7, 16, 17))) |>",
+      "  mutate(one_more =",
+      "    lead(.fitted) - .fitted) |>",
+      "  filter(price %in% c(6, 16)) |>",
+      "  select(price, one_more)"
+    ],
+    "lines": [
+      5,
+      8
+    ],
+    "early": {
+      "7": "lead() needs the next price, and it would be gone.",
+      "8": "There is no one_more yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(one_more =",
+          "    .fitted - lag(.fitted))"
+        ],
+        "why": "lag() looks back: at 6 there is nothing before it."
+      }
+    ]
+  }
+}

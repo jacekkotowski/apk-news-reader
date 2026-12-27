@@ -1,0 +1,102 @@
+{
+  "id": "sql-040",
+  "topic": "PIVOT",
+  "title": "Every other column makes rows",
+  "setup": [
+    "sales <- tribble(~id, ~shop, ~size, ~eur,",
+    "  1L, \"Rome\", \"S\", 5,",
+    "  2L, \"Rome\", \"L\", 9,",
+    "  3L, \"Oslo\", \"S\", 7)"
+  ],
+  "order": [
+    "shop",
+    "S"
+  ],
+  "code": [
+    "PIVOT sales",
+    "ON size IN ('L', 'S')",
+    "USING sum(eur)"
+  ],
+  "ask": "Two shops, two sizes. How many rows come back?",
+  "answer": "nrow(out)",
+  "why": "id is still there and differs in every row, so nothing is put together. Say what a row is: GROUP BY shop.",
+  "steps": [
+    {
+      "lines": [
+        1,
+        1
+      ],
+      "run": [
+        "FROM sales"
+      ],
+      "note": "Three sales, each with its id."
+    },
+    {
+      "lines": [
+        2,
+        3
+      ],
+      "note": "What is neither in ON nor in USING says what a row is: here id and shop."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "PIVOT sales",
+        "ON size IN ('L', 'S')",
+        "USING sum(eur)",
+        "GROUP BY shop"
+      ],
+      "why": "2 needs GROUP BY shop."
+    },
+    {
+      "code": [
+        "PIVOT (SELECT size, eur",
+        "  FROM sales)",
+        "ON size IN ('L', 'S')",
+        "USING sum(eur)"
+      ],
+      "why": "1 is what is left without id and shop."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "GROUP BY shop",
+      "code": [
+        "PIVOT sales",
+        "ON size IN ('L', 'S')",
+        "USING sum(eur)",
+        "GROUP BY shop"
+      ],
+      "say": "One row for each shop. Oslo sold no L: NULL, not 0."
+    }
+  ],
+  "write": {
+    "goal": "one row a shop, one column a size",
+    "why": "GROUP BY says what a row is, and id is left out.",
+    "code": [
+      "PIVOT sales",
+      "ON size IN ('L', 'S')",
+      "USING sum(eur)",
+      "GROUP BY shop"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "GROUP BY id"
+        ],
+        "why": "One row for each sale again."
+      },
+      {
+        "code": [
+          "GROUP BY shop, id"
+        ],
+        "why": "id still splits the rows of a shop."
+      }
+    ]
+  }
+}

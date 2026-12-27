@@ -1,0 +1,62 @@
+{
+  "id": "chk-007",
+  "topic": "get_sundered_data()",
+  "title": "The good part with the doubles in it",
+  "setup": [
+    "orders <- tibble(id = c(1, 2, 2, 3), eur = c(5, 7, 9, 4))"
+  ],
+  "code": [
+    "orders |>",
+    "  create_agent() |>",
+    "  rows_distinct(id) |>",
+    "  interrogate() |>",
+    "  get_sundered_data(\"pass\")"
+  ],
+  "notes": {
+    "4": "Two rows fail.",
+    "5": "It cuts the table in two: the rows that pass every check, and the others."
+  },
+  "ask": "How many rows are in the good part?",
+  "answer": "nrow(out)",
+  "why": "get_sundered_data() knows only checks that look at one row alone, such as col_vals_gt(). Whether a row is a double depends on the others, so rows_distinct() is passed over without a word. Take doubles out yourself with distinct().",
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  filter(n() == 1, .by = id)"
+      ],
+      "why": "Those are the rows that pass, and it is what one expects here."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  distinct(id, .keep_all = TRUE)"
+      ],
+      "why": "That is with distinct(id): one of the two stays."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a check of single rows",
+      "code": [
+        "orders |>",
+        "  create_agent() |>",
+        "  col_vals_lt(eur, 8) |>",
+        "  interrogate() |>",
+        "  get_sundered_data(\"pass\")"
+      ],
+      "say": "Here it works: the 9 is out."
+    },
+    {
+      "label": "the bad part",
+      "code": [
+        "orders |>",
+        "  create_agent() |>",
+        "  col_vals_lt(eur, 8) |>",
+        "  interrogate() |>",
+        "  get_sundered_data(\"fail\")"
+      ],
+      "say": "For the person who has to repair it."
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "tm-016",
+  "topic": "sliding_window()",
+  "title": "lookback = 2 makes three rows",
+  "setup": [
+    "sales <- tibble(day = 1:6, eur = c(5, 7, 6, 9, 8, 12))"
+  ],
+  "code": [
+    "sales |>",
+    "  sliding_window(lookback = 2)"
+  ],
+  "notes": {
+    "1": "Six days in order.",
+    "2": "[3/1] means: 3 rows to learn from, 1 row to test on. The next row is the test."
+  },
+  "ask": "How many rows does the first slice learn from?",
+  "answer": "nrow(analysis(out$splits[[1]]))",
+  "why": "lookback counts the rows before the current one. With the row itself that makes 3, as with .before in slide_dbl().",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  sliding_window(lookback = 1)"
+      ],
+      "why": "2 is lookback = 1: one row before and the row itself."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  sliding_window(lookback = 2,",
+        "    complete = FALSE)"
+      ],
+      "why": "1 needs complete = FALSE. Then the first window is already there when only one row is."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "complete = FALSE",
+      "code": [
+        "sales |>",
+        "  sliding_window(lookback = 2,",
+        "    complete = FALSE)"
+      ],
+      "say": "Two more slices at the start, which learn from 1 and from 2 rows."
+    },
+    {
+      "label": "a gap of one day",
+      "code": [
+        "sales |>",
+        "  sliding_window(lookback = 2,",
+        "    assess_start = 2,",
+        "    assess_stop = 2)"
+      ],
+      "say": "The test is two rows after the last one learned from, as when you forecast tomorrow and know only yesterday."
+    }
+  ],
+  "write": {
+    "goal": "learn from all days so far, 3 or more",
+    "why": "lookback = Inf lets the window grow, and skip leaves out the first two slices.",
+    "code": [
+      "sales |>",
+      "  sliding_window(",
+      "    lookback = Inf,",
+      "    skip = 2",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "lookback = 2"
+        ],
+        "why": "This window has always 3 rows. It moves on, but it does not grow."
+      },
+      {
+        "code": [
+          "complete = FALSE"
+        ],
+        "why": "This adds windows that are not full, and those are at the start."
+      }
+    ]
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "id": "fct-018",
+  "topic": "group_by(.drop = FALSE)",
+  "title": "The mean of nobody",
+  "setup": [
+    "sales <- tibble(size = factor(c(\"S\", \"S\", \"L\"), c(\"S\", \"M\", \"L\")), eur = c(4, 6, 9))"
+  ],
+  "code": [
+    "sales |>",
+    "  group_by(size, .drop = FALSE) |>",
+    "  summarise(avg = mean(eur),",
+    "    n = n())"
+  ],
+  "notes": {
+    "2": "M is a group too, with no rows.",
+    "4": "The mean of nothing is not a number."
+  },
+  "ask": "What does avg say for M?",
+  "answer": "as.character(out$avg[2])",
+  "why": ".drop = FALSE keeps empty levels, which is good for a report. But a mean of no values is NaN, a max is -Inf with a warning, and a sum is 0. Decide what an empty group should say.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  complete(size,",
+        "    fill = list(eur = 0)) |>",
+        "  group_by(size) |>",
+        "  summarise(avg = mean(eur))"
+      ],
+      "why": "0 is what you get when you fill the gap before the mean. That says: sold for nothing."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  complete(size) |>",
+        "  group_by(size) |>",
+        "  summarise(avg = mean(eur))"
+      ],
+      "why": "NA is the mean of one missing value, after complete()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a sum",
+      "code": [
+        "sales |>",
+        "  group_by(size, .drop = FALSE) |>",
+        "  summarise(total = sum(eur),",
+        "    n = n())"
+      ],
+      "say": "For a sum 0 is right: nothing was sold."
+    },
+    {
+      "label": ".by",
+      "code": [
+        "sales |>",
+        "  summarise(avg = mean(eur),",
+        "    .by = size)"
+      ],
+      "say": ".by knows only the levels that have rows."
+    }
+  ],
+  "write": {
+    "goal": "how many of each size, M too",
+    "why": ".drop = FALSE keeps the empty level.",
+    "code": [
+      "sales |>",
+      "  count(",
+      "    size,",
+      "    .drop = FALSE",
+      "  )"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "sort = TRUE"
+        ],
+        "why": "M is not there."
+      },
+      {
+        "code": [
+          "wt = eur"
+        ],
+        "why": "These are the euros, and M is not there."
+      }
+    ]
+  }
+}

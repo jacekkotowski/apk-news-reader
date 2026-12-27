@@ -1,0 +1,86 @@
+{
+  "id": "gg-008",
+  "topic": "nudge_y and negative numbers",
+  "title": "Up is not always outside",
+  "setup": [
+    "change <- tibble(day = 1:3, eur = c(10, -10, 20))"
+  ],
+  "code": [
+    "ggplot(change, aes(day, eur)) +",
+    "  geom_col() +",
+    "  geom_text(aes(label = eur),",
+    "    nudge_y = 3)"
+  ],
+  "notes": {
+    "1": "Two days above zero, one below.",
+    "2": "The bar of day 2 hangs down.",
+    "4": "All labels go up by 3."
+  },
+  "ask": "At what height is the label -10?",
+  "answer": "{ d <- get_layer_data(out, 2); d$y[d$label == -10] }",
+  "why": "nudge_y = 3 moves every label up by 3. From the end of a bar that hangs down this is into the bar.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(change, aes(day, eur)) +",
+        "  geom_col() +",
+        "  geom_text(aes(label = eur,",
+        "    nudge_y = 3 * sign(eur)))"
+      ],
+      "why": "-13 is outside the bar. For that the step needs the sign of the number: nudge_y inside aes(), new in 4.0."
+    },
+    {
+      "code": [
+        "ggplot(change, aes(day, eur)) +",
+        "  geom_col() +",
+        "  geom_text(aes(label = eur))"
+      ],
+      "why": "-10 is the end of the bar, without nudge_y."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "nudge_y in aes()",
+      "code": [
+        "ggplot(change, aes(day, eur)) +",
+        "  geom_col() +",
+        "  geom_text(aes(label = eur,",
+        "    nudge_y = 3 * sign(eur)))"
+      ],
+      "say": "Since 4.0 each row can have its own step: up for a gain, down for a loss."
+    }
+  ],
+  "write": {
+    "goal": "every label outside its bar",
+    "why": "sign() is -1 below zero, so the label goes down there.",
+    "code": [
+      "ggplot(change, aes(day, eur)) +",
+      "  geom_col() +",
+      "  geom_text(aes(",
+      "    label = eur,",
+      "    nudge_y = 3 * sign(eur)",
+      "  ))"
+    ],
+    "lines": [
+      4,
+      5
+    ],
+    "early": {
+      "5": "geom_text() first needs to know what it should write."
+    },
+    "wrong": [
+      {
+        "code": [
+          "nudge_y = 3"
+        ],
+        "why": "This moves every label up, also the one below zero."
+      },
+      {
+        "code": [
+          "vjust = -1"
+        ],
+        "why": "This puts every label above its point, also below zero."
+      }
+    ]
+  }
+}

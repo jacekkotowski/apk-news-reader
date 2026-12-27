@@ -1,0 +1,80 @@
+{
+  "id": "tm-062",
+  "topic": "select_by_one_std_err()",
+  "title": "The simplest, or the wildest?",
+  "setup": [
+    "set.seed(2)"
+  ],
+  "code": [
+    "recipe(mpg ~ wt, data = mtcars) |>",
+    "  step_poly(wt,",
+    "    degree = tune()) |>",
+    "  workflow(linear_reg()) |>",
+    "  tune_grid(vfold_cv(mtcars, 5),",
+    "    grid = tibble(degree = 1:6),",
+    "    metrics = metric_set(rmse)) |>",
+    "  select_by_one_std_err(",
+    "    desc(degree),",
+    "    metric = \"rmse\") |>",
+    "  select(degree)"
+  ],
+  "look": {
+    "7": "select(collect_metrics(out), degree, mean, std_err)",
+    "10": "tibble(columns = names(out))"
+  },
+  "notes": {
+    "7": "Degree 2 is the best. One standard error above it is 2.92 + 0.38 = 3.30, and all but degree 6 are below that.",
+    "10": "Among those that are good enough it takes the first in your order. It gives a row of settings.",
+    "11": "desc(degree) began at the top."
+  },
+  "ask": "You want the simplest model that is nearly as good. Which degree does the code choose?",
+  "answer": "out$degree",
+  "why": "You have to say what is simple. A low degree is simple, so sort by degree. A high penalty is simple, so there it is desc(penalty). The wrong way round you get the most complicated one.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(mpg ~ wt, data = mtcars) |>",
+        "  step_poly(wt,",
+        "    degree = tune()) |>",
+        "  workflow(linear_reg()) |>",
+        "  tune_grid(vfold_cv(mtcars, 5),",
+        "    grid = tibble(degree = 1:6),",
+        "    metrics = metric_set(rmse)) |>",
+        "  select_by_one_std_err(",
+        "    degree, metric = \"rmse\")"
+      ],
+      "why": "1 needs the other order: degree without desc()."
+    },
+    {
+      "code": [
+        "recipe(mpg ~ wt, data = mtcars) |>",
+        "  step_poly(wt,",
+        "    degree = tune()) |>",
+        "  workflow(linear_reg()) |>",
+        "  tune_grid(vfold_cv(mtcars, 5),",
+        "    grid = tibble(degree = 1:6),",
+        "    metrics = metric_set(rmse)) |>",
+        "  select_best(metric = \"rmse\")"
+      ],
+      "why": "2 is the best one, by a hair."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "degree",
+      "code": [
+        "recipe(mpg ~ wt, data = mtcars) |>",
+        "  step_poly(wt,",
+        "    degree = tune()) |>",
+        "  workflow(linear_reg()) |>",
+        "  tune_grid(vfold_cv(mtcars, 5),",
+        "    grid = tibble(degree = 1:6),",
+        "    metrics = metric_set(rmse)) |>",
+        "  select_by_one_std_err(",
+        "    degree, metric = \"rmse\") |>",
+        "  select(degree)"
+      ],
+      "say": "A straight line is good enough here."
+    }
+  ]
+}

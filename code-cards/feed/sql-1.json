@@ -1,0 +1,8844 @@
+{
+  "format": 2,
+  "id": "sql-1",
+  "lang": "SQL",
+  "title": "Window functions",
+  "subject": "SQL",
+  "about": "Running totals, ranks and gaps in DuckDB: which rows does a window see?",
+  "rules": [
+    "SQL works in this order: FROM, WHERE, GROUP BY, HAVING, window functions, QUALIFY, DISTINCT, ORDER BY.",
+    "OVER () sees every row. OVER (ORDER BY day) sees the rows up to this one, and its ties.",
+    "ROWS counts rows, RANGE counts in the unit of ORDER BY (days), GROUPS counts different values.",
+    "To filter by a window function, use QUALIFY. WHERE comes too early.",
+    "sum(), avg() and count(x) skip NULL. lag() and last_value() do not, unless you write IGNORE NULLS."
+  ],
+  "cards": [
+    {
+      "id": "sql-001",
+      "topic": "sum() OVER (ORDER BY …)",
+      "title": "Two sales on one day",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "id",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "2",
+              "30"
+            ],
+            [
+              "4",
+              "3",
+              "5"
+            ],
+            [
+              "5",
+              "3",
+              "15"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT id, day, eur,",
+        "  sum(eur) OVER (",
+        "    ORDER BY day",
+        "  ) AS total",
+        "FROM sales"
+      ],
+      "ask": "What is total for sale 2?",
+      "right": "60",
+      "why": "With ORDER BY day the window ends with the day, not with the row. Sales 2 and 3 are on the same day, so both get 10 + 20 + 30.",
+      "wrong": [
+        {
+          "text": "30",
+          "code": [
+            "SELECT id, day, eur,",
+            "  sum(eur) OVER (",
+            "    ORDER BY day",
+            "    ROWS UNBOUNDED PRECEDING",
+            "  ) AS total",
+            "FROM sales"
+          ],
+          "why": "30 is counted row by row. That needs ROWS: it does not look at ties.",
+          "cols": [
+            "id",
+            "day",
+            "eur",
+            "total"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "2",
+              "20",
+              "30"
+            ],
+            [
+              "3",
+              "2",
+              "30",
+              "60"
+            ],
+            [
+              "4",
+              "3",
+              "5",
+              "65"
+            ],
+            [
+              "5",
+              "3",
+              "15",
+              "80"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "50",
+          "code": [
+            "SELECT id, day, eur,",
+            "  sum(eur) OVER (",
+            "    PARTITION BY day",
+            "  ) AS total",
+            "FROM sales"
+          ],
+          "why": "50 is day 2 alone: PARTITION BY day starts again each day.",
+          "cols": [
+            "id",
+            "day",
+            "eur",
+            "total"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "2",
+              "20",
+              "50"
+            ],
+            [
+              "3",
+              "2",
+              "30",
+              "50"
+            ],
+            [
+              "4",
+              "3",
+              "5",
+              "20"
+            ],
+            [
+              "5",
+              "3",
+              "15",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "80",
+          "code": [
+            "SELECT id, day, eur,",
+            "  sum(eur) OVER () AS total",
+            "FROM sales"
+          ],
+          "why": "80 is the sum of all sales. Without ORDER BY the window is the whole table.",
+          "cols": [
+            "id",
+            "day",
+            "eur",
+            "total"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "10",
+              "80"
+            ],
+            [
+              "2",
+              "2",
+              "20",
+              "80"
+            ],
+            [
+              "3",
+              "2",
+              "30",
+              "80"
+            ],
+            [
+              "4",
+              "3",
+              "5",
+              "80"
+            ],
+            [
+              "5",
+              "3",
+              "15",
+              "80"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "from": 5,
+          "note": "Sales 2 and 3 are on the same day.",
+          "cols": [
+            "id",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "2",
+              "30"
+            ],
+            [
+              "4",
+              "3",
+              "5"
+            ],
+            [
+              "5",
+              "3",
+              "15"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "from": 1,
+          "note": "Without a frame, the window goes up to the current row and its ties. All rows of one day are ties.",
+          "cols": [
+            "id",
+            "day",
+            "eur",
+            "total"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "2",
+              "20",
+              "60"
+            ],
+            [
+              "3",
+              "2",
+              "30",
+              "60"
+            ],
+            [
+              "4",
+              "3",
+              "5",
+              "80"
+            ],
+            [
+              "5",
+              "3",
+              "15",
+              "80"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "no ties",
+          "code": [
+            "SELECT id, day, eur,",
+            "  sum(eur) OVER (",
+            "    ORDER BY day, id",
+            "  ) AS total",
+            "FROM sales"
+          ],
+          "say": "No two rows are equal in day and id, so the total grows with every sale.",
+          "cols": [
+            "id",
+            "day",
+            "eur",
+            "total"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "2",
+              "20",
+              "30"
+            ],
+            [
+              "3",
+              "2",
+              "30",
+              "60"
+            ],
+            [
+              "4",
+              "3",
+              "5",
+              "65"
+            ],
+            [
+              "5",
+              "3",
+              "15",
+              "80"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "row by row",
+          "code": [
+            "SELECT id, day, eur,",
+            "  sum(eur) OVER (",
+            "    ORDER BY day",
+            "    ROWS UNBOUNDED PRECEDING",
+            "  ) AS total",
+            "FROM sales"
+          ],
+          "say": "This grows row by row too, but which sale of a day comes first is left to chance.",
+          "cols": [
+            "id",
+            "day",
+            "eur",
+            "total"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "2",
+              "20",
+              "30"
+            ],
+            [
+              "3",
+              "2",
+              "30",
+              "60"
+            ],
+            [
+              "4",
+              "3",
+              "5",
+              "65"
+            ],
+            [
+              "5",
+              "3",
+              "15",
+              "80"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "a total that grows with every sale",
+        "why": "id makes every row different, so the window ends at the row itself.",
+        "first": [
+          "SELECT id, eur,",
+          "  sum(eur) OVER ("
+        ],
+        "last": [
+          "  ) AS total",
+          "FROM sales"
+        ],
+        "indent": "    ",
+        "sep": "",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "eur",
+            "total"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "20",
+              "30"
+            ],
+            [
+              "3",
+              "30",
+              "60"
+            ],
+            [
+              "4",
+              "5",
+              "65"
+            ],
+            [
+              "5",
+              "15",
+              "80"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "id",
+            "eur",
+            "total"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "80"
+            ],
+            [
+              "2",
+              "20",
+              "80"
+            ],
+            [
+              "3",
+              "30",
+              "80"
+            ],
+            [
+              "4",
+              "5",
+              "80"
+            ],
+            [
+              "5",
+              "15",
+              "80"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "ORDER BY day, id"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "ORDER BY day"
+            ],
+            "why": "Both sales of a day get the total of the whole day."
+          },
+          {
+            "code": [
+              "PARTITION BY day ORDER BY id"
+            ],
+            "why": "This begins again with each day."
+          },
+          {
+            "code": [
+              "ORDER BY eur"
+            ],
+            "why": "This adds up from the smallest sale to the largest."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "eur",
+              "total"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "20",
+                "30"
+              ],
+              [
+                "3",
+                "30",
+                "60"
+              ],
+              [
+                "4",
+                "5",
+                "65"
+              ],
+              [
+                "5",
+                "15",
+                "80"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "eur",
+              "total"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "20",
+                "60"
+              ],
+              [
+                "3",
+                "30",
+                "60"
+              ],
+              [
+                "4",
+                "5",
+                "80"
+              ],
+              [
+                "5",
+                "15",
+                "80"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "eur",
+              "total"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "20",
+                "20"
+              ],
+              [
+                "3",
+                "30",
+                "50"
+              ],
+              [
+                "4",
+                "5",
+                "5"
+              ],
+              [
+                "5",
+                "15",
+                "20"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "eur",
+              "total"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "15"
+              ],
+              [
+                "2",
+                "20",
+                "50"
+              ],
+              [
+                "3",
+                "30",
+                "80"
+              ],
+              [
+                "4",
+                "5",
+                "5"
+              ],
+              [
+                "5",
+                "15",
+                "30"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-002",
+      "topic": "last_value()",
+      "title": "The last one so far",
+      "data": [
+        {
+          "name": "prices",
+          "cols": [
+            "item",
+            "day",
+            "price"
+          ],
+          "rows": [
+            [
+              "jam",
+              "1",
+              "3"
+            ],
+            [
+              "jam",
+              "2",
+              "2"
+            ],
+            [
+              "tea",
+              "1",
+              "4"
+            ],
+            [
+              "tea",
+              "2",
+              "5"
+            ],
+            [
+              "tea",
+              "3",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT item, day, price,",
+        "  last_value(price) OVER (",
+        "    PARTITION BY item",
+        "    ORDER BY day",
+        "  ) AS last",
+        "FROM prices"
+      ],
+      "ask": "What is last for tea on day 1?",
+      "right": "4",
+      "why": "With ORDER BY the window ends at the current row, so the last value it sees is the row’s own price, 4.",
+      "wrong": [
+        {
+          "text": "7",
+          "code": [
+            "SELECT item, day, price,",
+            "  first_value(price) OVER (",
+            "    PARTITION BY item",
+            "    ORDER BY day DESC",
+            "  ) AS last",
+            "FROM prices"
+          ],
+          "why": "7 is the last price of tea. The safe way to it is the first value in the opposite order.",
+          "cols": [
+            "item",
+            "day",
+            "price",
+            "last"
+          ],
+          "rows": [
+            [
+              "jam",
+              "1",
+              "3",
+              "2"
+            ],
+            [
+              "jam",
+              "2",
+              "2",
+              "2"
+            ],
+            [
+              "tea",
+              "1",
+              "4",
+              "7"
+            ],
+            [
+              "tea",
+              "2",
+              "5",
+              "7"
+            ],
+            [
+              "tea",
+              "3",
+              "7",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "5",
+          "code": [
+            "SELECT item, day, price,",
+            "  lead(price) OVER (",
+            "    PARTITION BY item",
+            "    ORDER BY day",
+            "  ) AS last",
+            "FROM prices"
+          ],
+          "why": "5 is the price of the next day, and that is lead().",
+          "cols": [
+            "item",
+            "day",
+            "price",
+            "last"
+          ],
+          "rows": [
+            [
+              "jam",
+              "1",
+              "3",
+              "2"
+            ],
+            [
+              "jam",
+              "2",
+              "2",
+              "NULL"
+            ],
+            [
+              "tea",
+              "1",
+              "4",
+              "5"
+            ],
+            [
+              "tea",
+              "2",
+              "5",
+              "7"
+            ],
+            [
+              "tea",
+              "3",
+              "7",
+              "NULL"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 6,
+          "from": 6,
+          "note": "Jam ends at 2, tea at 7.",
+          "cols": [
+            "item",
+            "day",
+            "price"
+          ],
+          "rows": [
+            [
+              "jam",
+              "1",
+              "3"
+            ],
+            [
+              "jam",
+              "2",
+              "2"
+            ],
+            [
+              "tea",
+              "1",
+              "4"
+            ],
+            [
+              "tea",
+              "2",
+              "5"
+            ],
+            [
+              "tea",
+              "3",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "from": 1,
+          "note": "last is simply the price of the same row.",
+          "cols": [
+            "item",
+            "day",
+            "price",
+            "last"
+          ],
+          "rows": [
+            [
+              "jam",
+              "1",
+              "3",
+              "3"
+            ],
+            [
+              "jam",
+              "2",
+              "2",
+              "2"
+            ],
+            [
+              "tea",
+              "1",
+              "4",
+              "4"
+            ],
+            [
+              "tea",
+              "2",
+              "5",
+              "5"
+            ],
+            [
+              "tea",
+              "3",
+              "7",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "turned round",
+          "code": [
+            "SELECT item, day, price,",
+            "  first_value(price) OVER (",
+            "    PARTITION BY item",
+            "    ORDER BY day DESC",
+            "  ) AS last",
+            "FROM prices"
+          ],
+          "say": "The newest row comes first, and the first row is always in the window.",
+          "cols": [
+            "item",
+            "day",
+            "price",
+            "last"
+          ],
+          "rows": [
+            [
+              "jam",
+              "1",
+              "3",
+              "2"
+            ],
+            [
+              "jam",
+              "2",
+              "2",
+              "2"
+            ],
+            [
+              "tea",
+              "1",
+              "4",
+              "7"
+            ],
+            [
+              "tea",
+              "2",
+              "5",
+              "7"
+            ],
+            [
+              "tea",
+              "3",
+              "7",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "up to the end",
+          "code": [
+            "SELECT item, day, price,",
+            "  last_value(price) OVER (",
+            "    PARTITION BY item",
+            "    ORDER BY day",
+            "    ROWS BETWEEN CURRENT ROW",
+            "      AND UNBOUNDED FOLLOWING",
+            "  ) AS last",
+            "FROM prices"
+          ],
+          "say": "Here the window goes on to the end of the group. It is right, but long.",
+          "cols": [
+            "item",
+            "day",
+            "price",
+            "last"
+          ],
+          "rows": [
+            [
+              "jam",
+              "1",
+              "3",
+              "2"
+            ],
+            [
+              "jam",
+              "2",
+              "2",
+              "2"
+            ],
+            [
+              "tea",
+              "1",
+              "4",
+              "7"
+            ],
+            [
+              "tea",
+              "2",
+              "5",
+              "7"
+            ],
+            [
+              "tea",
+              "3",
+              "7",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "each price beside the last price of its item",
+        "why": "Newest first inside each item: then the first value is the last price.",
+        "first": [
+          "SELECT item, day, price,",
+          "  first_value(price) OVER ("
+        ],
+        "last": [
+          "  ) AS last",
+          "FROM prices"
+        ],
+        "indent": "    ",
+        "sep": "",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "item",
+            "day",
+            "price",
+            "last"
+          ],
+          "rows": [
+            [
+              "jam",
+              "1",
+              "3",
+              "2"
+            ],
+            [
+              "jam",
+              "2",
+              "2",
+              "2"
+            ],
+            [
+              "tea",
+              "1",
+              "4",
+              "7"
+            ],
+            [
+              "tea",
+              "2",
+              "5",
+              "7"
+            ],
+            [
+              "tea",
+              "3",
+              "7",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "item",
+            "day",
+            "price",
+            "last"
+          ],
+          "rows": [
+            [
+              "jam",
+              "1",
+              "3",
+              "3"
+            ],
+            [
+              "jam",
+              "2",
+              "2",
+              "3"
+            ],
+            [
+              "tea",
+              "1",
+              "4",
+              "3"
+            ],
+            [
+              "tea",
+              "2",
+              "5",
+              "3"
+            ],
+            [
+              "tea",
+              "3",
+              "7",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "PARTITION BY item"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "ORDER BY day DESC"
+            ],
+            "why": "The items have to be separated first: PARTITION BY cannot stand after ORDER BY."
+          },
+          {
+            "code": [
+              "ORDER BY day"
+            ],
+            "why": "The oldest price comes first."
+          },
+          {
+            "code": [
+              "ORDER BY price DESC"
+            ],
+            "why": "The highest price comes first, not the newest."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "item",
+              "day",
+              "price",
+              "last"
+            ],
+            "rows": [
+              [
+                "jam",
+                "1",
+                "3",
+                "3"
+              ],
+              [
+                "jam",
+                "2",
+                "2",
+                "3"
+              ],
+              [
+                "tea",
+                "1",
+                "4",
+                "4"
+              ],
+              [
+                "tea",
+                "2",
+                "5",
+                "4"
+              ],
+              [
+                "tea",
+                "3",
+                "7",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "item",
+              "day",
+              "price",
+              "last"
+            ],
+            "rows": [
+              [
+                "jam",
+                "1",
+                "3",
+                "2"
+              ],
+              [
+                "jam",
+                "2",
+                "2",
+                "2"
+              ],
+              [
+                "tea",
+                "1",
+                "4",
+                "7"
+              ],
+              [
+                "tea",
+                "2",
+                "5",
+                "7"
+              ],
+              [
+                "tea",
+                "3",
+                "7",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "day",
+              "price",
+              "last"
+            ],
+            "rows": [
+              [
+                "jam",
+                "1",
+                "3",
+                "3"
+              ],
+              [
+                "jam",
+                "2",
+                "2",
+                "3"
+              ],
+              [
+                "tea",
+                "1",
+                "4",
+                "4"
+              ],
+              [
+                "tea",
+                "2",
+                "5",
+                "4"
+              ],
+              [
+                "tea",
+                "3",
+                "7",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "day",
+              "price",
+              "last"
+            ],
+            "rows": [
+              [
+                "jam",
+                "1",
+                "3",
+                "3"
+              ],
+              [
+                "jam",
+                "2",
+                "2",
+                "3"
+              ],
+              [
+                "tea",
+                "1",
+                "4",
+                "7"
+              ],
+              [
+                "tea",
+                "2",
+                "5",
+                "7"
+              ],
+              [
+                "tea",
+                "3",
+                "7",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "day",
+              "price",
+              "last"
+            ],
+            "rows": [
+              [
+                "jam",
+                "1",
+                "3",
+                "7"
+              ],
+              [
+                "jam",
+                "2",
+                "2",
+                "7"
+              ],
+              [
+                "tea",
+                "1",
+                "4",
+                "7"
+              ],
+              [
+                "tea",
+                "2",
+                "5",
+                "7"
+              ],
+              [
+                "tea",
+                "3",
+                "7",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "day",
+              "price",
+              "last"
+            ],
+            "rows": [
+              [
+                "jam",
+                "1",
+                "3",
+                "3"
+              ],
+              [
+                "jam",
+                "2",
+                "2",
+                "3"
+              ],
+              [
+                "tea",
+                "1",
+                "4",
+                "3"
+              ],
+              [
+                "tea",
+                "2",
+                "5",
+                "3"
+              ],
+              [
+                "tea",
+                "3",
+                "7",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "day",
+              "price",
+              "last"
+            ],
+            "rows": [
+              [
+                "jam",
+                "1",
+                "3",
+                "7"
+              ],
+              [
+                "jam",
+                "2",
+                "2",
+                "7"
+              ],
+              [
+                "tea",
+                "1",
+                "4",
+                "7"
+              ],
+              [
+                "tea",
+                "2",
+                "5",
+                "7"
+              ],
+              [
+                "tea",
+                "3",
+                "7",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-003",
+      "topic": "WHERE + lag()",
+      "title": "The day that lag() never saw",
+      "data": [
+        {
+          "name": "temps",
+          "cols": [
+            "day",
+            "temp"
+          ],
+          "rows": [
+            [
+              "1",
+              "21"
+            ],
+            [
+              "2",
+              "18"
+            ],
+            [
+              "3",
+              "25"
+            ],
+            [
+              "4",
+              "19"
+            ],
+            [
+              "5",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT day, temp,",
+        "  temp - lag(temp) OVER (",
+        "    ORDER BY day",
+        "  ) AS change",
+        "FROM temps",
+        "WHERE temp > 20"
+      ],
+      "ask": "What is change on day 3?",
+      "right": "4",
+      "why": "WHERE runs before every window function. Day 2 is already gone, so day 3 is compared with day 1: 25 - 21.",
+      "wrong": [
+        {
+          "text": "7",
+          "code": [
+            "SELECT day, temp,",
+            "  temp - lag(temp) OVER (",
+            "    ORDER BY day",
+            "  ) AS change",
+            "FROM temps",
+            "QUALIFY temp > 20"
+          ],
+          "why": "7 is the change since day 2. For that the filter has to run after the window: QUALIFY.",
+          "cols": [
+            "day",
+            "temp",
+            "change"
+          ],
+          "rows": [
+            [
+              "1",
+              "21",
+              "NULL"
+            ],
+            [
+              "3",
+              "25",
+              "7"
+            ],
+            [
+              "5",
+              "30",
+              "11"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "-5",
+          "code": [
+            "SELECT day, temp,",
+            "  temp - lead(temp) OVER (",
+            "    ORDER BY day",
+            "  ) AS change",
+            "FROM temps",
+            "WHERE temp > 20"
+          ],
+          "why": "-5 compares with the next row, and that is lead().",
+          "cols": [
+            "day",
+            "temp",
+            "change"
+          ],
+          "rows": [
+            [
+              "1",
+              "21",
+              "-4"
+            ],
+            [
+              "3",
+              "25",
+              "-5"
+            ],
+            [
+              "5",
+              "30",
+              "NULL"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "from": 5,
+          "note": "On day 2 it was 18 degrees.",
+          "cols": [
+            "day",
+            "temp"
+          ],
+          "rows": [
+            [
+              "1",
+              "21"
+            ],
+            [
+              "2",
+              "18"
+            ],
+            [
+              "3",
+              "25"
+            ],
+            [
+              "4",
+              "19"
+            ],
+            [
+              "5",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "from": 6,
+          "note": "Days 2 and 4 are gone before the window functions begin.",
+          "cols": [
+            "day",
+            "temp"
+          ],
+          "rows": [
+            [
+              "1",
+              "21"
+            ],
+            [
+              "3",
+              "25"
+            ],
+            [
+              "5",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "from": 1,
+          "note": "lag() takes the row before, and that is day 1 now.",
+          "cols": [
+            "day",
+            "temp",
+            "change"
+          ],
+          "rows": [
+            [
+              "1",
+              "21",
+              "NULL"
+            ],
+            [
+              "3",
+              "25",
+              "4"
+            ],
+            [
+              "5",
+              "30",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "filter afterwards",
+          "code": [
+            "SELECT day, temp,",
+            "  temp - lag(temp) OVER (",
+            "    ORDER BY day",
+            "  ) AS change",
+            "FROM temps",
+            "QUALIFY temp > 20"
+          ],
+          "say": "QUALIFY is a WHERE that runs after the window functions. Every change is since the day before.",
+          "cols": [
+            "day",
+            "temp",
+            "change"
+          ],
+          "rows": [
+            [
+              "1",
+              "21",
+              "NULL"
+            ],
+            [
+              "3",
+              "25",
+              "7"
+            ],
+            [
+              "5",
+              "30",
+              "11"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "filter by the change",
+          "code": [
+            "SELECT day, temp,",
+            "  temp - lag(temp) OVER (",
+            "    ORDER BY day",
+            "  ) AS change",
+            "FROM temps",
+            "QUALIFY change > 0"
+          ],
+          "say": "QUALIFY can use change. WHERE change > 0 would stop: there is no change yet when WHERE runs.",
+          "cols": [
+            "day",
+            "temp",
+            "change"
+          ],
+          "rows": [
+            [
+              "3",
+              "25",
+              "7"
+            ],
+            [
+              "5",
+              "30",
+              "11"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "days over 20 and the change since the day before",
+        "why": "QUALIFY filters when lag() has already looked at every day.",
+        "first": [
+          "SELECT day, temp,",
+          "  temp - lag(temp) OVER (",
+          "    ORDER BY day",
+          "  ) AS change",
+          "FROM temps"
+        ],
+        "last": [],
+        "indent": "",
+        "sep": "",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "temp",
+            "change"
+          ],
+          "rows": [
+            [
+              "1",
+              "21",
+              "NULL"
+            ],
+            [
+              "3",
+              "25",
+              "7"
+            ],
+            [
+              "5",
+              "30",
+              "11"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "day",
+            "temp",
+            "change"
+          ],
+          "rows": [
+            [
+              "1",
+              "21",
+              "NULL"
+            ],
+            [
+              "2",
+              "18",
+              "-3"
+            ],
+            [
+              "3",
+              "25",
+              "7"
+            ],
+            [
+              "4",
+              "19",
+              "-6"
+            ],
+            [
+              "5",
+              "30",
+              "11"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "QUALIFY temp > 20"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "WHERE temp > 20"
+            ],
+            "why": "The cold days are gone before lag() can look at them."
+          },
+          {
+            "code": [
+              "HAVING temp > 20"
+            ],
+            "why": "HAVING is for groups, and there is no GROUP BY."
+          },
+          {
+            "code": [
+              "WHERE change > 0"
+            ],
+            "why": "WHERE runs first, when change is not calculated yet."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "temp",
+              "change"
+            ],
+            "rows": [
+              [
+                "1",
+                "21",
+                "NULL"
+              ],
+              [
+                "3",
+                "25",
+                "7"
+              ],
+              [
+                "5",
+                "30",
+                "11"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "temp",
+              "change"
+            ],
+            "rows": [
+              [
+                "1",
+                "21",
+                "NULL"
+              ],
+              [
+                "3",
+                "25",
+                "4"
+              ],
+              [
+                "5",
+                "30",
+                "5"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "temp is neither grouped nor summed up"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "WHERE comes before the window functions and cannot use one"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-004",
+      "topic": "QUALIFY rank()",
+      "title": "First place for two",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "item",
+            "sold"
+          ],
+          "rows": [
+            [
+              "Bari",
+              "tea",
+              "5"
+            ],
+            [
+              "Oslo",
+              "tea",
+              "9"
+            ],
+            [
+              "Oslo",
+              "jam",
+              "9"
+            ],
+            [
+              "Rome",
+              "tea",
+              "7"
+            ],
+            [
+              "Rome",
+              "jam",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT shop, item, sold",
+        "FROM sales",
+        "QUALIFY rank() OVER (",
+        "  PARTITION BY shop",
+        "  ORDER BY sold DESC",
+        ") = 1"
+      ],
+      "ask": "How many rows are left?",
+      "right": "4",
+      "why": "rank() gives ties the same place. Oslo has two items in first place, Rome one and Bari one.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "SELECT shop, item, sold",
+            "FROM sales",
+            "QUALIFY row_number() OVER (",
+            "  PARTITION BY shop",
+            "  ORDER BY sold DESC",
+            ") = 1"
+          ],
+          "why": "3 is one row for each shop. That is row_number(): it breaks every tie, here by chance.",
+          "cols": [
+            "shop",
+            "item",
+            "sold"
+          ],
+          "rows": [
+            [
+              "Bari",
+              "tea",
+              "5"
+            ],
+            [
+              "Oslo",
+              "tea",
+              "9"
+            ],
+            [
+              "Rome",
+              "tea",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "SELECT shop, item, sold",
+            "FROM sales",
+            "QUALIFY rank() OVER (",
+            "  ORDER BY sold DESC",
+            ") = 1"
+          ],
+          "why": "2 is the best of all shops together. PARTITION BY shop ranks each shop alone.",
+          "cols": [
+            "shop",
+            "item",
+            "sold"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "tea",
+              "9"
+            ],
+            [
+              "Oslo",
+              "jam",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "In Oslo tea and jam sold the same.",
+          "cols": [
+            "shop",
+            "item",
+            "sold"
+          ],
+          "rows": [
+            [
+              "Bari",
+              "tea",
+              "5"
+            ],
+            [
+              "Oslo",
+              "tea",
+              "9"
+            ],
+            [
+              "Oslo",
+              "jam",
+              "9"
+            ],
+            [
+              "Rome",
+              "tea",
+              "7"
+            ],
+            [
+              "Rome",
+              "jam",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "from": 3,
+          "note": "Both items of Oslo get place 1.",
+          "cols": [
+            "shop",
+            "item",
+            "sold",
+            "place"
+          ],
+          "rows": [
+            [
+              "Bari",
+              "tea",
+              "5",
+              "1"
+            ],
+            [
+              "Oslo",
+              "tea",
+              "9",
+              "1"
+            ],
+            [
+              "Oslo",
+              "jam",
+              "9",
+              "1"
+            ],
+            [
+              "Rome",
+              "tea",
+              "7",
+              "1"
+            ],
+            [
+              "Rome",
+              "jam",
+              "2",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "from": 6,
+          "note": "Oslo keeps two rows.",
+          "cols": [
+            "shop",
+            "item",
+            "sold"
+          ],
+          "rows": [
+            [
+              "Bari",
+              "tea",
+              "5"
+            ],
+            [
+              "Oslo",
+              "tea",
+              "9"
+            ],
+            [
+              "Oslo",
+              "jam",
+              "9"
+            ],
+            [
+              "Rome",
+              "tea",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "one row a shop",
+          "code": [
+            "SELECT shop, item, sold",
+            "FROM sales",
+            "QUALIFY row_number() OVER (",
+            "  PARTITION BY shop",
+            "  ORDER BY sold DESC, item",
+            ") = 1"
+          ],
+          "say": "row_number() never gives a number twice, and item decides who wins a tie.",
+          "cols": [
+            "shop",
+            "item",
+            "sold"
+          ],
+          "rows": [
+            [
+              "Bari",
+              "tea",
+              "5"
+            ],
+            [
+              "Oslo",
+              "jam",
+              "9"
+            ],
+            [
+              "Rome",
+              "tea",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "with arg_max()",
+          "code": [
+            "SELECT shop,",
+            "  arg_max(item, sold) AS best",
+            "FROM sales",
+            "GROUP BY shop",
+            "ORDER BY shop"
+          ],
+          "say": "DuckDB’s short way: the item with the highest sold. A tie is broken without telling you.",
+          "cols": [
+            "shop",
+            "best"
+          ],
+          "rows": [
+            [
+              "Bari",
+              "tea"
+            ],
+            [
+              "Oslo",
+              "tea"
+            ],
+            [
+              "Rome",
+              "tea"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "one best item a shop, a tie goes by name",
+        "why": "Each shop is numbered alone, the most sold first, and item breaks the tie.",
+        "first": [
+          "SELECT shop, item, sold",
+          "FROM sales",
+          "QUALIFY row_number() OVER ("
+        ],
+        "last": [
+          ") = 1"
+        ],
+        "indent": "  ",
+        "sep": "",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "shop",
+            "item",
+            "sold"
+          ],
+          "rows": [
+            [
+              "Bari",
+              "tea",
+              "5"
+            ],
+            [
+              "Oslo",
+              "jam",
+              "9"
+            ],
+            [
+              "Rome",
+              "tea",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "shop",
+            "item",
+            "sold"
+          ],
+          "rows": [
+            [
+              "Bari",
+              "tea",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "PARTITION BY shop"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "ORDER BY sold DESC, item"
+            ],
+            "why": "The shops have to be separated first: PARTITION BY cannot stand after ORDER BY."
+          },
+          {
+            "code": [
+              "ORDER BY sold DESC"
+            ],
+            "why": "Nothing says which of the two ties wins."
+          },
+          {
+            "code": [
+              "ORDER BY item, sold DESC"
+            ],
+            "why": "The first name wins, however little it sold."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "item",
+              "sold"
+            ],
+            "rows": [
+              [
+                "Bari",
+                "tea",
+                "5"
+              ],
+              [
+                "Oslo",
+                "tea",
+                "9"
+              ],
+              [
+                "Rome",
+                "tea",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "item",
+              "sold"
+            ],
+            "rows": [
+              [
+                "Bari",
+                "tea",
+                "5"
+              ],
+              [
+                "Oslo",
+                "jam",
+                "9"
+              ],
+              [
+                "Rome",
+                "tea",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "item",
+              "sold"
+            ],
+            "rows": [
+              [
+                "Bari",
+                "tea",
+                "5"
+              ],
+              [
+                "Oslo",
+                "tea",
+                "9"
+              ],
+              [
+                "Rome",
+                "tea",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "item",
+              "sold"
+            ],
+            "rows": [
+              [
+                "Bari",
+                "tea",
+                "5"
+              ],
+              [
+                "Oslo",
+                "jam",
+                "9"
+              ],
+              [
+                "Rome",
+                "jam",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "item",
+              "sold"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "jam",
+                "9"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "item",
+              "sold"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "tea",
+                "9"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "item",
+              "sold"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "jam",
+                "9"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-005",
+      "topic": "count(*) OVER ()",
+      "title": "It counts what GROUP BY left",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "id",
+            "shop"
+          ],
+          "rows": [
+            [
+              "1",
+              "Oslo"
+            ],
+            [
+              "2",
+              "Oslo"
+            ],
+            [
+              "3",
+              "Oslo"
+            ],
+            [
+              "4",
+              "Rome"
+            ],
+            [
+              "5",
+              "Rome"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT shop,",
+        "  count(*) AS n,",
+        "  count(*) OVER () AS total",
+        "FROM orders",
+        "GROUP BY shop"
+      ],
+      "ask": "What is total for Oslo?",
+      "right": "2",
+      "why": "Window functions run after GROUP BY. Only two rows are left then, one for each shop, and count(*) OVER () counts those.",
+      "wrong": [
+        {
+          "text": "5",
+          "code": [
+            "SELECT shop,",
+            "  count(*) AS n,",
+            "  sum(count(*)) OVER () AS total",
+            "FROM orders",
+            "GROUP BY shop"
+          ],
+          "why": "5 is the number of all orders. For that the counts have to be added up: sum(count(*)) OVER ().",
+          "cols": [
+            "shop",
+            "n",
+            "total"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "3",
+              "5"
+            ],
+            [
+              "Rome",
+              "2",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "SELECT shop,",
+            "  count(*) AS n,",
+            "  sum(count(*)) OVER (",
+            "    PARTITION BY shop) AS total",
+            "FROM orders",
+            "GROUP BY shop"
+          ],
+          "why": "3 is the number of Oslo’s orders, and that is n.",
+          "cols": [
+            "shop",
+            "n",
+            "total"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "3",
+              "3"
+            ],
+            [
+              "Rome",
+              "2",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "from": 4,
+          "note": "Five orders.",
+          "cols": [
+            "id",
+            "shop"
+          ],
+          "rows": [
+            [
+              "1",
+              "Oslo"
+            ],
+            [
+              "2",
+              "Oslo"
+            ],
+            [
+              "3",
+              "Oslo"
+            ],
+            [
+              "4",
+              "Rome"
+            ],
+            [
+              "5",
+              "Rome"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "from": 5,
+          "note": "Now there are two rows. The orders are gone.",
+          "cols": [
+            "shop",
+            "n"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "3"
+            ],
+            [
+              "Rome",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "from": 1,
+          "note": "The window sees these two rows and counts them.",
+          "cols": [
+            "shop",
+            "n",
+            "total"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "3",
+              "2"
+            ],
+            [
+              "Rome",
+              "2",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "all orders",
+          "code": [
+            "SELECT shop,",
+            "  count(*) AS n,",
+            "  sum(count(*)) OVER () AS total",
+            "FROM orders",
+            "GROUP BY shop"
+          ],
+          "say": "It looks strange, but it is right: count each group, then add up the groups.",
+          "cols": [
+            "shop",
+            "n",
+            "total"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "3",
+              "5"
+            ],
+            [
+              "Rome",
+              "2",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "each shop’s share of all orders",
+        "why": "sum(count(*)) OVER () adds up the counts of all shops, 5.",
+        "first": [
+          "SELECT shop, count(*) /"
+        ],
+        "last": [
+          "  AS share",
+          "FROM orders",
+          "GROUP BY shop"
+        ],
+        "indent": "  ",
+        "sep": "",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "shop",
+            "share"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "0.6"
+            ],
+            [
+              "Rome",
+              "0.4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "stop": "AS cannot stand here"
+        },
+        "lines": [
+          {
+            "code": [
+              "sum(count(*)) OVER ()"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "count(*) OVER ()"
+            ],
+            "why": "This divides by the number of shops."
+          },
+          {
+            "code": [
+              "sum(count(*)) OVER (ORDER BY shop)"
+            ],
+            "why": "This divides by a running total, so Oslo gets everything."
+          },
+          {
+            "code": [
+              "count(id) OVER ()"
+            ],
+            "why": "After GROUP BY there is no id any more."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "share"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "0.6"
+              ],
+              [
+                "Rome",
+                "0.4"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "share"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "1.5"
+              ],
+              [
+                "Rome",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "share"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "1"
+              ],
+              [
+                "Rome",
+                "0.4"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "id is neither grouped nor summed up"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-006",
+      "topic": "HAVING + share",
+      "title": "100 % of what is left",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Bari",
+              "10"
+            ],
+            [
+              "Oslo",
+              "40"
+            ],
+            [
+              "Oslo",
+              "20"
+            ],
+            [
+              "Rome",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT shop, sum(eur) /",
+        "  sum(sum(eur)) OVER () AS share",
+        "FROM sales",
+        "GROUP BY shop",
+        "HAVING sum(eur) > 10"
+      ],
+      "ask": "What is share for Oslo?",
+      "right": "0.67",
+      "why": "HAVING runs before the window function. Bari is gone when the total is made, so it is 60 / 90.",
+      "wrong": [
+        {
+          "text": "0.6",
+          "code": [
+            "SELECT shop, sum(eur) /",
+            "  sum(sum(eur)) OVER () AS share",
+            "FROM sales",
+            "GROUP BY shop",
+            "QUALIFY sum(eur) > 10"
+          ],
+          "why": "0.6 is 60 of all 100. QUALIFY gives it: it drops Bari after the shares are made.",
+          "cols": [
+            "shop",
+            "share"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "0.6"
+            ],
+            [
+              "Rome",
+              "0.3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "SELECT shop, sum(eur) /",
+            "  sum(sum(eur)) OVER (",
+            "    PARTITION BY shop) AS share",
+            "FROM sales",
+            "GROUP BY shop",
+            "HAVING sum(eur) > 10"
+          ],
+          "why": "1 is Oslo divided by itself, and that is PARTITION BY shop.",
+          "cols": [
+            "shop",
+            "share"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "1"
+            ],
+            [
+              "Rome",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 3,
+          "note": "100 euros altogether.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Bari",
+              "10"
+            ],
+            [
+              "Oslo",
+              "40"
+            ],
+            [
+              "Oslo",
+              "20"
+            ],
+            [
+              "Rome",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "from": 4,
+          "note": "Oslo has 60 of the 100.",
+          "cols": [
+            "shop",
+            "sum(eur)"
+          ],
+          "rows": [
+            [
+              "Bari",
+              "10"
+            ],
+            [
+              "Oslo",
+              "60"
+            ],
+            [
+              "Rome",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "from": 5,
+          "note": "Bari is gone, and 90 are left.",
+          "cols": [
+            "shop",
+            "sum(eur)"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "60"
+            ],
+            [
+              "Rome",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 1,
+          "note": "The shares add up to 1, as if Bari never sold anything.",
+          "cols": [
+            "shop",
+            "share"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "0.67"
+            ],
+            [
+              "Rome",
+              "0.33"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "drop it afterwards",
+          "code": [
+            "SELECT shop, sum(eur) /",
+            "  sum(sum(eur)) OVER () AS share",
+            "FROM sales",
+            "GROUP BY shop",
+            "QUALIFY sum(eur) > 10"
+          ],
+          "say": "The shares are of all sales, and they need not add up to 1.",
+          "cols": [
+            "shop",
+            "share"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "0.6"
+            ],
+            [
+              "Rome",
+              "0.3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "shares of all sales, only shops over 10",
+        "why": "QUALIFY waits until the shares are made.",
+        "first": [
+          "SELECT shop, sum(eur) /",
+          "  sum(sum(eur)) OVER () AS share",
+          "FROM sales",
+          "GROUP BY shop"
+        ],
+        "last": [],
+        "indent": "",
+        "sep": "",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "shop",
+            "share"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "0.6"
+            ],
+            [
+              "Rome",
+              "0.3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "shop",
+            "share"
+          ],
+          "rows": [
+            [
+              "Bari",
+              "0.1"
+            ],
+            [
+              "Oslo",
+              "0.6"
+            ],
+            [
+              "Rome",
+              "0.3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "QUALIFY sum(eur) > 10"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "HAVING sum(eur) > 10"
+            ],
+            "why": "Bari is gone before the shares are made."
+          },
+          {
+            "code": [
+              "WHERE eur > 10"
+            ],
+            "why": "WHERE belongs before GROUP BY, and it drops single sales, not shops."
+          },
+          {
+            "code": [
+              "WHERE sum(eur) > 10"
+            ],
+            "why": "WHERE belongs before GROUP BY, where no sum exists yet."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "share"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "0.6"
+              ],
+              [
+                "Rome",
+                "0.3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "share"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "0.67"
+              ],
+              [
+                "Rome",
+                "0.33"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "WHERE cannot stand here"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "WHERE cannot stand here"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-007",
+      "topic": "ROWS or RANGE",
+      "title": "Three rows are not three days",
+      "data": [
+        {
+          "name": "runs",
+          "cols": [
+            "day",
+            "km"
+          ],
+          "rows": [
+            [
+              "2026-03-01",
+              "5"
+            ],
+            [
+              "2026-03-02",
+              "3"
+            ],
+            [
+              "2026-03-05",
+              "8"
+            ],
+            [
+              "2026-03-06",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT day, km,",
+        "  sum(km) OVER (",
+        "    ORDER BY day",
+        "    ROWS 2 PRECEDING",
+        "  ) AS last3",
+        "FROM runs"
+      ],
+      "ask": "What is last3 on 5 March?",
+      "right": "16",
+      "why": "ROWS counts rows, and the two rows before are 1 and 2 March: 5 + 3 + 8.",
+      "wrong": [
+        {
+          "text": "8",
+          "code": [
+            "SELECT day, km,",
+            "  sum(km) OVER (",
+            "    ORDER BY day",
+            "    RANGE INTERVAL 2 DAY PRECEDING",
+            "  ) AS last3",
+            "FROM runs"
+          ],
+          "why": "8 is the sum from 3 to 5 March. Counting days needs RANGE and an INTERVAL.",
+          "cols": [
+            "day",
+            "km",
+            "last3"
+          ],
+          "rows": [
+            [
+              "2026-03-01",
+              "5",
+              "5"
+            ],
+            [
+              "2026-03-02",
+              "3",
+              "8"
+            ],
+            [
+              "2026-03-05",
+              "8",
+              "8"
+            ],
+            [
+              "2026-03-06",
+              "4",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "11",
+          "code": [
+            "SELECT day, km,",
+            "  sum(km) OVER (",
+            "    ORDER BY day",
+            "    ROWS 1 PRECEDING",
+            "  ) AS last3",
+            "FROM runs"
+          ],
+          "why": "11 is one row before and the row itself. 2 PRECEDING makes three rows.",
+          "cols": [
+            "day",
+            "km",
+            "last3"
+          ],
+          "rows": [
+            [
+              "2026-03-01",
+              "5",
+              "5"
+            ],
+            [
+              "2026-03-02",
+              "3",
+              "8"
+            ],
+            [
+              "2026-03-05",
+              "8",
+              "11"
+            ],
+            [
+              "2026-03-06",
+              "4",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 6,
+          "from": 6,
+          "note": "There was no run on 3 and 4 March.",
+          "cols": [
+            "day",
+            "km"
+          ],
+          "rows": [
+            [
+              "2026-03-01",
+              "5"
+            ],
+            [
+              "2026-03-02",
+              "3"
+            ],
+            [
+              "2026-03-05",
+              "8"
+            ],
+            [
+              "2026-03-06",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "from": 1,
+          "note": "Each row takes the two rows before it, however old they are.",
+          "cols": [
+            "day",
+            "km",
+            "last3"
+          ],
+          "rows": [
+            [
+              "2026-03-01",
+              "5",
+              "5"
+            ],
+            [
+              "2026-03-02",
+              "3",
+              "8"
+            ],
+            [
+              "2026-03-05",
+              "8",
+              "16"
+            ],
+            [
+              "2026-03-06",
+              "4",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "three days",
+          "code": [
+            "SELECT day, km,",
+            "  sum(km) OVER (",
+            "    ORDER BY day",
+            "    RANGE INTERVAL 2 DAY PRECEDING",
+            "  ) AS last3",
+            "FROM runs"
+          ],
+          "say": "RANGE looks at the dates: everything from two days before up to this day.",
+          "cols": [
+            "day",
+            "km",
+            "last3"
+          ],
+          "rows": [
+            [
+              "2026-03-01",
+              "5",
+              "5"
+            ],
+            [
+              "2026-03-02",
+              "3",
+              "8"
+            ],
+            [
+              "2026-03-05",
+              "8",
+              "8"
+            ],
+            [
+              "2026-03-06",
+              "4",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "km in the last 3 days, by the calendar",
+        "why": "RANGE with an INTERVAL goes back in days, so missing days are no problem.",
+        "first": [
+          "SELECT day, km,",
+          "  sum(km) OVER ("
+        ],
+        "last": [
+          "  ) AS last3",
+          "FROM runs"
+        ],
+        "indent": "    ",
+        "sep": "",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "day",
+            "km",
+            "last3"
+          ],
+          "rows": [
+            [
+              "2026-03-01",
+              "5",
+              "5"
+            ],
+            [
+              "2026-03-02",
+              "3",
+              "8"
+            ],
+            [
+              "2026-03-05",
+              "8",
+              "8"
+            ],
+            [
+              "2026-03-06",
+              "4",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "day",
+            "km",
+            "last3"
+          ],
+          "rows": [
+            [
+              "2026-03-01",
+              "5",
+              "20"
+            ],
+            [
+              "2026-03-02",
+              "3",
+              "20"
+            ],
+            [
+              "2026-03-05",
+              "8",
+              "20"
+            ],
+            [
+              "2026-03-06",
+              "4",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "ORDER BY day"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "RANGE INTERVAL 2 DAY PRECEDING"
+            ],
+            "why": "RANGE has to know what to go back in: ORDER BY day comes first."
+          },
+          {
+            "code": [
+              "ROWS 2 PRECEDING"
+            ],
+            "why": "This goes back two rows, however old they are."
+          },
+          {
+            "code": [
+              "RANGE INTERVAL 3 DAY PRECEDING"
+            ],
+            "why": "With the day itself this makes four days."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "km",
+              "last3"
+            ],
+            "rows": [
+              [
+                "2026-03-01",
+                "5",
+                "5"
+              ],
+              [
+                "2026-03-02",
+                "3",
+                "8"
+              ],
+              [
+                "2026-03-05",
+                "8",
+                "16"
+              ],
+              [
+                "2026-03-06",
+                "4",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "km",
+              "last3"
+            ],
+            "rows": [
+              [
+                "2026-03-01",
+                "5",
+                "5"
+              ],
+              [
+                "2026-03-02",
+                "3",
+                "8"
+              ],
+              [
+                "2026-03-05",
+                "8",
+                "8"
+              ],
+              [
+                "2026-03-06",
+                "4",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "km",
+              "last3"
+            ],
+            "rows": [
+              [
+                "2026-03-01",
+                "5",
+                "5"
+              ],
+              [
+                "2026-03-02",
+                "3",
+                "8"
+              ],
+              [
+                "2026-03-05",
+                "8",
+                "16"
+              ],
+              [
+                "2026-03-06",
+                "4",
+                "15"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "km",
+              "last3"
+            ],
+            "rows": [
+              [
+                "2026-03-01",
+                "5",
+                "5"
+              ],
+              [
+                "2026-03-02",
+                "3",
+                "8"
+              ],
+              [
+                "2026-03-05",
+                "8",
+                "11"
+              ],
+              [
+                "2026-03-06",
+                "4",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "RANGE needs one ORDER BY"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "km",
+              "last3"
+            ],
+            "rows": [
+              [
+                "2026-03-01",
+                "5",
+                "5"
+              ],
+              [
+                "2026-03-02",
+                "3",
+                "8"
+              ],
+              [
+                "2026-03-05",
+                "8",
+                "16"
+              ],
+              [
+                "2026-03-06",
+                "4",
+                "15"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "RANGE needs one ORDER BY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-008",
+      "topic": "lag() + NULL",
+      "title": "Only the first day of the gap",
+      "data": [
+        {
+          "name": "fuel",
+          "cols": [
+            "day",
+            "price"
+          ],
+          "rows": [
+            [
+              "1",
+              "120"
+            ],
+            [
+              "2",
+              "NULL"
+            ],
+            [
+              "3",
+              "NULL"
+            ],
+            [
+              "4",
+              "100"
+            ],
+            [
+              "5",
+              "NULL"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT day, price,",
+        "  coalesce(price, lag(price)",
+        "    OVER (ORDER BY day)) AS filled",
+        "FROM fuel"
+      ],
+      "ask": "What is filled on day 3?",
+      "right": "NULL",
+      "why": "lag() takes the row before as it is, and day 2 has no price either.",
+      "wrong": [
+        {
+          "text": "120",
+          "code": [
+            "SELECT day, price,",
+            "  last_value(price IGNORE NULLS)",
+            "    OVER (ORDER BY day) AS filled",
+            "FROM fuel"
+          ],
+          "why": "120 is the last known price. IGNORE NULLS goes back to it, however long the gap is.",
+          "cols": [
+            "day",
+            "price",
+            "filled"
+          ],
+          "rows": [
+            [
+              "1",
+              "120",
+              "120"
+            ],
+            [
+              "2",
+              "NULL",
+              "120"
+            ],
+            [
+              "3",
+              "NULL",
+              "120"
+            ],
+            [
+              "4",
+              "100",
+              "100"
+            ],
+            [
+              "5",
+              "NULL",
+              "100"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "100",
+          "code": [
+            "SELECT day, price,",
+            "  coalesce(price, lead(price)",
+            "    OVER (ORDER BY day)) AS filled",
+            "FROM fuel"
+          ],
+          "why": "100 is the price of the next day, and that is lead().",
+          "cols": [
+            "day",
+            "price",
+            "filled"
+          ],
+          "rows": [
+            [
+              "1",
+              "120",
+              "120"
+            ],
+            [
+              "2",
+              "NULL",
+              "NULL"
+            ],
+            [
+              "3",
+              "NULL",
+              "100"
+            ],
+            [
+              "4",
+              "100",
+              "100"
+            ],
+            [
+              "5",
+              "NULL",
+              "NULL"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "from": 4,
+          "note": "Two days in a row have no price.",
+          "cols": [
+            "day",
+            "price"
+          ],
+          "rows": [
+            [
+              "1",
+              "120"
+            ],
+            [
+              "2",
+              "NULL"
+            ],
+            [
+              "3",
+              "NULL"
+            ],
+            [
+              "4",
+              "100"
+            ],
+            [
+              "5",
+              "NULL"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "from": 1,
+          "note": "Day 2 is filled, day 3 is not.",
+          "cols": [
+            "day",
+            "price",
+            "filled"
+          ],
+          "rows": [
+            [
+              "1",
+              "120",
+              "120"
+            ],
+            [
+              "2",
+              "NULL",
+              "120"
+            ],
+            [
+              "3",
+              "NULL",
+              "NULL"
+            ],
+            [
+              "4",
+              "100",
+              "100"
+            ],
+            [
+              "5",
+              "NULL",
+              "100"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the last known price",
+          "code": [
+            "SELECT day, price,",
+            "  last_value(price IGNORE NULLS)",
+            "    OVER (ORDER BY day) AS filled",
+            "FROM fuel"
+          ],
+          "say": "This is what fill() does in tidyr.",
+          "cols": [
+            "day",
+            "price",
+            "filled"
+          ],
+          "rows": [
+            [
+              "1",
+              "120",
+              "120"
+            ],
+            [
+              "2",
+              "NULL",
+              "120"
+            ],
+            [
+              "3",
+              "NULL",
+              "120"
+            ],
+            [
+              "4",
+              "100",
+              "100"
+            ],
+            [
+              "5",
+              "NULL",
+              "100"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "a line in between",
+          "code": [
+            "SELECT day, price,",
+            "  fill(price)",
+            "    OVER (ORDER BY day) AS filled",
+            "FROM fuel"
+          ],
+          "say": "DuckDB’s own fill() is another thing: a straight line between the known prices, and it goes on after the last one.",
+          "cols": [
+            "day",
+            "price",
+            "filled"
+          ],
+          "rows": [
+            [
+              "1",
+              "120",
+              "120"
+            ],
+            [
+              "2",
+              "NULL",
+              "113.33"
+            ],
+            [
+              "3",
+              "NULL",
+              "106.67"
+            ],
+            [
+              "4",
+              "100",
+              "100"
+            ],
+            [
+              "5",
+              "NULL",
+              "93.33"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "every day with the last known price",
+        "why": "It skips the empty days and takes the last price that is there.",
+        "first": [
+          "SELECT day,"
+        ],
+        "last": [
+          "  OVER (ORDER BY day) AS price",
+          "FROM fuel"
+        ],
+        "indent": "  ",
+        "sep": "",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "price"
+          ],
+          "rows": [
+            [
+              "1",
+              "120"
+            ],
+            [
+              "2",
+              "120"
+            ],
+            [
+              "3",
+              "120"
+            ],
+            [
+              "4",
+              "100"
+            ],
+            [
+              "5",
+              "100"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "stop": "scalar Function with name over does not exist"
+        },
+        "lines": [
+          {
+            "code": [
+              "last_value(price IGNORE NULLS)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "last_value(price)"
+            ],
+            "why": "The last value so far is the row’s own, also when it is NULL."
+          },
+          {
+            "code": [
+              "lag(price IGNORE NULLS)"
+            ],
+            "why": "lag() never looks at the row itself, so day 4 gets the old price."
+          },
+          {
+            "code": [
+              "max(price)"
+            ],
+            "why": "The highest price so far is not the last one."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "price"
+            ],
+            "rows": [
+              [
+                "1",
+                "120"
+              ],
+              [
+                "2",
+                "120"
+              ],
+              [
+                "3",
+                "120"
+              ],
+              [
+                "4",
+                "100"
+              ],
+              [
+                "5",
+                "100"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "price"
+            ],
+            "rows": [
+              [
+                "1",
+                "120"
+              ],
+              [
+                "2",
+                "NULL"
+              ],
+              [
+                "3",
+                "NULL"
+              ],
+              [
+                "4",
+                "100"
+              ],
+              [
+                "5",
+                "NULL"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "price"
+            ],
+            "rows": [
+              [
+                "1",
+                "NULL"
+              ],
+              [
+                "2",
+                "120"
+              ],
+              [
+                "3",
+                "120"
+              ],
+              [
+                "4",
+                "120"
+              ],
+              [
+                "5",
+                "100"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "price"
+            ],
+            "rows": [
+              [
+                "1",
+                "120"
+              ],
+              [
+                "2",
+                "120"
+              ],
+              [
+                "3",
+                "120"
+              ],
+              [
+                "4",
+                "120"
+              ],
+              [
+                "5",
+                "120"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-009",
+      "topic": "count() + FILTER",
+      "title": "false is counted too",
+      "data": [
+        {
+          "name": "trains",
+          "cols": [
+            "day",
+            "late"
+          ],
+          "rows": [
+            [
+              "1",
+              "false"
+            ],
+            [
+              "2",
+              "true"
+            ],
+            [
+              "3",
+              "true"
+            ],
+            [
+              "4",
+              "false"
+            ],
+            [
+              "5",
+              "true"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT day, late,",
+        "  count(late) OVER (",
+        "    ORDER BY day",
+        "  ) AS n",
+        "FROM trains"
+      ],
+      "ask": "What is n on day 5?",
+      "right": "5",
+      "why": "count(late) counts the rows where late is not NULL. false is a value, so all five days count.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "SELECT day, late,",
+            "  count(*) FILTER (WHERE late)",
+            "    OVER (ORDER BY day) AS n",
+            "FROM trains"
+          ],
+          "why": "3 is the number of late trains. Only FILTER (WHERE late) leaves the others out.",
+          "cols": [
+            "day",
+            "late",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "false",
+              "0"
+            ],
+            [
+              "2",
+              "true",
+              "1"
+            ],
+            [
+              "3",
+              "true",
+              "2"
+            ],
+            [
+              "4",
+              "false",
+              "2"
+            ],
+            [
+              "5",
+              "true",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "SELECT day, late,",
+            "  count(DISTINCT late) OVER (",
+            "    ORDER BY day",
+            "  ) AS n",
+            "FROM trains"
+          ],
+          "why": "2 is the number of different values, true and false: count(DISTINCT late).",
+          "cols": [
+            "day",
+            "late",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "false",
+              "1"
+            ],
+            [
+              "2",
+              "true",
+              "2"
+            ],
+            [
+              "3",
+              "true",
+              "2"
+            ],
+            [
+              "4",
+              "false",
+              "2"
+            ],
+            [
+              "5",
+              "true",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "from": 5,
+          "note": "Three of the five trains were late.",
+          "cols": [
+            "day",
+            "late"
+          ],
+          "rows": [
+            [
+              "1",
+              "false"
+            ],
+            [
+              "2",
+              "true"
+            ],
+            [
+              "3",
+              "true"
+            ],
+            [
+              "4",
+              "false"
+            ],
+            [
+              "5",
+              "true"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "from": 1,
+          "note": "n goes up on every day, late or not.",
+          "cols": [
+            "day",
+            "late",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "false",
+              "1"
+            ],
+            [
+              "2",
+              "true",
+              "2"
+            ],
+            [
+              "3",
+              "true",
+              "3"
+            ],
+            [
+              "4",
+              "false",
+              "4"
+            ],
+            [
+              "5",
+              "true",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "only the late ones",
+          "code": [
+            "SELECT day, late,",
+            "  count(*) FILTER (WHERE late)",
+            "    OVER (ORDER BY day) AS n",
+            "FROM trains"
+          ],
+          "say": "FILTER stands between the function and OVER. Every row stays in the table.",
+          "cols": [
+            "day",
+            "late",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "false",
+              "0"
+            ],
+            [
+              "2",
+              "true",
+              "1"
+            ],
+            [
+              "3",
+              "true",
+              "2"
+            ],
+            [
+              "4",
+              "false",
+              "2"
+            ],
+            [
+              "5",
+              "true",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "1 and 0",
+          "code": [
+            "SELECT day, late,",
+            "  count(CASE WHEN late",
+            "    THEN 1 ELSE 0 END)",
+            "    OVER (ORDER BY day) AS n",
+            "FROM trains"
+          ],
+          "say": "The same mistake in other words: 0 is a value and is counted. Without ELSE 0 it would be right.",
+          "cols": [
+            "day",
+            "late",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "false",
+              "1"
+            ],
+            [
+              "2",
+              "true",
+              "2"
+            ],
+            [
+              "3",
+              "true",
+              "3"
+            ],
+            [
+              "4",
+              "false",
+              "4"
+            ],
+            [
+              "5",
+              "true",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "how many late trains there were so far",
+        "why": "FILTER lets only late trains into the count and keeps all rows.",
+        "first": [
+          "SELECT day, late,"
+        ],
+        "last": [
+          "  OVER (ORDER BY day) AS n",
+          "FROM trains"
+        ],
+        "indent": "  ",
+        "sep": "",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "late",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "false",
+              "0"
+            ],
+            [
+              "2",
+              "true",
+              "1"
+            ],
+            [
+              "3",
+              "true",
+              "2"
+            ],
+            [
+              "4",
+              "false",
+              "2"
+            ],
+            [
+              "5",
+              "true",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "stop": "scalar Function with name over does not exist"
+        },
+        "lines": [
+          {
+            "code": [
+              "count(*) FILTER (WHERE late)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "count(late)"
+            ],
+            "why": "false is a value too, so every train is counted."
+          },
+          {
+            "code": [
+              "count(DISTINCT late)"
+            ],
+            "why": "This counts the different values, true and false."
+          },
+          {
+            "code": [
+              "max(late)"
+            ],
+            "why": "This only says whether there was a late train at all."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "late",
+              "n"
+            ],
+            "rows": [
+              [
+                "1",
+                "false",
+                "0"
+              ],
+              [
+                "2",
+                "true",
+                "1"
+              ],
+              [
+                "3",
+                "true",
+                "2"
+              ],
+              [
+                "4",
+                "false",
+                "2"
+              ],
+              [
+                "5",
+                "true",
+                "3"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "late",
+              "n"
+            ],
+            "rows": [
+              [
+                "1",
+                "false",
+                "1"
+              ],
+              [
+                "2",
+                "true",
+                "2"
+              ],
+              [
+                "3",
+                "true",
+                "3"
+              ],
+              [
+                "4",
+                "false",
+                "4"
+              ],
+              [
+                "5",
+                "true",
+                "5"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "late",
+              "n"
+            ],
+            "rows": [
+              [
+                "1",
+                "false",
+                "1"
+              ],
+              [
+                "2",
+                "true",
+                "2"
+              ],
+              [
+                "3",
+                "true",
+                "2"
+              ],
+              [
+                "4",
+                "false",
+                "2"
+              ],
+              [
+                "5",
+                "true",
+                "2"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "late",
+              "n"
+            ],
+            "rows": [
+              [
+                "1",
+                "false",
+                "false"
+              ],
+              [
+                "2",
+                "true",
+                "true"
+              ],
+              [
+                "3",
+                "true",
+                "true"
+              ],
+              [
+                "4",
+                "false",
+                "true"
+              ],
+              [
+                "5",
+                "true",
+                "true"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-010",
+      "topic": "WINDOW w",
+      "title": "A share that starts at 1",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "1",
+              "30"
+            ],
+            [
+              "Oslo",
+              "2",
+              "10"
+            ],
+            [
+              "Oslo",
+              "3",
+              "60"
+            ],
+            [
+              "Rome",
+              "1",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT shop, day,",
+        "  eur - lag(eur) OVER w AS change,",
+        "  eur / sum(eur) OVER w AS share",
+        "FROM sales",
+        "WINDOW w AS (",
+        "  PARTITION BY shop ORDER BY day)"
+      ],
+      "ask": "What is share for Oslo on day 2?",
+      "right": "0.25",
+      "why": "lag() needs the ORDER BY, but the same ORDER BY turns the sum into a running sum: 10 / (30 + 10).",
+      "wrong": [
+        {
+          "text": "0.1",
+          "code": [
+            "SELECT shop, day,",
+            "  eur - lag(eur) OVER w AS change,",
+            "  eur / sum(eur) OVER (",
+            "    PARTITION BY shop) AS share",
+            "FROM sales",
+            "WINDOW w AS (",
+            "  PARTITION BY shop ORDER BY day)"
+          ],
+          "why": "0.1 is the part of all 100. For that sum() needs a window without ORDER BY.",
+          "cols": [
+            "shop",
+            "day",
+            "change",
+            "share"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "1",
+              "NULL",
+              "0.3"
+            ],
+            [
+              "Oslo",
+              "2",
+              "-20",
+              "0.1"
+            ],
+            [
+              "Oslo",
+              "3",
+              "50",
+              "0.6"
+            ],
+            [
+              "Rome",
+              "1",
+              "NULL",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.08",
+          "code": [
+            "SELECT shop, day,",
+            "  eur - lag(eur) OVER w AS change,",
+            "  eur / sum(eur) OVER () AS share",
+            "FROM sales",
+            "WINDOW w AS (",
+            "  PARTITION BY shop ORDER BY day)"
+          ],
+          "why": "0.08 is the part of both shops together, 120.",
+          "cols": [
+            "shop",
+            "day",
+            "change",
+            "share"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "1",
+              "NULL",
+              "0.25"
+            ],
+            [
+              "Oslo",
+              "2",
+              "-20",
+              "0.08"
+            ],
+            [
+              "Oslo",
+              "3",
+              "50",
+              "0.5"
+            ],
+            [
+              "Rome",
+              "1",
+              "NULL",
+              "0.17"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "from": 4,
+          "note": "Oslo sold for 100 altogether.",
+          "cols": [
+            "shop",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "1",
+              "30"
+            ],
+            [
+              "Oslo",
+              "2",
+              "10"
+            ],
+            [
+              "Oslo",
+              "3",
+              "60"
+            ],
+            [
+              "Rome",
+              "1",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "from": 5,
+          "note": "With ORDER BY in the window the sum is a running sum.",
+          "cols": [
+            "shop",
+            "day",
+            "eur",
+            "sum"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "1",
+              "30",
+              "30"
+            ],
+            [
+              "Oslo",
+              "2",
+              "10",
+              "40"
+            ],
+            [
+              "Oslo",
+              "3",
+              "60",
+              "100"
+            ],
+            [
+              "Rome",
+              "1",
+              "20",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "from": 1,
+          "note": "The change is right, the share is not a share of the whole.",
+          "cols": [
+            "shop",
+            "day",
+            "change",
+            "share"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "1",
+              "NULL",
+              "1"
+            ],
+            [
+              "Oslo",
+              "2",
+              "-20",
+              "0.25"
+            ],
+            [
+              "Oslo",
+              "3",
+              "50",
+              "0.6"
+            ],
+            [
+              "Rome",
+              "1",
+              "NULL",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "order added later",
+          "code": [
+            "SELECT shop, day,",
+            "  eur - lag(eur)",
+            "    OVER (w ORDER BY day)",
+            "    AS change,",
+            "  eur / sum(eur) OVER w AS share",
+            "FROM sales",
+            "WINDOW w AS (PARTITION BY shop)"
+          ],
+          "say": "w has only the groups, and lag() adds the order for itself. A second ORDER BY would be refused.",
+          "cols": [
+            "shop",
+            "day",
+            "change",
+            "share"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "1",
+              "NULL",
+              "0.3"
+            ],
+            [
+              "Oslo",
+              "2",
+              "-20",
+              "0.1"
+            ],
+            [
+              "Oslo",
+              "3",
+              "50",
+              "0.6"
+            ],
+            [
+              "Rome",
+              "1",
+              "NULL",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "each day’s part of the shop’s total",
+        "why": "Without ORDER BY the window is the whole shop.",
+        "first": [
+          "SELECT shop, day,",
+          "  eur / sum(eur) OVER ("
+        ],
+        "last": [
+          "  ) AS share",
+          "FROM sales"
+        ],
+        "indent": "    ",
+        "sep": "",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "shop",
+            "day",
+            "share"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "1",
+              "0.3"
+            ],
+            [
+              "Oslo",
+              "2",
+              "0.1"
+            ],
+            [
+              "Oslo",
+              "3",
+              "0.6"
+            ],
+            [
+              "Rome",
+              "1",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "shop",
+            "day",
+            "share"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "1",
+              "0.25"
+            ],
+            [
+              "Oslo",
+              "2",
+              "0.08"
+            ],
+            [
+              "Oslo",
+              "3",
+              "0.5"
+            ],
+            [
+              "Rome",
+              "1",
+              "0.17"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "PARTITION BY shop"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "PARTITION BY shop ORDER BY day"
+            ],
+            "why": "ORDER BY makes the sum a running sum."
+          },
+          {
+            "code": [
+              "PARTITION BY day"
+            ],
+            "why": "This divides by both shops’ sales of that day."
+          },
+          {
+            "code": [
+              "ORDER BY shop"
+            ],
+            "why": "This is a running sum over the shops, one after the other."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "day",
+              "share"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "1",
+                "0.3"
+              ],
+              [
+                "Oslo",
+                "2",
+                "0.1"
+              ],
+              [
+                "Oslo",
+                "3",
+                "0.6"
+              ],
+              [
+                "Rome",
+                "1",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "day",
+              "share"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "1",
+                "1"
+              ],
+              [
+                "Oslo",
+                "2",
+                "0.25"
+              ],
+              [
+                "Oslo",
+                "3",
+                "0.6"
+              ],
+              [
+                "Rome",
+                "1",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "day",
+              "share"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "1",
+                "0.6"
+              ],
+              [
+                "Oslo",
+                "2",
+                "1"
+              ],
+              [
+                "Oslo",
+                "3",
+                "1"
+              ],
+              [
+                "Rome",
+                "1",
+                "0.4"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "day",
+              "share"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "1",
+                "0.3"
+              ],
+              [
+                "Oslo",
+                "2",
+                "0.1"
+              ],
+              [
+                "Oslo",
+                "3",
+                "0.6"
+              ],
+              [
+                "Rome",
+                "1",
+                "0.17"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-011",
+      "topic": "GROUPS",
+      "title": "Three ways to go back one",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "id",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "1",
+              "20"
+            ],
+            [
+              "3",
+              "3",
+              "5"
+            ],
+            [
+              "4",
+              "3",
+              "40"
+            ],
+            [
+              "5",
+              "4",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT id, day, eur,",
+        "  sum(eur) OVER (",
+        "    ORDER BY day",
+        "    GROUPS 1 PRECEDING",
+        "  ) AS two",
+        "FROM sales"
+      ],
+      "ask": "What is two for sale 3?",
+      "right": "75",
+      "why": "GROUPS counts the different days that are there. One back from day 3 is day 1, and all sales of both days count: 10 + 20 + 5 + 40.",
+      "wrong": [
+        {
+          "text": "25",
+          "code": [
+            "SELECT id, day, eur,",
+            "  sum(eur) OVER (",
+            "    ORDER BY day",
+            "    ROWS 1 PRECEDING",
+            "  ) AS two",
+            "FROM sales"
+          ],
+          "why": "25 is two rows, sales 2 and 3. That is ROWS.",
+          "cols": [
+            "id",
+            "day",
+            "eur",
+            "two"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "1",
+              "20",
+              "30"
+            ],
+            [
+              "3",
+              "3",
+              "5",
+              "25"
+            ],
+            [
+              "4",
+              "3",
+              "40",
+              "45"
+            ],
+            [
+              "5",
+              "4",
+              "1",
+              "41"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "45",
+          "code": [
+            "SELECT id, day, eur,",
+            "  sum(eur) OVER (",
+            "    ORDER BY day",
+            "    RANGE 1 PRECEDING",
+            "  ) AS two",
+            "FROM sales"
+          ],
+          "why": "45 is days 2 and 3 by the calendar, and day 2 is empty. That is RANGE.",
+          "cols": [
+            "id",
+            "day",
+            "eur",
+            "two"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "10",
+              "30"
+            ],
+            [
+              "2",
+              "1",
+              "20",
+              "30"
+            ],
+            [
+              "3",
+              "3",
+              "5",
+              "45"
+            ],
+            [
+              "4",
+              "3",
+              "40",
+              "45"
+            ],
+            [
+              "5",
+              "4",
+              "1",
+              "46"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 6,
+          "from": 6,
+          "note": "Nothing was sold on day 2.",
+          "cols": [
+            "id",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "1",
+              "20"
+            ],
+            [
+              "3",
+              "3",
+              "5"
+            ],
+            [
+              "4",
+              "3",
+              "40"
+            ],
+            [
+              "5",
+              "4",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "from": 1,
+          "note": "Each day is added up with the day before it in the table.",
+          "cols": [
+            "id",
+            "day",
+            "eur",
+            "two"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "10",
+              "30"
+            ],
+            [
+              "2",
+              "1",
+              "20",
+              "30"
+            ],
+            [
+              "3",
+              "3",
+              "5",
+              "75"
+            ],
+            [
+              "4",
+              "3",
+              "40",
+              "75"
+            ],
+            [
+              "5",
+              "4",
+              "1",
+              "46"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "ROWS",
+          "code": [
+            "SELECT id, day, eur,",
+            "  sum(eur) OVER (",
+            "    ORDER BY day",
+            "    ROWS 1 PRECEDING",
+            "  ) AS two",
+            "FROM sales"
+          ],
+          "say": "One row back, whatever day it is.",
+          "cols": [
+            "id",
+            "day",
+            "eur",
+            "two"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "1",
+              "20",
+              "30"
+            ],
+            [
+              "3",
+              "3",
+              "5",
+              "25"
+            ],
+            [
+              "4",
+              "3",
+              "40",
+              "45"
+            ],
+            [
+              "5",
+              "4",
+              "1",
+              "41"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "RANGE",
+          "code": [
+            "SELECT id, day, eur,",
+            "  sum(eur) OVER (",
+            "    ORDER BY day",
+            "    RANGE 1 PRECEDING",
+            "  ) AS two",
+            "FROM sales"
+          ],
+          "say": "All rows from the calendar day before up to this day. Sale 5 finds day 3, sale 3 finds no day 2.",
+          "cols": [
+            "id",
+            "day",
+            "eur",
+            "two"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "10",
+              "30"
+            ],
+            [
+              "2",
+              "1",
+              "20",
+              "30"
+            ],
+            [
+              "3",
+              "3",
+              "5",
+              "45"
+            ],
+            [
+              "4",
+              "3",
+              "40",
+              "45"
+            ],
+            [
+              "5",
+              "4",
+              "1",
+              "46"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "sales of this day and of the day before it",
+        "why": "RANGE 1 goes back one in day itself, so the empty day 2 counts as a day.",
+        "first": [
+          "SELECT id, day,",
+          "  sum(eur) OVER ("
+        ],
+        "last": [
+          "  ) AS two",
+          "FROM sales"
+        ],
+        "indent": "    ",
+        "sep": "",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "id",
+            "day",
+            "two"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "30"
+            ],
+            [
+              "2",
+              "1",
+              "30"
+            ],
+            [
+              "3",
+              "3",
+              "45"
+            ],
+            [
+              "4",
+              "3",
+              "45"
+            ],
+            [
+              "5",
+              "4",
+              "46"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "id",
+            "day",
+            "two"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "76"
+            ],
+            [
+              "2",
+              "1",
+              "76"
+            ],
+            [
+              "3",
+              "3",
+              "76"
+            ],
+            [
+              "4",
+              "3",
+              "76"
+            ],
+            [
+              "5",
+              "4",
+              "76"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "ORDER BY day"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "RANGE 1 PRECEDING"
+            ],
+            "why": "RANGE has to know what to go back in: ORDER BY day comes first."
+          },
+          {
+            "code": [
+              "GROUPS 1 PRECEDING"
+            ],
+            "why": "This goes back to the last day with sales, even if it is older."
+          },
+          {
+            "code": [
+              "ROWS 1 PRECEDING"
+            ],
+            "why": "This goes back one row, and that can be the same day."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id",
+              "day",
+              "two"
+            ],
+            "rows": [
+              [
+                "1",
+                "1",
+                "30"
+              ],
+              [
+                "2",
+                "1",
+                "30"
+              ],
+              [
+                "3",
+                "3",
+                "75"
+              ],
+              [
+                "4",
+                "3",
+                "75"
+              ],
+              [
+                "5",
+                "4",
+                "76"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "day",
+              "two"
+            ],
+            "rows": [
+              [
+                "1",
+                "1",
+                "30"
+              ],
+              [
+                "2",
+                "1",
+                "30"
+              ],
+              [
+                "3",
+                "3",
+                "45"
+              ],
+              [
+                "4",
+                "3",
+                "45"
+              ],
+              [
+                "5",
+                "4",
+                "46"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "day",
+              "two"
+            ],
+            "rows": [
+              [
+                "1",
+                "1",
+                "30"
+              ],
+              [
+                "2",
+                "1",
+                "30"
+              ],
+              [
+                "3",
+                "3",
+                "75"
+              ],
+              [
+                "4",
+                "3",
+                "75"
+              ],
+              [
+                "5",
+                "4",
+                "46"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "day",
+              "two"
+            ],
+            "rows": [
+              [
+                "1",
+                "1",
+                "10"
+              ],
+              [
+                "2",
+                "1",
+                "30"
+              ],
+              [
+                "3",
+                "3",
+                "25"
+              ],
+              [
+                "4",
+                "3",
+                "45"
+              ],
+              [
+                "5",
+                "4",
+                "41"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "RANGE needs one ORDER BY"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "day",
+              "two"
+            ],
+            "rows": [
+              [
+                "1",
+                "1",
+                "76"
+              ],
+              [
+                "2",
+                "1",
+                "76"
+              ],
+              [
+                "3",
+                "3",
+                "76"
+              ],
+              [
+                "4",
+                "3",
+                "76"
+              ],
+              [
+                "5",
+                "4",
+                "76"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "day",
+              "two"
+            ],
+            "rows": [
+              [
+                "1",
+                "1",
+                "10"
+              ],
+              [
+                "2",
+                "1",
+                "30"
+              ],
+              [
+                "3",
+                "3",
+                "25"
+              ],
+              [
+                "4",
+                "3",
+                "45"
+              ],
+              [
+                "5",
+                "4",
+                "41"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-012",
+      "topic": "runs of days",
+      "title": "The day that came twice",
+      "data": [
+        {
+          "name": "visits",
+          "cols": [
+            "day"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "2"
+            ],
+            [
+              "3"
+            ],
+            [
+              "6"
+            ],
+            [
+              "7"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT day,",
+        "  day - row_number() OVER (",
+        "    ORDER BY day",
+        "  ) AS run",
+        "FROM visits"
+      ],
+      "ask": "How many different values does run have?",
+      "right": "3",
+      "why": "Day minus place stays the same while both go up by 1. On the second visit of day 2 only the place goes up, so one run becomes two.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "SELECT day,",
+            "  day - dense_rank() OVER (",
+            "    ORDER BY day",
+            "  ) AS run",
+            "FROM visits"
+          ],
+          "why": "2 is right for the two runs. It needs dense_rank(), where both visits of day 2 have the same place.",
+          "cols": [
+            "day",
+            "run"
+          ],
+          "rows": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "2",
+              "0"
+            ],
+            [
+              "2",
+              "0"
+            ],
+            [
+              "3",
+              "0"
+            ],
+            [
+              "6",
+              "2"
+            ],
+            [
+              "7",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "SELECT day,",
+            "  day - lag(day) OVER (",
+            "    ORDER BY day",
+            "  ) AS run",
+            "FROM visits"
+          ],
+          "why": "4 is the number of different distances to the row before: NULL, 1, 0 and 3.",
+          "cols": [
+            "day",
+            "run"
+          ],
+          "rows": [
+            [
+              "1",
+              "NULL"
+            ],
+            [
+              "2",
+              "1"
+            ],
+            [
+              "2",
+              "0"
+            ],
+            [
+              "3",
+              "1"
+            ],
+            [
+              "6",
+              "3"
+            ],
+            [
+              "7",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "from": 5,
+          "note": "Two runs of days: 1 to 3, and 6 to 7. Day 2 has two visits.",
+          "cols": [
+            "day"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "2"
+            ],
+            [
+              "3"
+            ],
+            [
+              "6"
+            ],
+            [
+              "7"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "from": 1,
+          "note": "The number should stay the same as long as the days follow each other.",
+          "cols": [
+            "day",
+            "run"
+          ],
+          "rows": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "2",
+              "0"
+            ],
+            [
+              "2",
+              "-1"
+            ],
+            [
+              "3",
+              "-1"
+            ],
+            [
+              "6",
+              "1"
+            ],
+            [
+              "7",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the same place for a tie",
+          "code": [
+            "SELECT day,",
+            "  day - dense_rank() OVER (",
+            "    ORDER BY day",
+            "  ) AS run",
+            "FROM visits"
+          ],
+          "say": "dense_rank() counts the days, not the visits.",
+          "cols": [
+            "day",
+            "run"
+          ],
+          "rows": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "2",
+              "0"
+            ],
+            [
+              "2",
+              "0"
+            ],
+            [
+              "3",
+              "0"
+            ],
+            [
+              "6",
+              "2"
+            ],
+            [
+              "7",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "one row a run",
+          "code": [
+            "SELECT min(day) AS first,",
+            "  count(DISTINCT day) AS days",
+            "FROM (SELECT day, day -",
+            "  dense_rank() OVER (ORDER BY day)",
+            "  AS run FROM visits)",
+            "GROUP BY run",
+            "ORDER BY first"
+          ],
+          "say": "What the trick is for: group by the number, and every run is one row.",
+          "cols": [
+            "first",
+            "days"
+          ],
+          "rows": [
+            [
+              "1",
+              "3"
+            ],
+            [
+              "6",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "one number for all days of the same run",
+        "why": "dense_rank() goes up by 1 with every new day, just as day does.",
+        "first": [
+          "SELECT day, day -"
+        ],
+        "last": [
+          "  OVER (ORDER BY day) AS run",
+          "FROM visits"
+        ],
+        "indent": "  ",
+        "sep": "",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "run"
+          ],
+          "rows": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "2",
+              "0"
+            ],
+            [
+              "2",
+              "0"
+            ],
+            [
+              "3",
+              "0"
+            ],
+            [
+              "6",
+              "2"
+            ],
+            [
+              "7",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "stop": "scalar Function with name over does not exist"
+        },
+        "lines": [
+          {
+            "code": [
+              "dense_rank()"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "row_number()"
+            ],
+            "why": "It goes up for the second visit of day 2, where the day does not."
+          },
+          {
+            "code": [
+              "rank()"
+            ],
+            "why": "It jumps over a place after the tie, so day 3 falls out of its run."
+          },
+          {
+            "code": [
+              "lag(day)"
+            ],
+            "why": "This gives the distance to the row before."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "run"
+            ],
+            "rows": [
+              [
+                "1",
+                "0"
+              ],
+              [
+                "2",
+                "0"
+              ],
+              [
+                "2",
+                "0"
+              ],
+              [
+                "3",
+                "0"
+              ],
+              [
+                "6",
+                "2"
+              ],
+              [
+                "7",
+                "2"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "run"
+            ],
+            "rows": [
+              [
+                "1",
+                "0"
+              ],
+              [
+                "2",
+                "0"
+              ],
+              [
+                "2",
+                "-1"
+              ],
+              [
+                "3",
+                "-1"
+              ],
+              [
+                "6",
+                "1"
+              ],
+              [
+                "7",
+                "1"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "run"
+            ],
+            "rows": [
+              [
+                "1",
+                "0"
+              ],
+              [
+                "2",
+                "0"
+              ],
+              [
+                "2",
+                "0"
+              ],
+              [
+                "3",
+                "-1"
+              ],
+              [
+                "6",
+                "1"
+              ],
+              [
+                "7",
+                "1"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "run"
+            ],
+            "rows": [
+              [
+                "1",
+                "NULL"
+              ],
+              [
+                "2",
+                "1"
+              ],
+              [
+                "2",
+                "0"
+              ],
+              [
+                "3",
+                "1"
+              ],
+              [
+                "6",
+                "3"
+              ],
+              [
+                "7",
+                "1"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-013",
+      "topic": "first_value(x ORDER BY y)",
+      "title": "Two orders in one window",
+      "data": [
+        {
+          "name": "races",
+          "cols": [
+            "year",
+            "who",
+            "time"
+          ],
+          "rows": [
+            [
+              "2021",
+              "Ana",
+              "52"
+            ],
+            [
+              "2022",
+              "Bo",
+              "50"
+            ],
+            [
+              "2023",
+              "Cy",
+              "51"
+            ],
+            [
+              "2024",
+              "Di",
+              "49"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT year, who, time,",
+        "  first_value(who ORDER BY time)",
+        "    OVER (ORDER BY year) AS holder",
+        "FROM races"
+      ],
+      "ask": "Who is the holder in 2023?",
+      "right": "Bo",
+      "why": "OVER (ORDER BY year) says which races were run by then. ORDER BY time inside first_value() says who of them is first.",
+      "wrong": [
+        {
+          "text": "Di",
+          "code": [
+            "SELECT year, who, time,",
+            "  first_value(who)",
+            "    OVER (ORDER BY time) AS holder",
+            "FROM races"
+          ],
+          "why": "Di is the fastest of all, but only in 2024. Here the years are not looked at.",
+          "cols": [
+            "year",
+            "who",
+            "time",
+            "holder"
+          ],
+          "rows": [
+            [
+              "2021",
+              "Ana",
+              "52",
+              "Di"
+            ],
+            [
+              "2022",
+              "Bo",
+              "50",
+              "Di"
+            ],
+            [
+              "2023",
+              "Cy",
+              "51",
+              "Di"
+            ],
+            [
+              "2024",
+              "Di",
+              "49",
+              "Di"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "Cy",
+          "code": [
+            "SELECT year, who, time,",
+            "  last_value(who)",
+            "    OVER (ORDER BY year) AS holder",
+            "FROM races"
+          ],
+          "why": "Cy ran in 2023, but slower than Bo.",
+          "cols": [
+            "year",
+            "who",
+            "time",
+            "holder"
+          ],
+          "rows": [
+            [
+              "2021",
+              "Ana",
+              "52",
+              "Ana"
+            ],
+            [
+              "2022",
+              "Bo",
+              "50",
+              "Bo"
+            ],
+            [
+              "2023",
+              "Cy",
+              "51",
+              "Cy"
+            ],
+            [
+              "2024",
+              "Di",
+              "49",
+              "Di"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "Ana",
+          "code": [
+            "SELECT year, who, time,",
+            "  first_value(who)",
+            "    OVER (ORDER BY year) AS holder",
+            "FROM races"
+          ],
+          "why": "Ana was the first to run. Without its own ORDER BY, first_value() takes the first year.",
+          "cols": [
+            "year",
+            "who",
+            "time",
+            "holder"
+          ],
+          "rows": [
+            [
+              "2021",
+              "Ana",
+              "52",
+              "Ana"
+            ],
+            [
+              "2022",
+              "Bo",
+              "50",
+              "Ana"
+            ],
+            [
+              "2023",
+              "Cy",
+              "51",
+              "Ana"
+            ],
+            [
+              "2024",
+              "Di",
+              "49",
+              "Ana"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "from": 4,
+          "note": "Bo was faster than Cy.",
+          "cols": [
+            "year",
+            "who",
+            "time"
+          ],
+          "rows": [
+            [
+              "2021",
+              "Ana",
+              "52"
+            ],
+            [
+              "2022",
+              "Bo",
+              "50"
+            ],
+            [
+              "2023",
+              "Cy",
+              "51"
+            ],
+            [
+              "2024",
+              "Di",
+              "49"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "from": 1,
+          "note": "In every year the fastest of all races so far.",
+          "cols": [
+            "year",
+            "who",
+            "time",
+            "holder"
+          ],
+          "rows": [
+            [
+              "2021",
+              "Ana",
+              "52",
+              "Ana"
+            ],
+            [
+              "2022",
+              "Bo",
+              "50",
+              "Bo"
+            ],
+            [
+              "2023",
+              "Cy",
+              "51",
+              "Bo"
+            ],
+            [
+              "2024",
+              "Di",
+              "49",
+              "Di"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with arg_min()",
+          "code": [
+            "SELECT year, who, time,",
+            "  arg_min(who, time)",
+            "    OVER (ORDER BY year) AS holder",
+            "FROM races"
+          ],
+          "say": "The same in DuckDB’s short way: the who that has the lowest time.",
+          "cols": [
+            "year",
+            "who",
+            "time",
+            "holder"
+          ],
+          "rows": [
+            [
+              "2021",
+              "Ana",
+              "52",
+              "Ana"
+            ],
+            [
+              "2022",
+              "Bo",
+              "50",
+              "Bo"
+            ],
+            [
+              "2023",
+              "Cy",
+              "51",
+              "Bo"
+            ],
+            [
+              "2024",
+              "Di",
+              "49",
+              "Di"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "who held the record in each year",
+        "why": "arg_min(who, time) is the who with the lowest time of the races so far.",
+        "first": [
+          "SELECT year, who, time,"
+        ],
+        "last": [
+          "  OVER (ORDER BY year) AS holder",
+          "FROM races"
+        ],
+        "indent": "  ",
+        "sep": "",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "year",
+            "who",
+            "time",
+            "holder"
+          ],
+          "rows": [
+            [
+              "2021",
+              "Ana",
+              "52",
+              "Ana"
+            ],
+            [
+              "2022",
+              "Bo",
+              "50",
+              "Bo"
+            ],
+            [
+              "2023",
+              "Cy",
+              "51",
+              "Bo"
+            ],
+            [
+              "2024",
+              "Di",
+              "49",
+              "Di"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "now": {
+          "stop": "scalar Function with name over does not exist"
+        },
+        "lines": [
+          {
+            "code": [
+              "arg_min(who, time)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "min(who)"
+            ],
+            "why": "This is the first name in the alphabet."
+          },
+          {
+            "code": [
+              "first_value(who)"
+            ],
+            "why": "This is the one who ran first, not fastest."
+          },
+          {
+            "code": [
+              "arg_min(time, who)"
+            ],
+            "why": "This is a time: that of the first name."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "year",
+              "who",
+              "time",
+              "holder"
+            ],
+            "rows": [
+              [
+                "2021",
+                "Ana",
+                "52",
+                "Ana"
+              ],
+              [
+                "2022",
+                "Bo",
+                "50",
+                "Bo"
+              ],
+              [
+                "2023",
+                "Cy",
+                "51",
+                "Bo"
+              ],
+              [
+                "2024",
+                "Di",
+                "49",
+                "Di"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "year",
+              "who",
+              "time",
+              "holder"
+            ],
+            "rows": [
+              [
+                "2021",
+                "Ana",
+                "52",
+                "Ana"
+              ],
+              [
+                "2022",
+                "Bo",
+                "50",
+                "Ana"
+              ],
+              [
+                "2023",
+                "Cy",
+                "51",
+                "Ana"
+              ],
+              [
+                "2024",
+                "Di",
+                "49",
+                "Ana"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "year",
+              "who",
+              "time",
+              "holder"
+            ],
+            "rows": [
+              [
+                "2021",
+                "Ana",
+                "52",
+                "Ana"
+              ],
+              [
+                "2022",
+                "Bo",
+                "50",
+                "Ana"
+              ],
+              [
+                "2023",
+                "Cy",
+                "51",
+                "Ana"
+              ],
+              [
+                "2024",
+                "Di",
+                "49",
+                "Ana"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "year",
+              "who",
+              "time",
+              "holder"
+            ],
+            "rows": [
+              [
+                "2021",
+                "Ana",
+                "52",
+                "52"
+              ],
+              [
+                "2022",
+                "Bo",
+                "50",
+                "52"
+              ],
+              [
+                "2023",
+                "Cy",
+                "51",
+                "52"
+              ],
+              [
+                "2024",
+                "Di",
+                "49",
+                "52"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-014",
+      "topic": "count(DISTINCT …) OVER",
+      "title": "Clients so far",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "day",
+            "client"
+          ],
+          "rows": [
+            [
+              "1",
+              "Ana"
+            ],
+            [
+              "1",
+              "Bo"
+            ],
+            [
+              "2",
+              "Ana"
+            ],
+            [
+              "2",
+              "Cy"
+            ],
+            [
+              "3",
+              "Bo"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT DISTINCT day,",
+        "  count(DISTINCT client) OVER (",
+        "    ORDER BY day",
+        "  ) AS clients",
+        "FROM orders",
+        "ORDER BY day"
+      ],
+      "ask": "What is clients on day 2?",
+      "right": "3",
+      "why": "Up to day 2 there were Ana, Bo and Cy. Ana’s second order brings no new client.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "SELECT DISTINCT day,",
+            "  count(client) OVER (",
+            "    ORDER BY day",
+            "  ) AS clients",
+            "FROM orders",
+            "ORDER BY day"
+          ],
+          "why": "4 counts the orders, and Ana twice.",
+          "cols": [
+            "day",
+            "clients"
+          ],
+          "rows": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "4"
+            ],
+            [
+              "3",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "SELECT DISTINCT day,",
+            "  count(DISTINCT client) OVER (",
+            "    PARTITION BY day",
+            "  ) AS clients",
+            "FROM orders",
+            "ORDER BY day"
+          ],
+          "why": "2 is day 2 alone: PARTITION BY day begins again each day.",
+          "cols": [
+            "day",
+            "clients"
+          ],
+          "rows": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "2"
+            ],
+            [
+              "3",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "from": 5,
+          "note": "Ana and Bo come back.",
+          "cols": [
+            "day",
+            "client"
+          ],
+          "rows": [
+            [
+              "1",
+              "Ana"
+            ],
+            [
+              "1",
+              "Bo"
+            ],
+            [
+              "2",
+              "Ana"
+            ],
+            [
+              "2",
+              "Cy"
+            ],
+            [
+              "3",
+              "Bo"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "from": 2,
+          "note": "Every order gets the number of clients so far.",
+          "cols": [
+            "day",
+            "client",
+            "clients"
+          ],
+          "rows": [
+            [
+              "1",
+              "Ana",
+              "2"
+            ],
+            [
+              "1",
+              "Bo",
+              "2"
+            ],
+            [
+              "2",
+              "Ana",
+              "3"
+            ],
+            [
+              "2",
+              "Cy",
+              "3"
+            ],
+            [
+              "3",
+              "Bo",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 1,
+          "from": 1,
+          "note": "DISTINCT comes after the window functions and leaves one row a day.",
+          "cols": [
+            "day",
+            "clients"
+          ],
+          "rows": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "3"
+            ],
+            [
+              "3",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "from": 6,
+          "note": "Only ORDER BY at the very end puts the rows in order.",
+          "cols": [
+            "day",
+            "clients"
+          ],
+          "rows": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "3"
+            ],
+            [
+              "3",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "adding up the days",
+          "code": [
+            "SELECT day,",
+            "  sum(count(DISTINCT client))",
+            "    OVER (ORDER BY day) AS clients",
+            "FROM orders",
+            "GROUP BY day",
+            "ORDER BY day"
+          ],
+          "say": "The daily numbers cannot be added up: Ana and Bo are counted again when they come back.",
+          "cols": [
+            "day",
+            "clients"
+          ],
+          "rows": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "4"
+            ],
+            [
+              "3",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "how many different clients so far, day by day",
+        "why": "DISTINCT counts a client only once, however often they come back.",
+        "first": [
+          "SELECT DISTINCT day,"
+        ],
+        "last": [
+          "  OVER (ORDER BY day) AS clients",
+          "FROM orders",
+          "ORDER BY day"
+        ],
+        "indent": "  ",
+        "sep": "",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "clients"
+          ],
+          "rows": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "3"
+            ],
+            [
+              "3",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "stop": "scalar Function with name over does not exist"
+        },
+        "lines": [
+          {
+            "code": [
+              "count(DISTINCT client)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "count(client)"
+            ],
+            "why": "A client who comes back is counted again."
+          },
+          {
+            "code": [
+              "dense_rank()"
+            ],
+            "why": "This numbers the days."
+          },
+          {
+            "code": [
+              "sum(DISTINCT client)"
+            ],
+            "why": "Names cannot be added up."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "clients"
+            ],
+            "rows": [
+              [
+                "1",
+                "2"
+              ],
+              [
+                "2",
+                "3"
+              ],
+              [
+                "3",
+                "3"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "clients"
+            ],
+            "rows": [
+              [
+                "1",
+                "2"
+              ],
+              [
+                "2",
+                "4"
+              ],
+              [
+                "3",
+                "5"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "clients"
+            ],
+            "rows": [
+              [
+                "1",
+                "1"
+              ],
+              [
+                "2",
+                "2"
+              ],
+              [
+                "3",
+                "3"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "sum() does not take a text"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-015",
+      "topic": "rank() + NULL",
+      "title": "A place for the missing one",
+      "data": [
+        {
+          "name": "exam",
+          "cols": [
+            "name",
+            "points"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "80"
+            ],
+            [
+              "Bo",
+              "NULL"
+            ],
+            [
+              "Cy",
+              "95"
+            ],
+            [
+              "Di",
+              "80"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT name, points,",
+        "  rank() OVER (",
+        "    ORDER BY points DESC",
+        "  ) AS place",
+        "FROM exam"
+      ],
+      "ask": "What is place for Bo?",
+      "right": "4",
+      "why": "In SQL every row gets a place, NULL too. DuckDB puts NULL last, after the tie on place 2.",
+      "wrong": [
+        {
+          "text": "NULL",
+          "code": [
+            "SELECT name, points,",
+            "  CASE WHEN points IS NOT NULL",
+            "    THEN rank() OVER (",
+            "      ORDER BY points DESC)",
+            "  END AS place",
+            "FROM exam"
+          ],
+          "why": "NULL is what min_rank() in dplyr would give (NA). SQL does not do that by itself.",
+          "cols": [
+            "name",
+            "points",
+            "place"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "80",
+              "2"
+            ],
+            [
+              "Bo",
+              "NULL",
+              "NULL"
+            ],
+            [
+              "Cy",
+              "95",
+              "1"
+            ],
+            [
+              "Di",
+              "80",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "SELECT name, points,",
+            "  rank() OVER (",
+            "    ORDER BY points DESC",
+            "      NULLS FIRST",
+            "  ) AS place",
+            "FROM exam"
+          ],
+          "why": "1 is what NULLS FIRST gives, and what PostgreSQL does here without being asked.",
+          "cols": [
+            "name",
+            "points",
+            "place"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "80",
+              "3"
+            ],
+            [
+              "Bo",
+              "NULL",
+              "1"
+            ],
+            [
+              "Cy",
+              "95",
+              "2"
+            ],
+            [
+              "Di",
+              "80",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "SELECT name, points,",
+            "  dense_rank() OVER (",
+            "    ORDER BY points DESC",
+            "  ) AS place",
+            "FROM exam"
+          ],
+          "why": "3 is dense_rank(), which leaves no place out after a tie.",
+          "cols": [
+            "name",
+            "points",
+            "place"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "80",
+              "2"
+            ],
+            [
+              "Bo",
+              "NULL",
+              "3"
+            ],
+            [
+              "Cy",
+              "95",
+              "1"
+            ],
+            [
+              "Di",
+              "80",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "from": 5,
+          "note": "Bo was not there.",
+          "cols": [
+            "name",
+            "points"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "80"
+            ],
+            [
+              "Bo",
+              "NULL"
+            ],
+            [
+              "Cy",
+              "95"
+            ],
+            [
+              "Di",
+              "80"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "from": 1,
+          "note": "Ana and Di share place 2, so 3 is left out.",
+          "cols": [
+            "name",
+            "points",
+            "place"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "80",
+              "2"
+            ],
+            [
+              "Bo",
+              "NULL",
+              "4"
+            ],
+            [
+              "Cy",
+              "95",
+              "1"
+            ],
+            [
+              "Di",
+              "80",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "no place without points",
+          "code": [
+            "SELECT name, points,",
+            "  CASE WHEN points IS NOT NULL",
+            "    THEN rank() OVER (",
+            "      ORDER BY points DESC)",
+            "  END AS place",
+            "FROM exam"
+          ],
+          "say": "The rank is still made for Bo, but not shown.",
+          "cols": [
+            "name",
+            "points",
+            "place"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "80",
+              "2"
+            ],
+            [
+              "Bo",
+              "NULL",
+              "NULL"
+            ],
+            [
+              "Cy",
+              "95",
+              "1"
+            ],
+            [
+              "Di",
+              "80",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the places of those who have points",
+        "why": "Only IS NOT NULL asks whether there is a value. <> cannot do it.",
+        "first": [
+          "SELECT name,",
+          "  rank() OVER (",
+          "    ORDER BY points DESC",
+          "  ) AS place",
+          "FROM exam"
+        ],
+        "last": [],
+        "indent": "",
+        "sep": "",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "name",
+            "place"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "2"
+            ],
+            [
+              "Cy",
+              "1"
+            ],
+            [
+              "Di",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "name",
+            "place"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "2"
+            ],
+            [
+              "Bo",
+              "4"
+            ],
+            [
+              "Cy",
+              "1"
+            ],
+            [
+              "Di",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "WHERE points IS NOT NULL"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "WHERE points <> NULL"
+            ],
+            "why": "Nothing is equal or unequal to NULL, so no row is kept."
+          },
+          {
+            "code": [
+              "QUALIFY place IS NOT NULL"
+            ],
+            "why": "Every row has a place, the missing one too."
+          },
+          {
+            "code": [
+              "WHERE points > 80"
+            ],
+            "why": "This drops Ana and Di as well."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "name",
+              "place"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "2"
+              ],
+              [
+                "Cy",
+                "1"
+              ],
+              [
+                "Di",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "place"
+            ],
+            "rows": [],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "place"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "2"
+              ],
+              [
+                "Bo",
+                "4"
+              ],
+              [
+                "Cy",
+                "1"
+              ],
+              [
+                "Di",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "place"
+            ],
+            "rows": [
+              [
+                "Cy",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    }
+  ]
+}

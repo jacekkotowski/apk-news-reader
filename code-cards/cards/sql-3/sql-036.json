@@ -1,0 +1,89 @@
+{
+  "id": "sql-036",
+  "topic": "WITH RECURSIVE",
+  "title": "Who works for Ada?",
+  "setup": [
+    "staff <- tribble(~name, ~boss,",
+    "  \"Ada\", NA,",
+    "  \"Ben\", \"Ada\",",
+    "  \"Cem\", \"Ben\",",
+    "  \"Dora\", \"Cem\")"
+  ],
+  "order": [
+    "depth",
+    "name"
+  ],
+  "code": [
+    "WITH RECURSIVE t AS (",
+    "  SELECT name, 0 AS depth",
+    "  FROM staff WHERE name = 'Ada'",
+    "  UNION ALL",
+    "  SELECT s.name, depth + 1",
+    "  FROM t JOIN staff s",
+    "    ON s.boss = t.name)",
+    "FROM t"
+  ],
+  "ask": "What is depth for Dora?",
+  "answer": "out$depth[out$name == \"Dora\"]",
+  "why": "Ben is found in round 1, Cem in 2, Dora in 3. Each round sees only the rows of the last one, not all of t.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        3
+      ],
+      "run": [
+        "SELECT name, 0 AS depth",
+        "FROM staff WHERE name = 'Ada'"
+      ],
+      "note": "The start: Ada alone."
+    },
+    {
+      "lines": [
+        1,
+        8
+      ],
+      "note": "Each round looks for those whose boss came in the round before. It ends when a round finds nobody."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "WITH RECURSIVE t AS (",
+        "  SELECT name, 1 AS depth",
+        "  FROM staff WHERE name = 'Ada'",
+        "  UNION ALL",
+        "  SELECT s.name, depth + 1",
+        "  FROM t JOIN staff s",
+        "    ON s.boss = t.name)",
+        "FROM t"
+      ],
+      "why": "4 is a count that starts with 1 for Ada."
+    },
+    {
+      "code": [
+        "SELECT name, 1 AS depth",
+        "FROM staff",
+        "WHERE boss IS NOT NULL"
+      ],
+      "why": "1 is one step only: everybody who has a boss."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a limit",
+      "code": [
+        "WITH RECURSIVE t AS (",
+        "  SELECT name, 0 AS depth",
+        "  FROM staff WHERE name = 'Ada'",
+        "  UNION ALL",
+        "  SELECT s.name, depth + 1",
+        "  FROM t JOIN staff s",
+        "    ON s.boss = t.name",
+        "  WHERE depth < 2)",
+        "FROM t"
+      ],
+      "say": "If the data hold a circle, the query never ends. A limit on the depth stops it."
+    }
+  ]
+}

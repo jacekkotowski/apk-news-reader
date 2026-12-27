@@ -1,0 +1,82 @@
+{
+  "id": "fct-017",
+  "topic": "pivot_wider() and the levels",
+  "title": "Where is March?",
+  "setup": [
+    "sales <- tibble(shop = c(\"A\", \"A\", \"B\"), m = factor(c(\"Feb\", \"Jan\", \"Jan\"), c(\"Jan\", \"Feb\", \"Mar\")), eur = c(8, 5, 6))"
+  ],
+  "code": [
+    "sales |>",
+    "  pivot_wider(names_from = m,",
+    "    values_from = eur)"
+  ],
+  "notes": {
+    "3": "The columns come in the order in which the names are met, and only those that are met."
+  },
+  "ask": "The levels are Jan, Feb, Mar. Which columns come after shop, in which order?",
+  "answer": "str_flatten(names(out)[-1], \", \")",
+  "why": "pivot_wider() takes the names as they come in the rows. names_sort = TRUE takes the order of the levels, and names_expand = TRUE also makes the columns of empty levels.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  pivot_wider(names_from = m,",
+        "    values_from = eur,",
+        "    names_sort = TRUE)"
+      ],
+      "why": "Jan, Feb needs names_sort = TRUE."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  pivot_wider(names_from = m,",
+        "    values_from = eur,",
+        "    names_expand = TRUE)"
+      ],
+      "why": "Jan, Feb, Mar needs names_expand = TRUE."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "gaps as 0",
+      "code": [
+        "sales |>",
+        "  pivot_wider(names_from = m,",
+        "    values_from = eur,",
+        "    names_expand = TRUE,",
+        "    values_fill = 0)"
+      ],
+      "say": "A report with the same columns every month, also when a month is empty."
+    }
+  ],
+  "write": {
+    "goal": "a row for each shop, all three months",
+    "why": "names_expand = TRUE makes a column for every level, in their order.",
+    "code": [
+      "sales |>",
+      "  pivot_wider(",
+      "    names_from = m,",
+      "    values_from = eur,",
+      "    names_expand = TRUE",
+      "  )"
+    ],
+    "lines": [
+      5,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "names_sort = TRUE"
+        ],
+        "why": "The order is right, but March is missing."
+      },
+      {
+        "code": [
+          "id_expand = TRUE"
+        ],
+        "why": "This is for the rows, not for the columns."
+      }
+    ]
+  }
+}

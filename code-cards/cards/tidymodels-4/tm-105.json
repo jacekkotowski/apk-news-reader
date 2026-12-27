@@ -1,0 +1,99 @@
+{
+  "id": "tm-105",
+  "topic": "step_poly() outside the data",
+  "title": "A heavy car flies",
+  "setup": [
+    "cars <- tibble(wt = c(3, 5, 8))"
+  ],
+  "code": [
+    "recipe(mpg ~ wt, mtcars) |>",
+    "  step_poly(wt, degree = 5) |>",
+    "  workflow(linear_reg()) |>",
+    "  fit(mtcars) |>",
+    "  predict(cars) |>",
+    "  bind_cols(cars)"
+  ],
+  "look": {
+    "2": "tibble(steps = length(out$steps))",
+    "3": "tibble(steps = length(extract_preprocessor(out)$steps))",
+    "4": "tibble(numbers = nrow(tidy(out)))"
+  },
+  "notes": {
+    "2": "mtcars has cars of 1.5 to 5.4 (thousand pounds).",
+    "6": "Nothing warns you about the third car."
+  },
+  "ask": "Heavy cars use more fuel, so mpg is low. What does the curve say for a weight of 8?",
+  "answer": "round(out$.pred[3])",
+  "why": "Outside of the training range a polynomial shoots up or down. A natural spline goes on as a straight line there, so it stays near to what you know. Better still, do not predict where you have no data.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(mpg ~ wt, mtcars) |>",
+        "  step_spline_natural(wt,",
+        "    deg_free = 5) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(mtcars) |>",
+        "  predict(cars)"
+      ],
+      "why": "This is the natural spline with five numbers."
+    },
+    {
+      "code": [
+        "recipe(mpg ~ wt, mtcars) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(mtcars) |>",
+        "  predict(cars)"
+      ],
+      "why": "-5 is the straight line: also impossible, but not wild."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_spline_natural()",
+      "code": [
+        "recipe(mpg ~ wt, mtcars) |>",
+        "  step_spline_natural(wt,",
+        "    deg_free = 5) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(mtcars) |>",
+        "  predict(cars) |>",
+        "  bind_cols(cars)"
+      ],
+      "say": "Inside the range it bends like the polynomial, outside it goes on straight."
+    }
+  ],
+  "write": {
+    "goal": "a curve that stays calm outside of the data",
+    "why": "A natural spline is a straight line outside of its range.",
+    "code": [
+      "recipe(mpg ~ wt, mtcars) |>",
+      "  step_spline_natural(wt,",
+      "    deg_free = 5) |>",
+      "  workflow(linear_reg()) |>",
+      "  fit(mtcars) |>",
+      "  predict(cars) |>",
+      "  bind_cols(cars)"
+    ],
+    "lines": [
+      2,
+      3
+    ],
+    "early": {
+      "3": "The number of bends is an argument of the step. Open the step first."
+    },
+    "wrong": [
+      {
+        "code": [
+          "step_poly(wt, degree = 5)"
+        ],
+        "why": "For the third car a polynomial gives hundreds of miles."
+      },
+      {
+        "code": [
+          "step_poly(wt, degree = 2)"
+        ],
+        "why": "A parabola turns round: heavier cars would need less fuel again."
+      }
+    ]
+  }
+}

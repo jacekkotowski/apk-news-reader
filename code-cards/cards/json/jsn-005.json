@@ -1,0 +1,63 @@
+{
+  "id": "jsn-005",
+  "topic": "toJSON(auto_unbox = TRUE)",
+  "title": "A list with one tag",
+  "setup": [],
+  "code": [
+    "list(city = \"Rome\",",
+    "    tags = \"new\") |>",
+    "  toJSON(auto_unbox = TRUE) |>",
+    "  tibble(sent = _)"
+  ],
+  "notes": {
+    "3": "What you send to the service."
+  },
+  "look": {
+    "2": "tibble(city = out$city, tags = out$tags)"
+  },
+  "ask": "The service wants tags as an array, also when there is only one. What does it get?",
+  "answer": "str_match(out$sent, \"tags.:([^}]+)\")[2]",
+  "why": "In R one text and an array with one text are the same thing, so toJSON() has to guess. By default it makes an array of everything, with auto_unbox of nothing that has one value. I() says: this one stays an array. Otherwise the service refuses exactly the orders with one tag.",
+  "wrong": [
+    {
+      "code": [
+        "list(city = \"Rome\",",
+        "    tags = I(\"new\")) |>",
+        "  toJSON(auto_unbox = TRUE) |>",
+        "  tibble(sent = _)"
+      ],
+      "why": "That needs tags = I(\"new\")."
+    },
+    {
+      "code": [
+        "list(city = \"Rome\",",
+        "    tags = \"[new]\") |>",
+        "  toJSON(auto_unbox = TRUE) |>",
+        "  tibble(sent = _)"
+      ],
+      "why": "Brackets in the text are only a part of the text."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without auto_unbox",
+      "code": [
+        "list(city = \"Rome\",",
+        "    tags = \"new\") |>",
+        "  toJSON() |>",
+        "  tibble(sent = _)"
+      ],
+      "say": "Everything is an array now, the city too. Most services do not want that."
+    },
+    {
+      "label": "with I()",
+      "code": [
+        "list(city = \"Rome\",",
+        "    tags = I(\"new\")) |>",
+        "  toJSON(auto_unbox = TRUE) |>",
+        "  tibble(sent = _)"
+      ],
+      "say": "city is a text, tags an array."
+    }
+  ]
+}

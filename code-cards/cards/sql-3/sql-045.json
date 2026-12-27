@@ -1,0 +1,64 @@
+{
+  "id": "sql-045",
+  "topic": "/ and //",
+  "title": "Not the division you know",
+  "setup": [
+    "packs <- tibble(id = 1:2, n = c(5L, 7L))"
+  ],
+  "order": [
+    "id"
+  ],
+  "code": [
+    "SELECT id, n / 2 AS half",
+    "FROM packs"
+  ],
+  "ask": "n is a whole number, 5 in the first row. What is half there?",
+  "answer": "out$half[1]",
+  "why": "In DuckDB / always gives a fraction, and // is the division of whole numbers. In PostgreSQL, SQL Server and SQLite 5 / 2 is 2, so there write n / 2.0.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "run": [
+        "FROM packs"
+      ],
+      "note": "Whole numbers."
+    },
+    {
+      "lines": [
+        1,
+        1
+      ],
+      "note": "The result has a fraction."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT id, n // 2 AS half",
+        "FROM packs"
+      ],
+      "why": "2 is //, or / in PostgreSQL."
+    },
+    {
+      "code": [
+        "SELECT id, round(n / 2) AS half",
+        "FROM packs"
+      ],
+      "why": "3 is rounded: half goes away from zero."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a share",
+      "code": [
+        "SELECT id,",
+        "  n / sum(n) OVER () AS share",
+        "FROM packs"
+      ],
+      "say": "A share of two counts works at once here. In PostgreSQL the same line gives a different result, 0, if both are whole numbers."
+    }
+  ]
+}

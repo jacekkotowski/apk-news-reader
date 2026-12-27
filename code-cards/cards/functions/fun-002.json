@@ -1,0 +1,55 @@
+{
+  "id": "fun-002",
+  "topic": "{{ }} with a sum",
+  "title": "Not pasted in",
+  "setup": [
+    "shops <- tibble(shop = c(\"A\", \"B\"), food = c(3, 5), toys = c(1, 2))"
+  ],
+  "code": [
+    "twice <- function(d, x) {",
+    "  d |> mutate(new = {{ x }} * 2)",
+    "}",
+    "shops |>",
+    "  twice(food + toys)"
+  ],
+  "notes": {
+    "4": "The function is known now.",
+    "5": "{{ x }} stands for the whole sum: (3 + 1) * 2."
+  },
+  "ask": "Shop A has food 3 and toys 1. What is new for A?",
+  "answer": "out$new[1]",
+  "why": "{{ x }} hands over what you wrote as one piece, as if it had brackets. It is no copying of text, which would give food + toys * 2.",
+  "wrong": [
+    {
+      "code": [
+        "shops |>",
+        "  mutate(new = food + toys * 2)"
+      ],
+      "why": "5 is food + toys * 2, the text pasted in."
+    },
+    {
+      "code": [
+        "twice <- function(d, x) {",
+        "  d |> mutate(new = {{ x }} * 2)",
+        "}",
+        "shops |>",
+        "  twice(food)"
+      ],
+      "why": "6 is twice(food), without the toys."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without {{ }}",
+      "code": [
+        "twice <- function(d, x) {",
+        "  d |> mutate(new = x * 2)",
+        "}",
+        "shops |>",
+        "  twice(food + toys)"
+      ],
+      "stops": true,
+      "say": "x is looked up outside the table, where there is no food."
+    }
+  ]
+}

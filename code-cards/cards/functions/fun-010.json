@@ -1,0 +1,67 @@
+{
+  "id": "fun-010",
+  "topic": "several columns in one argument",
+  "title": "Two columns, one brace",
+  "setup": [
+    "sales <- tibble(city = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\"), kind = c(\"web\", \"shop\", \"web\", \"web\"))"
+  ],
+  "code": [
+    "n_by <- function(d, cols) {",
+    "  d |> count(pick({{ cols }}))",
+    "}",
+    "sales |>",
+    "  n_by(c(city, kind))"
+  ],
+  "notes": {
+    "4": "The function is known now.",
+    "5": "pick() chooses columns as select() does, and count() groups by them."
+  },
+  "ask": "How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "count() works with values, not with a choice of columns: c(city, kind) would be one long column. pick() makes the bridge, so -kind or starts_with() work too.",
+  "wrong": [
+    {
+      "code": [
+        "n_by <- function(d, cols) {",
+        "  d |> count(pick({{ cols }}))",
+        "}",
+        "sales |>",
+        "  n_by(city)"
+      ],
+      "why": "2 is by city only."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  count(city, kind, row_number())"
+      ],
+      "why": "4 would be no counting at all."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without pick()",
+      "code": [
+        "n_by <- function(d, cols) {",
+        "  d |> count({{ cols }})",
+        "}",
+        "sales |>",
+        "  n_by(c(city, kind))"
+      ],
+      "stops": true,
+      "say": "c() puts the two columns one under the other: 8 values for 4 rows."
+    },
+    {
+      "label": ".by needs no pick()",
+      "code": [
+        "n_by <- function(d, cols) {",
+        "  d |> summarise(n = n(),",
+        "    .by = {{ cols }})",
+        "}",
+        "sales |>",
+        "  n_by(-city)"
+      ],
+      "say": ".by, select() and across() choose columns by themselves."
+    }
+  ]
+}

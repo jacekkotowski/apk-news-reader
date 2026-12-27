@@ -1,0 +1,80 @@
+{
+  "id": "tv-065",
+  "topic": "any_of()",
+  "title": "The column that did not come",
+  "setup": [
+    "june <- tibble(id = 1:2, eur = c(5, 7), note = c(\"a\", \"b\"))"
+  ],
+  "code": [
+    "june |>",
+    "  select(id,",
+    "    any_of(c(\"eur\", \"kg\")))"
+  ],
+  "ask": "In May there was a column kg, in June there is none. How many columns come out?",
+  "answer": "ncol(out)",
+  "why": "any_of() takes what is there and says nothing about the rest. Good for files that differ, bad when kg is needed. Then use all_of(): it stops.",
+  "wrong": [
+    {
+      "code": [
+        "june |>",
+        "  mutate(kg = NA) |>",
+        "  select(id,",
+        "    any_of(c(\"eur\", \"kg\")))"
+      ],
+      "why": "3 would need a column kg."
+    },
+    {
+      "code": [
+        "june |>",
+        "  select(any_of(c(\"kg\", \"id\")))"
+      ],
+      "why": "1 would be the id alone."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "all_of()",
+      "code": [
+        "june |>",
+        "  select(id,",
+        "    all_of(c(\"eur\", \"kg\")))"
+      ],
+      "stops": true,
+      "say": "all_of() wants every one of them."
+    },
+    {
+      "label": "drop it if it is there",
+      "code": [
+        "june |>",
+        "  select(!any_of(",
+        "    c(\"note\", \"kg\")))"
+      ],
+      "say": "With ! columns go that may or may not be there."
+    }
+  ],
+  "write": {
+    "goal": "the table without note, and without kg if any",
+    "why": "any_of() does not mind that kg is not there.",
+    "code": [
+      "june |>",
+      "  select(!any_of(",
+      "    c(\"note\", \"kg\")))"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "select(!all_of(",
+          "    c(\"note\", \"kg\")))"
+        ],
+        "why": "all_of() needs every column, also to drop it."
+      },
+      {
+        "code": [
+          "select(any_of(",
+          "    c(\"note\", \"kg\")))"
+        ],
+        "why": "Without ! only note is kept."
+      }
+    ]
+  }
+}

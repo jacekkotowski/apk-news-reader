@@ -1,0 +1,58 @@
+{
+  "id": "pq-012",
+  "topic": "Table.FillDown()",
+  "title": "Empty is not null",
+  "setup": [
+    "sold <- tibble(shop = c(\"Oslo\", \"\", NA, \"Rome\"), eur = c(5, 3, 7, 4))"
+  ],
+  "code": [
+    "let",
+    "  Full = Table.FillDown(sold,",
+    "    {\"shop\"})",
+    "in Full"
+  ],
+  "notes": {
+    "3": "The third row is filled, with the empty text above it."
+  },
+  "ask": "In how many rows is a name of a shop now?",
+  "answer": "sum(out$shop != \"\", na.rm = TRUE)",
+  "why": "Only null is filled. An empty text, as it often comes from a CSV file, is a value, and it is even copied down.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Gaps = Table.ReplaceValue(",
+        "    sold, \"\", null,",
+        "    Replacer.ReplaceValue,",
+        "    {\"shop\"}),",
+        "  Full = Table.FillDown(Gaps,",
+        "    {\"shop\"})",
+        "in Full"
+      ],
+      "why": "4 needs null in place of every empty text first."
+    },
+    {
+      "code": [
+        "let",
+        "  Full = Table.FillUp(sold,",
+        "    {\"shop\"})",
+        "in Full"
+      ],
+      "why": "3 is Table.FillUp(): the third row takes Rome from below, the empty one stays."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "only the first step",
+      "code": [
+        "let",
+        "  Gaps = Table.ReplaceValue(",
+        "    sold, \"\", null,",
+        "    Replacer.ReplaceValue,",
+        "    {\"shop\"})",
+        "in Gaps"
+      ],
+      "say": "Replacer.ReplaceValue takes whole cells. Replacer.ReplaceText looks for a piece of a text."
+    }
+  ]
+}

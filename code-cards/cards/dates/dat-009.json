@@ -1,0 +1,59 @@
+{
+  "id": "dat-009",
+  "topic": "age in years",
+  "title": "A birthday too early",
+  "setup": [
+    "people <- tibble(who = \"Ada\",",
+    "  born = as.Date(\"1986-05-10\"),",
+    "  today = as.Date(\"2026-05-05\"))"
+  ],
+  "code": [
+    "people |>",
+    "  mutate(age = as.numeric(",
+    "    today - born) %/% 365)"
+  ],
+  "notes": {
+    "3": "40 years have about ten extra days, from the leap years."
+  },
+  "ask": "Ada turns 40 on 10 May. How old is she on 5 May by this code?",
+  "answer": "out$age",
+  "why": "Dividing by 365 makes people older too early, one day for each leap year. An interval divided by years(1) counts birthdays.",
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  mutate(age = born %--% today %/%",
+        "    years(1))"
+      ],
+      "why": "39 needs an interval: born %--% today %/% years(1)."
+    },
+    {
+      "code": [
+        "people |>",
+        "  mutate(age = year(today) -",
+        "    year(born) + 1)"
+      ],
+      "why": "41 would count the first year of life as 1."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "365.25",
+      "code": [
+        "people |>",
+        "  mutate(age = as.numeric(",
+        "    today - born) / 365.25)"
+      ],
+      "say": "Near, and still wrong on some birthdays."
+    },
+    {
+      "label": "an interval",
+      "code": [
+        "people |>",
+        "  mutate(age = born %--% today %/%",
+        "    years(1))"
+      ],
+      "say": "%--% makes an interval with a start and an end, and years(1) is as long as the calendar says."
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "gg-024",
+  "topic": "stat_summary() by itself",
+  "title": "How long is an error bar?",
+  "setup": [
+    "tries <- tibble(who = c(\"Ada\", \"Ada\", \"Ada\"), sec = c(8, 10, 12))"
+  ],
+  "code": [
+    "ggplot(tries, aes(who, sec)) +",
+    "  stat_summary()"
+  ],
+  "notes": {
+    "1": "Three tries from 8 to 12 seconds.",
+    "2": "The mean, 10, and a line around it. The message only says which function was taken."
+  },
+  "ask": "The mean is 10. Up to where does the line go?",
+  "answer": "round(get_layer_data(out)$ymax, 2)",
+  "why": "By itself stat_summary() takes mean_se(): one standard error to each side, 2 / sqrt(3) = 1.15. A 95 % interval is about twice as long for many rows, and four times as long for three.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(tries, aes(who, sec)) +",
+        "  stat_summary(fun.data = mean_se,",
+        "    fun.args = list(mult = 1.96))"
+      ],
+      "why": "12.26 is 1.96 standard errors, the usual 95 % for large groups. For three rows even that is too short."
+    },
+    {
+      "code": [
+        "ggplot(tries, aes(who, sec)) +",
+        "  stat_summary(fun = mean,",
+        "    fun.min = \\(x) mean(x)-sd(x),",
+        "    fun.max = \\(x) mean(x)+sd(x))"
+      ],
+      "why": "12 is one standard deviation: how far the tries lie apart, not how sure the mean is."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "from t",
+      "code": [
+        "ggplot(tries, aes(who, sec)) +",
+        "  stat_summary(fun.data = mean_se,",
+        "    fun.args = list(",
+        "      mult = qt(0.975, df = 2)))"
+      ],
+      "say": "The real 95 % interval of three rows: 4.3 standard errors to each side."
+    }
+  ],
+  "write": {
+    "goal": "the mean with 1.96 standard errors",
+    "why": "mult says how many standard errors the line has on each side.",
+    "code": [
+      "ggplot(tries, aes(who, sec)) +",
+      "  stat_summary(",
+      "    fun.data = mean_se,",
+      "    fun.args = list(mult = 1.96)",
+      "  )"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "fun.args = list(mult = 1)"
+        ],
+        "why": "This is the default of mean_se()."
+      },
+      {
+        "code": [
+          "linewidth = 1.96"
+        ],
+        "why": "This makes the line thicker, not longer."
+      }
+    ]
+  }
+}

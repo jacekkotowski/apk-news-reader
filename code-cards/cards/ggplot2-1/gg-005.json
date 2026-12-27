@@ -1,0 +1,85 @@
+{
+  "id": "gg-005",
+  "topic": "geom_histogram(binwidth)",
+  "title": "The first bar begins below zero",
+  "setup": [
+    "visits <- tibble(min = c(1, 4, 6, 8, 12, 14))"
+  ],
+  "code": [
+    "ggplot(visits, aes(min)) +",
+    "  geom_histogram(binwidth = 10)"
+  ],
+  "notes": {
+    "1": "The six numbers go from 1 to 14.",
+    "2": "The bars go from -5 to 5 and from 5 to 15."
+  },
+  "ask": "How high is the first bar?",
+  "answer": "get_layer_data(out)$count[1]",
+  "why": "The bars are put around 0, 10 and 20, not between them. The first one goes from -5 to 5 and holds only 1 and 4.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(visits, aes(min)) +",
+        "  geom_histogram(binwidth = 10,",
+        "    boundary = 0)"
+      ],
+      "why": "4 are the numbers from 0 to 10. For that a bar has to begin at 0: boundary = 0."
+    },
+    {
+      "code": [
+        "ggplot(visits, aes(min)) +",
+        "  geom_histogram(bins = 2)"
+      ],
+      "why": "3 is one of two bars that share the rows. That is bins = 2."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "boundary = 0",
+      "code": [
+        "ggplot(visits, aes(min)) +",
+        "  geom_histogram(binwidth = 10,",
+        "    boundary = 0)"
+      ],
+      "say": "Now a bar begins at 0. This is what most readers think a histogram shows."
+    },
+    {
+      "label": "binwidth = 5",
+      "code": [
+        "ggplot(visits, aes(min)) +",
+        "  geom_histogram(binwidth = 5)"
+      ],
+      "say": "The same with narrow bars: they stand around 0, 5, 10 and 15."
+    }
+  ],
+  "write": {
+    "goal": "one bar from 0 to 10, one from 10 to 20",
+    "why": "binwidth says how wide a bar is, boundary where one begins.",
+    "code": [
+      "ggplot(visits, aes(min)) +",
+      "  geom_histogram(",
+      "    binwidth = 10,",
+      "    boundary = 0,",
+      "    colour = \"white\"",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "bins = 2"
+        ],
+        "why": "bins says how many bars. It says neither how wide they are nor where they begin."
+      },
+      {
+        "code": [
+          "center = 0"
+        ],
+        "why": "This puts the middle of a bar at 0, so no bar begins there."
+      }
+    ]
+  }
+}

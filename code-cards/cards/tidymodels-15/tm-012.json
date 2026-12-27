@@ -1,0 +1,85 @@
+{
+  "id": "tm-012",
+  "topic": "roc_auc()",
+  "title": "An AUC of 0.25",
+  "setup": [
+    "tests <- tibble(ill = factor(c(\"yes\", \"no\", \"no\", \"yes\")), .pred_yes = c(0.9, 0.6, 0.2, 0.4))"
+  ],
+  "code": [
+    "tests |>",
+    "  roc_auc(ill, .pred_yes)"
+  ],
+  "notes": {
+    "1": "Pair each ill person with each healthy one. In 3 of 4 pairs the ill one has the higher number.",
+    "2": "This should be 0.75."
+  },
+  "ask": "In 3 of the 4 pairs the ill person has the higher number. What does roc_auc() say?",
+  "answer": "out$.estimate",
+  "why": "The event is the first level, no. .pred_yes is low for the healthy, so for roc_auc() the model is turned round: 1 - 0.75.",
+  "wrong": [
+    {
+      "code": [
+        "tests |>",
+        "  roc_auc(ill, .pred_yes,",
+        "    event_level = \"second\")"
+      ],
+      "why": "0.75 is right for yes. It needs event_level = \"second\"."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  summarise(.estimate = mean(",
+        "    (.pred_yes > 0.5) ==",
+        "      (ill == \"yes\")))"
+      ],
+      "why": "0.5 is the share of right guesses when everything above 0.5 counts as yes."
+    }
+  ],
+  "whatif": [
+    {
+      "label": ".pred_no",
+      "code": [
+        "tests |>",
+        "  mutate(",
+        "    .pred_no = 1 - .pred_yes) |>",
+        "  roc_auc(ill, .pred_no)"
+      ],
+      "say": "The other way to put it right: the column belongs to the event. An AUC clearly under 0.5 nearly always means that the two do not match."
+    },
+    {
+      "label": "yes as the first level",
+      "code": [
+        "tests |>",
+        "  mutate(ill = fct_rev(ill)) |>",
+        "  roc_auc(ill, .pred_yes)"
+      ],
+      "say": "Then event and column match without a further argument."
+    }
+  ],
+  "write": {
+    "goal": "the AUC for finding the ill",
+    "why": "fct_rev() makes yes the first level, and .pred_yes belongs to it.",
+    "code": [
+      "tests |>",
+      "  mutate(ill = fct_rev(ill)) |>",
+      "  roc_auc(ill, .pred_yes)"
+    ],
+    "early": {
+      "3": "With no as the first level this is the AUC for finding the healthy."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(ill = rev(ill))"
+        ],
+        "why": "rev() turns the rows round, not the levels."
+      },
+      {
+        "code": [
+          "roc_auc(.pred_yes, ill)"
+        ],
+        "why": "The truth comes first, then the numbers."
+      }
+    ]
+  }
+}

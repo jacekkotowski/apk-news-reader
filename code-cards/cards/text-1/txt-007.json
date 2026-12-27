@@ -1,0 +1,83 @@
+{
+  "id": "txt-007",
+  "topic": "arrange() of a text",
+  "title": "Day 10 comes before day 2",
+  "setup": [
+    "files <- tibble(file = c(\"day2\", \"day10\", \"day1\"), rows = c(40, 50, 60))"
+  ],
+  "code": [
+    "files |>",
+    "  arrange(file)"
+  ],
+  "notes": {
+    "2": "Sign by sign: the 1 of day10 is smaller than the 2 of day2."
+  },
+  "ask": "Which file is the last?",
+  "answer": "out$file[3]",
+  "why": "Text is sorted one sign after the other, not by the number in it. Take the number out, or write the zeros into the names: day01, day02, day10.",
+  "wrong": [
+    {
+      "code": [
+        "files |>",
+        "  mutate(n = as.numeric(",
+        "    str_extract(file, \"\\\\d+\"))) |>",
+        "  arrange(n)"
+      ],
+      "why": "day10 needs the number taken out."
+    },
+    {
+      "code": [
+        "files |>",
+        "  arrange(desc(file))"
+      ],
+      "why": "day1 is the last one from the end to the start."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "str_rank()",
+      "code": [
+        "files |>",
+        "  arrange(str_rank(file,",
+        "    numeric = TRUE))"
+      ],
+      "say": "stringr can read the numbers inside a text by itself."
+    },
+    {
+      "label": "the first file",
+      "code": [
+        "files |>",
+        "  slice_min(file, n = 2)"
+      ],
+      "say": "slice_min() and min() of a text have the same trap."
+    }
+  ],
+  "write": {
+    "goal": "the files in the order of their days",
+    "why": "numeric = TRUE reads 10 as ten.",
+    "code": [
+      "files |>",
+      "  arrange(",
+      "    str_rank(file, numeric = TRUE)",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "str_rank(file)"
+        ],
+        "why": "Without numeric = TRUE it goes sign by sign."
+      },
+      {
+        "code": [
+          "str_length(file)"
+        ],
+        "why": "By length day2 stays before day1."
+      }
+    ]
+  }
+}

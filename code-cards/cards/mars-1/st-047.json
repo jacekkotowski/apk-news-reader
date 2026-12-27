@@ -1,0 +1,105 @@
+{
+  "id": "st-047",
+  "topic": "earth(degree = 2)",
+  "title": "Ads work better at the weekend",
+  "setup": [
+    "set.seed(3)",
+    "days <- tibble(ad = runif(300, 0, 10), weekend = rep(0:1, 150), sold = round(50 + 2 * ad + 6 * weekend * pmax(0, ad - 4) + rnorm(300, 0, 4)))"
+  ],
+  "long": {
+    "days": "one for each day; ad in hundreds of €"
+  },
+  "code": [
+    "earth(sold ~ ad + weekend,",
+    "    data = days) |>",
+    "  predict(tibble(ad = 9,",
+    "    weekend = 0:1)) |>",
+    "  as_tibble()"
+  ],
+  "look": {
+    "2": "mutate(days, weekend = factor(weekend)) |> ggplot(aes(ad, sold, colour = weekend)) + geom_point(size = 1)",
+    "4": "as_tibble(out)"
+  },
+  "notes": {
+    "2": "At the weekend ads bring much more, from about 400 € on.",
+    "4": "The forecast for 900 € of ads, on a working day and at the weekend."
+  },
+  "ask": "With 900 € of ads a weekend sells 30 pieces more than a working day. How many more does this model see?",
+  "answer": "round(diff(out$sold))",
+  "why": "degree = 1 is the default, and it can only add up: the weekend brings always the same, with ads or without. degree = 2 lets two columns work together, h(ad-3.8) * weekend. Nothing tells you that you need it. Try both and compare GRSq.",
+  "wrong": [
+    {
+      "code": [
+        "earth(sold ~ ad + weekend,",
+        "    data = days, degree = 2) |>",
+        "  predict(tibble(ad = 9,",
+        "    weekend = 0:1)) |>",
+        "  as_tibble()"
+      ],
+      "why": "That needs degree = 2."
+    },
+    {
+      "code": [
+        "tibble(sold = c(0, 0))"
+      ],
+      "why": "0 would be no weekend in the model at all."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the terms with degree = 2",
+      "code": [
+        "earth(sold ~ ad + weekend,",
+        "    data = days, degree = 2) |>",
+        "  coef() |>",
+        "  enframe(\"term\", \"value\")"
+      ],
+      "say": "The last one works only at the weekend, and only above 380 €."
+    },
+    {
+      "label": "which one is better?",
+      "code": [
+        "tibble(degree = 1:3) |>",
+        "  mutate(GRSq = map_dbl(degree,",
+        "    \\(d) earth(",
+        "      sold ~ ad + weekend,",
+        "      data = days,",
+        "      degree = d)$grsq))"
+      ],
+      "say": "The second one, by far. A third column to work together does not exist here."
+    }
+  ],
+  "write": {
+    "goal": "both forecasts, with ads × weekend",
+    "why": "degree = 2 lets the effect of ads depend on the weekend.",
+    "code": [
+      "days |>",
+      "  earth(sold ~ ad + weekend,",
+      "    data = _, degree = 2) |>",
+      "  predict(tibble(ad = 9,",
+      "    weekend = 0:1)) |>",
+      "  as_tibble()"
+    ],
+    "lines": [
+      2,
+      3
+    ],
+    "early": {},
+    "wrong": [
+      {
+        "code": [
+          "earth(sold ~ ad + weekend,",
+          "    data = _)"
+        ],
+        "why": "Here the weekend brings the same with every ad."
+      },
+      {
+        "code": [
+          "earth(sold ~ ad, data = _,",
+          "    degree = 2)"
+        ],
+        "why": "Without the column weekend both days are alike."
+      }
+    ]
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "id": "mov-003",
+  "topic": "slide_index_dbl",
+  "title": "The row above is not yesterday",
+  "setup": [
+    "sales <- tibble(day = c(1, 2, 3, 6), sold = c(10, 20, 30, 40))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(two = slide_dbl(",
+    "    sold, sum, .before = 1",
+    "  ))"
+  ],
+  "ask": "What is two on day 6?",
+  "answer": "out$two[4]",
+  "why": "slide_dbl() counts rows, not days. The row above day 6 is day 3, so it adds 30 + 40.",
+  "notes": {
+    "1": "Days 4 and 5 are not in the table.",
+    "4": "For day 6 this is not the sum of two days in a row."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(two = slide_index_dbl(",
+        "    sold, day, sum, .before = 1",
+        "  ))"
+      ],
+      "why": "40 is right by the calendar: on day 5 nothing was sold. For that the window must know the column day."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  mutate(two = lag(sold))"
+      ],
+      "why": "30 is the row above alone, without today."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "by the calendar",
+      "code": [
+        "sales |>",
+        "  mutate(two = slide_index_dbl(",
+        "    sold, day, sum, .before = 1",
+        "  ))"
+      ],
+      "say": "slide_index_dbl() takes all rows from day - 1 to day, however many there are."
+    },
+    {
+      "label": "a row for every day",
+      "code": [
+        "sales |>",
+        "  complete(day = 1:6,",
+        "    fill = list(sold = 0)) |>",
+        "  mutate(two = slide_dbl(",
+        "    sold, sum, .before = 1",
+        "  ))"
+      ],
+      "say": "With the missing days filled in, rows and days are the same again."
+    }
+  ],
+  "write": {
+    "goal": "the sales of the last two calendar days",
+    "why": "slide_index_dbl() reads the column day, so a gap in the calendar counts.",
+    "code": [
+      "sales |>",
+      "  mutate(two = slide_index_dbl(",
+      "    sold, day, sum, .before = 1))"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "mutate(two = slide_dbl(",
+          "  sold, sum, .before = 1))"
+        ],
+        "why": "This takes the row above, however old it is."
+      },
+      {
+        "code": [
+          "mutate(two = slide_index_dbl(",
+          "  day, sold, sum, .before = 1))"
+        ],
+        "why": "Here day is added up, and sold is used as the calendar."
+      }
+    ]
+  }
+}

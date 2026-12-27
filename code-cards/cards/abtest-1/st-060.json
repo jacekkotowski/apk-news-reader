@@ -1,0 +1,72 @@
+{
+  "id": "st-060",
+  "topic": "one row for each client",
+  "title": "A thousand visits, sixty clients",
+  "setup": [
+    "set.seed(1)",
+    "visits <- tibble(client = 1:60, group = rep(c(\"A\", \"B\"), 30), usual = rnorm(60, 50, 20)) |> mutate(n = rpois(60, 20) + 1) |> uncount(n) |> mutate(eur = round(usual + rnorm(n(), 0, 10))) |> select(-usual)"
+  ],
+  "long": {
+    "visits": "one for each visit of 60 clients; the page makes no difference"
+  },
+  "code": [
+    "visits |>",
+    "  summarise(eur = mean(eur),",
+    "    .by = c(client, group)) |>",
+    "  lm(eur ~ group, data = _) |>",
+    "  tidy() |>",
+    "  filter(term == \"groupB\") |>",
+    "  select(estimate, p.value)"
+  ],
+  "look": {
+    "1": "summarise(out, visits = n(), clients = n_distinct(client), .by = group)",
+    "3": "summarise(out, rows = n(), eur = mean(eur), .by = group)",
+    "5": "select(out, term, p.value)",
+    "6": "select(out, term, p.value)"
+  },
+  "notes": {
+    "1": "The coin was thrown for each client, not for each visit.",
+    "3": "So one row for each client."
+  },
+  "ask": "What is the p-value of the difference?",
+  "answer": "signif(out$p.value, 2)",
+  "why": "By visits p is 0.000002, and yet there is no difference. Twenty visits of one client are not twenty witnesses. Count what the coin was thrown for. If you need the visits, lmer(eur ~ group + (1 | client)) asks the same question.",
+  "wrong": [
+    {
+      "code": [
+        "visits |>",
+        "  lm(eur ~ group, data = _) |>",
+        "  tidy() |>",
+        "  filter(term == \"groupB\") |>",
+        "  select(estimate, p.value)"
+      ],
+      "answer": "format(out$p.value, digits = 1, scientific = FALSE)",
+      "why": "That is by visits. It would have been announced as a great success."
+    },
+    {
+      "code": [
+        "visits |>",
+        "  slice_head(n = 1,",
+        "    by = client) |>",
+        "  lm(eur ~ group, data = _) |>",
+        "  tidy() |>",
+        "  filter(term == \"groupB\") |>",
+        "  select(estimate, p.value)"
+      ],
+      "why": "That is with the first visit of each client: honest too, but most of the data is thrown away."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "by visits",
+      "code": [
+        "visits |>",
+        "  lm(eur ~ group, data = _) |>",
+        "  tidy() |>",
+        "  filter(term == \"groupB\") |>",
+        "  select(estimate, p.value)"
+      ],
+      "say": "Nearly the same difference, and a p-value that is a hundred thousand times smaller."
+    }
+  ]
+}

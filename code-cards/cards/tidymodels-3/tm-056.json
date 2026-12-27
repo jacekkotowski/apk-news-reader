@@ -1,0 +1,92 @@
+{
+  "id": "tm-056",
+  "topic": "two columns that say the same",
+  "title": "The pounds get nothing",
+  "setup": [
+    "boxes <- tibble(kg = c(1, 2, 3, 4), lb = c(2.2, 4.4, 6.6, 8.8), eur = c(1, 2, 4, 5))"
+  ],
+  "code": [
+    "linear_reg() |>",
+    "  fit(eur ~ ., boxes) |>",
+    "  tidy() |>",
+    "  select(term, estimate)"
+  ],
+  "look": {
+    "1": "tibble(model = class(out)[1])",
+    "2": "tibble(rows = nobs(extract_fit_engine(out)))",
+    "3": "select(out, term, estimate, std.error)"
+  },
+  "notes": {
+    "2": "lb is kg times 2.2. A model cannot say which of them does it.",
+    "4": "lm() keeps the first and leaves the other one out, without a word."
+  },
+  "ask": "What is the estimate of lb?",
+  "answer": "filter(out, term == \"lb\")$estimate",
+  "why": "NA is no small effect: the column was not used. The predictions are fine, but do not read it as “lb does not matter”. step_lincomb() finds such columns before the model.",
+  "wrong": [
+    {
+      "code": [
+        "linear_reg() |>",
+        "  fit(eur ~ lb, boxes) |>",
+        "  tidy() |>",
+        "  select(term, estimate) |>",
+        "  mutate(estimate = round(",
+        "    estimate, 2))"
+      ],
+      "why": "0.64 is lb alone, without kg."
+    },
+    {
+      "code": [
+        "linear_reg() |>",
+        "  fit(eur ~ ., boxes) |>",
+        "  tidy() |>",
+        "  select(term, estimate) |>",
+        "  mutate(term = replace(term, 2,",
+        "    \"lb\")) |>",
+        "  slice(1:2)"
+      ],
+      "why": "1.4 is the estimate of kg."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_lincomb()",
+      "code": [
+        "recipe(eur ~ ., data = boxes) |>",
+        "  step_lincomb(",
+        "    all_numeric_predictors()) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "say": "It drops the column that can be made from the others."
+    }
+  ],
+  "write": {
+    "goal": "only one of the two weights, and eur",
+    "why": "lb is a linear combination of kg.",
+    "code": [
+      "recipe(eur ~ ., data = boxes) |>",
+      "  step_lincomb(all_predictors()) |>",
+      "  prep() |>",
+      "  bake(new_data = NULL)"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "step_zv(all_predictors())"
+        ],
+        "why": "Both columns have different values, so both stay."
+      },
+      {
+        "code": [
+          "step_normalize(all_predictors())"
+        ],
+        "why": "Now both columns are exactly the same, and both are still there."
+      }
+    ]
+  }
+}

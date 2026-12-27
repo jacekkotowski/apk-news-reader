@@ -1,0 +1,86 @@
+{
+  "id": "fct-002",
+  "topic": "factor + count",
+  "title": "The city that is gone but not forgotten",
+  "setup": [
+    "trips <- tibble(city = factor(c(\"Oslo\", \"Rome\", \"Lima\", \"Rome\")), days = c(2, 4, 3, 1))"
+  ],
+  "code": [
+    "trips |>",
+    "  filter(city != \"Rome\") |>",
+    "  count(city, .drop = FALSE)"
+  ],
+  "ask": "city is a factor. How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "filter() removes the rows of Rome, but not the level. .drop = FALSE counts every level, so Rome comes out with 0.",
+  "notes": {
+    "1": "city is a factor with three levels.",
+    "2": "Rome is out of the table, but still a level of city.",
+    "3": "An axis or a legend made from this column shows Rome too."
+  },
+  "wrong": [
+    {
+      "code": [
+        "trips |>",
+        "  filter(city != \"Rome\") |>",
+        "  count(city)"
+      ],
+      "why": "Two is count() without .drop = FALSE. It shows only the levels that have rows."
+    },
+    {
+      "code": [
+        "trips |>",
+        "  filter(city != \"Rome\") |>",
+        "  count()"
+      ],
+      "why": "One row is count() without a column: all rows together."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "drop the level",
+      "code": [
+        "trips |>",
+        "  filter(city != \"Rome\") |>",
+        "  mutate(city = fct_drop(city)) |>",
+        "  count(city, .drop = FALSE)"
+      ],
+      "say": "fct_drop() takes away the levels without rows. Now Rome is really gone."
+    },
+    {
+      "label": "the level is good to have",
+      "code": [
+        "trips |>",
+        "  filter(days > 2) |>",
+        "  count(city, .drop = FALSE)"
+      ],
+      "say": "In a report the 0 is often what you want: nobody stayed in Oslo longer than two days."
+    }
+  ],
+  "write": {
+    "goal": "trips over 2 days per city, 0 where there are none",
+    "why": ".drop = FALSE keeps Oslo in the list, although filter() removed its only trip.",
+    "code": [
+      "trips |>",
+      "  filter(days > 2) |>",
+      "  count(city, .drop = FALSE)"
+    ],
+    "early": {
+      "3": "After count() there is no column days left to filter by."
+    },
+    "wrong": [
+      {
+        "code": [
+          "count(city)"
+        ],
+        "why": "count() alone shows only cities that still have a row, and Oslo has none."
+      },
+      {
+        "code": [
+          "mutate(city = fct_drop(city))"
+        ],
+        "why": "This is what removes the cities without rows."
+      }
+    ]
+  }
+}

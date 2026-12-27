@@ -1,0 +1,92 @@
+{
+  "id": "ply-010",
+  "topic": "range on a log axis",
+  "title": "The range counts zeros",
+  "setup": [
+    "pop <- tibble(year = c(1, 2, 3, 4), n = c(10, 100, 1000, 10000))"
+  ],
+  "code": [
+    "plot_ly(pop,",
+    "    x = ~year, y = ~n) |>",
+    "  add_markers() |>",
+    "  layout(yaxis = list(",
+    "    type = \"log\",",
+    "    range = c(1, 4)))"
+  ],
+  "notes": {
+    "2": "Without a type plotly guesses points for two numbers.",
+    "3": "On a straight axis the first three points lie at the bottom.",
+    "6": "The axis goes from 10^1 to 10^4."
+  },
+  "ask": "At which number does the y axis begin?",
+  "answer": "if (axis(out)$type == \"log\") 10^axis(out)$range[1] else axis(out)$range[1]",
+  "why": "On a log axis plotly takes the range in powers of ten: 1 is 10, 4 is 10000. ggplot2 takes the numbers themselves.",
+  "wrong": [
+    {
+      "code": [
+        "plot_ly(pop,",
+        "    x = ~year, y = ~n) |>",
+        "  add_markers() |>",
+        "  layout(yaxis = list(",
+        "    range = c(1, 4)))"
+      ],
+      "why": "1 is right on a straight axis, where the range is in plain numbers."
+    },
+    {
+      "code": [
+        "plot_ly(pop,",
+        "    x = ~year, y = ~n) |>",
+        "  add_markers() |>",
+        "  layout(yaxis = list(",
+        "    type = \"log\",",
+        "    range = log10(c(100, 10000))))"
+      ],
+      "why": "100 needs the range from 2. log10() works it out for you."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "range = c(1, 5)",
+      "code": [
+        "plot_ly(pop,",
+        "    x = ~year, y = ~n) |>",
+        "  add_markers() |>",
+        "  layout(yaxis = list(",
+        "    type = \"log\",",
+        "    range = c(1, 5)))"
+      ],
+      "say": "One step more is ten times more: the axis now ends at 100,000."
+    }
+  ],
+  "write": {
+    "goal": "a log axis from 1 to 100,000",
+    "why": "0 and 5 are powers: 10^0 is 1, 10^5 is 100,000.",
+    "code": [
+      "plot_ly(pop,",
+      "    x = ~year, y = ~n) |>",
+      "  add_markers() |>",
+      "  layout(yaxis = list(",
+      "    type = \"log\",",
+      "    range = c(0, 5)",
+      "  ))"
+    ],
+    "lines": [
+      5,
+      6
+    ],
+    "wrong": [
+      {
+        "code": [
+          "range = c(1, 100000)"
+        ],
+        "why": "These are taken as powers of ten, so the axis would reach a number with 100,000 zeros."
+      },
+      {
+        "code": [
+          "range = c(1, 5)"
+        ],
+        "why": "This begins at 10^1, that is at 10."
+      }
+    ]
+  }
+}

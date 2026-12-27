@@ -1,0 +1,71 @@
+{
+  "id": "tv-020",
+  "topic": "NA joins",
+  "title": "Missing keys match",
+  "setup": [
+    "x <- tibble(id = c(1,NA,NA),",
+    "  xvalue = c(\"a\",\"b\",\"c\"))",
+    "y <- tibble(id = c(1,NA),",
+    "  yvalue = c(\"A\",\"B\"))"
+  ],
+  "code": [
+    "x |>",
+    "  inner_join(y, by = \"id\")"
+  ],
+  "ask": "How many rows does this join make?",
+  "answer": "nrow(out)",
+  "why": "In dplyr NA matches NA. Id 1 gives 1 row, and the 2 missing ids in x each match the missing id in y: 3 rows.",
+  "wrong": [
+    {
+      "code": [
+        "x |>",
+        "  inner_join(y, by = \"id\",",
+        "    na_matches = \"never\")"
+      ],
+      "why": "With na_matches = \"never\" a missing id matches nothing. Only id 1 is left, 1 row."
+    },
+    {
+      "code": [
+        "x |>",
+        "  distinct(id) |>",
+        "  inner_join(y, by = \"id\")"
+      ],
+      "why": "distinct() makes the 2 missing ids in x one row. Id 1 and one NA then match, 2 rows."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "NA matches nothing",
+      "code": [
+        "x |>",
+        "  left_join(y, by = \"id\",",
+        "    na_matches = \"never\")"
+      ],
+      "say": "A left join still keeps all 3 rows of x, but the missing ids no longer borrow B from y."
+    }
+  ],
+  "write": {
+    "goal": "the rows whose id is known in both tables",
+    "why": "In dplyr NA matches NA. na_matches = \"never\" stops that, and inner_join() drops the rows without a match.",
+    "code": [
+      "x |>",
+      "  inner_join(y, by = \"id\",",
+      "    na_matches = \"never\")"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "inner_join(y, by = \"id\")"
+        ],
+        "why": "The missing ids match each other, although nobody knows whether they are the same."
+      },
+      {
+        "code": [
+          "left_join(y, by = \"id\",",
+          "  na_matches = \"never\")"
+        ],
+        "why": "left_join() also keeps the rows of x that match nothing."
+      }
+    ]
+  }
+}

@@ -1,0 +1,2367 @@
+{
+  "format": 2,
+  "id": "tidymodels-8",
+  "lang": "tidymodels",
+  "title": "8 · Tuning: what is tried",
+  "subject": "Tidymodels",
+  "about": "Penalties, grids, ranges and what they cost.",
+  "rules": [
+    "mixture = 1 drops columns, mixture = 0 only makes them small.",
+    "A penalty needs columns in the same unit: step_normalize() first.",
+    "The range of penalty() takes powers of 10.",
+    "levels = 3 with two parameters are 9 candidates, times the folds.",
+    "grid = 10 is a wish: whole numbers in a short range give fewer candidates.",
+    "finalize(mtry(), predictors only). One metric at a time: show_best(metric = \"rmse\")."
+  ],
+  "cards": [
+    {
+      "id": "tm-030",
+      "topic": "penalty and mixture",
+      "title": "Coefficients that are really zero",
+      "data": [
+        {
+          "name": "cars",
+          "cols": [
+            "age",
+            "km",
+            "doors",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "9",
+              "3",
+              "20"
+            ],
+            [
+              "2",
+              "20",
+              "5",
+              "18"
+            ],
+            [
+              "3",
+              "28",
+              "5",
+              "15"
+            ],
+            [
+              "4",
+              "45",
+              "3",
+              "14"
+            ],
+            [
+              "5",
+              "48",
+              "5",
+              "11"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "linear_reg(penalty = 1,",
+        "    mixture = 1) |>",
+        "  set_engine(\"glmnet\") |>",
+        "  fit(eur ~ ., cars) |>",
+        "  tidy() |>",
+        "  filter(estimate == 0)"
+      ],
+      "ask": "Three columns: age, km, doors. How many get a coefficient of exactly 0?",
+      "right": "2",
+      "why": "The lasso pays for every bit of a coefficient, so columns that add little go to zero. Ridge makes all of them smaller and keeps them. To choose columns, take mixture = 1.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "linear_reg(penalty = 1,",
+            "    mixture = 0) |>",
+            "  set_engine(\"glmnet\") |>",
+            "  fit(eur ~ ., cars) |>",
+            "  tidy() |>",
+            "  filter(estimate == 0)"
+          ],
+          "why": "0 is ridge, mixture = 0: small, but never zero.",
+          "cols": [
+            "term",
+            "estimate",
+            "penalty"
+          ],
+          "rows": [],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "linear_reg(penalty = 9,",
+            "    mixture = 1) |>",
+            "  set_engine(\"glmnet\") |>",
+            "  fit(eur ~ ., cars) |>",
+            "  tidy() |>",
+            "  filter(estimate == 0)"
+          ],
+          "why": "3 comes with a penalty so great that only the mean is left.",
+          "cols": [
+            "term",
+            "estimate",
+            "penalty"
+          ],
+          "rows": [
+            [
+              "age",
+              "0",
+              "9"
+            ],
+            [
+              "km",
+              "0",
+              "9"
+            ],
+            [
+              "doors",
+              "0",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "mixture = 1 is the lasso, mixture = 0 is ridge.",
+          "cols": [
+            "penalty",
+            "mixture"
+          ],
+          "rows": [
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "glmnet does the work.",
+          "cols": [
+            "engine"
+          ],
+          "rows": [
+            [
+              "glmnet"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Three columns to choose from.",
+          "words": "a fitted model"
+        },
+        {
+          "line": 5,
+          "note": "Age says it all, and the other two get nothing.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "20.08"
+            ],
+            [
+              "age",
+              "-1.49"
+            ],
+            [
+              "km",
+              "0"
+            ],
+            [
+              "doors",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "Exactly zero, not only small.",
+          "cols": [
+            "term",
+            "estimate",
+            "penalty"
+          ],
+          "rows": [
+            [
+              "km",
+              "0",
+              "1"
+            ],
+            [
+              "doors",
+              "0",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "ridge",
+          "code": [
+            "linear_reg(penalty = 1,",
+            "    mixture = 0) |>",
+            "  set_engine(\"glmnet\") |>",
+            "  fit(eur ~ ., cars) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "say": "age and km say the same, and ridge shares the effect between them.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "22.73"
+            ],
+            [
+              "age",
+              "-0.97"
+            ],
+            [
+              "km",
+              "-0.08"
+            ],
+            [
+              "doors",
+              "-0.42"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-031",
+      "topic": "penalty and the unit of the price",
+      "title": "The same penalty, a thousand times less",
+      "data": [
+        {
+          "name": "cars",
+          "cols": [
+            "age",
+            "km",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "30",
+              "20000"
+            ],
+            [
+              "2",
+              "12",
+              "18000"
+            ],
+            [
+              "3",
+              "45",
+              "15000"
+            ],
+            [
+              "4",
+              "20",
+              "14000"
+            ],
+            [
+              "5",
+              "60",
+              "10000"
+            ],
+            [
+              "6",
+              "38",
+              "9000"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "linear_reg(penalty = 1) |>",
+        "  set_engine(\"glmnet\") |>",
+        "  fit(eur ~ ., cars) |>",
+        "  tidy() |>",
+        "  tally(estimate == 0)"
+      ],
+      "ask": "With the price in thousands, penalty 1 drops km. Now it is in euros. How many columns are dropped?",
+      "right": "0",
+      "why": "The penalty is measured in the unit of the outcome. Its default range ends at 1, so for prices in euros every candidate may be too small. Scale the outcome, or widen the range.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "linear_reg(penalty = 1000) |>",
+            "  set_engine(\"glmnet\") |>",
+            "  fit(eur ~ ., cars) |>",
+            "  tidy() |>",
+            "  tally(estimate == 0)"
+          ],
+          "why": "1 needs penalty = 1000, the same as 1 for thousands.",
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "linear_reg(penalty = 9000) |>",
+            "  set_engine(\"glmnet\") |>",
+            "  fit(eur ~ ., cars) |>",
+            "  tidy() |>",
+            "  tally(estimate == 0)"
+          ],
+          "why": "2 needs a penalty so great that only the mean is left.",
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Without mixture it is the lasso.",
+          "cols": [
+            "penalty"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "glmnet does the work.",
+          "cols": [
+            "engine"
+          ],
+          "rows": [
+            [
+              "glmnet"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The price in euros.",
+          "words": "a fitted model"
+        },
+        {
+          "line": 4,
+          "note": "One euro of penalty is nothing beside 20000: both columns stay.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "22961.57"
+            ],
+            [
+              "age",
+              "-2103.88"
+            ],
+            [
+              "km",
+              "-37.01"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "tally() adds up TRUE as 1. Nothing is dropped.",
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "km in metres",
+          "code": [
+            "linear_reg(penalty = 1000) |>",
+            "  set_engine(\"glmnet\") |>",
+            "  fit(eur ~ ., cars |>",
+            "    mutate(km = km * 1000)) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "say": "The unit of a predictor plays no part, because glmnet scales the predictors itself: km is dropped again.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "20283.94"
+            ],
+            [
+              "age",
+              "-1700.17"
+            ],
+            [
+              "km",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-032",
+      "topic": "penalty(range)",
+      "title": "The range is an exponent",
+      "data": [],
+      "code": [
+        "penalty(range = c(0, 1)) |>",
+        "  grid_regular(levels = 3)"
+      ],
+      "ask": "Three values for a penalty, range from 0 to 1. What is the greatest?",
+      "right": "10",
+      "why": "penalty() works on a logarithmic scale, so its range takes the powers of 10. For 0.01 to 1 write range = c(-2, 0). learn_rate() and cost_complexity() are the same.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "penalty(range = c(-2, 0)) |>",
+            "  grid_regular(levels = 3)"
+          ],
+          "why": "1 needs range = c(-2, 0).",
+          "cols": [
+            "penalty"
+          ],
+          "rows": [
+            [
+              "0.01"
+            ],
+            [
+              "0.1"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3.16",
+          "code": [
+            "penalty(range = c(0, 0.5)) |>",
+            "  grid_regular(levels = 3)"
+          ],
+          "why": "3.16 is 10 to the power of 0.5, the value in the middle.",
+          "cols": [
+            "penalty"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "1.78"
+            ],
+            [
+              "3.16"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "From 0 to 1, it seems.",
+          "cols": [
+            "from",
+            "to"
+          ],
+          "rows": [
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "10 to the power of 0, 0.5 and 1.",
+          "cols": [
+            "penalty"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "3.16"
+            ],
+            [
+              "10"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "no range at all",
+          "code": [
+            "penalty() |>",
+            "  grid_regular(levels = 5)"
+          ],
+          "say": "The default goes from 10^-10 to 1. Of five values four are next to nothing: a waste of time for most data.",
+          "cols": [
+            "penalty"
+          ],
+          "rows": [
+            [
+              "0"
+            ],
+            [
+              "0"
+            ],
+            [
+              "0"
+            ],
+            [
+              "0"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "trans = NULL",
+          "code": [
+            "penalty(range = c(0, 1),",
+            "    trans = NULL) |>",
+            "  grid_regular(levels = 3)"
+          ],
+          "say": "Without the logarithm the range means what it says.",
+          "cols": [
+            "penalty"
+          ],
+          "rows": [
+            [
+              "0"
+            ],
+            [
+              "0.5"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-070",
+      "topic": "penalty and mixture: the cost",
+      "title": "Ten penalties for the price of one",
+      "data": [],
+      "code": [
+        "linear_reg(penalty = tune(),",
+        "    mixture = tune()) |>",
+        "  set_engine(\"glmnet\") |>",
+        "  min_grid(grid_regular(",
+        "    penalty(), mixture(),",
+        "    levels = c(10, 3))) |>",
+        "  select(penalty, mixture)"
+      ],
+      "ask": "The grid has 10 penalties and 3 mixtures. How many models are fitted in each fold?",
+      "right": "3",
+      "why": "glmnet gives all penalties from one fit, boosting all numbers of trees up to the last. For these parameters a long grid costs nearly nothing. mixture, min_n or mtry cost one fit each.",
+      "wrong": [
+        {
+          "text": "30",
+          "code": [
+            "grid_regular(penalty(), mixture(),",
+            "    levels = c(10, 3)) |>",
+            "  count(name = \"candidates\")"
+          ],
+          "why": "30 are the candidates.",
+          "cols": [
+            "candidates"
+          ],
+          "rows": [
+            [
+              "30"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "linear_reg(penalty = tune(),",
+            "    mixture = 1) |>",
+            "  set_engine(\"glmnet\") |>",
+            "  min_grid(grid_regular(",
+            "    penalty(), levels = 10))"
+          ],
+          "why": "1 is what it costs with one mixture.",
+          "cols": [
+            "penalty",
+            ".submodels"
+          ],
+          "rows": [
+            [
+              "1",
+              "[penalty: <dbl [9]>]"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "left_open"
+          ],
+          "rows": [
+            [
+              "penalty"
+            ],
+            [
+              "mixture"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "glmnet works out a whole path of penalties at one go.",
+          "cols": [
+            "engine"
+          ],
+          "rows": [
+            [
+              "glmnet"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "min_grid() tells which models have to be fitted. The nine others come along with each.",
+          "cols": [
+            "penalty",
+            "mixture",
+            "others"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "9"
+            ],
+            [
+              "1",
+              "0.5",
+              "9"
+            ],
+            [
+              "1",
+              "1",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "penalty",
+            "mixture"
+          ],
+          "rows": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "0.5"
+            ],
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a forest",
+          "code": [
+            "rand_forest(\"regression\",",
+            "    mtry = tune(),",
+            "    min_n = tune()) |>",
+            "  set_engine(\"ranger\") |>",
+            "  min_grid(grid_regular(",
+            "    mtry(c(1, 3)), min_n(),",
+            "    levels = 3)) |>",
+            "  count(name = \"fits\")"
+          ],
+          "say": "Here each of the nine candidates is a forest of its own.",
+          "cols": [
+            "fits"
+          ],
+          "rows": [
+            [
+              "9"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-033",
+      "topic": "a grid and folds",
+      "title": "Three by three by five",
+      "data": [
+        {
+          "name": "cars",
+          "cols": [
+            "age",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "20"
+            ],
+            [
+              "2",
+              "18"
+            ],
+            [
+              "3",
+              "15"
+            ],
+            [
+              "4",
+              "14"
+            ],
+            [
+              "5",
+              "11"
+            ],
+            [
+              "6",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "cars |>",
+        "  vfold_cv(v = 5) |>",
+        "  cross_join(grid_regular(",
+        "    penalty(), mixture(),",
+        "    levels = 3)) |>",
+        "  count(name = \"fits\")"
+      ],
+      "ask": "Two parameters, levels = 3, five folds. How many models have to be scored?",
+      "right": "45",
+      "why": "levels counts for each parameter, so a regular grid grows as 3, 9, 27. A space-filling grid takes the number of candidates itself and tries more different values of each.",
+      "wrong": [
+        {
+          "text": "15",
+          "code": [
+            "cars |>",
+            "  vfold_cv(v = 5) |>",
+            "  cross_join(grid_space_filling(",
+            "    penalty(), mixture(),",
+            "    size = 3)) |>",
+            "  count(name = \"fits\")"
+          ],
+          "why": "15 are three candidates in five folds: grid_space_filling(size = 3).",
+          "cols": [
+            "fits"
+          ],
+          "rows": [
+            [
+              "15"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "9",
+          "code": [
+            "grid_regular(",
+            "    penalty(), mixture(),",
+            "    levels = 3) |>",
+            "  count(name = \"fits\")"
+          ],
+          "why": "9 is the grid alone, without the folds.",
+          "cols": [
+            "fits"
+          ],
+          "rows": [
+            [
+              "9"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "age",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "20"
+            ],
+            [
+              "2",
+              "18"
+            ],
+            [
+              "3",
+              "15"
+            ],
+            [
+              "4",
+              "14"
+            ],
+            [
+              "5",
+              "11"
+            ],
+            [
+              "6",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Five folds.",
+          "cols": [
+            "fold"
+          ],
+          "rows": [
+            [
+              "Fold1"
+            ],
+            [
+              "Fold2"
+            ],
+            [
+              "Fold3"
+            ],
+            [
+              "Fold4"
+            ],
+            [
+              "Fold5"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "levels = 3 means three values of each: nine pairs, and each pair in each fold.",
+          "cols": [
+            "rows"
+          ],
+          "rows": [
+            [
+              "45"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "That many models have to be scored.",
+          "cols": [
+            "fits"
+          ],
+          "rows": [
+            [
+              "45"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "how many different penalties?",
+          "code": [
+            "list(grid_regular(penalty(),",
+            "      mixture(), levels = 3),",
+            "    grid_space_filling(penalty(),",
+            "      mixture(), size = 9)) |>",
+            "  map(\\(g) tibble(pairs = nrow(g),",
+            "    penalties =",
+            "      n_distinct(g$penalty))) |>",
+            "  list_rbind()"
+          ],
+          "say": "The same work, and nine different penalties in place of three.",
+          "cols": [
+            "pairs",
+            "penalties"
+          ],
+          "rows": [
+            [
+              "9",
+              "3"
+            ],
+            [
+              "9",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-061",
+      "topic": "grid = 10",
+      "title": "Ten were asked for",
+      "data": [],
+      "code": [
+        "recipe(mpg ~ wt, data = mtcars) |>",
+        "  step_poly(wt,",
+        "    degree = tune()) |>",
+        "  workflow(linear_reg()) |>",
+        "  tune_grid(vfold_cv(mtcars, 5),",
+        "    grid = 10,",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics() |>",
+        "  select(degree, mean, n)"
+      ],
+      "ask": "How many different degrees were tried?",
+      "right": "3",
+      "why": "degree() goes from 1 to 3 by default, in whole numbers, and there is no fourth one to try. There is no warning. When you want more, give the values yourself: tibble(degree = 1:6).",
+      "wrong": [
+        {
+          "text": "6",
+          "code": [
+            "recipe(mpg ~ wt, data = mtcars) |>",
+            "  step_poly(wt,",
+            "    degree = tune()) |>",
+            "  workflow(linear_reg()) |>",
+            "  tune_grid(vfold_cv(mtcars, 5),",
+            "    grid = tibble(degree = 1:6),",
+            "    metrics = metric_set(rmse)) |>",
+            "  collect_metrics() |>",
+            "  select(degree, mean, n)"
+          ],
+          "why": "6 needs your own grid: tibble(degree = 1:6).",
+          "cols": [
+            "degree",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "3.36",
+              "5"
+            ],
+            [
+              "2",
+              "2.73",
+              "5"
+            ],
+            [
+              "3",
+              "3.07",
+              "5"
+            ],
+            [
+              "4",
+              "3.49",
+              "5"
+            ],
+            [
+              "5",
+              "3.82",
+              "5"
+            ],
+            [
+              "6",
+              "8.06",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "10",
+          "code": [
+            "grid_random(penalty(),",
+            "    size = 10)"
+          ],
+          "why": "10 is what you get when the parameter is no whole number, such as penalty().",
+          "cols": [
+            "penalty"
+          ],
+          "rows": [
+            [
+              "0"
+            ],
+            [
+              "0"
+            ],
+            [
+              "0"
+            ],
+            [
+              "0.12"
+            ],
+            [
+              "0"
+            ],
+            [
+              "0.1"
+            ],
+            [
+              "0.28"
+            ],
+            [
+              "0"
+            ],
+            [
+              "0"
+            ],
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "mtcars has 32 cars: wt is the weight, mpg how far they go.",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 3,
+          "note": "How many bends the curve may have is left open.",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 4,
+          "note": "",
+          "words": "a workflow, not fitted yet: the recipe and the model"
+        },
+        {
+          "line": 7,
+          "note": "grid = 10 lets tune choose ten candidates. It found three.",
+          "cols": [
+            "fold",
+            "models"
+          ],
+          "rows": [
+            [
+              "Fold1",
+              "3"
+            ],
+            [
+              "Fold2",
+              "3"
+            ],
+            [
+              "Fold3",
+              "3"
+            ],
+            [
+              "Fold4",
+              "3"
+            ],
+            [
+              "Fold5",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            "degree",
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "1",
+              "rmse",
+              "3.36"
+            ],
+            [
+              "2",
+              "rmse",
+              "2.73"
+            ],
+            [
+              "3",
+              "rmse",
+              "3.07"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "mean is the rmse over the five folds, n the number of folds.",
+          "cols": [
+            "degree",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "3.36",
+              "5"
+            ],
+            [
+              "2",
+              "2.73",
+              "5"
+            ],
+            [
+              "3",
+              "3.07",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "tibble(degree = 1:6)",
+          "code": [
+            "recipe(mpg ~ wt, data = mtcars) |>",
+            "  step_poly(wt,",
+            "    degree = tune()) |>",
+            "  workflow(linear_reg()) |>",
+            "  tune_grid(vfold_cv(mtcars, 5),",
+            "    grid = tibble(degree = 1:6),",
+            "    metrics = metric_set(rmse)) |>",
+            "  collect_metrics() |>",
+            "  select(degree, mean, n)"
+          ],
+          "say": "Now you see it: after 2 it gets worse again, slowly at first.",
+          "cols": [
+            "degree",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "3.36",
+              "5"
+            ],
+            [
+              "2",
+              "2.73",
+              "5"
+            ],
+            [
+              "3",
+              "3.07",
+              "5"
+            ],
+            [
+              "4",
+              "3.49",
+              "5"
+            ],
+            [
+              "5",
+              "3.82",
+              "5"
+            ],
+            [
+              "6",
+              "8.06",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "which range has it?",
+          "code": [
+            "list(degree = degree(),",
+            "    min_n = min_n(),",
+            "    tree_depth = tree_depth()) |>",
+            "  map(\\(p) tibble(",
+            "    from = p$range$lower,",
+            "    to = p$range$upper)) |>",
+            "  list_rbind(names_to = \"name\")"
+          ],
+          "say": "Each parameter of dials has a range of its own.",
+          "cols": [
+            "name",
+            "from",
+            "to"
+          ],
+          "rows": [
+            [
+              "degree",
+              "1",
+              "3"
+            ],
+            [
+              "min_n",
+              "2",
+              "40"
+            ],
+            [
+              "tree_depth",
+              "1",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-034",
+      "topic": "finalize(mtry())",
+      "title": "The outcome is counted too",
+      "data": [
+        {
+          "name": "cars",
+          "cols": [
+            "age",
+            "km",
+            "doors",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "9",
+              "3",
+              "20"
+            ],
+            [
+              "2",
+              "20",
+              "5",
+              "18"
+            ],
+            [
+              "3",
+              "28",
+              "5",
+              "15"
+            ],
+            [
+              "4",
+              "45",
+              "3",
+              "14"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "mtry() |>",
+        "  finalize(cars) |>",
+        "  grid_regular(levels = 9) |>",
+        "  summarise(most = max(mtry))"
+      ],
+      "ask": "eur is the outcome, the other three columns are predictors. What is the highest mtry?",
+      "right": "4",
+      "why": "finalize() does not know which column is the outcome. With 4 of 3 predictors the forest warns and takes all of them. Give it the predictors only.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "mtry() |>",
+            "  finalize(select(cars, -eur)) |>",
+            "  grid_regular(levels = 9) |>",
+            "  summarise(most = max(mtry))"
+          ],
+          "why": "3 needs finalize(select(cars, -eur)).",
+          "cols": [
+            "most"
+          ],
+          "rows": [
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "9",
+          "code": [
+            "mtry(range = c(1, 9)) |>",
+            "  finalize(cars) |>",
+            "  grid_regular(levels = 9) |>",
+            "  summarise(most = max(mtry))"
+          ],
+          "why": "9 are the levels: as many values as there may be, not the greatest.",
+          "cols": [
+            "most"
+          ],
+          "rows": [
+            [
+              "9"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "How many columns may a tree look at? The upper end depends on the data.",
+          "cols": [
+            "from",
+            "to"
+          ],
+          "rows": [
+            [
+              "1",
+              "unknown"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "finalize() counts the columns of what you give it.",
+          "cols": [
+            "from",
+            "to"
+          ],
+          "rows": [
+            [
+              "1",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Whole numbers only, so four values and not nine.",
+          "cols": [
+            "mtry"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "3"
+            ],
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "One more than there are predictors.",
+          "cols": [
+            "most"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without finalize()",
+          "code": [
+            "mtry() |>",
+            "  grid_regular(levels = 9)"
+          ],
+          "say": "The upper end is unknown.",
+          "stop": "`mtry` must be a <param> object without unknowns"
+        },
+        {
+          "label": "mtry_prop()",
+          "code": [
+            "mtry_prop() |>",
+            "  grid_regular(levels = 3)"
+          ],
+          "say": "A share of the columns needs no data. Boosted trees can take it, with counts = FALSE.",
+          "cols": [
+            "mtry_prop"
+          ],
+          "rows": [
+            [
+              "0.1"
+            ],
+            [
+              "0.55"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-037",
+      "topic": "min_n in a small table",
+      "title": "A tree without a branch",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "year",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "30"
+            ],
+            [
+              "4",
+              "40"
+            ],
+            [
+              "5",
+              "50"
+            ],
+            [
+              "6",
+              "60"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "decision_tree(\"regression\") |>",
+        "  fit(eur ~ year, sales) |>",
+        "  predict(sales) |>",
+        "  distinct()"
+      ],
+      "ask": "eur grows by 10 each year. How many different predictions does the tree make for the 6 years?",
+      "right": "1",
+      "why": "A node with fewer than 20 rows is not split, and here are only 6. The tree predicts the mean, 35, for everyone, without a warning.",
+      "wrong": [
+        {
+          "text": "6",
+          "code": [
+            "decision_tree(\"regression\",",
+            "    min_n = 2,",
+            "    cost_complexity = 0) |>",
+            "  fit(eur ~ year, sales) |>",
+            "  predict(sales) |>",
+            "  distinct()"
+          ],
+          "why": "6 needs min_n = 2 and no price for a branch: then it learns every row by heart.",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "10"
+            ],
+            [
+              "20"
+            ],
+            [
+              "30"
+            ],
+            [
+              "40"
+            ],
+            [
+              "50"
+            ],
+            [
+              "60"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "decision_tree(\"regression\",",
+            "    min_n = 2, tree_depth = 1) |>",
+            "  fit(eur ~ year, sales) |>",
+            "  predict(sales) |>",
+            "  distinct()"
+          ],
+          "why": "2 is one single split: tree_depth = 1.",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "20"
+            ],
+            [
+              "50"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Nothing is said about min_n, so it is 20.",
+          "cols": [
+            "min_n"
+          ],
+          "rows": [
+            [
+              "20"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "No split at all.",
+          "words": "a fitted model"
+        },
+        {
+          "line": 3,
+          "note": "The mean for each year.",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "35"
+            ],
+            [
+              "35"
+            ],
+            [
+              "35"
+            ],
+            [
+              "35"
+            ],
+            [
+              "35"
+            ],
+            [
+              "35"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "One and the same.",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "35"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "min_n = 4",
+          "code": [
+            "decision_tree(\"regression\",",
+            "    min_n = 4) |>",
+            "  fit(eur ~ year, sales) |>",
+            "  predict(sales) |>",
+            "  distinct()"
+          ],
+          "say": "A few steps. How many are good for new data is what tuning finds out.",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "20"
+            ],
+            [
+              "50"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-035",
+      "topic": "collect_metrics()",
+      "title": "The smallest R² wins",
+      "data": [
+        {
+          "name": "results",
+          "cols": [
+            "penalty",
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "0.1",
+              "rmse",
+              "4.2"
+            ],
+            [
+              "1",
+              "rmse",
+              "3.9"
+            ],
+            [
+              "3",
+              "rmse",
+              "6.8"
+            ],
+            [
+              "0.1",
+              "rsq",
+              "0.71"
+            ],
+            [
+              "1",
+              "rsq",
+              "0.74"
+            ],
+            [
+              "3",
+              "rsq",
+              "0.32"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "results |>",
+        "  slice_min(mean)"
+      ],
+      "ask": "Which penalty comes out as the best?",
+      "right": "3",
+      "why": "Two metrics stand in one column: a small rmse is good, a small R² is bad. show_best(metric = \"rmse\") and select_best() filter first and know the direction.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "results |>",
+            "  filter(.metric == \"rmse\") |>",
+            "  slice_min(mean)"
+          ],
+          "why": "1 needs one metric at a time.",
+          "cols": [
+            "penalty",
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "1",
+              "rmse",
+              "3.9"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.1",
+          "code": [
+            "results |>",
+            "  slice_min(penalty, n = 1,",
+            "    with_ties = FALSE)"
+          ],
+          "why": "0.1 is only the smallest penalty.",
+          "cols": [
+            "penalty",
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "0.1",
+              "rmse",
+              "4.2"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "This is what collect_metrics() gives after tune_grid(): two metrics for each penalty.",
+          "cols": [
+            "penalty",
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "0.1",
+              "rmse",
+              "4.2"
+            ],
+            [
+              "1",
+              "rmse",
+              "3.9"
+            ],
+            [
+              "3",
+              "rmse",
+              "6.8"
+            ],
+            [
+              "0.1",
+              "rsq",
+              "0.71"
+            ],
+            [
+              "1",
+              "rsq",
+              "0.74"
+            ],
+            [
+              "3",
+              "rsq",
+              "0.32"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "The smallest number of all is the worst R².",
+          "cols": [
+            "penalty",
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "3",
+              "rsq",
+              "0.32"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "one column for each metric",
+          "code": [
+            "results |>",
+            "  pivot_wider(values_from = mean,",
+            "    names_from = .metric)"
+          ],
+          "say": "Side by side you see at once that both agree on 1.",
+          "cols": [
+            "penalty",
+            "rmse",
+            "rsq"
+          ],
+          "rows": [
+            [
+              "0.1",
+              "4.2",
+              "0.71"
+            ],
+            [
+              "1",
+              "3.9",
+              "0.74"
+            ],
+            [
+              "3",
+              "6.8",
+              "0.32"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the best penalty by R²",
+        "why": "One metric first, then its own direction.",
+        "first": [
+          "results |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "penalty",
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "1",
+              "rsq",
+              "0.74"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "penalty",
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "0.1",
+              "rmse",
+              "4.2"
+            ],
+            [
+              "1",
+              "rmse",
+              "3.9"
+            ],
+            [
+              "3",
+              "rmse",
+              "6.8"
+            ],
+            [
+              "0.1",
+              "rsq",
+              "0.71"
+            ],
+            [
+              "1",
+              "rsq",
+              "0.74"
+            ],
+            [
+              "3",
+              "rsq",
+              "0.32"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "filter(.metric == \"rsq\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "slice_max(mean)"
+            ],
+            "why": "The greatest number of all is an rmse, the worst one."
+          },
+          {
+            "code": [
+              "slice_min(mean)"
+            ],
+            "why": "A small R² is a bad one."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "penalty",
+              ".metric",
+              "mean"
+            ],
+            "rows": [
+              [
+                "0.1",
+                "rsq",
+                "0.71"
+              ],
+              [
+                "1",
+                "rsq",
+                "0.74"
+              ],
+              [
+                "3",
+                "rsq",
+                "0.32"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "penalty",
+              ".metric",
+              "mean"
+            ],
+            "rows": [
+              [
+                "1",
+                "rsq",
+                "0.74"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "penalty",
+              ".metric",
+              "mean"
+            ],
+            "rows": [
+              [
+                "3",
+                "rsq",
+                "0.32"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "penalty",
+              ".metric",
+              "mean"
+            ],
+            "rows": [
+              [
+                "3",
+                "rmse",
+                "6.8"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "penalty",
+              ".metric",
+              "mean"
+            ],
+            "rows": [
+              [
+                "3",
+                "rsq",
+                "0.32"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    }
+  ]
+}

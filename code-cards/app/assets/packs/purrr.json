@@ -1,0 +1,4579 @@
+{
+  "format": 1,
+  "id": "purrr",
+  "lang": "R",
+  "title": "Lists in a table",
+  "subject": "Tidyverse",
+  "about": "A column of lists, safe loops, and a model for each group (purrr).",
+  "rules": [
+    "length() of a list-column counts the rows, lengths() the values in each.",
+    "map_dbl() stops when a result is not exactly one number.",
+    "pmap() takes the columns by their names.",
+    "all() of nothing is TRUE, any() of nothing is FALSE.",
+    "unnest() drops empty rows, unless keep_empty = TRUE."
+  ],
+  "cards": [
+    {
+      "id": "pur-001",
+      "topic": "list-column + length",
+      "title": "Four orders, not four items",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "id",
+            "items"
+          ],
+          "rows": [
+            [
+              "1",
+              "[milk, tea]"
+            ],
+            [
+              "2",
+              "[jam]"
+            ],
+            [
+              "3",
+              "[]"
+            ],
+            [
+              "4",
+              "[tea, jam, rice]"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "orders |>",
+        "  mutate(n = length(items))"
+      ],
+      "ask": "items is a list-column. What is n in the first row?",
+      "right": "4",
+      "why": "length() sees the whole column, a list of four orders, and gives 4 to every row. It does not look into an order.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "orders |>",
+            "  mutate(",
+            "    n = map_int(items, length)",
+            "  )"
+          ],
+          "why": "Two is right for the first order, but length() must be called once for each order: map_int().",
+          "cols": [
+            "id",
+            "items",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "[milk, tea]",
+              "2"
+            ],
+            [
+              "2",
+              "[jam]",
+              "1"
+            ],
+            [
+              "3",
+              "[]",
+              "0"
+            ],
+            [
+              "4",
+              "[tea, jam, rice]",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "6",
+          "code": [
+            "orders |>",
+            "  mutate(",
+            "    n = length(unlist(items))",
+            "  )"
+          ],
+          "why": "Six is the number of all items: unlist() puts the orders together.",
+          "cols": [
+            "id",
+            "items",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "[milk, tea]",
+              "6"
+            ],
+            [
+              "2",
+              "[jam]",
+              "6"
+            ],
+            [
+              "3",
+              "[]",
+              "6"
+            ],
+            [
+              "4",
+              "[tea, jam, rice]",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Each cell holds a vector of its own. Order 3 is empty.",
+          "cols": [
+            "id",
+            "items"
+          ],
+          "rows": [
+            [
+              "1",
+              "[milk, tea]"
+            ],
+            [
+              "2",
+              "[jam]"
+            ],
+            [
+              "3",
+              "[]"
+            ],
+            [
+              "4",
+              "[tea, jam, rice]"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "The same 4 everywhere: the number of rows, not of items.",
+          "cols": [
+            "id",
+            "items",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "[milk, tea]",
+              "4"
+            ],
+            [
+              "2",
+              "[jam]",
+              "4"
+            ],
+            [
+              "3",
+              "[]",
+              "4"
+            ],
+            [
+              "4",
+              "[tea, jam, rice]",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "one by one",
+          "code": [
+            "orders |>",
+            "  mutate(",
+            "    n = map_int(items, length)",
+            "  )"
+          ],
+          "say": "map_int() calls length() for each order and gives whole numbers back.",
+          "cols": [
+            "id",
+            "items",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "[milk, tea]",
+              "2"
+            ],
+            [
+              "2",
+              "[jam]",
+              "1"
+            ],
+            [
+              "3",
+              "[]",
+              "0"
+            ],
+            [
+              "4",
+              "[tea, jam, rice]",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "lengths",
+          "code": [
+            "orders |>",
+            "  mutate(n = lengths(items))"
+          ],
+          "say": "Base R has a function for this. The s at the end is easy to overlook.",
+          "cols": [
+            "id",
+            "items",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "[milk, tea]",
+              "2"
+            ],
+            [
+              "2",
+              "[jam]",
+              "1"
+            ],
+            [
+              "3",
+              "[]",
+              "0"
+            ],
+            [
+              "4",
+              "[tea, jam, rice]",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "orders with something in them, and how many items",
+        "why": "map_int() counts inside each order, so the empty one has 0 and can go.",
+        "first": [
+          "orders |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "id",
+            "items",
+            "num"
+          ],
+          "rows": [
+            [
+              "1",
+              "[milk, tea]",
+              "2"
+            ],
+            [
+              "2",
+              "[jam]",
+              "1"
+            ],
+            [
+              "4",
+              "[tea, jam, rice]",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(num =",
+              "  map_int(items, length))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "filter(num > 0)"
+            ],
+            "why": "There is no num yet."
+          },
+          {
+            "code": [
+              "mutate(num = length(items))"
+            ],
+            "why": "This is 4 for every order, also for the empty one."
+          },
+          {
+            "code": [
+              "filter(length(items) > 0)"
+            ],
+            "why": "length() of the column is 4, so this is TRUE for all rows."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id",
+              "items",
+              "num"
+            ],
+            "rows": [
+              [
+                "1",
+                "[milk, tea]",
+                "2"
+              ],
+              [
+                "2",
+                "[jam]",
+                "1"
+              ],
+              [
+                "3",
+                "[]",
+                "0"
+              ],
+              [
+                "4",
+                "[tea, jam, rice]",
+                "3"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "items",
+              "num"
+            ],
+            "rows": [
+              [
+                "1",
+                "[milk, tea]",
+                "2"
+              ],
+              [
+                "2",
+                "[jam]",
+                "1"
+              ],
+              [
+                "4",
+                "[tea, jam, rice]",
+                "3"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "items",
+              "num"
+            ],
+            "rows": [
+              [
+                "1",
+                "[milk, tea]",
+                "4"
+              ],
+              [
+                "2",
+                "[jam]",
+                "4"
+              ],
+              [
+                "3",
+                "[]",
+                "4"
+              ],
+              [
+                "4",
+                "[tea, jam, rice]",
+                "4"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "items",
+              "num"
+            ],
+            "rows": [
+              [
+                "1",
+                "[milk, tea]",
+                "2"
+              ],
+              [
+                "2",
+                "[jam]",
+                "1"
+              ],
+              [
+                "3",
+                "[]",
+                "0"
+              ],
+              [
+                "4",
+                "[tea, jam, rice]",
+                "3"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column num"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "items",
+              "num"
+            ],
+            "rows": [
+              [
+                "1",
+                "[milk, tea]",
+                "4"
+              ],
+              [
+                "2",
+                "[jam]",
+                "4"
+              ],
+              [
+                "3",
+                "[]",
+                "4"
+              ],
+              [
+                "4",
+                "[tea, jam, rice]",
+                "4"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "items"
+            ],
+            "rows": [
+              [
+                "1",
+                "[milk, tea]"
+              ],
+              [
+                "2",
+                "[jam]"
+              ],
+              [
+                "3",
+                "[]"
+              ],
+              [
+                "4",
+                "[tea, jam, rice]"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-002",
+      "topic": "map_dbl + nothing",
+      "title": "A shop without a sale",
+      "data": [
+        {
+          "name": "shops",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "[10, 20]"
+            ],
+            [
+              "B",
+              "[]"
+            ],
+            [
+              "C",
+              "[5]"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "shops |>",
+        "  mutate(",
+        "    total = map_dbl(eur, sum)",
+        "  )"
+      ],
+      "ask": "What is total for shop B?",
+      "right": "0",
+      "why": "The sum of no numbers is 0. With other functions an empty cell gives something else.",
+      "wrong": [
+        {
+          "text": "NaN",
+          "code": [
+            "shops |>",
+            "  mutate(",
+            "    total = map_dbl(eur, mean)",
+            "  )"
+          ],
+          "why": "NaN is the mean of nothing: 0 / 0 is not a number.",
+          "cols": [
+            "shop",
+            "eur",
+            "total"
+          ],
+          "rows": [
+            [
+              "A",
+              "[10, 20]",
+              "15"
+            ],
+            [
+              "B",
+              "[]",
+              "NaN"
+            ],
+            [
+              "C",
+              "[5]",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "NA",
+          "code": [
+            "shops |>",
+            "  mutate(total = map_dbl(",
+            "    eur, \\(x) x[1]",
+            "  ))"
+          ],
+          "why": "NA is the first value of nothing: x[1] looks for it and finds none.",
+          "cols": [
+            "shop",
+            "eur",
+            "total"
+          ],
+          "rows": [
+            [
+              "A",
+              "[10, 20]",
+              "10"
+            ],
+            [
+              "B",
+              "[]",
+              "NA"
+            ],
+            [
+              "C",
+              "[5]",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Shop B has sold nothing yet.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "[10, 20]"
+            ],
+            [
+              "B",
+              "[]"
+            ],
+            [
+              "C",
+              "[5]"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "One number for each shop, also for the empty one.",
+          "cols": [
+            "shop",
+            "eur",
+            "total"
+          ],
+          "rows": [
+            [
+              "A",
+              "[10, 20]",
+              "30"
+            ],
+            [
+              "B",
+              "[]",
+              "0"
+            ],
+            [
+              "C",
+              "[5]",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the mean",
+          "code": [
+            "shops |>",
+            "  mutate(",
+            "    avg = map_dbl(eur, mean)",
+            "  )"
+          ],
+          "say": "One NaN makes every later sum or mean NaN. is.na() finds it too.",
+          "cols": [
+            "shop",
+            "eur",
+            "avg"
+          ],
+          "rows": [
+            [
+              "A",
+              "[10, 20]",
+              "15"
+            ],
+            [
+              "B",
+              "[]",
+              "NaN"
+            ],
+            [
+              "C",
+              "[5]",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the average sale of each shop that has one",
+        "why": "lengths() looks into each cell, so B is out before mean() can give NaN.",
+        "first": [
+          "shops |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "shop",
+            "eur",
+            "avg"
+          ],
+          "rows": [
+            [
+              "A",
+              "[10, 20]",
+              "15"
+            ],
+            [
+              "C",
+              "[5]",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "filter(lengths(eur) > 0)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(avg = map_dbl(eur, mean))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "filter(length(eur) > 0)"
+            ],
+            "why": "length() without the s counts the shops, and 3 is over 0 for every row."
+          },
+          {
+            "code": [
+              "filter(!is.na(eur))"
+            ],
+            "why": "An empty cell is not NA, so B stays."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "A",
+                "[10, 20]"
+              ],
+              [
+                "C",
+                "[5]"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "eur",
+              "avg"
+            ],
+            "rows": [
+              [
+                "A",
+                "[10, 20]",
+                "15"
+              ],
+              [
+                "C",
+                "[5]",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "A",
+                "[10, 20]"
+              ],
+              [
+                "C",
+                "[5]"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "A",
+                "[10, 20]"
+              ],
+              [
+                "C",
+                "[5]"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur",
+              "avg"
+            ],
+            "rows": [
+              [
+                "A",
+                "[10, 20]",
+                "15"
+              ],
+              [
+                "B",
+                "[]",
+                "NaN"
+              ],
+              [
+                "C",
+                "[5]",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "eur",
+              "avg"
+            ],
+            "rows": [
+              [
+                "A",
+                "[10, 20]",
+                "15"
+              ],
+              [
+                "C",
+                "[5]",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur",
+              "avg"
+            ],
+            "rows": [
+              [
+                "A",
+                "[10, 20]",
+                "15"
+              ],
+              [
+                "B",
+                "[]",
+                "NaN"
+              ],
+              [
+                "C",
+                "[5]",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur",
+              "avg"
+            ],
+            "rows": [
+              [
+                "A",
+                "[10, 20]",
+                "15"
+              ],
+              [
+                "B",
+                "[]",
+                "NaN"
+              ],
+              [
+                "C",
+                "[5]",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "A",
+                "[10, 20]"
+              ],
+              [
+                "B",
+                "[]"
+              ],
+              [
+                "C",
+                "[5]"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "A",
+                "[10, 20]"
+              ],
+              [
+                "B",
+                "[]"
+              ],
+              [
+                "C",
+                "[5]"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-003",
+      "topic": "pmap",
+      "title": "By place or by name?",
+      "data": [
+        {
+          "name": "items",
+          "cols": [
+            "price",
+            "off"
+          ],
+          "rows": [
+            [
+              "10",
+              "2"
+            ],
+            [
+              "20",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "items |>",
+        "  mutate(pay = pmap_dbl(",
+        "    list(price, off),",
+        "    \\(off, price) price - off",
+        "  ))"
+      ],
+      "ask": "What is pay in the first row?",
+      "right": "-8",
+      "why": "list(price, off) has no names, so the values go in by their place: off gets 10, price gets 2, and 2 - 10 is -8.",
+      "wrong": [
+        {
+          "text": "8",
+          "code": [
+            "items |>",
+            "  mutate(pay = pmap_dbl(",
+            "    pick(price, off),",
+            "    \\(off, price) price - off",
+            "  ))"
+          ],
+          "why": "Eight is right, and it needs names. pick(price, off) is a table with names, and pmap() then goes by them.",
+          "cols": [
+            "price",
+            "off",
+            "pay"
+          ],
+          "rows": [
+            [
+              "10",
+              "2",
+              "8"
+            ],
+            [
+              "20",
+              "5",
+              "15"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "12",
+          "code": [
+            "items |>",
+            "  mutate(pay = pmap_dbl(",
+            "    list(price, off),",
+            "    \\(off, price) price + off",
+            "  ))"
+          ],
+          "why": "Twelve is the sum. In a sum a swap does no harm, so nobody notices it.",
+          "cols": [
+            "price",
+            "off",
+            "pay"
+          ],
+          "rows": [
+            [
+              "10",
+              "2",
+              "12"
+            ],
+            [
+              "20",
+              "5",
+              "25"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "A price, and what is taken off it.",
+          "cols": [
+            "price",
+            "off"
+          ],
+          "rows": [
+            [
+              "10",
+              "2"
+            ],
+            [
+              "20",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "The names in the function look right, and still the values are swapped.",
+          "cols": [
+            "price",
+            "off",
+            "pay"
+          ],
+          "rows": [
+            [
+              "10",
+              "2",
+              "-8"
+            ],
+            [
+              "20",
+              "5",
+              "-15"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with names",
+          "code": [
+            "items |>",
+            "  mutate(pay = pmap_dbl(",
+            "    pick(price, off),",
+            "    \\(off, price) price - off",
+            "  ))"
+          ],
+          "say": "pmap() uses the names of the columns now, and the order in the function no longer matters.",
+          "cols": [
+            "price",
+            "off",
+            "pay"
+          ],
+          "rows": [
+            [
+              "10",
+              "2",
+              "8"
+            ],
+            [
+              "20",
+              "5",
+              "15"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "no map at all",
+          "code": [
+            "items |>",
+            "  mutate(pay = price - off)"
+          ],
+          "say": "For plain arithmetic you need none: - already works row by row.",
+          "cols": [
+            "price",
+            "off",
+            "pay"
+          ],
+          "rows": [
+            [
+              "10",
+              "2",
+              "8"
+            ],
+            [
+              "20",
+              "5",
+              "15"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the price minus what is taken off",
+        "why": "pick() keeps the names, and pmap() goes by names when there are any.",
+        "first": [
+          "items |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "price",
+            "off",
+            "pay"
+          ],
+          "rows": [
+            [
+              "10",
+              "2",
+              "8"
+            ],
+            [
+              "20",
+              "5",
+              "15"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(pay = pmap_dbl(",
+              "  pick(price, off),",
+              "  \\(off, price) price - off))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(pay = pmap_dbl(",
+              "  list(price, off),",
+              "  \\(off, price) price - off))"
+            ],
+            "why": "Without names off gets the price, and the result is negative."
+          },
+          {
+            "code": [
+              "mutate(pay = map2_dbl(price, off,",
+              "  \\(off, price) price - off))"
+            ],
+            "why": "map2() always goes by place, so off gets the price here too."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "price",
+              "off",
+              "pay"
+            ],
+            "rows": [
+              [
+                "10",
+                "2",
+                "8"
+              ],
+              [
+                "20",
+                "5",
+                "15"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "price",
+              "off",
+              "pay"
+            ],
+            "rows": [
+              [
+                "10",
+                "2",
+                "-8"
+              ],
+              [
+                "20",
+                "5",
+                "-15"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "price",
+              "off",
+              "pay"
+            ],
+            "rows": [
+              [
+                "10",
+                "2",
+                "-8"
+              ],
+              [
+                "20",
+                "5",
+                "-15"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-004",
+      "topic": "accumulate",
+      "title": "The stock cannot go under zero",
+      "data": [
+        {
+          "name": "stock",
+          "cols": [
+            "day",
+            "change"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "-8"
+            ],
+            [
+              "3",
+              "4"
+            ],
+            [
+              "4",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "stock |>",
+        "  mutate(left = accumulate(",
+        "    change, \\(a, b) max(a + b, 0)",
+        "  ))"
+      ],
+      "ask": "What is left on day 4?",
+      "right": "6",
+      "why": "accumulate() hands each result on to the next day. On day 2 the stock stops at 0, so day 3 starts from 0: 0 + 4 + 2.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "stock |>",
+            "  mutate(",
+            "    left = pmax(cumsum(change), 0)",
+            "  )"
+          ],
+          "why": "Three comes from cumsum(). It remembers the -3 of day 2, and pmax() only hides it afterwards.",
+          "cols": [
+            "day",
+            "change",
+            "left"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "5"
+            ],
+            [
+              "2",
+              "-8",
+              "0"
+            ],
+            [
+              "3",
+              "4",
+              "1"
+            ],
+            [
+              "4",
+              "2",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "stock |>",
+            "  mutate(left = pmax(change, 0))"
+          ],
+          "why": "Two is the change of day 4 alone. Nothing is carried over.",
+          "cols": [
+            "day",
+            "change",
+            "left"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "5"
+            ],
+            [
+              "2",
+              "-8",
+              "0"
+            ],
+            [
+              "3",
+              "4",
+              "4"
+            ],
+            [
+              "4",
+              "2",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "On day 2 more was asked for than there was.",
+          "cols": [
+            "day",
+            "change"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "-8"
+            ],
+            [
+              "3",
+              "4"
+            ],
+            [
+              "4",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "a is what was left the day before, b is the change of today.",
+          "cols": [
+            "day",
+            "change",
+            "left"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "5"
+            ],
+            [
+              "2",
+              "-8",
+              "0"
+            ],
+            [
+              "3",
+              "4",
+              "4"
+            ],
+            [
+              "4",
+              "2",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "cumsum",
+          "code": [
+            "stock |>",
+            "  mutate(",
+            "    left = pmax(cumsum(change), 0)",
+            "  )"
+          ],
+          "say": "After day 2 it is always 3 too low: the debt of a stock that cannot have one.",
+          "cols": [
+            "day",
+            "change",
+            "left"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "5"
+            ],
+            [
+              "2",
+              "-8",
+              "0"
+            ],
+            [
+              "3",
+              "4",
+              "1"
+            ],
+            [
+              "4",
+              "2",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "how it got there",
+          "code": [
+            "stock |>",
+            "  mutate(left = accumulate(",
+            "    as.character(change), paste",
+            "  ))"
+          ],
+          "say": "With paste() you see what accumulate() does: all that came before, and one more.",
+          "cols": [
+            "day",
+            "change",
+            "left"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "5"
+            ],
+            [
+              "2",
+              "-8",
+              "5 -8"
+            ],
+            [
+              "3",
+              "4",
+              "5 -8 4"
+            ],
+            [
+              "4",
+              "2",
+              "5 -8 4 2"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the stock of each day, never under 0",
+        "why": "max() is inside the function, so the 0 of day 2 is what day 3 starts from.",
+        "first": [
+          "stock |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "change",
+            "left"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "5"
+            ],
+            [
+              "2",
+              "-8",
+              "0"
+            ],
+            [
+              "3",
+              "4",
+              "4"
+            ],
+            [
+              "4",
+              "2",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(left = accumulate(change,",
+              "  \\(a, b) max(a + b, 0)))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(left =",
+              "  pmax(cumsum(change), 0))"
+            ],
+            "why": "cumsum() goes on from -3, although the stock was 0."
+          },
+          {
+            "code": [
+              "mutate(left = accumulate(change,",
+              "  \\(a, b) max(b, 0)))"
+            ],
+            "why": "This forgets a, the stock of the day before."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "change",
+              "left"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "5"
+              ],
+              [
+                "2",
+                "-8",
+                "0"
+              ],
+              [
+                "3",
+                "4",
+                "4"
+              ],
+              [
+                "4",
+                "2",
+                "6"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "change",
+              "left"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "5"
+              ],
+              [
+                "2",
+                "-8",
+                "0"
+              ],
+              [
+                "3",
+                "4",
+                "1"
+              ],
+              [
+                "4",
+                "2",
+                "3"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "change",
+              "left"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "5"
+              ],
+              [
+                "2",
+                "-8",
+                "0"
+              ],
+              [
+                "3",
+                "4",
+                "4"
+              ],
+              [
+                "4",
+                "2",
+                "2"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-005",
+      "topic": "possibly",
+      "title": "The broken file counts as zero",
+      "data": [
+        {
+          "name": "files",
+          "cols": [
+            "id",
+            "data"
+          ],
+          "rows": [
+            [
+              "1",
+              "[1, 2]"
+            ],
+            [
+              "2",
+              "[error]"
+            ],
+            [
+              "3",
+              "[3]"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "files |>",
+        "  mutate(num = map_dbl(",
+        "    data, possibly(sum, 0)",
+        "  )) |>",
+        "  summarise(avg = mean(num))"
+      ],
+      "ask": "What is avg?",
+      "right": "2",
+      "why": "sum(\"error\") would stop, and possibly() puts 0 in its place. So the broken file counts as an empty one: (3 + 0 + 3) / 3.",
+      "wrong": [
+        {
+          "text": "NA",
+          "code": [
+            "files |>",
+            "  mutate(num = map_dbl(",
+            "    data, possibly(sum, NA)",
+            "  )) |>",
+            "  summarise(avg = mean(num))"
+          ],
+          "why": "NA comes out when possibly() puts NA in place of the error. Then the average says that something is missing.",
+          "cols": [
+            "avg"
+          ],
+          "rows": [
+            [
+              "NA"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "files |>",
+            "  mutate(num = map_dbl(",
+            "    data, possibly(sum, NA)",
+            "  )) |>",
+            "  summarise(",
+            "    avg = mean(num, na.rm = TRUE)",
+            "  )"
+          ],
+          "why": "Three is the average of the good files. It needs NA for the broken one, and na.rm = TRUE.",
+          "cols": [
+            "avg"
+          ],
+          "rows": [
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "File 2 holds a text instead of numbers.",
+          "cols": [
+            "id",
+            "data"
+          ],
+          "rows": [
+            [
+              "1",
+              "[1, 2]"
+            ],
+            [
+              "2",
+              "[error]"
+            ],
+            [
+              "3",
+              "[3]"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Nothing stops, and nothing says that file 2 is broken.",
+          "cols": [
+            "id",
+            "data",
+            "num"
+          ],
+          "rows": [
+            [
+              "1",
+              "[1, 2]",
+              "3"
+            ],
+            [
+              "2",
+              "[error]",
+              "0"
+            ],
+            [
+              "3",
+              "[3]",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "The average of the two good files is 3.",
+          "cols": [
+            "avg"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "NA for an error",
+          "code": [
+            "files |>",
+            "  mutate(num = map_dbl(",
+            "    data, possibly(sum, NA)",
+            "  ))"
+          ],
+          "say": "You can see which file failed, and decide what to do with it.",
+          "cols": [
+            "id",
+            "data",
+            "num"
+          ],
+          "rows": [
+            [
+              "1",
+              "[1, 2]",
+              "3"
+            ],
+            [
+              "2",
+              "[error]",
+              "NA"
+            ],
+            [
+              "3",
+              "[3]",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "ask first",
+          "code": [
+            "files |>",
+            "  mutate(",
+            "    ok = map_lgl(data, is.numeric)",
+            "  )"
+          ],
+          "say": "A check before the sum says what is wrong, not only that something is.",
+          "cols": [
+            "id",
+            "data",
+            "ok"
+          ],
+          "rows": [
+            [
+              "1",
+              "[1, 2]",
+              "TRUE"
+            ],
+            [
+              "2",
+              "[error]",
+              "FALSE"
+            ],
+            [
+              "3",
+              "[3]",
+              "TRUE"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the average of the files that can be read",
+        "why": "NA marks the broken file, and na.rm = TRUE leaves it out.",
+        "first": [
+          "files |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "avg"
+          ],
+          "rows": [
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(num = map_dbl(data,",
+              "  possibly(sum, NA)))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "summarise(",
+              "  avg = mean(num, na.rm = TRUE))"
+            ],
+            "why": "There is no num yet."
+          },
+          {
+            "code": [
+              "mutate(num = map_dbl(data,",
+              "  possibly(sum, 0)))"
+            ],
+            "why": "0 looks like a real result, and mean() counts it."
+          },
+          {
+            "code": [
+              "mutate(num = map_dbl(data, sum))"
+            ],
+            "why": "One bad file stops everything."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id",
+              "data",
+              "num"
+            ],
+            "rows": [
+              [
+                "1",
+                "[1, 2]",
+                "3"
+              ],
+              [
+                "2",
+                "[error]",
+                "NA"
+              ],
+              [
+                "3",
+                "[3]",
+                "3"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "avg"
+            ],
+            "rows": [
+              [
+                "3"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "data",
+              "num"
+            ],
+            "rows": [
+              [
+                "1",
+                "[1, 2]",
+                "3"
+              ],
+              [
+                "2",
+                "[error]",
+                "0"
+              ],
+              [
+                "3",
+                "[3]",
+                "3"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "invalid 'type' (character) of argument"
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column num"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "data",
+              "num"
+            ],
+            "rows": [
+              [
+                "1",
+                "[1, 2]",
+                "3"
+              ],
+              [
+                "2",
+                "[error]",
+                "0"
+              ],
+              [
+                "3",
+                "[3]",
+                "3"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "invalid 'type' (character) of argument"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-006",
+      "topic": "nest + map",
+      "title": "One line for each shop",
+      "data": [
+        {
+          "name": "ads",
+          "cols": [
+            "shop",
+            "ad",
+            "sold"
+          ],
+          "rows": [
+            [
+              "A",
+              "1",
+              "2"
+            ],
+            [
+              "A",
+              "2",
+              "4"
+            ],
+            [
+              "A",
+              "3",
+              "6"
+            ],
+            [
+              "B",
+              "1",
+              "9"
+            ],
+            [
+              "B",
+              "2",
+              "6"
+            ],
+            [
+              "B",
+              "3",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "ads |>",
+        "  nest(.by = shop) |>",
+        "  mutate(slope = map_dbl(",
+        "    data,",
+        "    \\(d) coef(lm(sold ~ ad, d))[2]",
+        "  ))"
+      ],
+      "ask": "What is slope for shop B?",
+      "right": "-3",
+      "why": "nest() makes a small table for each shop, and lm() is run on each. In shop B every further ad goes with 3 fewer sold: 9, 6, 3.",
+      "wrong": [
+        {
+          "text": "-0.5",
+          "code": [
+            "ads |>",
+            "  nest(.by = shop) |>",
+            "  mutate(slope = map_dbl(",
+            "    data, \\(d)",
+            "    coef(lm(sold ~ ad, ads))[2]",
+            "  ))"
+          ],
+          "why": "-0.5 is one line through both shops. The function has to use d, its own small table.",
+          "cols": [
+            "shop",
+            "data",
+            "slope"
+          ],
+          "rows": [
+            [
+              "A",
+              "<tibble [3 × 2]>",
+              "-0.5"
+            ],
+            [
+              "B",
+              "<tibble [3 × 2]>",
+              "-0.5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "12",
+          "code": [
+            "ads |>",
+            "  nest(.by = shop) |>",
+            "  mutate(slope = map_dbl(",
+            "    data,",
+            "    \\(d) coef(lm(sold ~ ad, d))[1]",
+            "  ))"
+          ],
+          "why": "Twelve is the first coefficient, where the line starts when there is no ad.",
+          "cols": [
+            "shop",
+            "data",
+            "slope"
+          ],
+          "rows": [
+            [
+              "A",
+              "<tibble [3 × 2]>",
+              "0"
+            ],
+            [
+              "B",
+              "<tibble [3 × 2]>",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "With more ads shop A sells more and shop B sells less.",
+          "cols": [
+            "shop",
+            "ad",
+            "sold"
+          ],
+          "rows": [
+            [
+              "A",
+              "1",
+              "2"
+            ],
+            [
+              "A",
+              "2",
+              "4"
+            ],
+            [
+              "A",
+              "3",
+              "6"
+            ],
+            [
+              "B",
+              "1",
+              "9"
+            ],
+            [
+              "B",
+              "2",
+              "6"
+            ],
+            [
+              "B",
+              "3",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "One row per shop. The column data holds a table of three rows in each cell.",
+          "cols": [
+            "shop",
+            "data"
+          ],
+          "rows": [
+            [
+              "A",
+              "<tibble [3 × 2]>"
+            ],
+            [
+              "B",
+              "<tibble [3 × 2]>"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "The second coefficient is the slope, the first is where the line starts.",
+          "cols": [
+            "shop",
+            "data",
+            "slope"
+          ],
+          "rows": [
+            [
+              "A",
+              "<tibble [3 × 2]>",
+              "2"
+            ],
+            [
+              "B",
+              "<tibble [3 × 2]>",
+              "-3"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without nest",
+          "code": [
+            "ads |>",
+            "  summarise(",
+            "    slope =",
+            "      coef(lm(sold ~ ad))[2],",
+            "    .by = shop",
+            "  )"
+          ],
+          "say": "For one number per shop summarise() with .by is enough. nest() pays off when you want to keep the models.",
+          "cols": [
+            "shop",
+            "slope"
+          ],
+          "rows": [
+            [
+              "A",
+              "2"
+            ],
+            [
+              "B",
+              "-3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "one line for all",
+          "code": [
+            "ads |>",
+            "  summarise(",
+            "    slope = coef(lm(sold ~ ad))[2]",
+            "  )"
+          ],
+          "say": "One shop goes up, the other down, and the common line shows neither.",
+          "cols": [
+            "slope"
+          ],
+          "rows": [
+            [
+              "-0.5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the slope of each shop",
+        "why": "Each shop gets its own table, its own line, and then the tables can go.",
+        "first": [
+          "ads |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "shop",
+            "slope"
+          ],
+          "rows": [
+            [
+              "A",
+              "2"
+            ],
+            [
+              "B",
+              "-3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "nest(.by = shop)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(slope = map_dbl(",
+              "  data, \\(d)",
+              "  coef(lm(sold ~ ad, d))[2]))"
+            ],
+            "why": "There is no data yet: nest() has to make it first."
+          },
+          {
+            "code": [
+              "select(-data)"
+            ],
+            "why": "The tables in data are needed until lm() has used them."
+          },
+          {
+            "code": [
+              "mutate(slope = map_dbl(",
+              "  data, \\(d)",
+              "  coef(lm(sold ~ ad, ads))[2]))"
+            ],
+            "why": "This takes the whole table ads each time, not d."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "data"
+            ],
+            "rows": [
+              [
+                "A",
+                "<tibble [3 × 2]>"
+              ],
+              [
+                "B",
+                "<tibble [3 × 2]>"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "data",
+              "slope"
+            ],
+            "rows": [
+              [
+                "A",
+                "<tibble [3 × 2]>",
+                "2"
+              ],
+              [
+                "B",
+                "<tibble [3 × 2]>",
+                "-3"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "slope"
+            ],
+            "rows": [
+              [
+                "A",
+                "2"
+              ],
+              [
+                "B",
+                "-3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "data",
+              "slope"
+            ],
+            "rows": [
+              [
+                "A",
+                "<tibble [3 × 2]>",
+                "-0.5"
+              ],
+              [
+                "B",
+                "<tibble [3 × 2]>",
+                "-0.5"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop"
+            ],
+            "rows": [
+              [
+                "A"
+              ],
+              [
+                "B"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "data",
+              "slope"
+            ],
+            "rows": [
+              [
+                "A",
+                "<tibble [3 × 2]>",
+                "-0.5"
+              ],
+              [
+                "B",
+                "<tibble [3 × 2]>",
+                "-0.5"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "`.x` must be a vector, not a function"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column data"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "`.x` must be a vector, not a function"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-007",
+      "topic": "map_lgl + all",
+      "title": "Passed without a test",
+      "data": [
+        {
+          "name": "people",
+          "cols": [
+            "name",
+            "tests"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "[60, 70]"
+            ],
+            [
+              "Bo",
+              "[40, 90]"
+            ],
+            [
+              "Cy",
+              "[]"
+            ],
+            [
+              "Dee",
+              "[20, 80]"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "people |>",
+        "  filter(map_lgl(",
+        "    tests, \\(x) all(x > 50)",
+        "  ))"
+      ],
+      "ask": "How many people are left?",
+      "right": "2",
+      "why": "Ana, and Cy too. Cy took no test, so none of them is 50 or less, and all() of nothing is TRUE.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "people |>",
+            "  filter(map_lgl(",
+            "    tests, \\(x) any(x > 50)",
+            "  ))"
+          ],
+          "why": "Three is any(): one good test is enough. any() of nothing is FALSE, so Cy is out.",
+          "cols": [
+            "name",
+            "tests"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "[60, 70]"
+            ],
+            [
+              "Bo",
+              "[40, 90]"
+            ],
+            [
+              "Dee",
+              "[20, 80]"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "people |>",
+            "  filter(map_lgl(tests, \\(x)",
+            "    length(x) > 0 && all(x > 50)",
+            "  ))"
+          ],
+          "why": "One, Ana alone, needs a second condition: at least one test.",
+          "cols": [
+            "name",
+            "tests"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "[60, 70]"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Cy has not taken a test yet.",
+          "cols": [
+            "name",
+            "tests"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "[60, 70]"
+            ],
+            [
+              "Bo",
+              "[40, 90]"
+            ],
+            [
+              "Cy",
+              "[]"
+            ],
+            [
+              "Dee",
+              "[20, 80]"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Cy stands next to Ana as if everything was passed.",
+          "cols": [
+            "name",
+            "tests"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "[60, 70]"
+            ],
+            [
+              "Cy",
+              "[]"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "at least one test",
+          "code": [
+            "people |>",
+            "  filter(map_lgl(tests, \\(x)",
+            "    length(x) > 0 && all(x > 50)",
+            "  ))"
+          ],
+          "say": "Ask for the number of tests first, and Cy is out.",
+          "cols": [
+            "name",
+            "tests"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "[60, 70]"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "any",
+          "code": [
+            "people |>",
+            "  filter(map_lgl(",
+            "    tests, \\(x) any(x > 50)",
+            "  ))"
+          ],
+          "say": "Everybody with at least one test over 50.",
+          "cols": [
+            "name",
+            "tests"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "[60, 70]"
+            ],
+            [
+              "Bo",
+              "[40, 90]"
+            ],
+            [
+              "Dee",
+              "[20, 80]"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "who took tests and got over 50 in all",
+        "why": "lengths() takes out Cy, all() takes out Bo and Dee.",
+        "first": [
+          "people |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "name",
+            "tests"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "[60, 70]"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "filter(lengths(tests) > 0)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "filter(map_lgl(tests,",
+              "  \\(x) all(x > 50)))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "filter(length(tests) > 0)"
+            ],
+            "why": "length() counts the people here, not the tests of each."
+          },
+          {
+            "code": [
+              "filter(!map_lgl(tests, is.null))"
+            ],
+            "why": "The cell of Cy is empty, but it is not NULL, so Cy stays."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "name",
+              "tests"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "[60, 70]"
+              ],
+              [
+                "Bo",
+                "[40, 90]"
+              ],
+              [
+                "Dee",
+                "[20, 80]"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "name",
+              "tests"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "[60, 70]"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "tests"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "[60, 70]"
+              ],
+              [
+                "Bo",
+                "[40, 90]"
+              ],
+              [
+                "Dee",
+                "[20, 80]"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "tests"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "[60, 70]"
+              ],
+              [
+                "Bo",
+                "[40, 90]"
+              ],
+              [
+                "Dee",
+                "[20, 80]"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "name",
+              "tests"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "[60, 70]"
+              ],
+              [
+                "Cy",
+                "[]"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "name",
+              "tests"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "[60, 70]"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "tests"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "[60, 70]"
+              ],
+              [
+                "Cy",
+                "[]"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "tests"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "[60, 70]"
+              ],
+              [
+                "Cy",
+                "[]"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "tests"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "[60, 70]"
+              ],
+              [
+                "Bo",
+                "[40, 90]"
+              ],
+              [
+                "Cy",
+                "[]"
+              ],
+              [
+                "Dee",
+                "[20, 80]"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "tests"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "[60, 70]"
+              ],
+              [
+                "Bo",
+                "[40, 90]"
+              ],
+              [
+                "Cy",
+                "[]"
+              ],
+              [
+                "Dee",
+                "[20, 80]"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-008",
+      "topic": "%in% + list-column",
+      "title": "Who bought milk?",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "id",
+            "items"
+          ],
+          "rows": [
+            [
+              "1",
+              "[milk, tea]"
+            ],
+            [
+              "2",
+              "[milk]"
+            ],
+            [
+              "3",
+              "[jam]"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "orders |>",
+        "  filter(\"milk\" %in% items)"
+      ],
+      "ask": "How many rows are left?",
+      "right": "3",
+      "why": "%in% gives one answer for what stands on its left. \"milk\" is found in the column, so there is one TRUE, and it keeps all three rows.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "orders |>",
+            "  filter(map_lgl(",
+            "    items, \\(x) \"milk\" %in% x",
+            "  ))"
+          ],
+          "why": "Two is right, but then each order has to be asked for itself, with map_lgl().",
+          "cols": [
+            "id",
+            "items"
+          ],
+          "rows": [
+            [
+              "1",
+              "[milk, tea]"
+            ],
+            [
+              "2",
+              "[milk]"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "orders |>",
+            "  filter(items %in% \"milk\")"
+          ],
+          "why": "One comes out when the sides are swapped. It finds only an order that is milk and nothing else.",
+          "cols": [
+            "id",
+            "items"
+          ],
+          "rows": [
+            [
+              "2",
+              "[milk]"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Orders 1 and 2 have milk, order 3 has not.",
+          "cols": [
+            "id",
+            "items"
+          ],
+          "rows": [
+            [
+              "1",
+              "[milk, tea]"
+            ],
+            [
+              "2",
+              "[milk]"
+            ],
+            [
+              "3",
+              "[jam]"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Nothing was filtered. Order 3 is still there.",
+          "cols": [
+            "id",
+            "items"
+          ],
+          "rows": [
+            [
+              "1",
+              "[milk, tea]"
+            ],
+            [
+              "2",
+              "[milk]"
+            ],
+            [
+              "3",
+              "[jam]"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "each order for itself",
+          "code": [
+            "orders |>",
+            "  filter(map_lgl(",
+            "    items, \\(x) \"milk\" %in% x",
+            "  ))"
+          ],
+          "say": "One question for each row, one answer for each row.",
+          "cols": [
+            "id",
+            "items"
+          ],
+          "rows": [
+            [
+              "1",
+              "[milk, tea]"
+            ],
+            [
+              "2",
+              "[milk]"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "tea",
+          "code": [
+            "orders |>",
+            "  filter(\"tea\" %in% items)"
+          ],
+          "say": "No row at all, although order 1 has tea: %in% compares whole cells, and no order is just tea.",
+          "cols": [
+            "id",
+            "items"
+          ],
+          "rows": [],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "how many orders have milk in them",
+        "why": "map_lgl() asks each order, and two of them say TRUE.",
+        "first": [
+          "orders |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "filter(map_lgl(items,",
+              "  \\(x) \"milk\" %in% x))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "summarise(n = n())"
+            ],
+            "why": "This counts all orders, and afterwards there is no items left to look into."
+          },
+          {
+            "code": [
+              "filter(\"milk\" %in% items)"
+            ],
+            "why": "This is one TRUE for all rows."
+          },
+          {
+            "code": [
+              "filter(items %in% \"milk\")"
+            ],
+            "why": "This finds only order 2, which is milk and nothing else."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id",
+              "items"
+            ],
+            "rows": [
+              [
+                "1",
+                "[milk, tea]"
+              ],
+              [
+                "2",
+                "[milk]"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "n"
+            ],
+            "rows": [
+              [
+                "2"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "items"
+            ],
+            "rows": [
+              [
+                "1",
+                "[milk, tea]"
+              ],
+              [
+                "2",
+                "[milk]"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "items"
+            ],
+            "rows": [
+              [
+                "2",
+                "[milk]"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "n"
+            ],
+            "rows": [
+              [
+                "3"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "items"
+            ],
+            "rows": [
+              [
+                "1",
+                "[milk, tea]"
+              ],
+              [
+                "2",
+                "[milk]"
+              ],
+              [
+                "3",
+                "[jam]"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "items"
+            ],
+            "rows": [
+              [
+                "2",
+                "[milk]"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-009",
+      "topic": "unnest",
+      "title": "The empty order disappears",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "id",
+            "items"
+          ],
+          "rows": [
+            [
+              "1",
+              "[milk, tea, jam]"
+            ],
+            [
+              "2",
+              "[]"
+            ],
+            [
+              "3",
+              "[tea]"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "orders |>",
+        "  unnest(items)"
+      ],
+      "ask": "How many rows come out?",
+      "right": "4",
+      "why": "One row for each item: 3 + 0 + 1. Order 2 has no item, so it has no row any more.",
+      "wrong": [
+        {
+          "text": "5",
+          "code": [
+            "orders |>",
+            "  unnest(items, keep_empty = TRUE)"
+          ],
+          "why": "Five needs keep_empty = TRUE. Then order 2 keeps one row with NA.",
+          "cols": [
+            "id",
+            "items"
+          ],
+          "rows": [
+            [
+              "1",
+              "milk"
+            ],
+            [
+              "1",
+              "tea"
+            ],
+            [
+              "1",
+              "jam"
+            ],
+            [
+              "2",
+              "NA"
+            ],
+            [
+              "3",
+              "tea"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "orders |>",
+            "  mutate(n = lengths(items))"
+          ],
+          "why": "Three is the number of orders. unnest() makes a row for each item instead.",
+          "cols": [
+            "id",
+            "items",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "[milk, tea, jam]",
+              "3"
+            ],
+            [
+              "2",
+              "[]",
+              "0"
+            ],
+            [
+              "3",
+              "[tea]",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Order 2 is empty.",
+          "cols": [
+            "id",
+            "items"
+          ],
+          "rows": [
+            [
+              "1",
+              "[milk, tea, jam]"
+            ],
+            [
+              "2",
+              "[]"
+            ],
+            [
+              "3",
+              "[tea]"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Whoever counts the orders here finds two, not three.",
+          "cols": [
+            "id",
+            "items"
+          ],
+          "rows": [
+            [
+              "1",
+              "milk"
+            ],
+            [
+              "1",
+              "tea"
+            ],
+            [
+              "1",
+              "jam"
+            ],
+            [
+              "3",
+              "tea"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "keep_empty",
+          "code": [
+            "orders |>",
+            "  unnest(items, keep_empty = TRUE)"
+          ],
+          "say": "Order 2 is still there, and its item is NA. It works like a left_join().",
+          "cols": [
+            "id",
+            "items"
+          ],
+          "rows": [
+            [
+              "1",
+              "milk"
+            ],
+            [
+              "1",
+              "tea"
+            ],
+            [
+              "1",
+              "jam"
+            ],
+            [
+              "2",
+              "NA"
+            ],
+            [
+              "3",
+              "tea"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "the count",
+          "code": [
+            "orders |>",
+            "  unnest(items) |>",
+            "  count(id)"
+          ],
+          "say": "Order 2 is not 0 here, it is missing.",
+          "cols": [
+            "id",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "3"
+            ],
+            [
+              "3",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "how many items each order has, 0 for an empty one",
+        "why": "keep_empty keeps order 2 with an NA, and !is.na() does not count that NA.",
+        "first": [
+          "orders |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "id",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "3"
+            ],
+            [
+              "2",
+              "0"
+            ],
+            [
+              "3",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "unnest(items, keep_empty = TRUE)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "summarise(n = sum(!is.na(items)),",
+              "  .by = id)"
+            ],
+            "why": "items still holds whole orders here, so each order counts as one."
+          },
+          {
+            "code": [
+              "unnest(items)"
+            ],
+            "why": "This loses order 2."
+          },
+          {
+            "code": [
+              "count(id)"
+            ],
+            "why": "count() counts rows, and the empty order has one row with NA."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id",
+              "items"
+            ],
+            "rows": [
+              [
+                "1",
+                "milk"
+              ],
+              [
+                "1",
+                "tea"
+              ],
+              [
+                "1",
+                "jam"
+              ],
+              [
+                "2",
+                "NA"
+              ],
+              [
+                "3",
+                "tea"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "n"
+            ],
+            "rows": [
+              [
+                "1",
+                "3"
+              ],
+              [
+                "2",
+                "0"
+              ],
+              [
+                "3",
+                "1"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "items"
+            ],
+            "rows": [
+              [
+                "1",
+                "milk"
+              ],
+              [
+                "1",
+                "tea"
+              ],
+              [
+                "1",
+                "jam"
+              ],
+              [
+                "2",
+                "NA"
+              ],
+              [
+                "3",
+                "tea"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "n"
+            ],
+            "rows": [
+              [
+                "1",
+                "3"
+              ],
+              [
+                "2",
+                "1"
+              ],
+              [
+                "3",
+                "1"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "n"
+            ],
+            "rows": [
+              [
+                "1",
+                "1"
+              ],
+              [
+                "2",
+                "1"
+              ],
+              [
+                "3",
+                "1"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "items"
+            ],
+            "rows": [
+              [
+                "1",
+                "milk"
+              ],
+              [
+                "1",
+                "tea"
+              ],
+              [
+                "1",
+                "jam"
+              ],
+              [
+                "3",
+                "tea"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "n"
+            ],
+            "rows": [
+              [
+                "1",
+                "1"
+              ],
+              [
+                "2",
+                "1"
+              ],
+              [
+                "3",
+                "1"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    }
+  ]
+}

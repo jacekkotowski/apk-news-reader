@@ -1,0 +1,77 @@
+{
+  "id": "tm-156",
+  "topic": "conf_int or pred_int",
+  "title": "95 %, but not of the cars",
+  "setup": [],
+  "code": [
+    "linear_reg() |>",
+    "  fit(mpg ~ wt, mtcars) |>",
+    "  predict(mtcars,",
+    "    type = \"conf_int\") |>",
+    "  bind_cols(mtcars) |>",
+    "  summarise(inside = mean(",
+    "    mpg > .pred_lower &",
+    "      mpg < .pred_upper))"
+  ],
+  "look": {
+    "1": "tibble(model = class(out)[1])",
+    "2": "select(tidy(out), term, estimate)",
+    "4": "head(out, 3)",
+    "5": "head(select(out, mpg, .pred_lower, .pred_upper), 4)"
+  },
+  "notes": {
+    "4": "An interval of 95 % for each car, about 3 miles wide."
+  },
+  "ask": "The interval has a level of 95 %. Which share of the cars lies inside?",
+  "answer": "round(out$inside, 2)",
+  "why": "conf_int is about the mean of all cars of this weight, and that is known quite well. A single car is spread much wider: type = \"pred_int\". For a promise to one customer you need the second one.",
+  "wrong": [
+    {
+      "code": [
+        "linear_reg() |>",
+        "  fit(mpg ~ wt, mtcars) |>",
+        "  predict(mtcars,",
+        "    type = \"pred_int\") |>",
+        "  bind_cols(mtcars) |>",
+        "  summarise(inside = mean(",
+        "    mpg > .pred_lower &",
+        "      mpg < .pred_upper))"
+      ],
+      "answer": "round(out$inside, 2)",
+      "why": "0.97 is type = \"pred_int\"."
+    },
+    {
+      "code": [
+        "linear_reg() |>",
+        "  fit(mpg ~ wt, mtcars) |>",
+        "  predict(mtcars,",
+        "    type = \"conf_int\",",
+        "    level = 0.99) |>",
+        "  bind_cols(mtcars) |>",
+        "  summarise(inside = mean(",
+        "    mpg > .pred_lower &",
+        "      mpg < .pred_upper))"
+      ],
+      "answer": "round(out$inside, 2)",
+      "why": "This is a level of 99 %. Even that does not hold the cars."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "how wide",
+      "code": [
+        "linear_reg() |>",
+        "  fit(mpg ~ wt, mtcars) |>",
+        "  (\\(m) bind_cols(",
+        "    predict(m, tibble(wt = 3),",
+        "      type = \"conf_int\"),",
+        "    predict(m, tibble(wt = 3),",
+        "      type = \"pred_int\"),",
+        "    .name_repair = \\(n) c(\"low\",",
+        "      \"high\", \"low_car\",",
+        "      \"high_car\")))()"
+      ],
+      "say": "For a weight of 3: first the mean of such cars, then a single car."
+    }
+  ]
+}

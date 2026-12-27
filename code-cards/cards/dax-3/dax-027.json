@@ -1,0 +1,143 @@
+{
+ "id": "dax-027",
+ "topic": "TOTALYTD with a year end",
+ "title": "The year that ends in June",
+ "setup": [
+  "Sales <- tibble(Day = as.Date(c(\"2026-05-10\", \"2026-06-10\", \"2026-07-01\", \"2026-08-10\")), Eur = c(10, 20, 5, 7))",
+  "Dates <- tibble(Day = seq(as.Date(\"2026-01-01\"), as.Date(\"2026-12-31\"), \"day\"), Month = format(Day, \"%Y-%m\"))"
+ ],
+ "relations": [
+  {
+   "from": "Dates[Day]",
+   "to": "Sales[Day]"
+  }
+ ],
+ "measures": [
+  "Sold = SUM(Sales[Eur])"
+ ],
+ "visual": {
+  "by": [
+   "Dates[Month]"
+  ],
+  "show": [
+   "Sold"
+  ]
+ },
+ "code": [
+  "YTD = TOTALYTD(",
+  "  [Sold],",
+  "  Dates[Day],",
+  "  \"6/30\"",
+  ")"
+ ],
+ "ask": "The business year ends on 30 June. In a table by Month, what is YTD for 2026-08?",
+ "answer": "out$YTD[out$Month == \"2026-08\"]",
+ "why": "After 30 June the sum starts again at 0, so August has 5 + 7. It then goes on to December, although nothing is sold any more.",
+ "steps": [
+  {
+   "lines": [
+    3,
+    4
+   ],
+   "run": [
+    "EVALUATE",
+    "CALCULATETABLE(",
+    "  VAR d = DATESYTD(Dates[Day], \"6/30\")",
+    "  RETURN ROW(\"First\", MINX(d, Dates[Day]), \"Last\", MAXX(d, Dates[Day]), \"Days\", COUNTROWS(d)),",
+    "  Dates[Month] = \"2026-08\")"
+   ],
+   "note": "For 2026-08: from the first day of the business year to the last day of the row."
+  },
+  {
+   "lines": [
+    2,
+    2
+   ],
+   "note": "Sold on those days."
+  }
+ ],
+ "wrong": [
+  {
+   "code": [
+    "YTD = TOTALYTD(",
+    "  [Sold],",
+    "  Dates[Day]",
+    ")"
+   ],
+   "why": "42 is the sum since 1 January. Without the last line the year ends in December."
+  },
+  {
+   "code": [
+    "YTD = TOTALMTD(",
+    "  [Sold],",
+    "  Dates[Day]",
+    ")"
+   ],
+   "why": "7 is the month alone."
+  }
+ ],
+ "whatif": [
+  {
+   "label": "the calendar year",
+   "code": [
+    "YTD = TOTALYTD(",
+    "  [Sold],",
+    "  Dates[Day]",
+    ")"
+   ],
+   "say": "Without a year end the sum starts on 1 January."
+  },
+  {
+   "label": "stop at the last sale",
+   "code": [
+    "YTD =",
+    "VAR last = CALCULATE(",
+    "  MAX(Sales[Day]), ALL(Sales))",
+    "RETURN IF(",
+    "  MIN(Dates[Day]) <= last,",
+    "  TOTALYTD([Sold], Dates[Day],",
+    "    \"6/30\"))"
+   ],
+   "say": "The months to come are empty. In a line chart the line ends where the sales end."
+  }
+ ],
+ "write": {
+  "goal": "a sum that starts again in July",
+  "visual": {
+   "by": [
+    "Dates[Month]"
+   ],
+   "show": [
+    "Sold"
+   ],
+   "slicer": [
+    "TREATAS({\"2026-05\", \"2026-06\", \"2026-07\", \"2026-08\"}, Dates[Month])"
+   ]
+  },
+  "why": "The text names the last day of the year: the month, then the day.",
+  "code": [
+   "YTD = TOTALYTD([Sold],",
+   "  Dates[Day],",
+   "  \"6/30\"",
+   ")"
+  ],
+  "lines": [
+   3,
+   3
+  ],
+  "wrong": [
+   {
+    "code": [
+     "\"7/1\""
+    ],
+    "why": "Then 1 July is the last day of the old year, and its sale is in the old sum."
+   },
+   {
+    "code": [
+     "\"12/31\""
+    ],
+    "why": "This is the calendar year."
+   }
+  ]
+ }
+}

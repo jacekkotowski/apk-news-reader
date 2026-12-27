@@ -1,0 +1,4633 @@
+{
+  "format": 1,
+  "id": "text-1",
+  "lang": "R",
+  "title": "Text: clean it first",
+  "subject": "Tidyverse",
+  "about": "Spaces, capitals, empty cells, numbers written as text (stringr).",
+  "rules": [
+    "Clean before you count, group or join: spaces, capitals, zeros in front.",
+    "An empty text is not NA. na_if(x, \"\") makes it one.",
+    "str_remove() and str_replace() change the first place only, the forms with _all every place.",
+    "A pattern is not a text: for a real dot write fixed(\".\").",
+    "str_detect() of NA is NA, and filter() drops that row.",
+    "Text is sorted sign by sign, so \"10\" comes before \"2\"."
+  ],
+  "cards": [
+    {
+      "id": "txt-001",
+      "topic": "str_trim() and capitals",
+      "title": "Three names for two cities",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "5"
+            ],
+            [
+              "Rome ",
+              "3"
+            ],
+            [
+              "rome",
+              "2"
+            ],
+            [
+              "Oslo",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(city = str_trim(city)) |>",
+        "  count(city, wt = eur)"
+      ],
+      "ask": "The sales come from Rome and Oslo. How many rows does the result have?",
+      "right": "3",
+      "why": "Text is equal only when every sign is equal. Before you count, group or join, take away the spaces and bring all names to the same capitals.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "sales |>",
+            "  mutate(city = str_to_title(",
+            "    str_trim(city))) |>",
+            "  count(city, wt = eur)"
+          ],
+          "why": "2 needs the same capitals as well: str_to_title().",
+          "cols": [
+            "city",
+            "n"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "8"
+            ],
+            [
+              "Rome",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "sales |>",
+            "  count(city, wt = eur)"
+          ],
+          "why": "4 is what you get without str_trim().",
+          "cols": [
+            "city",
+            "n"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "8"
+            ],
+            [
+              "Rome",
+              "5"
+            ],
+            [
+              "Rome ",
+              "3"
+            ],
+            [
+              "rome",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The second Rome has a space at its end. You cannot see it here either.",
+          "cols": [
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "5"
+            ],
+            [
+              "Rome ",
+              "3"
+            ],
+            [
+              "rome",
+              "2"
+            ],
+            [
+              "Oslo",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "The space is gone.",
+          "cols": [
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "5"
+            ],
+            [
+              "Rome",
+              "3"
+            ],
+            [
+              "rome",
+              "2"
+            ],
+            [
+              "Oslo",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "A capital letter and a small one are two different letters.",
+          "cols": [
+            "city",
+            "n"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "8"
+            ],
+            [
+              "Rome",
+              "8"
+            ],
+            [
+              "rome",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "find the hidden space",
+          "code": [
+            "sales |>",
+            "  mutate(n = str_length(city))"
+          ],
+          "say": "Five signs in a word of four letters: something is hidden there.",
+          "cols": [
+            "city",
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "5",
+              "4"
+            ],
+            [
+              "Rome ",
+              "3",
+              "5"
+            ],
+            [
+              "rome",
+              "2",
+              "4"
+            ],
+            [
+              "Oslo",
+              "8",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "str_squish()",
+          "code": [
+            "tibble(city = \" New   York \") |>",
+            "  mutate(new = str_squish(city),",
+            "    n = str_length(new))"
+          ],
+          "say": "It also makes one space out of many inside the text.",
+          "cols": [
+            "city",
+            "new",
+            "n"
+          ],
+          "rows": [
+            [
+              " New   York ",
+              "New York",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the total of each real city",
+        "why": "First clean the names, then count.",
+        "first": [
+          "sales |>",
+          "  mutate("
+        ],
+        "last": [
+          "  ) |>",
+          "  count(city, wt = eur)"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "city",
+            "n"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "8"
+            ],
+            [
+              "Rome",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "city = str_trim(city)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "city = str_to_title(city)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "city = str_to_upper(city),"
+            ],
+            "why": "The goal has names like Rome, not ROME."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "city",
+              "n"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "8"
+              ],
+              [
+                "Rome",
+                "8"
+              ],
+              [
+                "rome",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "city",
+              "n"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "8"
+              ],
+              [
+                "Rome",
+                "10"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city",
+              "n"
+            ],
+            "rows": [
+              [
+                "OSLO",
+                "8"
+              ],
+              [
+                "ROME",
+                "10"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "city",
+              "n"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "8"
+              ],
+              [
+                "Rome",
+                "7"
+              ],
+              [
+                "Rome ",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "city",
+              "n"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "8"
+              ],
+              [
+                "Rome",
+                "10"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city",
+              "n"
+            ],
+            "rows": [
+              [
+                "OSLO",
+                "8"
+              ],
+              [
+                "ROME",
+                "7"
+              ],
+              [
+                "ROME ",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city",
+              "n"
+            ],
+            "rows": [
+              [
+                "OSLO",
+                "8"
+              ],
+              [
+                "ROME",
+                "7"
+              ],
+              [
+                "ROME ",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-002",
+      "topic": "str_remove()",
+      "title": "One comma is left",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "1,250,000"
+            ],
+            [
+              "B",
+              "900,500"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(",
+        "    eur = str_remove(eur, \",\"))"
+      ],
+      "ask": "What is left of 1,250,000?",
+      "right": "1250,000",
+      "why": "str_remove() and str_replace() change only the first place that they find. The forms with _all change every place. With small numbers the mistake does not show.",
+      "wrong": [
+        {
+          "text": "1250000",
+          "code": [
+            "sales |>",
+            "  mutate(eur =",
+            "    str_remove_all(eur, \",\"))"
+          ],
+          "why": "1250000 needs str_remove_all().",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "1250000"
+            ],
+            [
+              "B",
+              "900500"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "sales |>",
+            "  mutate(",
+            "    eur = str_remove(eur, \",.*\"))"
+          ],
+          "why": "1 is what is left when everything from the first comma on goes.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "1"
+            ],
+            [
+              "B",
+              "900"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "1,250,000"
+            ],
+            [
+              "B",
+              "900,500"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Shop B is fine, shop A still has a comma.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "1250,000"
+            ],
+            [
+              "B",
+              "900500"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "only shop B",
+          "code": [
+            "sales |>",
+            "  filter(shop == \"B\") |>",
+            "  mutate(n = as.numeric(",
+            "    str_remove(eur, \",\")))"
+          ],
+          "say": "Below a million it works. So a test with small numbers finds nothing.",
+          "cols": [
+            "shop",
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "B",
+              "900,500",
+              "900500"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the euros with digits only",
+        "why": "All commas go. Now as.numeric() can read it.",
+        "first": [
+          "sales |>",
+          "  mutate("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "1250000"
+            ],
+            [
+              "B",
+              "900500"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "eur = str_remove_all(eur, \",\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "eur = str_remove(eur, \",\")"
+            ],
+            "why": "This takes away only the first comma."
+          },
+          {
+            "code": [
+              "eur = str_remove(eur, \",.*\")"
+            ],
+            "why": "This takes away everything from the first comma on."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "A",
+                "1250000"
+              ],
+              [
+                "B",
+                "900500"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "A",
+                "1250,000"
+              ],
+              [
+                "B",
+                "900500"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "B",
+                "900"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-003",
+      "topic": "str_replace(\".\")",
+      "title": "A dot is any sign",
+      "data": [
+        {
+          "name": "prices",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "12.50"
+            ],
+            [
+              "rice",
+              "3.20"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "prices |>",
+        "  mutate(eur =",
+        "    str_replace(eur, \".\", \",\"))"
+      ],
+      "ask": "What becomes of 12.50?",
+      "right": ",2.50",
+      "why": "The second argument is a pattern, and in a pattern a dot stands for any sign. For a real dot write fixed(\".\") or \"\\\\.\". The same is true for ( ) [ ] + * ? ^ $ and |.",
+      "wrong": [
+        {
+          "text": "12,50",
+          "code": [
+            "prices |>",
+            "  mutate(eur = str_replace(",
+            "    eur, fixed(\".\"), \",\"))"
+          ],
+          "why": "12,50 needs fixed(\".\").",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "12,50"
+            ],
+            [
+              "rice",
+              "3,20"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": ",,,,,",
+          "code": [
+            "prices |>",
+            "  mutate(eur = str_replace_all(",
+            "    eur, \".\", \",\"))"
+          ],
+          "why": "Only commas: that is str_replace_all() with the same pattern.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              ",,,,,"
+            ],
+            [
+              "rice",
+              ",,,,"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "12.50"
+            ],
+            [
+              "rice",
+              "3.20"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The first sign has gone, whatever it was.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              ",2.50"
+            ],
+            [
+              "rice",
+              ",.20"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "\"\\\\.\"",
+          "code": [
+            "prices |>",
+            "  mutate(eur = str_replace(",
+            "    eur, \"\\\\.\", \",\"))"
+          ],
+          "say": "The other way to say a real dot. In R it needs two backslashes.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "12,50"
+            ],
+            [
+              "rice",
+              "3,20"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "a plus",
+          "code": [
+            "tibble(lang = c(\"C++\", \"C\")) |>",
+            "  filter(str_detect(",
+            "    lang, fixed(\"C+\")))"
+          ],
+          "say": "As a pattern \"C+\" is one or more C, and both rows would fit.",
+          "cols": [
+            "lang"
+          ],
+          "rows": [
+            [
+              "C++"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the prices with a comma",
+        "why": "fixed() takes the dot as a dot.",
+        "first": [
+          "prices |>",
+          "  mutate("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "12,50"
+            ],
+            [
+              "rice",
+              "3,20"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "eur = str_replace(eur,",
+              "  fixed(\".\"), \",\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "eur = str_replace(eur, \".\", \",\")"
+            ],
+            "why": "Here the dot is any sign, so the first digit goes."
+          },
+          {
+            "code": [
+              "eur = str_remove(eur, \"\\\\.\")"
+            ],
+            "why": "This makes 1250 of 12.50."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "item",
+              "eur"
+            ],
+            "rows": [
+              [
+                "tea",
+                "12,50"
+              ],
+              [
+                "rice",
+                "3,20"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "eur"
+            ],
+            "rows": [
+              [
+                "tea",
+                ",2.50"
+              ],
+              [
+                "rice",
+                ",.20"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "eur"
+            ],
+            "rows": [
+              [
+                "tea",
+                "1250"
+              ],
+              [
+                "rice",
+                "320"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-004",
+      "topic": "str_detect() and NA",
+      "title": "The note that nobody wrote",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "id",
+            "note"
+          ],
+          "rows": [
+            [
+              "1",
+              "late"
+            ],
+            [
+              "2",
+              "ok"
+            ],
+            [
+              "3",
+              "NA"
+            ],
+            [
+              "4",
+              "late, lost"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "orders |>",
+        "  filter(",
+        "    !str_detect(note, \"late\"))"
+      ],
+      "ask": "How many orders are left?",
+      "right": "1",
+      "why": "str_detect() of a missing text is NA, and so is its opposite. The order without a note is not late as far as we know, but it disappears without a word.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "orders |>",
+            "  filter_out(",
+            "    str_detect(note, \"late\"))"
+          ],
+          "why": "2 needs filter_out() or \"| is.na(note)\": both keep the order without a note.",
+          "cols": [
+            "id",
+            "note"
+          ],
+          "rows": [
+            [
+              "2",
+              "ok"
+            ],
+            [
+              "3",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "orders |>",
+            "  filter(is.na(note) |",
+            "    note != \"late\")"
+          ],
+          "why": "3 would compare the whole text, and \"late, lost\" is not \"late\".",
+          "cols": [
+            "id",
+            "note"
+          ],
+          "rows": [
+            [
+              "2",
+              "ok"
+            ],
+            [
+              "3",
+              "NA"
+            ],
+            [
+              "4",
+              "late, lost"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "note"
+          ],
+          "rows": [
+            [
+              "1",
+              "late"
+            ],
+            [
+              "2",
+              "ok"
+            ],
+            [
+              "3",
+              "NA"
+            ],
+            [
+              "4",
+              "late, lost"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "For the missing note the answer is NA, and filter() keeps only TRUE.",
+          "cols": [
+            "id",
+            "note"
+          ],
+          "rows": [
+            [
+              "2",
+              "ok"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "str_detect(negate = TRUE)",
+          "code": [
+            "orders |>",
+            "  filter(str_detect(note, \"late\",",
+            "    negate = TRUE))"
+          ],
+          "say": "It only turns the pattern round. A missing text is still NA.",
+          "cols": [
+            "id",
+            "note"
+          ],
+          "rows": [
+            [
+              "2",
+              "ok"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "coalesce()",
+          "code": [
+            "orders |>",
+            "  mutate(late = coalesce(",
+            "    str_detect(note, \"late\"),",
+            "    FALSE))"
+          ],
+          "say": "Say once what a missing note means, and every row has an answer.",
+          "cols": [
+            "id",
+            "note",
+            "late"
+          ],
+          "rows": [
+            [
+              "1",
+              "late",
+              "TRUE"
+            ],
+            [
+              "2",
+              "ok",
+              "FALSE"
+            ],
+            [
+              "3",
+              "NA",
+              "FALSE"
+            ],
+            [
+              "4",
+              "late, lost",
+              "TRUE"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "orders that are not known to be late",
+        "why": "filter_out() removes only the rows where the answer is TRUE.",
+        "first": [
+          "orders |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "note"
+          ],
+          "rows": [
+            [
+              "2",
+              "ok"
+            ],
+            [
+              "3",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "filter_out(",
+              "  str_detect(note, \"late\")",
+              ")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "filter(!str_detect(note, \"late\"))"
+            ],
+            "why": "This also loses the order without a note."
+          },
+          {
+            "code": [
+              "filter(note != \"late\")"
+            ],
+            "why": "This keeps \"late, lost\" and loses the missing note."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "note"
+            ],
+            "rows": [
+              [
+                "2",
+                "ok"
+              ],
+              [
+                "3",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "note"
+            ],
+            "rows": [
+              [
+                "2",
+                "ok"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "note"
+            ],
+            "rows": [
+              [
+                "2",
+                "ok"
+              ],
+              [
+                "4",
+                "late, lost"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-005",
+      "topic": "coalesce() and \"\"",
+      "title": "Empty is not missing",
+      "data": [
+        {
+          "name": "people",
+          "cols": [
+            "id",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome"
+            ],
+            [
+              "2",
+              ""
+            ],
+            [
+              "3",
+              "NA"
+            ],
+            [
+              "4",
+              "Oslo"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "people |>",
+        "  mutate(city =",
+        "    coalesce(city, \"unknown\"))"
+      ],
+      "ask": "How many people have the city “unknown” now?",
+      "right": "1",
+      "why": "An empty text is a value of length 0. For is.na(), coalesce() and drop_na() it is there. Files from Excel and from forms are full of them, so turn them into NA first with na_if().",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "people |>",
+            "  mutate(city = na_if(city, \"\"),",
+            "    city = coalesce(city,",
+            "      \"unknown\"))"
+          ],
+          "why": "2 needs na_if(city, \"\") first.",
+          "cols": [
+            "id",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome"
+            ],
+            [
+              "2",
+              "unknown"
+            ],
+            [
+              "3",
+              "unknown"
+            ],
+            [
+              "4",
+              "Oslo"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "people |>",
+            "  mutate(city =",
+            "    replace_na(city, \"\"))"
+          ],
+          "why": "0 is what you get when NA becomes an empty text too.",
+          "cols": [
+            "id",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome"
+            ],
+            [
+              "2",
+              ""
+            ],
+            [
+              "3",
+              ""
+            ],
+            [
+              "4",
+              "Oslo"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "One city is empty and one is missing.",
+          "cols": [
+            "id",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome"
+            ],
+            [
+              "2",
+              ""
+            ],
+            [
+              "3",
+              "NA"
+            ],
+            [
+              "4",
+              "Oslo"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Only the missing one is filled.",
+          "cols": [
+            "id",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome"
+            ],
+            [
+              "2",
+              ""
+            ],
+            [
+              "3",
+              "unknown"
+            ],
+            [
+              "4",
+              "Oslo"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "drop_na()",
+          "code": [
+            "people |>",
+            "  drop_na(city)"
+          ],
+          "say": "The person with the empty city stays.",
+          "cols": [
+            "id",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome"
+            ],
+            [
+              "2",
+              ""
+            ],
+            [
+              "4",
+              "Oslo"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "how many are missing?",
+          "code": [
+            "people |>",
+            "  summarise(na = sum(is.na(city)),",
+            "    empty = sum(city == \"\",",
+            "      na.rm = TRUE))"
+          ],
+          "say": "Count both when you meet new data.",
+          "cols": [
+            "na",
+            "empty"
+          ],
+          "rows": [
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "every person, known city or “unknown”",
+        "why": "na_if() makes NA of the empty text, and coalesce() fills it.",
+        "first": [
+          "people |>",
+          "  mutate("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "id",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome"
+            ],
+            [
+              "2",
+              "unknown"
+            ],
+            [
+              "3",
+              "unknown"
+            ],
+            [
+              "4",
+              "Oslo"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "city = na_if(city, \"\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "city = coalesce(city, \"unknown\")"
+            ],
+            "why": "The empty city is not NA yet, so it is not filled."
+          },
+          {
+            "code": [
+              "city = replace_na(city, \"\"),"
+            ],
+            "why": "This makes an empty text of NA, the wrong way round."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id",
+              "city"
+            ],
+            "rows": [
+              [
+                "1",
+                "Rome"
+              ],
+              [
+                "2",
+                "NA"
+              ],
+              [
+                "3",
+                "NA"
+              ],
+              [
+                "4",
+                "Oslo"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "city"
+            ],
+            "rows": [
+              [
+                "1",
+                "Rome"
+              ],
+              [
+                "2",
+                "unknown"
+              ],
+              [
+                "3",
+                "unknown"
+              ],
+              [
+                "4",
+                "Oslo"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "city"
+            ],
+            "rows": [
+              [
+                "1",
+                "Rome"
+              ],
+              [
+                "2",
+                ""
+              ],
+              [
+                "3",
+                ""
+              ],
+              [
+                "4",
+                "Oslo"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "city"
+            ],
+            "rows": [
+              [
+                "1",
+                "Rome"
+              ],
+              [
+                "2",
+                ""
+              ],
+              [
+                "3",
+                "unknown"
+              ],
+              [
+                "4",
+                "Oslo"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "city"
+            ],
+            "rows": [
+              [
+                "1",
+                "Rome"
+              ],
+              [
+                "2",
+                ""
+              ],
+              [
+                "3",
+                ""
+              ],
+              [
+                "4",
+                "Oslo"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-006",
+      "topic": "str_pad()",
+      "title": "The shop number that lost its zeros",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "7",
+              "20"
+            ],
+            [
+              "112",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "shops",
+          "cols": [
+            "id",
+            "city"
+          ],
+          "rows": [
+            [
+              "007",
+              "Rome"
+            ],
+            [
+              "112",
+              "Oslo"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "orders |>",
+        "  mutate(id = str_pad(id, 3)) |>",
+        "  left_join(shops, by = \"id\") |>",
+        "  filter(!is.na(city))"
+      ],
+      "ask": "How many orders find their shop?",
+      "right": "1",
+      "why": "str_pad() fills with spaces unless you say pad = \"0\". Numbers of shops, postcodes and tax offices lose their zeros when a program reads them as numbers. Read them as text.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "orders |>",
+            "  mutate(id = str_pad(id, 3,",
+            "    pad = \"0\")) |>",
+            "  left_join(shops, by = \"id\") |>",
+            "  filter(!is.na(city))"
+          ],
+          "why": "2 needs pad = \"0\".",
+          "cols": [
+            "id",
+            "eur",
+            "city"
+          ],
+          "rows": [
+            [
+              "007",
+              "20",
+              "Rome"
+            ],
+            [
+              "112",
+              "30",
+              "Oslo"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "orders |>",
+            "  mutate(id = str_pad(id, 4,",
+            "    pad = \"0\")) |>",
+            "  left_join(shops, by = \"id\") |>",
+            "  filter(!is.na(city))"
+          ],
+          "why": "0 is what four signs would give.",
+          "cols": [
+            "id",
+            "eur",
+            "city"
+          ],
+          "rows": [],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "7",
+              "20"
+            ],
+            [
+              "112",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Three signs now, but the first two are spaces.",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "  7",
+              "20"
+            ],
+            [
+              "112",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "No shop has the number “  7”.",
+          "cols": [
+            "id",
+            "eur",
+            "city"
+          ],
+          "rows": [
+            [
+              "  7",
+              "20",
+              "NA"
+            ],
+            [
+              "112",
+              "30",
+              "Oslo"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The order of 20 euros is lost.",
+          "cols": [
+            "id",
+            "eur",
+            "city"
+          ],
+          "rows": [
+            [
+              "112",
+              "30",
+              "Oslo"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "which do not fit?",
+          "code": [
+            "orders |>",
+            "  anti_join(shops, by = \"id\")"
+          ],
+          "say": "Look at them before you join. Here it is the order without its zeros.",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "7",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "each order with its city",
+        "why": "With the zeros back both orders find their shop.",
+        "first": [
+          "orders |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "id",
+            "eur",
+            "city"
+          ],
+          "rows": [
+            [
+              "007",
+              "20",
+              "Rome"
+            ],
+            [
+              "112",
+              "30",
+              "Oslo"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(id = str_pad(id, 3,",
+              "  pad = \"0\"))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "left_join(shops, by = \"id\")"
+            ],
+            "why": "The number 7 is not 007 yet, so it finds no city."
+          },
+          {
+            "code": [
+              "mutate(id = str_pad(id, 3))"
+            ],
+            "why": "This fills with spaces."
+          },
+          {
+            "code": [
+              "mutate(id = str_c(\"00\", id))"
+            ],
+            "why": "This makes 00112 of 112."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id",
+              "eur"
+            ],
+            "rows": [
+              [
+                "007",
+                "20"
+              ],
+              [
+                "112",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "eur",
+              "city"
+            ],
+            "rows": [
+              [
+                "007",
+                "20",
+                "Rome"
+              ],
+              [
+                "112",
+                "30",
+                "Oslo"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "eur"
+            ],
+            "rows": [
+              [
+                "007",
+                "20"
+              ],
+              [
+                "112",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "eur"
+            ],
+            "rows": [
+              [
+                "00007",
+                "20"
+              ],
+              [
+                "00112",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "eur",
+              "city"
+            ],
+            "rows": [
+              [
+                "7",
+                "20",
+                "NA"
+              ],
+              [
+                "112",
+                "30",
+                "Oslo"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "eur"
+            ],
+            "rows": [
+              [
+                "  7",
+                "20"
+              ],
+              [
+                "112",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "eur"
+            ],
+            "rows": [
+              [
+                "007",
+                "20"
+              ],
+              [
+                "00112",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-007",
+      "topic": "arrange() of a text",
+      "title": "Day 10 comes before day 2",
+      "data": [
+        {
+          "name": "files",
+          "cols": [
+            "file",
+            "rows"
+          ],
+          "rows": [
+            [
+              "day2",
+              "40"
+            ],
+            [
+              "day10",
+              "50"
+            ],
+            [
+              "day1",
+              "60"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "files |>",
+        "  arrange(file)"
+      ],
+      "ask": "Which file is the last?",
+      "right": "day2",
+      "why": "Text is sorted one sign after the other, not by the number in it. Take the number out, or write the zeros into the names: day01, day02, day10.",
+      "wrong": [
+        {
+          "text": "day10",
+          "code": [
+            "files |>",
+            "  mutate(n = as.numeric(",
+            "    str_extract(file, \"\\\\d+\"))) |>",
+            "  arrange(n)"
+          ],
+          "why": "day10 needs the number taken out.",
+          "cols": [
+            "file",
+            "rows",
+            "n"
+          ],
+          "rows": [
+            [
+              "day1",
+              "60",
+              "1"
+            ],
+            [
+              "day2",
+              "40",
+              "2"
+            ],
+            [
+              "day10",
+              "50",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "day1",
+          "code": [
+            "files |>",
+            "  arrange(desc(file))"
+          ],
+          "why": "day1 is the last one from the end to the start.",
+          "cols": [
+            "file",
+            "rows"
+          ],
+          "rows": [
+            [
+              "day2",
+              "40"
+            ],
+            [
+              "day10",
+              "50"
+            ],
+            [
+              "day1",
+              "60"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "file",
+            "rows"
+          ],
+          "rows": [
+            [
+              "day2",
+              "40"
+            ],
+            [
+              "day10",
+              "50"
+            ],
+            [
+              "day1",
+              "60"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Sign by sign: the 1 of day10 is smaller than the 2 of day2.",
+          "cols": [
+            "file",
+            "rows"
+          ],
+          "rows": [
+            [
+              "day1",
+              "60"
+            ],
+            [
+              "day10",
+              "50"
+            ],
+            [
+              "day2",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "str_rank()",
+          "code": [
+            "files |>",
+            "  arrange(str_rank(file,",
+            "    numeric = TRUE))"
+          ],
+          "say": "stringr can read the numbers inside a text by itself.",
+          "cols": [
+            "file",
+            "rows"
+          ],
+          "rows": [
+            [
+              "day1",
+              "60"
+            ],
+            [
+              "day2",
+              "40"
+            ],
+            [
+              "day10",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "the first file",
+          "code": [
+            "files |>",
+            "  slice_min(file, n = 2)"
+          ],
+          "say": "slice_min() and min() of a text have the same trap.",
+          "cols": [
+            "file",
+            "rows"
+          ],
+          "rows": [
+            [
+              "day1",
+              "60"
+            ],
+            [
+              "day10",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the files in the order of their days",
+        "why": "numeric = TRUE reads 10 as ten.",
+        "first": [
+          "files |>",
+          "  arrange("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "file",
+            "rows"
+          ],
+          "rows": [
+            [
+              "day1",
+              "60"
+            ],
+            [
+              "day2",
+              "40"
+            ],
+            [
+              "day10",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "str_rank(file, numeric = TRUE)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "str_rank(file)"
+            ],
+            "why": "Without numeric = TRUE it goes sign by sign."
+          },
+          {
+            "code": [
+              "str_length(file)"
+            ],
+            "why": "By length day2 stays before day1."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "file",
+              "rows"
+            ],
+            "rows": [
+              [
+                "day1",
+                "60"
+              ],
+              [
+                "day2",
+                "40"
+              ],
+              [
+                "day10",
+                "50"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "file",
+              "rows"
+            ],
+            "rows": [
+              [
+                "day1",
+                "60"
+              ],
+              [
+                "day10",
+                "50"
+              ],
+              [
+                "day2",
+                "40"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "file",
+              "rows"
+            ],
+            "rows": [
+              [
+                "day2",
+                "40"
+              ],
+              [
+                "day1",
+                "60"
+              ],
+              [
+                "day10",
+                "50"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-008",
+      "topic": "arrange(.locale)",
+      "title": "Ł comes after Z",
+      "data": [
+        {
+          "name": "shops",
+          "cols": [
+            "city"
+          ],
+          "rows": [
+            [
+              "Zabrze"
+            ],
+            [
+              "augustów"
+            ],
+            [
+              "Łódź"
+            ],
+            [
+              "Lublin"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "shops |>",
+        "  arrange(city)"
+      ],
+      "ask": "Which city is the last in the list?",
+      "right": "Łódź",
+      "why": "arrange() sorts as computers number the letters, so that the result is the same on every machine and fast. For a list that people read, name the language: .locale = \"pl\".",
+      "wrong": [
+        {
+          "text": "Zabrze",
+          "code": [
+            "shops |>",
+            "  arrange(city, .locale = \"pl\")"
+          ],
+          "why": "Zabrze needs .locale = \"pl\".",
+          "cols": [
+            "city"
+          ],
+          "rows": [
+            [
+              "augustów"
+            ],
+            [
+              "Lublin"
+            ],
+            [
+              "Łódź"
+            ],
+            [
+              "Zabrze"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "Lublin",
+          "code": [
+            "shops |>",
+            "  arrange(desc(city))"
+          ],
+          "why": "Lublin is the last one when the order is turned round.",
+          "cols": [
+            "city"
+          ],
+          "rows": [
+            [
+              "Łódź"
+            ],
+            [
+              "augustów"
+            ],
+            [
+              "Zabrze"
+            ],
+            [
+              "Lublin"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "city"
+          ],
+          "rows": [
+            [
+              "Zabrze"
+            ],
+            [
+              "augustów"
+            ],
+            [
+              "Łódź"
+            ],
+            [
+              "Lublin"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "First the capitals of A to Z, then the small ones, then all other letters.",
+          "cols": [
+            "city"
+          ],
+          "rows": [
+            [
+              "Lublin"
+            ],
+            [
+              "Zabrze"
+            ],
+            [
+              "augustów"
+            ],
+            [
+              "Łódź"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": ".locale = \"en\"",
+          "code": [
+            "shops |>",
+            "  arrange(city, .locale = \"en\")"
+          ],
+          "say": "English takes ł as an l, so Łódź comes before Lublin: o before u.",
+          "cols": [
+            "city"
+          ],
+          "rows": [
+            [
+              "augustów"
+            ],
+            [
+              "Łódź"
+            ],
+            [
+              "Lublin"
+            ],
+            [
+              "Zabrze"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the cities as in a Polish index",
+        "why": "With \"pl\" ł follows l, and capitals do not matter.",
+        "first": [
+          "shops |>",
+          "  arrange("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "city"
+          ],
+          "rows": [
+            [
+              "augustów"
+            ],
+            [
+              "Lublin"
+            ],
+            [
+              "Łódź"
+            ],
+            [
+              "Zabrze"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "city, .locale = \"pl\""
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "city"
+            ],
+            "why": "This puts all small letters and Ł after Z."
+          },
+          {
+            "code": [
+              "str_to_lower(city)"
+            ],
+            "why": "Capitals are solved, but ł still comes after z."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "city"
+            ],
+            "rows": [
+              [
+                "augustów"
+              ],
+              [
+                "Lublin"
+              ],
+              [
+                "Łódź"
+              ],
+              [
+                "Zabrze"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city"
+            ],
+            "rows": [
+              [
+                "Lublin"
+              ],
+              [
+                "Zabrze"
+              ],
+              [
+                "augustów"
+              ],
+              [
+                "Łódź"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city"
+            ],
+            "rows": [
+              [
+                "augustów"
+              ],
+              [
+                "Lublin"
+              ],
+              [
+                "Zabrze"
+              ],
+              [
+                "Łódź"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-009",
+      "topic": "str_replace_all() with pairs",
+      "title": "A became C",
+      "data": [
+        {
+          "name": "tests",
+          "cols": [
+            "id",
+            "grade"
+          ],
+          "rows": [
+            [
+              "1",
+              "A"
+            ],
+            [
+              "2",
+              "B"
+            ],
+            [
+              "3",
+              "C"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "tests |>",
+        "  mutate(grade =",
+        "    str_replace_all(grade,",
+        "      c(\"A\" = \"B\", \"B\" = \"C\")))"
+      ],
+      "ask": "How many people have a C now?",
+      "right": "3",
+      "why": "The pairs are worked through one after another, each on the result of the one before. For values that change places use replace_values(), which looks at the old value only.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "tests |>",
+            "  mutate(grade = replace_values(",
+            "    grade, \"A\" ~ \"B\", \"B\" ~ \"C\"))"
+          ],
+          "why": "2 needs replace_values(): every row changes once.",
+          "cols": [
+            "id",
+            "grade"
+          ],
+          "rows": [
+            [
+              "1",
+              "B"
+            ],
+            [
+              "2",
+              "C"
+            ],
+            [
+              "3",
+              "C"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "tests |>",
+            "  mutate(grade = str_replace_all(",
+            "    grade, \"A\", \"B\"))"
+          ],
+          "why": "1 is what the first pair alone gives.",
+          "cols": [
+            "id",
+            "grade"
+          ],
+          "rows": [
+            [
+              "1",
+              "B"
+            ],
+            [
+              "2",
+              "B"
+            ],
+            [
+              "3",
+              "C"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "grade"
+          ],
+          "rows": [
+            [
+              "1",
+              "A"
+            ],
+            [
+              "2",
+              "B"
+            ],
+            [
+              "3",
+              "C"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "First every A becomes B. Then every B becomes C, the new ones too.",
+          "cols": [
+            "id",
+            "grade"
+          ],
+          "rows": [
+            [
+              "1",
+              "C"
+            ],
+            [
+              "2",
+              "C"
+            ],
+            [
+              "3",
+              "C"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the pairs turned round",
+          "code": [
+            "tests |>",
+            "  mutate(grade =",
+            "    str_replace_all(grade,",
+            "      c(\"B\" = \"C\", \"A\" = \"B\")))"
+          ],
+          "say": "In this order it works. But two values that change places with each other cannot be done this way at all.",
+          "cols": [
+            "id",
+            "grade"
+          ],
+          "rows": [
+            [
+              "1",
+              "B"
+            ],
+            [
+              "2",
+              "C"
+            ],
+            [
+              "3",
+              "C"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "every A is now B, every B is now C",
+        "why": "replace_values() reads the old value only.",
+        "first": [
+          "tests |>",
+          "  mutate("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "grade"
+          ],
+          "rows": [
+            [
+              "1",
+              "B"
+            ],
+            [
+              "2",
+              "C"
+            ],
+            [
+              "3",
+              "C"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "grade = replace_values(grade,",
+              "  \"A\" ~ \"B\", \"B\" ~ \"C\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "grade = str_replace_all(grade,",
+              "  c(\"A\" = \"B\", \"B\" = \"C\"))"
+            ],
+            "why": "Here A becomes B and then C."
+          },
+          {
+            "code": [
+              "grade = replace_values(grade,",
+              "  \"A\" ~ \"B\")"
+            ],
+            "why": "This leaves the old B as it is."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "grade"
+            ],
+            "rows": [
+              [
+                "1",
+                "B"
+              ],
+              [
+                "2",
+                "C"
+              ],
+              [
+                "3",
+                "C"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "grade"
+            ],
+            "rows": [
+              [
+                "1",
+                "C"
+              ],
+              [
+                "2",
+                "C"
+              ],
+              [
+                "3",
+                "C"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "grade"
+            ],
+            "rows": [
+              [
+                "1",
+                "B"
+              ],
+              [
+                "2",
+                "B"
+              ],
+              [
+                "3",
+                "C"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-010",
+      "topic": "str_flatten()",
+      "title": "One missing item hides the list",
+      "data": [
+        {
+          "name": "items",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea"
+            ],
+            [
+              "1",
+              "NA"
+            ],
+            [
+              "2",
+              "rice"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "items |>",
+        "  summarise(",
+        "    all = str_flatten(item, \", \"),",
+        "    .by = id)"
+      ],
+      "ask": "What does the list of order 1 say?",
+      "right": "NA",
+      "why": "One missing part makes the whole text missing, as in sum(). Say na.rm = TRUE. paste() does something else again: it writes the letters NA into the text.",
+      "wrong": [
+        {
+          "text": "tea",
+          "code": [
+            "items |>",
+            "  summarise(",
+            "    all = str_flatten(item, \", \",",
+            "      na.rm = TRUE),",
+            "    .by = id)"
+          ],
+          "why": "tea needs na.rm = TRUE.",
+          "cols": [
+            "id",
+            "all"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea"
+            ],
+            [
+              "2",
+              "rice"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "tea, NA",
+          "code": [
+            "items |>",
+            "  summarise(",
+            "    all = paste(item,",
+            "      collapse = \", \"),",
+            "    .by = id)"
+          ],
+          "why": "“tea, NA” is what paste() writes.",
+          "cols": [
+            "id",
+            "all"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea, NA"
+            ],
+            [
+              "2",
+              "rice"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea"
+            ],
+            [
+              "1",
+              "NA"
+            ],
+            [
+              "2",
+              "rice"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "One text for each order, and order 1 has none.",
+          "cols": [
+            "id",
+            "all"
+          ],
+          "rows": [
+            [
+              "1",
+              "NA"
+            ],
+            [
+              "2",
+              "rice"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "str_c()",
+          "code": [
+            "items |>",
+            "  mutate(all = str_c(item, id))"
+          ],
+          "say": "str_c() glues the columns of a row, str_flatten() the rows of a column.",
+          "cols": [
+            "id",
+            "item",
+            "all"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea",
+              "tea1"
+            ],
+            [
+              "1",
+              "NA",
+              "NA"
+            ],
+            [
+              "2",
+              "rice",
+              "rice2"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "one line for each order: its known items",
+        "why": "na.rm = TRUE leaves the missing one out.",
+        "first": [
+          "items |>",
+          "  summarise("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "id",
+            "all"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea"
+            ],
+            [
+              "2",
+              "rice"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "all = str_flatten(item, \", \",",
+              "  na.rm = TRUE)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              ".by = id"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "all = str_flatten(item, \", \"),"
+            ],
+            "why": "Order 1 would be NA."
+          },
+          {
+            "code": [
+              "all = paste(item,",
+              "  collapse = \", \"),"
+            ],
+            "why": "Order 1 would say “tea, NA”."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "all"
+            ],
+            "rows": [
+              [
+                "tea, rice"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "all"
+            ],
+            "rows": [
+              [
+                "1",
+                "tea"
+              ],
+              [
+                "2",
+                "rice"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "all"
+            ],
+            "rows": [
+              [
+                "NA"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "all"
+            ],
+            "rows": [
+              [
+                "tea, NA, rice"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id"
+            ],
+            "rows": [
+              [
+                "1"
+              ],
+              [
+                "2"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "all"
+            ],
+            "rows": [
+              [
+                "1",
+                "tea"
+              ],
+              [
+                "2",
+                "rice"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "all"
+            ],
+            "rows": [
+              [
+                "1",
+                "NA"
+              ],
+              [
+                "2",
+                "rice"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "all"
+            ],
+            "rows": [
+              [
+                "1",
+                "tea, NA"
+              ],
+              [
+                "2",
+                "rice"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "all"
+            ],
+            "rows": [
+              [
+                "NA"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "all"
+            ],
+            "rows": [
+              [
+                "tea, NA, rice"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-011",
+      "topic": "decimal commas",
+      "title": "A hundred times too much",
+      "data": [
+        {
+          "name": "prices",
+          "cols": [
+            "eur"
+          ],
+          "rows": [
+            [
+              "1.250,50"
+            ],
+            [
+              "80,00"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "prices |>",
+        "  mutate(n = str_replace(",
+        "    eur, \",\", \".\")) |>",
+        "  mutate(n = str_remove_all(",
+        "    n, fixed(\".\"))) |>",
+        "  mutate(n = as.numeric(n))"
+      ],
+      "ask": "The first price is 1250.50. What does the code make of it?",
+      "right": "125050",
+      "why": "The order decides. First remove the dots of the thousands, then make a dot of the comma. Compare a total with the source: a number that is 100 times too big gives no error.",
+      "wrong": [
+        {
+          "text": "1250.5",
+          "code": [
+            "prices |>",
+            "  mutate(n = str_remove_all(",
+            "    eur, fixed(\".\"))) |>",
+            "  mutate(n = str_replace(",
+            "    n, \",\", \".\")) |>",
+            "  mutate(n = as.numeric(n))"
+          ],
+          "why": "1250.5 needs the dots removed first.",
+          "cols": [
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "1.250,50",
+              "1250.5"
+            ],
+            [
+              "80,00",
+              "80"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1.25",
+          "code": [
+            "prices |>",
+            "  mutate(n = as.numeric(",
+            "    str_remove(eur, \",.*\")))"
+          ],
+          "why": "1.25 is what you get when you cut at the comma and leave the dot of the thousands.",
+          "cols": [
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "1.250,50",
+              "1.25"
+            ],
+            [
+              "80,00",
+              "80"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "eur"
+          ],
+          "rows": [
+            [
+              "1.250,50"
+            ],
+            [
+              "80,00"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The comma has become a dot, and nobody can tell the two dots apart.",
+          "cols": [
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "1.250,50",
+              "1.250.50"
+            ],
+            [
+              "80,00",
+              "80.00"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "Both dots are gone.",
+          "cols": [
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "1.250,50",
+              "125050"
+            ],
+            [
+              "80,00",
+              "8000"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "A number, without a warning.",
+          "cols": [
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "1.250,50",
+              "125050"
+            ],
+            [
+              "80,00",
+              "8000"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the two look alike",
+          "code": [
+            "prices |>",
+            "  mutate(n = str_replace(",
+            "    eur, \",\", \".\"),",
+            "    dots = str_count(n, \"\\\\.\"))"
+          ],
+          "say": "More than one dot in a text is a sign that it is not a number yet.",
+          "cols": [
+            "eur",
+            "n",
+            "dots"
+          ],
+          "rows": [
+            [
+              "1.250,50",
+              "1.250.50",
+              "2"
+            ],
+            [
+              "80,00",
+              "80.00",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "both prices as a computer writes them",
+        "why": "Thousands first, then the comma. Now as.numeric() reads it right.",
+        "first": [
+          "prices |>",
+          "  mutate("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "1.250,50",
+              "1250.50"
+            ],
+            [
+              "80,00",
+              "80.00"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "n = str_remove_all(eur, \"\\\\.\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "n = str_replace(n, \",\", \".\")"
+            ],
+            "why": "n is not there yet. First take the thousands out of eur."
+          },
+          {
+            "code": [
+              "n = str_remove_all(eur, \"[.,]\"),"
+            ],
+            "why": "Without the comma the price is 100 times too big."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "eur",
+              "n"
+            ],
+            "rows": [
+              [
+                "1.250,50",
+                "1250,50"
+              ],
+              [
+                "80,00",
+                "80,00"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "eur",
+              "n"
+            ],
+            "rows": [
+              [
+                "1.250,50",
+                "1250.50"
+              ],
+              [
+                "80,00",
+                "80.00"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "eur",
+              "n"
+            ],
+            "rows": [
+              [
+                "1.250,50",
+                "125050"
+              ],
+              [
+                "80,00",
+                "8000"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "`string` must be a vector, not a function"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "eur",
+              "n"
+            ],
+            "rows": [
+              [
+                "1.250,50",
+                "125050"
+              ],
+              [
+                "80,00",
+                "8000"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-012",
+      "topic": "str_trunc()",
+      "title": "The dots count too",
+      "data": [
+        {
+          "name": "items",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Chocolate",
+              "4"
+            ],
+            [
+              "Tea",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "items |>",
+        "  mutate(item =",
+        "    str_trunc(item, 6))"
+      ],
+      "ask": "How many letters of Chocolate are left?",
+      "right": "3",
+      "why": "The width is that of the finished text, dots included. Long names in a chart become short with str_trunc(), but two of them can become equal, and then their bars are added up.",
+      "wrong": [
+        {
+          "text": "6",
+          "code": [
+            "items |>",
+            "  mutate(item =",
+            "    str_sub(item, 1, 6))"
+          ],
+          "why": "6 is str_sub(): it cuts without a sign that something is missing.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Chocol",
+              "4"
+            ],
+            [
+              "Tea",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "5",
+          "code": [
+            "items |>",
+            "  mutate(item = str_trunc(item, 6,",
+            "    ellipsis = \"…\"))"
+          ],
+          "why": "5 needs the one sign … in place of three dots.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Choco…",
+              "4"
+            ],
+            [
+              "Tea",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Chocolate",
+              "4"
+            ],
+            [
+              "Tea",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Six signs with the three dots. A short text stays as it is.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cho...",
+              "4"
+            ],
+            [
+              "Tea",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "two names become one",
+          "code": [
+            "tibble(item = c(\"Chocolate\",",
+            "    \"Chocomilk\"), eur = 4:5) |>",
+            "  count(item = str_trunc(item, 8),",
+            "    wt = eur)"
+          ],
+          "say": "Shorten a name only after you have counted.",
+          "cols": [
+            "item",
+            "n"
+          ],
+          "rows": [
+            [
+              "Choco...",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "cut in the middle",
+          "code": [
+            "items |>",
+            "  mutate(item = str_trunc(item, 6,",
+            "    side = \"center\"))"
+          ],
+          "say": "Useful for paths and codes, where the end matters.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Ch...e",
+              "4"
+            ],
+            [
+              "Tea",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

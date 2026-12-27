@@ -1,0 +1,80 @@
+{
+  "id": "fct-005",
+  "topic": "fct_lump_n",
+  "title": "Two places, three winners",
+  "setup": [
+    "sold <- tibble(item = c(\"milk\", \"tea\", \"jam\", \"milk\", \"jam\", \"rice\", \"tea\", \"milk\"))"
+  ],
+  "code": [
+    "sold |>",
+    "  count(",
+    "    item = fct_lump_n(item, n = 2)",
+    "  )"
+  ],
+  "ask": "How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "jam and tea share the second place, and fct_lump_n() keeps both. With milk that makes three, and only rice becomes Other.",
+  "notes": {
+    "1": "milk 3 times, tea and jam twice, rice once.",
+    "4": "You asked for two and got three, plus Other."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sold |>",
+        "  count(item = fct_lump_n(",
+        "    item, 2, ties.method = \"first\"",
+        "  ))"
+      ],
+      "why": "Three needs ties.method = \"first\". Then the first of the equal ones, jam, gets the place alone."
+    },
+    {
+      "code": [
+        "sold |>",
+        "  count(item, sort = TRUE) |>",
+        "  slice_head(n = 2)"
+      ],
+      "why": "Two is what slice_head() leaves. It throws the rest away, fct_lump_n() adds it up as Other."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a rule without ties",
+      "code": [
+        "sold |>",
+        "  count(",
+        "    item = fct_lump_min(item, 3)",
+        "  )"
+      ],
+      "say": "Here an item needs three rows to stay. Nobody can share a place."
+    }
+  ],
+  "write": {
+    "goal": "milk, and all other items together",
+    "why": "First the rare items get one name, then count() adds them up.",
+    "code": [
+      "sold |>",
+      "  mutate(item =",
+      "    fct_lump_n(item, n = 1)) |>",
+      "  count(item)"
+    ],
+    "early": {
+      "4": "After count() every item has one row, so there is no most frequent one any more."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(item =",
+          "  fct_lump_n(item, n = 2))"
+        ],
+        "why": "The second place is shared, so jam and tea stay too."
+      },
+      {
+        "code": [
+          "filter(item == \"milk\")"
+        ],
+        "why": "This throws the other items away instead of adding them up."
+      }
+    ]
+  }
+}

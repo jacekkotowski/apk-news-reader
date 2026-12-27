@@ -1,0 +1,73 @@
+{
+  "id": "tm-221",
+  "topic": "grid_hybrid()",
+  "title": "Two hundred for the price of ten",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "boost_tree(\"regression\",",
+    "    trees = tune(),",
+    "    min_n = tune(),",
+    "    learn_rate = tune()) |>",
+    "  set_engine(\"xgboost\") |>",
+    "  min_grid(grid_hybrid(",
+    "    trees(),min_n(),learn_rate(),",
+    "    reg_parameters = \"trees\",",
+    "    sfd_size = 10,",
+    "    reg_levels = 20)) |>",
+    "  summarise(fits = n())"
+  ],
+  "look": {
+    "4": "tibble(engine = out$engine, mode = out$mode)",
+    "5": "tibble(engine = out$engine, mode = out$mode)",
+    "10": "out |> mutate(submodels = lengths(lapply(.submodels, unlist))) |> select(trees, min_n, learn_rate, submodels)"
+  },
+  "notes": {
+    "10": "Ten pairs of min_n and learn_rate, spread out well, each with 20 numbers of trees."
+  },
+  "ask": "10 pairs times 20 numbers of trees are 200 candidates. How many fits in each fold?",
+  "answer": "out$fits",
+  "why": "An ordinary space-filling grid never takes a value twice, so there is nothing to share and 200 candidates are 200 fits. grid_hybrid() crosses it with a regular grid for the one parameter that is free. It is new in dials 1.4.5.",
+  "wrong": [
+    {
+      "code": [
+        "boost_tree(\"regression\",",
+        "    trees = tune(),",
+        "    min_n = tune(),",
+        "    learn_rate = tune()) |>",
+        "  set_engine(\"xgboost\") |>",
+        "  min_grid(grid_space_filling(",
+        "    trees(),min_n(),learn_rate(),",
+        "    size = 200)) |>",
+        "  summarise(fits = n())"
+      ],
+      "answer": "out$fits",
+      "why": "200 is grid_space_filling() with 200 candidates."
+    },
+    {
+      "code": [
+        "tibble(fits = 20)"
+      ],
+      "answer": "out$fits",
+      "why": "20 is the number of different trees. They are the free part."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "grid_space_filling()",
+      "code": [
+        "boost_tree(\"regression\",",
+        "    trees = tune(),",
+        "    min_n = tune(),",
+        "    learn_rate = tune()) |>",
+        "  set_engine(\"xgboost\") |>",
+        "  min_grid(grid_space_filling(",
+        "    trees(),min_n(),learn_rate(),",
+        "    size = 200)) |>",
+        "  summarise(fits = n())"
+      ],
+      "say": "The same number of candidates, twenty times the work."
+    }
+  ]
+}

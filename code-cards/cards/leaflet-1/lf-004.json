@@ -1,0 +1,50 @@
+{
+  "id": "lf-004",
+  "topic": "the zoom of one point",
+  "title": "Alone on the map",
+  "setup": [
+    "shop <- tibble(city = \"Oslo\", lat = 59.9, lng = 10.8)"
+  ],
+  "code": [
+    "leaflet(shop) |>",
+    "  addTiles() |>",
+    "  addMarkers()"
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "2": "The background.",
+    "3": "One point has no width, so leaflet adds 0.006 degrees on each side and goes in as far as that fits."
+  },
+  "ask": "Zoom 0 is the world, 10 a city, 18 a house. Where does a map with one shop open?",
+  "answer": "facts(out)$zoom",
+  "why": "The view fits the data, and one point is almost nothing: the map opens among a few streets. After a filter that leaves one row the reader does not know where that is.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shop) |>",
+        "  addTiles() |>",
+        "  setView(10.8, 59.9, zoom = 10)"
+      ],
+      "why": "10 has to be asked for: setView()."
+    },
+    {
+      "code": [
+        "leaflet(shop) |>",
+        "  addTiles()"
+      ],
+      "why": "0 or 1 is a map without points: the whole world."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "never closer than 6",
+      "code": [
+        "leaflet(shop, options =",
+        "  leafletOptions(maxZoom = 6)) |>",
+        "  addTiles() |>",
+        "  addMarkers()"
+      ],
+      "say": "maxZoom stops the search for the view, and the fingers of the reader too."
+    }
+  ]
+}

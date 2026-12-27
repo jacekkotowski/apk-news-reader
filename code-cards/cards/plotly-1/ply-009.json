@@ -1,0 +1,83 @@
+{
+  "id": "ply-009",
+  "topic": "barmode = \"stack\"",
+  "title": "A return hides behind the sales",
+  "setup": [
+    "cash <- tibble(day = c(\"Mon\", \"Mon\", \"Tue\"), item = c(\"back\", \"tea\", \"tea\"), eur = c(-3, 8, 5))"
+  ],
+  "code": [
+    "plot_ly(cash, x = ~day,",
+    "    y = ~eur, color = ~item) |>",
+    "  add_bars() |>",
+    "  layout(barmode = \"stack\")"
+  ],
+  "notes": {
+    "2": "Without a type plotly guesses bars.",
+    "3": "The bars stand side by side, and those below zero hang down.",
+    "4": "The bar of tea begins where the return ends, at -3, and covers it."
+  },
+  "ask": "On Monday tea was sold for 8. At what height does its bar end?",
+  "answer": "trace(out, 2)$ends[1]",
+  "why": "stack adds the numbers as they are: -3 + 8 = 5. The return cannot be seen, and both days end at the same height.",
+  "wrong": [
+    {
+      "code": [
+        "plot_ly(cash, x = ~day,",
+        "    y = ~eur, color = ~item) |>",
+        "  add_bars() |>",
+        "  layout(barmode = \"relative\")"
+      ],
+      "why": "8 needs barmode = \"relative\": what is above zero is stacked upwards, what is below zero downwards."
+    },
+    {
+      "code": [
+        "plot_ly(cash, x = ~day,",
+        "    y = ~abs(eur),",
+        "    color = ~item) |>",
+        "  add_bars() |>",
+        "  layout(barmode = \"stack\")"
+      ],
+      "why": "11 is 3 + 8, as if the money given back had been earned too."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "\"relative\"",
+      "code": [
+        "plot_ly(cash, x = ~day,",
+        "    y = ~eur, color = ~item) |>",
+        "  add_bars() |>",
+        "  layout(barmode = \"relative\")"
+      ],
+      "say": "Up for the sales, down for the return. geom_col() of ggplot2 does it like this by itself."
+    }
+  ],
+  "write": {
+    "goal": "sales stacked upwards, returns downwards",
+    "why": "\"relative\" stacks each side of zero on its own.",
+    "code": [
+      "plot_ly(cash, x = ~day,",
+      "    y = ~eur, color = ~item) |>",
+      "  add_bars() |>",
+      "  layout(barmode = \"relative\")"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "layout(barmode = \"stack\")"
+        ],
+        "why": "This adds -3 and 8, so the return is covered."
+      },
+      {
+        "code": [
+          "layout(barmode = \"group\")"
+        ],
+        "why": "This is the default: the bars stand side by side."
+      }
+    ]
+  }
+}

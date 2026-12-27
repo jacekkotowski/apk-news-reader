@@ -1,0 +1,94 @@
+{
+  "id": "dat-034",
+  "topic": "sessions with cumsum()",
+  "title": "One NA, and all is NA",
+  "setup": [
+    "hits <- tibble(user = \"ann\", min = c(0, 10, 50, 55, 120))"
+  ],
+  "code": [
+    "hits |>",
+    "  mutate(gap = min - lag(min)) |>",
+    "  mutate(session =",
+    "    cumsum(gap > 30))"
+  ],
+  "notes": {
+    "2": "The first hit has nothing before it.",
+    "4": "After an NA the sum stays NA to the end."
+  },
+  "ask": "After 30 quiet minutes a new session starts. In how many rows is session missing?",
+  "answer": "sum(is.na(out$session))",
+  "why": "cumsum() cannot go on after NA. Give the first row a value: lag(min, default = -Inf) makes its gap endless, and it starts session 1.",
+  "wrong": [
+    {
+      "code": [
+        "hits |>",
+        "  mutate(gap = min -",
+        "    lag(min, default = -Inf)) |>",
+        "  mutate(session =",
+        "    cumsum(gap > 30))"
+      ],
+      "why": "0 needs a value for the first row, such as lag(min, default = -Inf)."
+    },
+    {
+      "code": [
+        "hits |>",
+        "  mutate(gap = min - lag(min)) |>",
+        "  mutate(session = gap > 30)"
+      ],
+      "why": "1 is only the gap itself. The sum carries it on to all rows."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with coalesce()",
+      "code": [
+        "hits |>",
+        "  mutate(session = cumsum(",
+        "    coalesce(min - lag(min) > 30,",
+        "      TRUE)))"
+      ],
+      "say": "The first row starts a session: say so with TRUE."
+    },
+    {
+      "label": "how long is each?",
+      "code": [
+        "hits |>",
+        "  mutate(session = cumsum(",
+        "    coalesce(min - lag(min) > 30,",
+        "      TRUE))) |>",
+        "  summarise(.by = session,",
+        "    long = max(min) - min(min))"
+      ],
+      "say": "A session with one hit has the length 0. That is not the time somebody has read."
+    }
+  ],
+  "write": {
+    "goal": "each hit with the number of its session",
+    "why": "A big gap adds 1, and the sum carries it on.",
+    "code": [
+      "hits |>",
+      "  mutate(",
+      "    new = min - lag(min) > 30,",
+      "    new = coalesce(new, TRUE),",
+      "    session = cumsum(new),",
+      "    .keep = \"unused\"",
+      "  )"
+    ],
+    "lines": [
+      3,
+      5
+    ],
+    "early": {
+      "4": "new is not there yet.",
+      "5": "new still has an NA in the first row, or is not there."
+    },
+    "wrong": [
+      {
+        "code": [
+          "new = coalesce(new, FALSE),"
+        ],
+        "why": "The sessions would be counted from 0."
+      }
+    ]
+  }
+}

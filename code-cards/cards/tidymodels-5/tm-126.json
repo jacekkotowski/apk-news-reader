@@ -1,0 +1,72 @@
+{
+  "id": "tm-126",
+  "topic": "step_woe()",
+  "title": "Never ill, says one zero",
+  "setup": [
+    "people <- tibble(shop = c(\"A\", \"A\", \"A\", \"B\", \"B\", \"B\"), ill = factor(c(\"yes\", \"yes\", \"no\", \"no\", \"no\", \"no\"), c(\"yes\", \"no\")))"
+  ],
+  "code": [
+    "recipe(ill ~ shop, people) |>",
+    "  step_woe(shop,",
+    "    outcome = vars(ill)) |>",
+    "  prep() |>",
+    "  tidy(1) |>",
+    "  select(value, n_yes, n_no, woe)"
+  ],
+  "look": {
+    "3": "tibble(steps = length(out$steps))",
+    "4": "tibble(steps = length(out$steps))",
+    "5": "select(out, value, p_yes, p_no)"
+  },
+  "notes": {
+    "3": "Weight of evidence: a number for each shop, log(share of the ill / share of the healthy). The step is in embed.",
+    "5": "All the ill people are in A.",
+    "6": "B is ten times as far from 0 as A, after three people."
+  },
+  "ask": "In shop B three people are healthy and none is ill. Which number does B get?",
+  "answer": "round(out$woe[2], 1)",
+  "why": "The log of 0 would be minus infinity, so the step puts 0.000001 in place of the 0. That is an extreme number for three people. Put rare values together first, or give a calmer number in place of the 0, see below.",
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  summarise(share = mean(ill ==",
+        "    \"yes\"), .by = shop)"
+      ],
+      "answer": "out$share[2]",
+      "why": "0 is the share of the ill in B."
+    },
+    {
+      "code": [
+        "people |>",
+        "  summarise(woe = -Inf)"
+      ],
+      "answer": "out$woe",
+      "why": "Minus infinity is the log of 0. A model could not work with it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "Laplace = 0.5",
+      "code": [
+        "recipe(ill ~ shop, people) |>",
+        "  step_woe(shop, Laplace = 0.5,",
+        "    outcome = vars(ill)) |>",
+        "  prep() |>",
+        "  tidy(1) |>",
+        "  select(value, n_yes, n_no, woe)"
+      ],
+      "say": "This argument should help, but in embed 1.2.2 it changes nothing. Always look at the numbers with tidy()."
+    },
+    {
+      "label": "dictionary()",
+      "code": [
+        "people |>",
+        "  dictionary(\"ill\", shop,",
+        "    Laplace = 0.5) |>",
+        "  select(contains(\"n_\"), woe)"
+      ],
+      "say": "Here Laplace works. The table can be given to the step: step_woe(dictionary = …)."
+    }
+  ]
+}

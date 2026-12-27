@@ -1,0 +1,74 @@
+{
+  "id": "st-036",
+  "topic": "predict() for a new shop",
+  "title": "A seller nobody knows",
+  "setup": [
+    "set.seed(5)",
+    "deals <- tibble(seller = rep(c(\"Ana\", \"Bo\", \"Cy\", \"Dee\", \"Eli\", \"Fay\"), c(40, 35, 30, 25, 20, 3)), eur = round(rep(c(52, 48, 55, 45, 50, 53), c(40, 35, 30, 25, 20, 3)) + rnorm(153, 0, 12)))"
+  ],
+  "long": {
+    "deals": "6 sellers"
+  },
+  "code": [
+    "tibble(seller = c(\"Dee\", \"Gus\"))|>",
+    "  mutate(eur = lmer(",
+    "    eur ~ 1 + (1 | seller),",
+    "    data = deals) |>",
+    "      predict(pick(seller),",
+    "        allow.new.levels = TRUE))"
+  ],
+  "notes": {
+    "1": "Dee has 25 deals. Gus starts on Monday.",
+    "6": "Without allow.new.levels = TRUE it stops at Gus."
+  },
+  "ask": "Gus has no deals yet. What does the model expect?",
+  "answer": "round(out$eur[2], 1)",
+  "why": "For a new group the best guess is the typical seller, the fixed part of the model. That is not quite the mean of all deals: there Ana counts 40 times. lm() with a column seller could say nothing at all.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(eur = lmer(",
+        "  eur ~ 1 + (1 | seller),",
+        "  data = deals) |>",
+        "    predict(tibble(",
+        "      seller = \"Dee\")))"
+      ],
+      "answer": "round(out$eur, 1)",
+      "why": "That is Dee."
+    },
+    {
+      "code": [
+        "deals |>",
+        "  summarise(eur = median(eur))"
+      ],
+      "answer": "round(out$eur, 1)",
+      "why": "That is the median of all deals."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without it",
+      "code": [
+        "tibble(seller = c(\"Dee\", \"Gus\"))|>",
+        "  mutate(eur = lmer(",
+        "    eur ~ 1 + (1 | seller),",
+        "    data = deals) |>",
+        "      predict(pick(seller)))"
+      ],
+      "stops": true,
+      "say": "Good to know: the model tells you that Gus is new."
+    },
+    {
+      "label": "nobody by name",
+      "code": [
+        "tibble(seller = c(\"Dee\", \"Gus\"))|>",
+        "  mutate(eur = lmer(",
+        "    eur ~ 1 + (1 | seller),",
+        "    data = deals) |>",
+        "      predict(pick(seller),",
+        "        re.form = NA))"
+      ],
+      "say": "re.form = NA takes the typical seller for everybody. Use it for a new town where you know no shop."
+    }
+  ]
+}

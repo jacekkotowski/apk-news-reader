@@ -1,0 +1,92 @@
+{
+  "id": "tv-008",
+  "topic": "pivot_longer",
+  "title": "From wide to long",
+  "setup": [
+    "wide <- tibble(shop = c(\"P\", \"Q\"), jan = c(5, 8), feb = c(6, 9), mar = c(7, 4))"
+  ],
+  "code": [
+    "wide |>",
+    "  pivot_longer(",
+    "    jan:mar,",
+    "    names_to = \"month\",",
+    "    values_to = \"sold\"",
+    "  )"
+  ],
+  "ask": "How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "Every value gets its own row: 2 shops x 3 months.",
+  "notes": {
+    "1": "One row per shop, one column per month.",
+    "6": "The column names became values in month, and the numbers went into sold."
+  },
+  "wrong": [
+    {
+      "code": [
+        "wide"
+      ],
+      "why": "Two rows is the wide table before the change."
+    },
+    {
+      "code": [
+        "wide |>",
+        "  pivot_longer(",
+        "    jan:mar,",
+        "    names_to = \"month\",",
+        "    values_to = \"sold\"",
+        "  ) |>",
+        "  distinct(month)"
+      ],
+      "why": "Three is the number of months. Each month appears once for every shop."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "then total by month",
+      "code": [
+        "wide |>",
+        "  pivot_longer(",
+        "    jan:mar,",
+        "    names_to = \"month\",",
+        "    values_to = \"sold\"",
+        "  ) |>",
+        "  count(month, wt = sold)"
+      ],
+      "say": "This is why long tables are useful: month is now a column you can group by. Note the order: alphabetical, not by calendar."
+    },
+    {
+      "label": "only two months",
+      "code": [
+        "wide |>",
+        "  pivot_longer(",
+        "    c(jan, feb),",
+        "    names_to = \"month\",",
+        "    values_to = \"sold\"",
+        "  )"
+      ],
+      "say": "mar was not named, so it stays a column and is repeated."
+    }
+  ],
+  "write": {
+    "goal": "one row for each shop and month",
+    "why": "names_to names the column for the old headings, and values_to the one for the numbers.",
+    "lines": [
+      4,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "names_to = \"sold\""
+        ],
+        "why": "names_to is for the old headings: jan, feb and mar."
+      },
+      {
+        "code": [
+          "values_to = \"month\""
+        ],
+        "why": "values_to is for the numbers that stood under the months."
+      }
+    ]
+  }
+}

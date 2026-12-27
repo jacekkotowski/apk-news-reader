@@ -1,0 +1,70 @@
+{
+  "id": "st-050",
+  "topic": "earth() beyond the data",
+  "title": "A basket of 200 €",
+  "setup": [
+    "set.seed(2)",
+    "orders <- tibble(basket = round(runif(200, 5, 100)), profit = round(8 + 0.25 * pmax(0, basket - 50) + rnorm(200, 0, 1.2), 1))"
+  ],
+  "long": {
+    "orders": "one for each order, in €"
+  },
+  "code": [
+    "tibble(",
+    "  basket = c(50, 100, 200)) |>",
+    "  mutate(mars =",
+    "    earth(profit ~ basket,",
+    "      data = orders) |>",
+    "      predict(tibble(basket)) |>",
+    "      as.numeric()) |>",
+    "  mutate(forest = ranger::ranger(",
+    "      profit ~ basket, orders,",
+    "      seed = 1) |>",
+    "      predict(tibble(basket)) |>",
+    "      pluck(\"predictions\"))"
+  ],
+  "notes": {
+    "2": "No order in the data is above 100 €."
+  },
+  "ask": "The largest basket was 100 €. What does MARS say for 200 €?",
+  "answer": "round(out$mars[3])",
+  "why": "MARS goes on along its last line, a forest repeats what it knew at the edge. Neither of them has seen such an order. If the profit really grows on, MARS is right, if there is a ceiling, the forest is. The data cannot tell you, so say where they end.",
+  "wrong": [
+    {
+      "code": [
+        "ranger::ranger(",
+        "  profit ~ basket, orders,",
+        "  seed = 1) |>",
+        "  predict(tibble(basket = 200)) |>",
+        "  pluck(\"predictions\") |>",
+        "  as_tibble()"
+      ],
+      "answer": "round(out$value)",
+      "why": "That is the forest: the same as at 100 €."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  summarise(mars = mean(profit))"
+      ],
+      "answer": "round(out$mars)",
+      "why": "That is the mean of all orders."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "three strange orders at the end",
+      "code": [
+        "orders |>",
+        "  add_row(basket = c(98, 99, 100),",
+        "    profit = c(30, 32, 34)) |>",
+        "  earth(profit ~ basket,",
+        "    data = _) |>",
+        "  predict(tibble(",
+        "    basket = c(100, 200))) |>",
+        "  as_tibble()"
+      ],
+      "say": "Three large orders with a high profit turn the last line. At 200 € the forecast jumps from 46 to 673 €. The further out, the more a few rows at the end decide."
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "st-040",
+  "topic": "glmer() for rates",
+  "title": "Two of three calls won",
+  "setup": [
+    "team <- tibble(seller = c(\"Ana\", \"Bo\", \"Cy\", \"Dee\", \"Eli\", \"Fay\"), calls = c(200, 180, 150, 120, 90, 3), won = c(44, 30, 39, 18, 22, 2))"
+  ],
+  "code": [
+    "glmer(cbind(won, calls - won) ~",
+    "      1 + (1 | seller), team,",
+    "    family = binomial) |>",
+    "  predict(team,",
+    "    type = \"response\") |>",
+    "  enframe(value = \"rate\")"
+  ],
+  "look": {
+    "3": "mutate(team, plain = won / calls)",
+    "5": "mutate(team, plain = won / calls, rate = out)"
+  },
+  "notes": {
+    "3": "The plain rates: Fay leads with 0.67.",
+    "5": "type = \"response\" gives a rate between 0 and 1."
+  },
+  "ask": "Fay won 2 of 3 calls, 67 %. Which rate does the model give?",
+  "answer": "round(out$rate[6], 2)",
+  "why": "Three calls are almost no information, so Fay gets nearly the rate of all. Ana with 200 calls hardly moves. Use it for click rates, returns, complaints: everywhere the smallest groups stand at the top and at the bottom of the list.",
+  "wrong": [
+    {
+      "code": [
+        "team |>",
+        "  mutate(rate = won / calls)"
+      ],
+      "why": "0.67 is the plain rate."
+    },
+    {
+      "code": [
+        "team |>",
+        "  mutate(rate =",
+        "    (won + 1) / (calls + 2))"
+      ],
+      "why": "That is the rule “one won and one lost more”. It pulls towards a half, not towards the rate of all."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the best and the worst",
+      "code": [
+        "team |>",
+        "  mutate(plain = won / calls,",
+        "    rate = predict(glmer(",
+        "      cbind(won, calls - won) ~",
+        "        1 + (1 | seller), team,",
+        "      family = binomial),",
+        "      type = \"response\")) |>",
+        "  arrange(desc(rate))"
+      ],
+      "say": "Cy is first now. The rates lie closer together than the plain ones."
+    }
+  ]
+}

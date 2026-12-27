@@ -1,0 +1,81 @@
+{
+  "id": "gg-002",
+  "topic": "ylim() and coord_cartesian()",
+  "title": "Limits take rows away",
+  "setup": [
+    "sales <- tibble(shop = c(\"Oslo\", \"Oslo\", \"Oslo\", \"Rome\", \"Rome\"), eur = c(10, 14, 60, 15, 19))"
+  ],
+  "code": [
+    "ggplot(sales, aes(shop, eur)) +",
+    "  stat_summary(fun = mean,",
+    "    geom = \"point\", size = 4) +",
+    "  ylim(0, 20)"
+  ],
+  "notes": {
+    "1": "All rows are inside the axes.",
+    "3": "The means: 28 in Oslo, 17 in Rome.",
+    "4": "60 is outside the limits. It is taken away before the mean is worked out, and now Rome looks better."
+  },
+  "ask": "At what height is the point of Oslo?",
+  "answer": "get_layer_data(out)$y[1]",
+  "why": "ylim() takes the 60 away before the mean is worked out: (10 + 14) / 2. R only warns that a row was removed.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(sales, aes(shop, eur)) +",
+        "  stat_summary(fun = mean,",
+        "    geom = \"point\", size = 4) +",
+        "  coord_cartesian(ylim = c(0, 20))"
+      ],
+      "why": "28 is the mean of all three rows. coord_cartesian() keeps it: it zooms after the mean is worked out, here so far that the point is outside."
+    },
+    {
+      "code": [
+        "ggplot(sales, aes(shop, eur)) +",
+        "  stat_summary(fun = mean,",
+        "    geom = \"point\", size = 4) +",
+        "  scale_y_continuous(",
+        "    limits = c(0, 20),",
+        "    oob = scales::squish)"
+      ],
+      "why": "14.67 counts the 60 as 20. That needs oob = scales::squish."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a zoom to 30",
+      "code": [
+        "ggplot(sales, aes(shop, eur)) +",
+        "  stat_summary(fun = mean,",
+        "    geom = \"point\", size = 4) +",
+        "  coord_cartesian(ylim = c(0, 30))"
+      ],
+      "say": "The points stay at 28 and 17. Only the view changes, and there is no warning."
+    }
+  ],
+  "write": {
+    "goal": "the means of all rows, seen from 0 to 30",
+    "why": "coord_cartesian() changes what you see, not what is worked out.",
+    "code": [
+      "ggplot(sales, aes(shop, eur)) +",
+      "  stat_summary(fun = mean,",
+      "    geom = \"point\", size = 4) +",
+      "  coord_cartesian(ylim = c(0, 30))"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "ylim(0, 30)"
+        ],
+        "why": "This takes the 60 away, and the mean of Oslo falls to 12."
+      },
+      {
+        "code": [
+          "stat_summary(fun = median,",
+          "    geom = \"point\", size = 4)"
+        ],
+        "why": "The median is the row in the middle, in Oslo 14."
+      }
+    ]
+  }
+}

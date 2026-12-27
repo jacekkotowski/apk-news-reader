@@ -1,0 +1,2935 @@
+{
+  "format": 2,
+  "id": "tidymodels-18",
+  "lang": "tidymodels",
+  "title": "18 · Tuning the clusters",
+  "subject": "Tidymodels",
+  "about": "How many groups, which columns, which linkage, and whether the groups come back with other clients.",
+  "rules": [
+    "Look at the size of each cluster beside the score.",
+    "Real groups come back in the other half of the clients.",
+    "The silhouette starts at 2. The gap can say 1.",
+    "Compare a silhouette only in the same columns.",
+    "The silhouette likes round clusters.",
+    "Columns with one meaning count several times.",
+    "Never test the column that made the clusters."
+  ],
+  "pictures": [
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='51.8' y='7.5' width='268.8' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='51.8' y='7.5' width='268.8' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M51.8 141.5H320.5M51.8 115.2H320.5M51.8 88.9H320.5M51.8 62.6H320.5M51.8 36.3H320.5M51.8 10.1H320.5M91.7 145.6V7.5M154.3 145.6V7.5M217 145.6V7.5M279.6 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M51.8 128.3H320.5M51.8 102H320.5M51.8 75.8H320.5M51.8 49.5H320.5M51.8 23.2H320.5M60.3 145.6V7.5M123 145.6V7.5M185.7 145.6V7.5M248.3 145.6V7.5M311 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M110.5 133.1h0M232.1 19.6h0M290.1 130.8h0M131.6 21.1h0M86.6 131.5h0M236.1 24.6h0M192.7 137.2h0M262.8 24.5h0M300.1 133.7h0M88 24.4h0M128.8 129.2h0M183.3 24.1h0M140.1 126.9h0M200.5 23.1h0M126.2 126.6h0M110.9 23.9h0M157.5 124.2h0M282.9 22.7h0M199.4 127.5h0M271.4 25.6h0M283.5 126.2h0M241 30.5h0M113.3 124.2h0M116.9 23.3h0M95.4 125.5h0M180.6 26.2h0M170 118.3h0M302.4 25.2h0M95.9 128.6h0M299.7 25.4h0M171.8 124.4h0M75.2 27.7h0M129.3 126h0M68.1 19.4h0M64 124.2h0M182.4 21.6h0M209.5 129.8h0M210.2 25.5h0M160 129.1h0M159.8 23.4h0M264.9 136.7h0M119.3 18.4h0M267.6 125.5h0M194.1 22.3h0M293.2 128.6h0M198.1 19.4h0M250.9 129.3h0M77.5 31.5h0M259.2 131.5h0M218.9 17.8h0M156.7 132.3h0M202.3 16.4h0M291.4 117.4h0M304.9 22.6h0M294.2 134h0M155.9 19.8h0M124.4 134.9h0M124.9 21.2h0M109.7 128.1h0M94.5 24h0M216.7 123.4h0M103.9 19.5h0M277.5 133.9h0M308.3 30.1h0M307.6 123.9h0M283.9 22h0M283 130h0M99.8 18h0M293.6 134.1h0M267.6 29.3h0M268.2 122.7h0M240.1 31.5h0M99.5 133.5h0M269.7 23.6h0M66 125.2h0M290.7 21.3h0M70.1 127.1h0M235.8 27.7h0M171.4 125.6h0M139 21.9h0M295.8 131.7h0M266.8 23.3h0M113.3 119.2h0M83.3 19.2h0M178.2 129.6h0M72.9 25h0M303.7 127.9h0M256.6 24.2h0M141.5 134.3h0M213.6 24.9h0M239.1 124.3h0M144.6 20h0M107.3 130.5h0M159.8 19.8h0M141.2 130.9h0M264.9 18h0M119.1 129.8h0M217.1 18.2h0M178.7 130.2h0M174.6 22.4h0M293 139.3h0M241 13.8h0M204.3 127.9h0M291 16.4h0M272.5 130.5h0M160.2 26h0M129.8 128.5h0M190.6 23.7h0M174.5 128.4h0M139.7 25.2h0M104.8 134.4h0M189.5 22.6h0M254.4 133.5h0M134.5 30.6h0M174.4 128.5h0M158.8 21.8h0M179.2 121.7h0M86.2 27.7h0M208.8 124.5h0M107 25.7h0' style='stroke-width:6.4;stroke:#000000'/><\/g><text x='45' y='133.5' text-anchor='end' style='fill:#4D4D4D'>0.0<\/text><text x='45' y='107.2' text-anchor='end' style='fill:#4D4D4D'>0.5<\/text><text x='45' y='81' text-anchor='end' style='fill:#4D4D4D'>1.0<\/text><text x='45' y='54.7' text-anchor='end' style='fill:#4D4D4D'>1.5<\/text><text x='45' y='28.4' text-anchor='end' style='fill:#4D4D4D'>2.0<\/text><path d='M48 128.3H51.8M48 102H51.8M48 75.8H51.8M48 49.5H51.8M48 23.2H51.8M60.3 149.4V145.6M123 149.4V145.6M185.7 149.4V145.6M248.3 149.4V145.6M311 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='60.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>0.0<\/text><text x='123' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2.5<\/text><text x='185.7' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>5.0<\/text><text x='248.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>7.5<\/text><text x='311' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>10.0<\/text><text x='186.1' y='179.7' text-anchor='middle'>km<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>side<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='51.8' y='7.5' width='149.6' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='51.8' y='7.5' width='149.6' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M51.8 141.5H201.3M51.8 115.2H201.3M51.8 88.9H201.3M51.8 62.6H201.3M51.8 36.3H201.3M51.8 10.1H201.3M74 145.6V7.5M108.8 145.6V7.5M143.7 145.6V7.5M178.6 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M51.8 128.3H201.3M51.8 102H201.3M51.8 75.8H201.3M51.8 49.5H201.3M51.8 23.2H201.3M56.5 145.6V7.5M91.4 145.6V7.5M126.3 145.6V7.5M161.1 145.6V7.5M196 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M84.4 133.1h0M152.1 19.6h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M184.4 130.8h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M96.2 21.1h0M71.1 131.5h0M154.3 24.6h0M130.2 137.2h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M169.2 24.5h0M189.9 133.7h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M71.9 24.4h0M94.6 129.2h0M124.9 24.1h0M100.9 126.9h0M134.5 23.1h0M93.2 126.6h0M84.7 23.9h0M110.6 124.2h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M180.4 22.7h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M133.9 127.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M174 25.6h0M180.7 126.2h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M157 30.5h0M86 124.2h0M88 23.3h0M76 125.5h0M123.5 26.2h0M117.5 118.3h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M191.2 25.2h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M76.3 128.6h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M189.7 25.4h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M118.6 124.4h0M64.8 27.7h0M94.9 126h0M60.9 19.4h0M58.5 124.2h0M124.5 21.6h0M139.5 129.8h0M139.9 25.5h0M112 129.1h0M111.9 23.4h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M170.3 136.7h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M89.3 18.4h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M171.8 125.5h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M130.9 22.3h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M186.1 128.6h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M133.2 19.4h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M162.5 129.3h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M66.1 31.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M167.2 131.5h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M144.8 17.8h0M110.2 132.3h0M135.5 16.4h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M185.1 117.4h0M192.6 22.6h0M186.7 134h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M109.7 19.8h0M92.2 134.9h0M92.4 21.2h0M84 128.1h0M75.6 24h0M143.6 123.4h0M80.8 19.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M177.4 133.9h0M194.5 30.1h0M194.1 123.9h0M180.9 22h0M180.4 130h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M78.5 18h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M186.3 134.1h0M171.9 29.3h0M172.2 122.7h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M156.6 31.5h0M78.3 133.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M173.1 23.6h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M59.7 125.2h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M184.7 21.3h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M62 127.1h0M154.2 27.7h0M118.3 125.6h0M100.3 21.9h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M187.6 131.7h0M171.4 23.3h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M86 119.2h0M69.3 19.2h0M122.1 129.6h0M63.5 25h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M191.9 127.9h0M165.8 24.2h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M101.7 134.3h0M141.8 24.9h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M156 124.3h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M103.4 20h0M82.7 130.5h0M111.9 19.8h0M101.5 130.9h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M170.3 18h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M89.2 129.8h0M143.8 18.2h0M122.4 130.2h0M120.1 22.4h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M186 139.3h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M157.1 13.8h0M136.7 127.9h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M184.9 16.4h0M174.6 130.5h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M112.1 26h0M95.2 128.5h0M129 23.7h0M120 128.4h0M100.7 25.2h0M81.3 134.4h0M128.4 22.6h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M164.5 133.5h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M97.8 30.6h0M120 128.5h0M111.3 21.8h0M122.7 121.7h0M70.9 27.7h0M139.1 124.5h0M82.5 25.7h0' style='stroke-width:6.4;stroke:#F8766D'/><\/g><text x='45' y='133.5' text-anchor='end' style='fill:#4D4D4D'>0.0<\/text><text x='45' y='107.2' text-anchor='end' style='fill:#4D4D4D'>0.5<\/text><text x='45' y='81' text-anchor='end' style='fill:#4D4D4D'>1.0<\/text><text x='45' y='54.7' text-anchor='end' style='fill:#4D4D4D'>1.5<\/text><text x='45' y='28.4' text-anchor='end' style='fill:#4D4D4D'>2.0<\/text><path d='M48 128.3H51.8M48 102H51.8M48 75.8H51.8M48 49.5H51.8M48 23.2H51.8M56.5 149.4V145.6M91.4 149.4V145.6M126.3 149.4V145.6M161.1 149.4V145.6M196 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='56.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>0.0<\/text><text x='91.4' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2.5<\/text><text x='126.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>5.0<\/text><text x='161.1' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>7.5<\/text><text x='196' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>10.0<\/text><text x='126.5' y='179.7' text-anchor='middle'>km<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>side<\/text><rect x='216.2' y='41.5' width='104.3' height='70.2' style='stroke:none;fill:#FFFFFF'/><text x='223.7' y='60.7'>.cluster<\/text><rect x='223.7' y='69.6' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><path d='M232.4 78.3h0' style='stroke-width:6.4;stroke:#F8766D'/><rect x='223.7' y='86.9' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><path d='M232.4 95.5h0' style='stroke-width:6.4;stroke:#00BFC4'/><text x='248.5' y='83.4'>Cluster_1<\/text><text x='248.5' y='100.7'>Cluster_2<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='51.8' y='7.5' width='149.6' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='51.8' y='7.5' width='149.6' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M51.8 141.5H201.3M51.8 115.2H201.3M51.8 88.9H201.3M51.8 62.6H201.3M51.8 36.3H201.3M51.8 10.1H201.3M74 145.6V7.5M108.8 145.6V7.5M143.7 145.6V7.5M178.6 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M51.8 128.3H201.3M51.8 102H201.3M51.8 75.8H201.3M51.8 49.5H201.3M51.8 23.2H201.3M56.5 145.6V7.5M91.4 145.6V7.5M126.3 145.6V7.5M161.1 145.6V7.5M196 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M84.4 133.1h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M152.1 19.6h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M184.4 130.8h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M96.2 21.1h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M71.1 131.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M154.3 24.6h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M130.2 137.2h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M169.2 24.5h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M189.9 133.7h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M71.9 24.4h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M94.6 129.2h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M124.9 24.1h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M100.9 126.9h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M134.5 23.1h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M93.2 126.6h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M84.7 23.9h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M110.6 124.2h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M180.4 22.7h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M133.9 127.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M174 25.6h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M180.7 126.2h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M157 30.5h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M86 124.2h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M88 23.3h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M76 125.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M123.5 26.2h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M117.5 118.3h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M191.2 25.2h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M76.3 128.6h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M189.7 25.4h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M118.6 124.4h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M64.8 27.7h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M94.9 126h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M60.9 19.4h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M58.5 124.2h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M124.5 21.6h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M139.5 129.8h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M139.9 25.5h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M112 129.1h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M111.9 23.4h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M170.3 136.7h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M89.3 18.4h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M171.8 125.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M130.9 22.3h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M186.1 128.6h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M133.2 19.4h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M162.5 129.3h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M66.1 31.5h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M167.2 131.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M144.8 17.8h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M110.2 132.3h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M135.5 16.4h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M185.1 117.4h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M192.6 22.6h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M186.7 134h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M109.7 19.8h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M92.2 134.9h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M92.4 21.2h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M84 128.1h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M75.6 24h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M143.6 123.4h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M80.8 19.5h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M177.4 133.9h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M194.5 30.1h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M194.1 123.9h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M180.9 22h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M180.4 130h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M78.5 18h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M186.3 134.1h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M171.9 29.3h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M172.2 122.7h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M156.6 31.5h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M78.3 133.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M173.1 23.6h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M59.7 125.2h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M184.7 21.3h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M62 127.1h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M154.2 27.7h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M118.3 125.6h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M100.3 21.9h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M187.6 131.7h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M171.4 23.3h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M86 119.2h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M69.3 19.2h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M122.1 129.6h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M63.5 25h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M191.9 127.9h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M165.8 24.2h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M101.7 134.3h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M141.8 24.9h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M156 124.3h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M103.4 20h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M82.7 130.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M111.9 19.8h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M101.5 130.9h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M170.3 18h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M89.2 129.8h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M143.8 18.2h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M122.4 130.2h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M120.1 22.4h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M186 139.3h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M157.1 13.8h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M136.7 127.9h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M184.9 16.4h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M174.6 130.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M112.1 26h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M95.2 128.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M129 23.7h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M120 128.4h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M100.7 25.2h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M81.3 134.4h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M128.4 22.6h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M164.5 133.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M97.8 30.6h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M120 128.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M111.3 21.8h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M122.7 121.7h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M70.9 27.7h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M139.1 124.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M82.5 25.7h0' style='stroke-width:6.4;stroke:#00BFC4'/><\/g><text x='45' y='133.5' text-anchor='end' style='fill:#4D4D4D'>0.0<\/text><text x='45' y='107.2' text-anchor='end' style='fill:#4D4D4D'>0.5<\/text><text x='45' y='81' text-anchor='end' style='fill:#4D4D4D'>1.0<\/text><text x='45' y='54.7' text-anchor='end' style='fill:#4D4D4D'>1.5<\/text><text x='45' y='28.4' text-anchor='end' style='fill:#4D4D4D'>2.0<\/text><path d='M48 128.3H51.8M48 102H51.8M48 75.8H51.8M48 49.5H51.8M48 23.2H51.8M56.5 149.4V145.6M91.4 149.4V145.6M126.3 149.4V145.6M161.1 149.4V145.6M196 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='56.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>0.0<\/text><text x='91.4' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2.5<\/text><text x='126.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>5.0<\/text><text x='161.1' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>7.5<\/text><text x='196' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>10.0<\/text><text x='126.5' y='179.7' text-anchor='middle'>km<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>side<\/text><rect x='216.2' y='41.5' width='104.3' height='70.2' style='stroke:none;fill:#FFFFFF'/><text x='223.7' y='60.7'>.cluster<\/text><rect x='223.7' y='69.6' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><path d='M232.4 78.3h0' style='stroke-width:6.4;stroke:#F8766D'/><rect x='223.7' y='86.9' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><path d='M232.4 95.5h0' style='stroke-width:6.4;stroke:#00BFC4'/><text x='248.5' y='83.4'>Cluster_1<\/text><text x='248.5' y='100.7'>Cluster_2<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='44.1' y='7.5' width='157.2' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='44.1' y='7.5' width='157.2' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M44.1 126.8H201.3M44.1 99H201.3M44.1 71.3H201.3M44.1 43.6H201.3M44.1 15.9H201.3M46.3 145.6V7.5M74.7 145.6V7.5M103.1 145.6V7.5M131.5 145.6V7.5M159.9 145.6V7.5M188.3 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M44.1 140.6H201.3M44.1 112.9H201.3M44.1 85.2H201.3M44.1 57.5H201.3M44.1 29.8H201.3M60.5 145.6V7.5M88.9 145.6V7.5M117.3 145.6V7.5M145.7 145.6V7.5M174.1 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M127.4 88.5h0M101.7 111.9h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M144.5 75.3h0M169 54.1h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M120.4 91.2h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M130.2 85.8h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M82.3 129.2h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M140.8 83.3h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M121 99.7h0M89.8 124.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M169 52h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M86 134.1h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M138.3 79.2h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M109.2 107.6h0M102.6 112.1h0M121.2 93.6h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M168.4 62.6h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M88.4 124.5h0M111.4 100.9h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M182.7 42.7h0M134.5 85.3h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M79.6 129.2h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M177.2 49.2h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M85.8 131.4h0M125.1 92h0M86.3 126.7h0M118.6 99.4h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M186.9 40.1h0M159.5 67.7h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M103.7 113h0M100.5 110.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M133.8 86.3h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M86 122.2h0M89.5 122.7h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M152.2 72.9h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M115.1 110.4h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M137.7 79.8h0M165.9 60.2h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M114.2 105h0M73.8 135.3h0M94.4 114.7h0M107.3 111.6h0M107.7 108.7h0M114.8 104.1h0M126.7 95.5h0M98.4 118.8h0M111.9 103h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M171.8 48h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M120.1 106.9h0M125.1 98.9h0M118.2 101h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M132.9 85h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M102.7 113.9h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M155.8 62.3h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M87 125.3h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M150.7 75.1h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M76 139.3h0M74.8 134.7h0M116.4 99.8h0M122.9 94.9h0M125.8 94.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M135.5 84.6h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M89.4 126.7h0M73.7 132.3h0M110 111.3h0M125.5 94.8h0M113.3 105.5h0M93.7 113h0M96.6 122h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M135.5 82h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M108.6 107.5h0M106.9 110.8h0M119.1 96.9h0M102.6 112.5h0M110.8 105.7h0M100.2 117.1h0M113.9 99.8h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M151.6 70.7h0M143.3 78.3h0M155.4 63.3h0M194.2 14.8h0M118.2 68.1h0M183.3 13.8h0M119.3 63.6h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M75.5 107.1h0M80.3 102.3h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M161.9 32.6h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M112.4 72.4h0M110.4 81h0M98.9 87.8h0M64 117.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M131.8 63.4h0M153.4 36.7h0M145.9 45.9h0M122.4 59.2h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M71.6 110.4h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M148 36.9h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M99.5 77.3h0M102.7 91.2h0M89.3 94.3h0M92.8 91.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M122.4 60.8h0M121.6 65.2h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M91.4 88.3h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M117.6 65.2h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M113.3 79h0M115.6 73.9h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M135 55.3h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M109 75.9h0M93.5 89.8h0M101.4 89h0M95.3 83.1h0M73.6 107.1h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M151.3 44.3h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M107.3 72.9h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M136.9 55.1h0M120.9 60.3h0M136.4 50.4h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M90.1 93.8h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M143.3 52.9h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M109.5 73.6h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M125 67.4h0M113.7 68.7h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M107.8 76h0M98.3 81.6h0M115 75.6h0M51.2 128.8h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M144.9 47.6h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M112.4 75.9h0M72.6 105.3h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M124.4 64h0M146.1 48.6h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M92.3 92.7h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M133.4 59.1h0M151.9 40.2h0M138.8 53.3h0M158.4 34.4h0M148.9 40.6h0M119.1 69.6h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M77 107h0M91.3 90.4h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M136.5 53.3h0M142.2 52.9h0M157.5 32.5h0M140.2 53.1h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M80.3 103.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M122.6 66.8h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M68.3 115.5h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M147.5 43.3h0M125.9 65.1h0M134.7 61.2h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M104.2 86h0M70.7 106.7h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M149.1 41.1h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M86.9 99.9h0M112.1 72.5h0M86.4 98.3h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M113.6 69.9h0' style='stroke-width:6.4;stroke:#00BFC4'/><path d='M70.5 111.6h0M78.6 103.8h0' style='stroke-width:6.4;stroke:#F8766D'/><\/g><text x='37.4' y='145.8' text-anchor='end' style='fill:#4D4D4D'>-2<\/text><text x='37.4' y='118.1' text-anchor='end' style='fill:#4D4D4D'>-1<\/text><text x='37.4' y='90.4' text-anchor='end' style='fill:#4D4D4D'>0<\/text><text x='37.4' y='62.7' text-anchor='end' style='fill:#4D4D4D'>1<\/text><text x='37.4' y='35' text-anchor='end' style='fill:#4D4D4D'>2<\/text><path d='M40.4 140.6H44.1M40.4 112.9H44.1M40.4 85.2H44.1M40.4 57.5H44.1M40.4 29.8H44.1M60.5 149.4V145.6M88.9 149.4V145.6M117.3 149.4V145.6M145.7 149.4V145.6M174.1 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='60.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>-2<\/text><text x='88.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>-1<\/text><text x='117.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>0<\/text><text x='145.7' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>1<\/text><text x='174.1' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2<\/text><text x='122.7' y='179.7' text-anchor='middle'>visits<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>eur<\/text><rect x='216.2' y='41.5' width='104.3' height='70.2' style='stroke:none;fill:#FFFFFF'/><text x='223.7' y='60.7'>.pred_cluster<\/text><rect x='223.7' y='69.6' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><path d='M232.4 78.3h0' style='stroke-width:6.4;stroke:#F8766D'/><rect x='223.7' y='86.9' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><path d='M232.4 95.5h0' style='stroke-width:6.4;stroke:#00BFC4'/><text x='248.5' y='83.4'>Cluster_1<\/text><text x='248.5' y='100.7'>Cluster_2<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='44.1' y='7.5' width='157.2' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='44.1' y='7.5' width='157.2' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M44.1 126.8H201.3M44.1 99H201.3M44.1 71.3H201.3M44.1 43.6H201.3M44.1 15.9H201.3M46.3 145.6V7.5M74.7 145.6V7.5M103.1 145.6V7.5M131.5 145.6V7.5M159.9 145.6V7.5M188.3 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M44.1 140.6H201.3M44.1 112.9H201.3M44.1 85.2H201.3M44.1 57.5H201.3M44.1 29.8H201.3M60.5 145.6V7.5M88.9 145.6V7.5M117.3 145.6V7.5M145.7 145.6V7.5M174.1 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M127.4 88.5h0M101.7 111.9h0M144.5 75.3h0M169 54.1h0M120.4 91.2h0M130.2 85.8h0M82.3 129.2h0M140.8 83.3h0M121 99.7h0M89.8 124.5h0M169 52h0M86 134.1h0M138.3 79.2h0M109.2 107.6h0M102.6 112.1h0M121.2 93.6h0M168.4 62.6h0M88.4 124.5h0M111.4 100.9h0M182.7 42.7h0M134.5 85.3h0M79.6 129.2h0M177.2 49.2h0M85.8 131.4h0M125.1 92h0M86.3 126.7h0M118.6 99.4h0M186.9 40.1h0M159.5 67.7h0M103.7 113h0M100.5 110.5h0M133.8 86.3h0M86 122.2h0M89.5 122.7h0M152.2 72.9h0M115.1 110.4h0M137.7 79.8h0M165.9 60.2h0M114.2 105h0M73.8 135.3h0M94.4 114.7h0M107.3 111.6h0M107.7 108.7h0M114.8 104.1h0M126.7 95.5h0M98.4 118.8h0M111.9 103h0M171.8 48h0M120.1 106.9h0M125.1 98.9h0M118.2 101h0M132.9 85h0M102.7 113.9h0M155.8 62.3h0M87 125.3h0M150.7 75.1h0M76 139.3h0M74.8 134.7h0M116.4 99.8h0M122.9 94.9h0M125.8 94.5h0M135.5 84.6h0M89.4 126.7h0M73.7 132.3h0M110 111.3h0M125.5 94.8h0M113.3 105.5h0M93.7 113h0M96.6 122h0M135.5 82h0M108.6 107.5h0M106.9 110.8h0M119.1 96.9h0M102.6 112.5h0M110.8 105.7h0M100.2 117.1h0M113.9 99.8h0M151.6 70.7h0M143.3 78.3h0M155.4 63.3h0' style='stroke-width:6.4;stroke:#F8766D'/><path d='M194.2 14.8h0M118.2 68.1h0M183.3 13.8h0M119.3 63.6h0M75.5 107.1h0M80.3 102.3h0M161.9 32.6h0M112.4 72.4h0M110.4 81h0M98.9 87.8h0M64 117.5h0M131.8 63.4h0M153.4 36.7h0M145.9 45.9h0M122.4 59.2h0M71.6 110.4h0M148 36.9h0M99.5 77.3h0M102.7 91.2h0M89.3 94.3h0M92.8 91.5h0M122.4 60.8h0M121.6 65.2h0M91.4 88.3h0M117.6 65.2h0M113.3 79h0M115.6 73.9h0M135 55.3h0M109 75.9h0M93.5 89.8h0M101.4 89h0M95.3 83.1h0M73.6 107.1h0M151.3 44.3h0M107.3 72.9h0M136.9 55.1h0M120.9 60.3h0M136.4 50.4h0M90.1 93.8h0M143.3 52.9h0M109.5 73.6h0M125 67.4h0M113.7 68.7h0M107.8 76h0M98.3 81.6h0M115 75.6h0M51.2 128.8h0M144.9 47.6h0M112.4 75.9h0M72.6 105.3h0M124.4 64h0M146.1 48.6h0M92.3 92.7h0M133.4 59.1h0M151.9 40.2h0M138.8 53.3h0M158.4 34.4h0M148.9 40.6h0M119.1 69.6h0M77 107h0M91.3 90.4h0M136.5 53.3h0M142.2 52.9h0M157.5 32.5h0M140.2 53.1h0M80.3 103.5h0M122.6 66.8h0M68.3 115.5h0M147.5 43.3h0M125.9 65.1h0M134.7 61.2h0M104.2 86h0M70.7 106.7h0M149.1 41.1h0M86.9 99.9h0M112.1 72.5h0M86.4 98.3h0M113.6 69.9h0M70.5 111.6h0M78.6 103.8h0' style='stroke-width:6.4;stroke:#00BFC4'/><\/g><text x='37.4' y='145.8' text-anchor='end' style='fill:#4D4D4D'>-2<\/text><text x='37.4' y='118.1' text-anchor='end' style='fill:#4D4D4D'>-1<\/text><text x='37.4' y='90.4' text-anchor='end' style='fill:#4D4D4D'>0<\/text><text x='37.4' y='62.7' text-anchor='end' style='fill:#4D4D4D'>1<\/text><text x='37.4' y='35' text-anchor='end' style='fill:#4D4D4D'>2<\/text><path d='M40.4 140.6H44.1M40.4 112.9H44.1M40.4 85.2H44.1M40.4 57.5H44.1M40.4 29.8H44.1M60.5 149.4V145.6M88.9 149.4V145.6M117.3 149.4V145.6M145.7 149.4V145.6M174.1 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='60.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>-2<\/text><text x='88.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>-1<\/text><text x='117.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>0<\/text><text x='145.7' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>1<\/text><text x='174.1' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2<\/text><text x='122.7' y='179.7' text-anchor='middle'>visits<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>eur<\/text><rect x='216.2' y='41.5' width='104.3' height='70.2' style='stroke:none;fill:#FFFFFF'/><text x='223.7' y='60.7'>.pred_cluster<\/text><rect x='223.7' y='69.6' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><path d='M232.4 78.3h0' style='stroke-width:6.4;stroke:#F8766D'/><rect x='223.7' y='86.9' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><path d='M232.4 95.5h0' style='stroke-width:6.4;stroke:#00BFC4'/><text x='248.5' y='83.4'>Cluster_1<\/text><text x='248.5' y='100.7'>Cluster_2<\/text><\/svg>"
+  ],
+  "cards": [
+    {
+      "id": "tm-230",
+      "topic": "silhouette() for each row",
+      "title": "A good average, a bad cluster",
+      "data": [],
+      "model": [
+        "clients: visits, eur; 150 rows, normalized; they come in three groups"
+      ],
+      "code": [
+        "k_means(num_clusters = 4) |>",
+        "  set_engine(\"stats\",",
+        "    nstart = 20) |>",
+        "  fit(~ visits + eur, clients) |>",
+        "  silhouette(clients) |>",
+        "  summarise(n = n(),",
+        "    width = mean(sil_width),",
+        "    .by = cluster)"
+      ],
+      "ask": "There are three groups, and we ask for four. The mean silhouette is still 0.61. How low is the worst cluster?",
+      "right": "0.37",
+      "why": "silhouette_avg() is the mean over all rows, and big good clusters hide a cluster that was cut in two. When you have chosen a k, look at each cluster. Two weak clusters beside each other often want to be one.",
+      "wrong": [
+        {
+          "text": "0.61",
+          "code": [
+            "k_means(num_clusters = 4) |>",
+            "  set_engine(\"stats\",",
+            "    nstart = 20) |>",
+            "  fit(~ visits + eur, clients) |>",
+            "  silhouette(clients) |>",
+            "  summarise(",
+            "    width = mean(sil_width))"
+          ],
+          "why": "That is the mean over all clients.",
+          "cols": [
+            "width"
+          ],
+          "rows": [
+            [
+              "0.61"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.7",
+          "code": [
+            "k_means(num_clusters = 3) |>",
+            "  set_engine(\"stats\",",
+            "    nstart = 20) |>",
+            "  fit(~ visits + eur, clients) |>",
+            "  silhouette(clients) |>",
+            "  summarise(",
+            "    width = mean(sil_width),",
+            "    .by = cluster)"
+          ],
+          "why": "That is the worst one with three clusters.",
+          "cols": [
+            "cluster",
+            "width"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "0.79"
+            ],
+            [
+              "Cluster_2",
+              "0.7"
+            ],
+            [
+              "Cluster_3",
+              "0.71"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "clusters, not fitted yet"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "clusters, not fitted yet"
+        },
+        {
+          "line": 4,
+          "note": "",
+          "words": "fitted clusters"
+        },
+        {
+          "line": 5,
+          "note": "One row for each client, here nine of them. 1: in the middle of the cluster. 0: between two clusters. Below 0: better off in the other one.",
+          "cols": [
+            "cluster",
+            "neighbor",
+            "sil_width"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "Cluster_2",
+              "0.29"
+            ],
+            [
+              "Cluster_2",
+              "Cluster_1",
+              "0.34"
+            ],
+            [
+              "Cluster_2",
+              "Cluster_1",
+              "0.17"
+            ],
+            [
+              "Cluster_3",
+              "Cluster_4",
+              "0.75"
+            ],
+            [
+              "Cluster_3",
+              "Cluster_4",
+              "0.57"
+            ],
+            [
+              "Cluster_3",
+              "Cluster_4",
+              "0.55"
+            ],
+            [
+              "Cluster_4",
+              "Cluster_3",
+              "0.79"
+            ],
+            [
+              "Cluster_4",
+              "Cluster_3",
+              "0.8"
+            ],
+            [
+              "Cluster_4",
+              "Cluster_3",
+              "0.75"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "Two clusters are fine, the other two share one real group.",
+          "cols": [
+            "cluster",
+            "n",
+            "width"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "20",
+              "0.37"
+            ],
+            [
+              "Cluster_2",
+              "30",
+              "0.46"
+            ],
+            [
+              "Cluster_3",
+              "49",
+              "0.7"
+            ],
+            [
+              "Cluster_4",
+              "51",
+              "0.7"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "who stands between two clusters?",
+          "code": [
+            "k_means(num_clusters = 4) |>",
+            "  set_engine(\"stats\",",
+            "    nstart = 20) |>",
+            "  fit(~ visits + eur, clients) |>",
+            "  silhouette(clients) |>",
+            "  filter(sil_width < 0.25) |>",
+            "  count(cluster, neighbor)"
+          ],
+          "say": "neighbor names the other cluster. These clients can change sides next month.",
+          "cols": [
+            "cluster",
+            "neighbor",
+            "n"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "Cluster_2",
+              "5"
+            ],
+            [
+              "Cluster_2",
+              "Cluster_1",
+              "4"
+            ],
+            [
+              "Cluster_4",
+              "Cluster_3",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-231",
+      "topic": "mclust::adjustedRandIndex()",
+      "title": "Would another half say the same?",
+      "data": [],
+      "model": [
+        "clients: half, visits, eur; 150 rows, normalized; they come in three groups"
+      ],
+      "code": [
+        "clients |>",
+        "  split(~ half) |>",
+        "  map(\\(d) k_means(",
+        "      num_clusters = 4) |>",
+        "    set_engine(\"stats\",",
+        "      nstart = 20) |>",
+        "    fit(~ visits + eur, d)) |>",
+        "  map(\\(m) pull(predict(",
+        "    m, clients))) |>",
+        "  as_tibble() |>",
+        "  summarise(same = mclust::",
+        "    adjustedRandIndex(a, b))"
+      ],
+      "ask": "Three groups, and we ask for four. How alike are the two answers: 1 is the same, 0 is chance?",
+      "right": "0.75",
+      "why": "Real groups come back when you take other clients, invented ones do not. adjustedRandIndex() compares two groupings and does not care for the numbers of the clusters. Use it to choose k, and before you give the clusters names for the whole company.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "clients |>",
+            "  split(~ half) |>",
+            "  map(\\(d) k_means(",
+            "      num_clusters = 3) |>",
+            "    set_engine(\"stats\",",
+            "      nstart = 20) |>",
+            "    fit(~ visits + eur, d)) |>",
+            "  map(\\(m) pull(predict(",
+            "    m, clients))) |>",
+            "  as_tibble() |>",
+            "  summarise(same = mclust::",
+            "    adjustedRandIndex(a, b))"
+          ],
+          "why": "That is with 3, the true number.",
+          "cols": [
+            "same"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "tibble(same = 0)"
+          ],
+          "why": "0 would be two groupings that have nothing in common.",
+          "cols": [
+            "same"
+          ],
+          "rows": [
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "half",
+            "visits",
+            "eur"
+          ],
+          "rows": [
+            [
+              "a",
+              "-1.41",
+              "1.12"
+            ],
+            [
+              "b",
+              "-1.16",
+              "0.96"
+            ],
+            [
+              "a",
+              "-1.47",
+              "0.86"
+            ],
+            [
+              "b",
+              "-0.74",
+              "0.66"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "half",
+            "n",
+            "visits",
+            "eur"
+          ],
+          "rows": [
+            [
+              "a",
+              "75",
+              "0.01",
+              "-0.01"
+            ],
+            [
+              "b",
+              "75",
+              "-0.01",
+              "0.01"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "One half makes a model, the other half makes another one.",
+          "cols": [
+            "half",
+            "clusters"
+          ],
+          "rows": [
+            [
+              "a",
+              "4"
+            ],
+            [
+              "b",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "Both models sort all the clients.",
+          "cols": [
+            "half",
+            "sorted"
+          ],
+          "rows": [
+            [
+              "a",
+              "150"
+            ],
+            [
+              "b",
+              "150"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "The numbers of the clusters differ, that does not matter. One group is cut in two in another way by each half.",
+          "cols": [
+            "a",
+            "b",
+            "n"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "Cluster_1",
+              "20"
+            ],
+            [
+              "Cluster_2",
+              "Cluster_1",
+              "30"
+            ],
+            [
+              "Cluster_3",
+              "Cluster_2",
+              "33"
+            ],
+            [
+              "Cluster_3",
+              "Cluster_4",
+              "16"
+            ],
+            [
+              "Cluster_4",
+              "Cluster_3",
+              "51"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "",
+          "cols": [
+            "same"
+          ],
+          "rows": [
+            [
+              "0.75"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "every k",
+          "code": [
+            "tibble(k = 2:6) |>",
+            "  mutate(same = map_dbl(k, \\(k)",
+            "    split(clients, ~ half) |>",
+            "      map(\\(d) k_means(",
+            "          num_clusters = k) |>",
+            "        set_engine(\"stats\",",
+            "          nstart = 20) |>",
+            "        fit(~ visits + eur, d)) |>",
+            "      map(\\(m) predict(m,",
+            "        clients)[[1]]) |>",
+            "      reduce(mclust::",
+            "        adjustedRandIndex)))"
+          ],
+          "say": "Up to 3 the halves agree. Take the largest k that comes back.",
+          "cols": [
+            "k",
+            "same"
+          ],
+          "rows": [
+            [
+              "2",
+              "1"
+            ],
+            [
+              "3",
+              "1"
+            ],
+            [
+              "4",
+              "0.72"
+            ],
+            [
+              "5",
+              "0.55"
+            ],
+            [
+              "6",
+              "0.65"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-232",
+      "topic": "cluster::clusGap()",
+      "title": "Are there any groups at all?",
+      "data": [],
+      "model": [
+        "clients: visits, eur; 150 rows, normalized; pure chance, no groups"
+      ],
+      "code": [
+        "cluster::clusGap(clients,",
+        "    kmeans, K.max = 6, B = 50,",
+        "    nstart = 20,",
+        "    verbose = FALSE) |>",
+        "  pluck(\"Tab\") |>",
+        "  as_tibble() |>",
+        "  rowid_to_column(\"k\") |>",
+        "  summarise(k =",
+        "    cluster::maxSE(gap, SE.sim))"
+      ],
+      "ask": "The silhouette would take 4 clusters here. How many does the gap take?",
+      "right": "1",
+      "why": "The silhouette starts at 2, so it cannot say “no groups”. The gap statistic starts at 1 and compares with random numbers. When it says 1, do not sell segments to the marketing. Cut by a rule instead, for example into three equal parts by €.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "tibble(k = 2:6) |>",
+            "  mutate(width = map_dbl(k, \\(k)",
+            "    k_means(num_clusters = k) |>",
+            "      set_engine(\"stats\",",
+            "        nstart = 20) |>",
+            "      fit(~ ., clients) |>",
+            "      silhouette_avg_vec(",
+            "        clients))) |>",
+            "  slice_max(width)"
+          ],
+          "why": "That is what the silhouette takes.",
+          "cols": [
+            "k",
+            "width"
+          ],
+          "rows": [
+            [
+              "4",
+              "0.39"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "6",
+          "code": [
+            "cluster::clusGap(clients,",
+            "    kmeans, K.max = 6, B = 50,",
+            "    nstart = 20,",
+            "    verbose = FALSE) |>",
+            "  pluck(\"Tab\") |>",
+            "  as_tibble() |>",
+            "  rowid_to_column(\"k\") |>",
+            "  slice_min(logW)"
+          ],
+          "why": "6 has the smallest distances. That is so in every table.",
+          "cols": [
+            "k",
+            "logW",
+            "E.logW",
+            "gap",
+            "SE.sim"
+          ],
+          "rows": [
+            [
+              "6",
+              "3.37",
+              "3.79",
+              "0.42",
+              "0.02"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "gap: how much tighter the clusters are than those in 50 tables of random numbers.",
+          "cols": [
+            "logW",
+            "E.logW",
+            "gap",
+            "SE.sim"
+          ],
+          "rows": [
+            [
+              "4.16",
+              "4.74",
+              "0.58",
+              "0.03"
+            ],
+            [
+              "3.91",
+              "4.45",
+              "0.54",
+              "0.03"
+            ],
+            [
+              "3.73",
+              "4.21",
+              "0.48",
+              "0.03"
+            ],
+            [
+              "3.61",
+              "4.01",
+              "0.4",
+              "0.03"
+            ],
+            [
+              "3.47",
+              "3.89",
+              "0.43",
+              "0.03"
+            ],
+            [
+              "3.37",
+              "3.79",
+              "0.42",
+              "0.02"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "logW",
+            "E.logW",
+            "gap",
+            "SE.sim"
+          ],
+          "rows": [
+            [
+              "4.16",
+              "4.74",
+              "0.58",
+              "0.03"
+            ],
+            [
+              "3.91",
+              "4.45",
+              "0.54",
+              "0.03"
+            ],
+            [
+              "3.73",
+              "4.21",
+              "0.48",
+              "0.03"
+            ],
+            [
+              "3.61",
+              "4.01",
+              "0.4",
+              "0.03"
+            ],
+            [
+              "3.47",
+              "3.89",
+              "0.43",
+              "0.03"
+            ],
+            [
+              "3.37",
+              "3.79",
+              "0.42",
+              "0.02"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "logW",
+            "E.logW",
+            "gap",
+            "SE.sim"
+          ],
+          "rows": [
+            [
+              "4.16",
+              "4.74",
+              "0.58",
+              "0.03"
+            ],
+            [
+              "3.91",
+              "4.45",
+              "0.54",
+              "0.03"
+            ],
+            [
+              "3.73",
+              "4.21",
+              "0.48",
+              "0.03"
+            ],
+            [
+              "3.61",
+              "4.01",
+              "0.4",
+              "0.03"
+            ],
+            [
+              "3.47",
+              "3.89",
+              "0.43",
+              "0.03"
+            ],
+            [
+              "3.37",
+              "3.79",
+              "0.42",
+              "0.02"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "k",
+            "logW",
+            "E.logW",
+            "gap",
+            "SE.sim"
+          ],
+          "rows": [
+            [
+              "1",
+              "4.16",
+              "4.74",
+              "0.58",
+              "0.03"
+            ],
+            [
+              "2",
+              "3.91",
+              "4.45",
+              "0.54",
+              "0.03"
+            ],
+            [
+              "3",
+              "3.73",
+              "4.21",
+              "0.48",
+              "0.03"
+            ],
+            [
+              "4",
+              "3.61",
+              "4.01",
+              "0.4",
+              "0.03"
+            ],
+            [
+              "5",
+              "3.47",
+              "3.89",
+              "0.43",
+              "0.03"
+            ],
+            [
+              "6",
+              "3.37",
+              "3.79",
+              "0.42",
+              "0.02"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "The first k that no larger one beats clearly.",
+          "cols": [
+            "k"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with three real groups",
+          "code": [
+            "rnorm(150,",
+            "    rep(c(-4, 0, 4), 50)) |>",
+            "  matrix() |>",
+            "  cluster::clusGap(kmeans,",
+            "    K.max = 6, B = 50,",
+            "    nstart = 20,",
+            "    verbose = FALSE) |>",
+            "  pluck(\"Tab\") |>",
+            "  as_tibble() |>",
+            "  summarise(k =",
+            "    cluster::maxSE(gap, SE.sim))"
+          ],
+          "say": "It finds the three.",
+          "cols": [
+            "k"
+          ],
+          "rows": [
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-233",
+      "topic": "the smallest cluster",
+      "title": "A silhouette of 0.97",
+      "data": [],
+      "model": [
+        "clients: visits, eur; 121 rows, normalized; three groups of 40, and one giant"
+      ],
+      "code": [
+        "tibble(k = 2:6) |>",
+        "  mutate(fit = map(k, \\(k)",
+        "    k_means(num_clusters = k) |>",
+        "      set_engine(\"stats\",",
+        "        nstart = 20) |>",
+        "      fit(~ ., clients))) |>",
+        "  mutate(width = map_dbl(fit,",
+        "    silhouette_avg_vec, clients),",
+        "    smallest = map_int(fit, \\(m)",
+        "      min(m$fit$size)),",
+        "    fit = NULL) |>",
+        "  slice_max(width)"
+      ],
+      "ask": "Two clusters win with a silhouette of 0.97. How many clients are in the smaller one?",
+      "right": "1",
+      "why": "The giant is so far away that all the others look like one tight group. A nearly perfect score is often this. Look at the sizes beside the score. Then take the giant out, or tame the scale with step_YeoJohnson() or a logarithm.",
+      "wrong": [
+        {
+          "text": "40",
+          "code": [
+            "tibble(smallest = 40L)"
+          ],
+          "why": "There are three groups of 40. Next to the giant they melt into one.",
+          "cols": [
+            "smallest"
+          ],
+          "rows": [
+            [
+              "40"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "60",
+          "code": [
+            "tibble(smallest = 60L)"
+          ],
+          "why": "Two halves would be 60 and 61.",
+          "cols": [
+            "smallest"
+          ],
+          "rows": [
+            [
+              "60"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "k"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "3"
+            ],
+            [
+              "4"
+            ],
+            [
+              "5"
+            ],
+            [
+              "6"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "k",
+            "fit"
+          ],
+          "rows": [
+            [
+              "2",
+              "clusters"
+            ],
+            [
+              "3",
+              "clusters"
+            ],
+            [
+              "4",
+              "clusters"
+            ],
+            [
+              "5",
+              "clusters"
+            ],
+            [
+              "6",
+              "clusters"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 11,
+          "note": "width is the mean silhouette. Each k has a cluster with one client.",
+          "cols": [
+            "k",
+            "width",
+            "smallest"
+          ],
+          "rows": [
+            [
+              "2",
+              "0.97",
+              "1"
+            ],
+            [
+              "3",
+              "0.57",
+              "1"
+            ],
+            [
+              "4",
+              "0.7",
+              "1"
+            ],
+            [
+              "5",
+              "0.65",
+              "1"
+            ],
+            [
+              "6",
+              "0.56",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "",
+          "cols": [
+            "k",
+            "width",
+            "smallest"
+          ],
+          "rows": [
+            [
+              "2",
+              "0.97",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with a logarithm of the scale",
+          "code": [
+            "workflow(",
+            "  recipe(~ ., clients) |>",
+            "    step_YeoJohnson(",
+            "      all_predictors()) |>",
+            "    step_normalize(",
+            "      all_predictors()),",
+            "  k_means(num_clusters = 4) |>",
+            "    set_engine(\"stats\",",
+            "      nstart = 20)) |>",
+            "  fit(clients) |>",
+            "  extract_cluster_assignment() |>",
+            "  count(.cluster)"
+          ],
+          "say": "The three groups are back, and the giant has a cluster of its own.",
+          "cols": [
+            ".cluster",
+            "n"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "40"
+            ],
+            [
+              "Cluster_2",
+              "40"
+            ],
+            [
+              "Cluster_3",
+              "40"
+            ],
+            [
+              "Cluster_4",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "only useful sizes",
+          "code": [
+            "tibble(k = 2:6) |>",
+            "  mutate(smallest = map_int(k,",
+            "    \\(k) k_means(",
+            "        num_clusters = k) |>",
+            "      set_engine(\"stats\",",
+            "        nstart = 20) |>",
+            "      fit(~ ., slice_head(clients,",
+            "        n = -1)) |>",
+            "      pluck(\"fit\", \"size\") |>",
+            "      min())) |>",
+            "  filter(smallest >= 12)"
+          ],
+          "say": "Without the giant, and no cluster below 10 %: a group that is too small is not worth a campaign of its own.",
+          "cols": [
+            "k",
+            "smallest"
+          ],
+          "rows": [
+            [
+              "2",
+              "50"
+            ],
+            [
+              "3",
+              "38"
+            ],
+            [
+              "4",
+              "18"
+            ],
+            [
+              "5",
+              "17"
+            ],
+            [
+              "6",
+              "16"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-234",
+      "topic": "step_corr() before k_means()",
+      "title": "Three columns, one meaning",
+      "data": [],
+      "model": [
+        "clients: visits, orders, items, eur; 100 rows, two groups by eur: about 30 and about 70"
+      ],
+      "code": [
+        "recipe(~ ., clients) |>",
+        "  step_normalize(",
+        "    all_predictors()) |>",
+        "  workflow(",
+        "    k_means(num_clusters = 2) |>",
+        "      set_engine(\"stats\",",
+        "        nstart = 20)) |>",
+        "  fit(clients) |>",
+        "  augment(clients) |>",
+        "  summarise(eur = mean(eur),",
+        "    .by = .pred_cluster)"
+      ],
+      "ask": "By € there are two clear groups, 40 € apart. How far apart are the two clusters?",
+      "right": "3",
+      "why": "k-means adds up the distances of all columns. visits, orders and items say the same thing, so it counts three times and wins against eur. step_corr() leaves one of them, step_pca() puts them together.",
+      "wrong": [
+        {
+          "text": "39",
+          "code": [
+            "recipe(~ ., clients) |>",
+            "  step_corr(all_predictors(),",
+            "    threshold = 0.9) |>",
+            "  step_normalize(",
+            "    all_predictors()) |>",
+            "  workflow(",
+            "    k_means(num_clusters = 2) |>",
+            "      set_engine(\"stats\",",
+            "        nstart = 20)) |>",
+            "  fit(clients) |>",
+            "  augment(clients) |>",
+            "  summarise(eur = mean(eur),",
+            "    .by = .pred_cluster)"
+          ],
+          "why": "That needs step_corr() first.",
+          "cols": [
+            ".pred_cluster",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "30.12"
+            ],
+            [
+              "Cluster_2",
+              "68.82"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "20",
+          "code": [
+            "clients |>",
+            "  summarise(sd = sd(eur))"
+          ],
+          "why": "That is the standard deviation of eur.",
+          "cols": [
+            "sd"
+          ],
+          "rows": [
+            [
+              "20.39"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 7,
+          "note": "",
+          "words": "a workflow, not fitted yet: the recipe and the model"
+        },
+        {
+          "line": 8,
+          "note": "",
+          "words": "a workflow, fitted: the recipe and the model"
+        },
+        {
+          "line": 9,
+          "note": "visits, orders and items go up and down together.",
+          "cols": [
+            ".pred_cluster",
+            "visits",
+            "orders",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "6.85",
+              "3.55",
+              "22.44"
+            ],
+            [
+              "Cluster_2",
+              "11.65",
+              "5.74",
+              "34.58"
+            ],
+            [
+              "Cluster_1",
+              "8.31",
+              "4.37",
+              "25.18"
+            ],
+            [
+              "Cluster_2",
+              "10.62",
+              "5.43",
+              "27.72"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 11,
+          "note": "Both clusters spend the same.",
+          "cols": [
+            ".pred_cluster",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "48.59"
+            ],
+            [
+              "Cluster_2",
+              "51.22"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "which columns stay?",
+          "code": [
+            "recipe(~ ., clients) |>",
+            "  step_corr(all_predictors(),",
+            "    threshold = 0.9) |>",
+            "  prep() |>",
+            "  tidy(number = 1) |>",
+            "  select(terms)"
+          ],
+          "say": "These two are taken out. One of the three stays, beside eur.",
+          "cols": [
+            "terms"
+          ],
+          "rows": [
+            [
+              "orders"
+            ],
+            [
+              "visits"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-235",
+      "topic": "a weight for a column",
+      "title": "You decide what counts",
+      "data": [],
+      "model": [
+        "clients: visits, eur; 100 rows, visits come in two groups, eur does not"
+      ],
+      "code": [
+        "workflow(",
+        "    recipe(~ ., clients) |>",
+        "      step_normalize(",
+        "        all_predictors()) |>",
+        "      step_mutate(eur = eur * 2),",
+        "    k_means(num_clusters = 2) |>",
+        "      set_engine(\"stats\",",
+        "        nstart = 20)) |>",
+        "  fit(clients) |>",
+        "  augment(clients) |>",
+        "  summarise(eur = mean(eur),",
+        "    .by = .pred_cluster)"
+      ],
+      "ask": "Without the weight the clusters are 1 € apart. How many € is it now?",
+      "right": "17",
+      "why": "step_normalize() gives each column the same weight. That is a choice too, and rarely the one of your boss. If the campaign is about money, say so with a weight. There is no right number for it: you cannot tune it, because no metric knows what you want.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "workflow(",
+            "    recipe(~ ., clients) |>",
+            "      step_normalize(",
+            "        all_predictors()),",
+            "    k_means(num_clusters = 2) |>",
+            "      set_engine(\"stats\",",
+            "        nstart = 20)) |>",
+            "  fit(clients) |>",
+            "  augment(clients) |>",
+            "  summarise(eur = mean(eur),",
+            "    .by = .pred_cluster)"
+          ],
+          "why": "That is without the weight: visits decide.",
+          "cols": [
+            ".pred_cluster",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "50.84"
+            ],
+            [
+              "Cluster_2",
+              "51.87"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "NA",
+          "code": [
+            "workflow(",
+            "    recipe(~ ., clients) |>",
+            "      step_mutate(",
+            "        eur = eur * 2) |>",
+            "      step_normalize(",
+            "        all_predictors()),",
+            "    k_means(num_clusters = 2) |>",
+            "      set_engine(\"stats\",",
+            "        nstart = 20)) |>",
+            "  fit(clients) |>",
+            "  augment(clients) |>",
+            "  summarise(eur = max(eur) - 40,",
+            "    .by = .pred_cluster)"
+          ],
+          "why": "Weight first, then normalize: the normalizing takes the weight away again.",
+          "cols": [
+            ".pred_cluster",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "33.27"
+            ],
+            [
+              "Cluster_2",
+              "25.7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 8,
+          "note": "",
+          "words": "a workflow, not fitted yet: the recipe and the model"
+        },
+        {
+          "line": 9,
+          "note": "",
+          "words": "a workflow, fitted: the recipe and the model"
+        },
+        {
+          "line": 10,
+          "note": "",
+          "cols": [
+            ".pred_cluster",
+            "visits",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "10.29",
+              "55.19"
+            ],
+            [
+              "Cluster_1",
+              "6.8",
+              "55.88"
+            ],
+            [
+              "Cluster_1",
+              "7.31",
+              "49.21"
+            ],
+            [
+              "Cluster_2",
+              "7.59",
+              "38.26"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "",
+          "cols": [
+            ".pred_cluster",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "56.68"
+            ],
+            [
+              "Cluster_2",
+              "39.88"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the weight before the normalizing",
+          "code": [
+            "workflow(",
+            "    recipe(~ ., clients) |>",
+            "      step_mutate(",
+            "        eur = eur * 2) |>",
+            "      step_normalize(",
+            "        all_predictors()),",
+            "    k_means(num_clusters = 2) |>",
+            "      set_engine(\"stats\",",
+            "        nstart = 20)) |>",
+            "  fit(clients) |>",
+            "  augment(clients) |>",
+            "  summarise(eur = mean(eur),",
+            "    .by = .pred_cluster)"
+          ],
+          "say": "step_normalize() takes the weight away again. The order of the steps matters.",
+          "cols": [
+            ".pred_cluster",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "50.84"
+            ],
+            [
+              "Cluster_2",
+              "51.87"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-236",
+      "topic": "tuning num_comp with clusters",
+      "title": "One component wins, for the wrong reason",
+      "data": [],
+      "model": [
+        "clients: visits, orders, eur, age; 160 rows, normalized; four groups: few or many visits, little or much money"
+      ],
+      "code": [
+        "recipe(~ ., clients) |>",
+        "  step_pca(all_predictors(),",
+        "    num_comp = tune()) |>",
+        "  workflow(",
+        "    k_means(num_clusters = 4)) |>",
+        "  tune_cluster(",
+        "    vfold_cv(clients, 5),",
+        "    grid = tibble(num_comp = 1:4),",
+        "    metrics = cluster_metric_set(",
+        "      silhouette_avg)) |>",
+        "  select_best(",
+        "    metric = \"silhouette_avg\")"
+      ],
+      "ask": "The groups differ in visits and in €, so at least two components are needed. How many does the silhouette choose?",
+      "right": "1",
+      "why": "With fewer components the clients lie closer together, and everything looks tidier. A silhouette or an sse can be compared only in the same space: for k, for the linkage, for the start. For the recipe judge all versions in the same columns.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "tibble(num_comp = 2L)"
+          ],
+          "why": "Two would be the least that holds visits and €.",
+          "cols": [
+            "num_comp"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "tibble(num_comp = 4L)"
+          ],
+          "why": "With all four the columns with noise count too, so the silhouette is lower.",
+          "cols": [
+            "num_comp"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 5,
+          "note": "",
+          "words": "a workflow, not fitted yet: the recipe and the model"
+        },
+        {
+          "line": 10,
+          "note": "The mean silhouette of the five folds, always with four clusters.",
+          "cols": [
+            "num_comp",
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "1",
+              "silhouette_avg",
+              "0.58"
+            ],
+            [
+              "2",
+              "silhouette_avg",
+              "0.46"
+            ],
+            [
+              "3",
+              "silhouette_avg",
+              "0.42"
+            ],
+            [
+              "4",
+              "silhouette_avg",
+              "0.39"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "",
+          "cols": [
+            "num_comp",
+            ".config"
+          ],
+          "rows": [
+            [
+              "1",
+              "pre1_mod0_post0"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "judged in the same columns",
+          "code": [
+            "tibble(num_comp = 1:4) |>",
+            "  mutate(width = map_dbl(num_comp,",
+            "    \\(n) recipe(~ ., clients) |>",
+            "      step_pca(all_predictors(),",
+            "        num_comp = n) |>",
+            "      workflow(k_means(",
+            "          num_clusters = 4) |>",
+            "        set_engine(\"stats\",",
+            "          nstart = 20)) |>",
+            "      fit(clients) |>",
+            "      predict(clients) |>",
+            "      pull() |>",
+            "      as.integer() |>",
+            "      cluster::silhouette(",
+            "        dist(clients)) |>",
+            "      as_tibble() |>",
+            "      pull(sil_width) |>",
+            "      mean()))"
+          ],
+          "say": "Now one component is the worst.",
+          "cols": [
+            "num_comp",
+            "width"
+          ],
+          "rows": [
+            [
+              "1",
+              "0.12"
+            ],
+            [
+              "2",
+              "0.32"
+            ],
+            [
+              "3",
+              "0.44"
+            ],
+            [
+              "4",
+              "0.44"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-237",
+      "topic": "tuning linkage_method",
+      "title": "Two roads",
+      "data": [],
+      "model": [
+        "stops: km, side; 120 rows, the stops of a van along two roads, 2 km apart"
+      ],
+      "code": [
+        "tibble(linkage = c(\"single\",",
+        "    \"complete\", \"average\")) |>",
+        "  mutate(fit = map(linkage, \\(l)",
+        "    hier_clust(num_clusters = 2,",
+        "      linkage_method = l) |>",
+        "      fit(~ km + side, stops))) |>",
+        "  mutate(width = map_dbl(fit, \\(m)",
+        "    silhouette_avg_vec(m, stops)),",
+        "    fit = NULL) |>",
+        "  slice_max(width)"
+      ],
+      "ask": "You would like one cluster for each road. Which linkage has the best silhouette?",
+      "right": "average",
+      "why": "The silhouette loves round clusters, so it wins with a cut across both roads. “single” goes from neighbour to neighbour and finds the roads, and gets a poor 0.18. So choose the shape first, by what you need, and only then tune with a metric.",
+      "wrong": [
+        {
+          "text": "single",
+          "code": [
+            "tibble(linkage = \"single\")"
+          ],
+          "why": "single finds the two roads. The silhouette does not like them.",
+          "cols": [
+            "linkage"
+          ],
+          "rows": [
+            [
+              "single"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "complete",
+          "code": [
+            "tibble(linkage = \"complete\")"
+          ],
+          "why": "complete is second, and it cuts across the roads too.",
+          "cols": [
+            "linkage"
+          ],
+          "rows": [
+            [
+              "complete"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "The stops.",
+          "svg": 1
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "linkage",
+            "fit"
+          ],
+          "rows": [
+            [
+              "single",
+              "clusters"
+            ],
+            [
+              "complete",
+              "clusters"
+            ],
+            [
+              "average",
+              "clusters"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "The mean silhouette of the two clusters.",
+          "cols": [
+            "linkage",
+            "width"
+          ],
+          "rows": [
+            [
+              "single",
+              "0.18"
+            ],
+            [
+              "complete",
+              "0.54"
+            ],
+            [
+              "average",
+              "0.55"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "",
+          "cols": [
+            "linkage",
+            "width"
+          ],
+          "rows": [
+            [
+              "average",
+              "0.55"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the winner, drawn",
+          "code": [
+            "hier_clust(num_clusters = 2,",
+            "  linkage_method = \"average\") |>",
+            "  fit(~ km + side, stops) |>",
+            "  extract_cluster_assignment() |>",
+            "  bind_cols(stops) |>",
+            "  ggplot(aes(km, side,",
+            "    colour = .cluster)) +",
+            "  geom_point()"
+          ],
+          "say": "West and east: each driver has to serve both roads.",
+          "svg": 2
+        },
+        {
+          "label": "single, drawn",
+          "code": [
+            "hier_clust(num_clusters = 2,",
+            "  linkage_method = \"single\") |>",
+            "  fit(~ km + side, stops) |>",
+            "  extract_cluster_assignment() |>",
+            "  bind_cols(stops) |>",
+            "  ggplot(aes(km, side,",
+            "    colour = .cluster)) +",
+            "  geom_point()"
+          ],
+          "say": "One road for each driver.",
+          "svg": 3
+        }
+      ]
+    },
+    {
+      "id": "tm-238",
+      "topic": "gm_clust()",
+      "title": "Groups that are not round",
+      "data": [],
+      "model": [
+        "clients: group, visits, eur; 160 rows, normalized; 5 € a visit, and half of them pay 25 € on top"
+      ],
+      "code": [
+        "gm_clust(num_clusters = 2) |>",
+        "  fit(~ visits + eur, clients) |>",
+        "  augment(clients) |>",
+        "  summarise(right =",
+        "    mean(group == as.integer(",
+        "      .pred_cluster))) |>",
+        "  mutate(right =",
+        "    pmax(right, 1 - right))"
+      ],
+      "ask": "gm_clust() can fit long clusters. Which share of the clients does it put right with its defaults?",
+      "right": "0.59",
+      "why": "By default gm_clust() has circular = TRUE and zero_covariance = TRUE: round clusters, the same as k_means(). For long ones say FALSE to both. These arguments can be tuned, but not by the silhouette, that likes round clusters.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "gm_clust(num_clusters = 2,",
+            "    circular = FALSE,",
+            "    zero_covariance = FALSE) |>",
+            "  fit(~ visits + eur, clients) |>",
+            "  augment(clients) |>",
+            "  summarise(right =",
+            "    mean(group == as.integer(",
+            "      .pred_cluster))) |>",
+            "  mutate(right =",
+            "    pmax(right, 1 - right))"
+          ],
+          "why": "All of them, but only with circular and zero_covariance = FALSE.",
+          "cols": [
+            "right"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.75",
+          "code": [
+            "tibble(right = 0.75)"
+          ],
+          "why": "With two groups half of them are right by pure luck, and it is hardly better.",
+          "cols": [
+            "right"
+          ],
+          "rows": [
+            [
+              "0.75"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "clusters, not fitted yet"
+        },
+        {
+          "line": 2,
+          "note": "Two long stripes. The colours are the clusters it finds.",
+          "svg": 4
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "group",
+            "visits",
+            "eur",
+            ".pred_cluster"
+          ],
+          "rows": [
+            [
+              "1",
+              "0.36",
+              "-0.12",
+              "Cluster_1"
+            ],
+            [
+              "1",
+              "-0.55",
+              "-0.96",
+              "Cluster_1"
+            ],
+            [
+              "1",
+              "0.96",
+              "0.36",
+              "Cluster_2"
+            ],
+            [
+              "2",
+              "2.71",
+              "2.54",
+              "Cluster_2"
+            ],
+            [
+              "2",
+              "0.03",
+              "0.62",
+              "Cluster_2"
+            ],
+            [
+              "2",
+              "2.32",
+              "2.58",
+              "Cluster_2"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "right"
+          ],
+          "rows": [
+            [
+              "0.59"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "The numbers of the clusters may be swapped.",
+          "cols": [
+            "right"
+          ],
+          "rows": [
+            [
+              "0.59"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with FALSE",
+          "code": [
+            "gm_clust(num_clusters = 2,",
+            "    circular = FALSE,",
+            "    zero_covariance = FALSE) |>",
+            "  fit(~ visits + eur, clients) |>",
+            "  augment(clients) |>",
+            "  ggplot(aes(visits, eur,",
+            "    colour = .pred_cluster)) +",
+            "  geom_point()"
+          ],
+          "say": "The two stripes.",
+          "svg": 5
+        },
+        {
+          "label": "the silhouette says no",
+          "code": [
+            "tibble(round = c(TRUE, FALSE)) |>",
+            "  mutate(width = map_dbl(round,",
+            "    \\(c) gm_clust(",
+            "        num_clusters = 2,",
+            "        circular = c,",
+            "        zero_covariance = c) |>",
+            "      fit(~ visits + eur,",
+            "        clients) |>",
+            "      silhouette_avg_vec(clients[",
+            "        c(\"visits\", \"eur\")])))"
+          ],
+          "say": "The wrong clusters have the better number.",
+          "cols": [
+            "round",
+            "width"
+          ],
+          "rows": [
+            [
+              "TRUE",
+              "0.5"
+            ],
+            [
+              "FALSE",
+              "0.18"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-239",
+      "topic": "a test after clustering",
+      "title": "Significant, and invented",
+      "data": [],
+      "model": [
+        "clients: eur, age; 100 rows, one crowd: eur is a single bell, age has nothing to do with it"
+      ],
+      "code": [
+        "k_means(num_clusters = 2) |>",
+        "  fit(~ eur, clients) |>",
+        "  augment(clients) |>",
+        "  lm(eur ~ .pred_cluster,",
+        "    data = _) |>",
+        "  glance() |>",
+        "  select(r.squared, p.value)"
+      ],
+      "ask": "There are no groups in eur. How small is the p-value between the two clusters?",
+      "right": "2e-26",
+      "why": "The clusters were made to differ in eur, so a test on eur must find it. This p-value proves nothing, and still it stands in many reports. Test a column that the clusters have not seen, or on new clients.",
+      "wrong": [
+        {
+          "text": "0.2",
+          "code": [
+            "k_means(num_clusters = 2) |>",
+            "  fit(~ eur, clients) |>",
+            "  augment(clients) |>",
+            "  lm(age ~ .pred_cluster,",
+            "    data = _) |>",
+            "  glance() |>",
+            "  select(r.squared, p.value)"
+          ],
+          "why": "That is the test on age, which the clusters have not seen.",
+          "cols": [
+            "r.squared",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "0.02",
+              "0.22"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.1",
+          "code": [
+            "clients |>",
+            "  mutate(half =",
+            "    rep(1:2, each = 50)) |>",
+            "  lm(eur ~ half, data = _) |>",
+            "  glance() |>",
+            "  select(r.squared, p.value)"
+          ],
+          "why": "That is with two groups by the row number, an honest test.",
+          "cols": [
+            "r.squared",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "0.02",
+              "0.13"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "clusters, not fitted yet"
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "fitted clusters"
+        },
+        {
+          "line": 3,
+          "note": "The mean € of the two clusters.",
+          "cols": [
+            ".pred_cluster",
+            "n",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "63",
+              "45.2"
+            ],
+            [
+              "Cluster_2",
+              "37",
+              "60.79"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "words": "a fitted model"
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "r.squared",
+            "p.value",
+            "nobs"
+          ],
+          "rows": [
+            [
+              "0.69",
+              "0",
+              "100"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "r.squared",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "0.69",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a column it has not seen",
+          "code": [
+            "k_means(num_clusters = 2) |>",
+            "  fit(~ eur, clients) |>",
+            "  augment(clients) |>",
+            "  summarise(age = mean(age),",
+            "    n = n(), .by = .pred_cluster)"
+          ],
+          "say": "Three years of difference is chance here. The clusters tell you nothing about the age.",
+          "cols": [
+            ".pred_cluster",
+            "age",
+            "n"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "45.23",
+              "63"
+            ],
+            [
+              "Cluster_2",
+              "42.14",
+              "37"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-240",
+      "topic": "extract_centroids() as a profile",
+      "title": "What is special about a cluster?",
+      "data": [],
+      "model": [
+        "clients: visits, eur, returns; 130 rows, eur is a year, returns are the goods sent back"
+      ],
+      "code": [
+        "workflow(",
+        "    recipe(~ ., clients) |>",
+        "      step_normalize(",
+        "        all_predictors()),",
+        "    k_means(num_clusters = 3) |>",
+        "      set_engine(\"stats\",",
+        "        nstart = 20)) |>",
+        "  fit(clients) |>",
+        "  extract_centroids() |>",
+        "  pivot_longer(-.cluster) |>",
+        "  slice_max(abs(value),",
+        "    by = .cluster)"
+      ],
+      "ask": "Cluster_3 has 380 € against an average of 356, and 7 returns against 3.3. What is special about it?",
+      "right": "returns",
+      "why": "In plain units eur always wins, it has the largest numbers. The centres after step_normalize() are a fair profile: here “the ones that send back”. Give a cluster its name from this table, and tell the others the means in plain units.",
+      "wrong": [
+        {
+          "text": "eur",
+          "code": [
+            "workflow(",
+            "    recipe(~ ., clients) |>",
+            "      step_normalize(",
+            "        all_predictors()),",
+            "    k_means(num_clusters = 3) |>",
+            "      set_engine(\"stats\",",
+            "        nstart = 20)) |>",
+            "  fit(clients) |>",
+            "  augment(clients) |>",
+            "  summarise(across(visits:returns,",
+            "    mean), .by = .pred_cluster) |>",
+            "  pivot_longer(-.pred_cluster) |>",
+            "  mutate(value = value -",
+            "    mean(value), .by = name) |>",
+            "  slice_max(abs(value),",
+            "    by = .pred_cluster)"
+          ],
+          "why": "eur has the largest difference, because its numbers are large.",
+          "cols": [
+            ".pred_cluster",
+            "name",
+            "value"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "eur",
+              "-70.54"
+            ],
+            [
+              "Cluster_2",
+              "eur",
+              "58.41"
+            ],
+            [
+              "Cluster_3",
+              "eur",
+              "12.13"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "visits",
+          "code": [
+            "tibble(name = c(\"\", \"\", \"visits\"))"
+          ],
+          "why": "visits are special in Cluster_2.",
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              ""
+            ],
+            [
+              ""
+            ],
+            [
+              "visits"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 7,
+          "note": "",
+          "words": "a workflow, not fitted yet: the recipe and the model"
+        },
+        {
+          "line": 8,
+          "note": "",
+          "words": "a workflow, fitted: the recipe and the model"
+        },
+        {
+          "line": 9,
+          "note": "The centres in standard deviations: 0 is the average client.",
+          "cols": [
+            ".cluster",
+            "visits",
+            "eur",
+            "returns"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "-0.7",
+              "-0.73",
+              "-0.66"
+            ],
+            [
+              "Cluster_2",
+              "1.29",
+              "0.85",
+              "-0.27"
+            ],
+            [
+              "Cluster_3",
+              "-0.39",
+              "0.28",
+              "1.67"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "",
+          "cols": [
+            ".cluster",
+            "name",
+            "value"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "visits",
+              "-0.7"
+            ],
+            [
+              "Cluster_1",
+              "eur",
+              "-0.73"
+            ],
+            [
+              "Cluster_1",
+              "returns",
+              "-0.66"
+            ],
+            [
+              "Cluster_2",
+              "visits",
+              "1.29"
+            ],
+            [
+              "Cluster_2",
+              "eur",
+              "0.85"
+            ],
+            [
+              "Cluster_2",
+              "returns",
+              "-0.27"
+            ],
+            [
+              "Cluster_3",
+              "visits",
+              "-0.39"
+            ],
+            [
+              "Cluster_3",
+              "eur",
+              "0.28"
+            ],
+            [
+              "Cluster_3",
+              "returns",
+              "1.67"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "For each cluster the column in which it is furthest from the average.",
+          "cols": [
+            ".cluster",
+            "name",
+            "value"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "eur",
+              "-0.73"
+            ],
+            [
+              "Cluster_2",
+              "visits",
+              "1.29"
+            ],
+            [
+              "Cluster_3",
+              "returns",
+              "1.67"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "for the others, in plain units",
+          "code": [
+            "workflow(",
+            "    recipe(~ ., clients) |>",
+            "      step_normalize(",
+            "        all_predictors()),",
+            "    k_means(num_clusters = 3) |>",
+            "      set_engine(\"stats\",",
+            "        nstart = 20)) |>",
+            "  fit(clients) |>",
+            "  augment(clients) |>",
+            "  summarise(n = n(),",
+            "    across(visits:returns, mean),",
+            "    .by = .pred_cluster) |>",
+            "  rename(group = .pred_cluster)"
+          ],
+          "say": "The size belongs to it: how many clients is this about?",
+          "cols": [
+            "group",
+            "n",
+            "visits",
+            "eur",
+            "returns"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "59",
+              "6.1",
+              "299.24",
+              "2.05"
+            ],
+            [
+              "Cluster_2",
+              "41",
+              "13.55",
+              "428.2",
+              "2.91"
+            ],
+            [
+              "Cluster_3",
+              "30",
+              "7.28",
+              "381.91",
+              "7.13"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-241",
+      "topic": "select_by_one_std_err() for clusters",
+      "title": "The fewest clusters that will do",
+      "data": [],
+      "model": [
+        "clients: visits, eur; 160 rows, normalized; two of the groups are near each other"
+      ],
+      "code": [
+        "k_means(num_clusters = tune()) |>",
+        "  set_engine(\"stats\",",
+        "    nstart = 20) |>",
+        "  tune_cluster(~ visits + eur,",
+        "    vfold_cv(clients, 5),",
+        "    grid = tibble(",
+        "      num_clusters = 2:7),",
+        "    metrics = cluster_metric_set(",
+        "      silhouette_avg)) |>",
+        "  select_by_one_std_err(",
+        "    num_clusters,",
+        "    metric = \"silhouette_avg\")"
+      ],
+      "ask": "The best silhouette belongs to 4 clusters: 0.695 against 0.692 for 3. How many does this rule take?",
+      "right": "3",
+      "why": "It takes the best score, goes one standard error down, and there the simplest model wins: the first argument says what is simple. Every cluster costs a letter, a price list, a person who looks after it. So a third digit is no reason for a fourth one.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "k_means(num_clusters = tune()) |>",
+            "  set_engine(\"stats\",",
+            "    nstart = 20) |>",
+            "  tune_cluster(~ visits + eur,",
+            "    vfold_cv(clients, 5),",
+            "    grid = tibble(",
+            "      num_clusters = 2:7),",
+            "    metrics = cluster_metric_set(",
+            "      silhouette_avg)) |>",
+            "  select_best(",
+            "    metric = \"silhouette_avg\")"
+          ],
+          "why": "That is select_best(): the best number, however small the difference.",
+          "cols": [
+            "num_clusters",
+            ".config"
+          ],
+          "rows": [
+            [
+              "4",
+              "pre0_mod3_post0"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "tibble(num_clusters = 2L)"
+          ],
+          "why": "2 is simpler, but clearly worse: 0.51.",
+          "cols": [
+            "num_clusters"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "clusters, not fitted yet"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "clusters, not fitted yet"
+        },
+        {
+          "line": 9,
+          "note": "std_err: how much the five folds differ. 3 and 4 are equally good, within that error.",
+          "cols": [
+            "num_clusters",
+            "mean",
+            "std_err"
+          ],
+          "rows": [
+            [
+              "2",
+              "0.51",
+              "0.02"
+            ],
+            [
+              "3",
+              "0.69",
+              "0.01"
+            ],
+            [
+              "4",
+              "0.7",
+              "0.01"
+            ],
+            [
+              "5",
+              "0.56",
+              "0.03"
+            ],
+            [
+              "6",
+              "0.45",
+              "0.04"
+            ],
+            [
+              "7",
+              "0.31",
+              "0.04"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "",
+          "cols": [
+            "num_clusters",
+            ".config"
+          ],
+          "rows": [
+            [
+              "3",
+              "pre0_mod2_post0"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the other way round",
+          "code": [
+            "k_means(num_clusters = tune()) |>",
+            "  set_engine(\"stats\",",
+            "    nstart = 20) |>",
+            "  tune_cluster(~ visits + eur,",
+            "    vfold_cv(clients, 5),",
+            "    grid = tibble(",
+            "      num_clusters = 2:7),",
+            "    metrics = cluster_metric_set(",
+            "      silhouette_avg)) |>",
+            "  select_by_one_std_err(",
+            "    desc(num_clusters),",
+            "    metric = \"silhouette_avg\")"
+          ],
+          "say": "desc() says that many clusters are simple. Now it takes 4: the direction is your job.",
+          "cols": [
+            "num_clusters",
+            ".config"
+          ],
+          "rows": [
+            [
+              "4",
+              "pre0_mod3_post0"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

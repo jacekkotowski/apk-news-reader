@@ -1,0 +1,58 @@
+{
+  "id": "tm-038",
+  "topic": "a forest and the future",
+  "title": "It has never seen 100",
+  "setup": [
+    "sales <- tibble(year = 1:6, eur = c(10, 20, 30, 40, 50, 60))"
+  ],
+  "code": [
+    "rand_forest(\"regression\") |>",
+    "  set_engine(\"ranger\",",
+    "    seed = 1) |>",
+    "  fit(eur ~ year, sales) |>",
+    "  predict(tibble(year = 10))"
+  ],
+  "look": {
+    "1": "tibble(trees = formals(ranger::ranger)$num.trees)",
+    "3": "tibble(engine = out$engine)"
+  },
+  "notes": {
+    "1": "Many trees, each on a sample of the rows.",
+    "3": "With a seed, because the samples are drawn by chance.",
+    "4": "Six rows to learn from.",
+    "5": "Year 10 lands in the same leaves as year 6: less than the last year."
+  },
+  "ask": "eur grows by 10 each year. What does the forest predict for year 10?",
+  "answer": "round(out$.pred)",
+  "why": "A tree gives means of rows that it has seen, so a forest never goes beyond the highest one, and boosted trees hardly do. Model the change per year, or take a model with a line in it.",
+  "wrong": [
+    {
+      "code": [
+        "linear_reg() |>",
+        "  fit(eur ~ year, sales) |>",
+        "  predict(tibble(year = 10))"
+      ],
+      "why": "100 is the straight line, linear_reg()."
+    },
+    {
+      "code": [
+        "decision_tree(\"regression\",",
+        "    min_n = 2,",
+        "    cost_complexity = 0) |>",
+        "  fit(eur ~ year, sales) |>",
+        "  predict(tibble(year = 10))"
+      ],
+      "why": "60 is a single tree that knows year 6 by heart."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the change per year",
+      "code": [
+        "sales |>",
+        "  mutate(plus = eur - lag(eur))"
+      ],
+      "say": "The growth is the same every year, so a model of plus never has to go beyond what it has seen. Add it to the last year."
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "pur-011",
+  "topic": "list_rbind() and names",
+  "title": "Eur is not eur",
+  "setup": [
+    "files <- tibble(name = c(\"may\", \"june\"), data = list(tibble(eur = 5), tibble(Eur = 8)))"
+  ],
+  "code": [
+    "files$data |>",
+    "  list_rbind() |>",
+    "  summarise(total = sum(eur,",
+    "    na.rm = TRUE))"
+  ],
+  "look": {
+    "1": "tibble(names = map_chr(out, names))"
+  },
+  "notes": {
+    "1": "In June somebody wrote the name of the column with a capital.",
+    "2": "Two columns, each with a gap.",
+    "4": "na.rm = TRUE hides the gap."
+  },
+  "ask": "May has 5 euros, June 8. What is the total?",
+  "answer": "out$total",
+  "why": "Tables are bound by the names of their columns. A new name makes a new column and fills the rest with NA, without a warning. Compare the names of the files before you bind them.",
+  "wrong": [
+    {
+      "code": [
+        "files$data |>",
+        "  map(\\(d) rename_with(",
+        "    d, str_to_lower)) |>",
+        "  list_rbind() |>",
+        "  summarise(total = sum(eur))"
+      ],
+      "why": "13 needs the same names in every file."
+    },
+    {
+      "code": [
+        "files$data |>",
+        "  list_rbind() |>",
+        "  summarise(total = sum(eur))"
+      ],
+      "why": "NA is what the sum says when you do not hide the gap. That would have been a warning."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "do the names agree?",
+      "code": [
+        "files |>",
+        "  mutate(cols = map_chr(data, \\(d)",
+        "    str_flatten(names(d), \", \")))"
+      ],
+      "say": "One line for each file: look at it before you bind."
+    },
+    {
+      "label": "another type",
+      "code": [
+        "list(tibble(eur = 5),",
+        "  tibble(eur = \"8\")) |>",
+        "  list_rbind()"
+      ],
+      "stops": true,
+      "say": "With text in one file and numbers in the other it stops. That is better than a silent gap."
+    }
+  ],
+  "write": {
+    "goal": "one column eur for both months",
+    "why": "All names in small letters, then bind.",
+    "code": [
+      "files |>",
+      "  mutate(data = map(data, \\(d)",
+      "    rename_with(d, tolower))) |>",
+      "  unnest(data)"
+    ],
+    "early": {
+      "4": "The names still differ, so there are two columns."
+    },
+    "wrong": [
+      {
+        "code": [
+          "rename_with(tolower)"
+        ],
+        "why": "This changes the names of the outer table, not those inside."
+      }
+    ]
+  }
+}

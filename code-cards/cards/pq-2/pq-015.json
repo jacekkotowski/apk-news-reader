@@ -1,0 +1,59 @@
+{
+  "id": "pq-015",
+  "topic": "each inside each",
+  "title": "Everybody is third",
+  "setup": [
+    "runs <- tibble(who = c(\"Ada\", \"Ben\", \"Cem\"), km = c(5, 9, 7))"
+  ],
+  "code": [
+    "let",
+    "  Ranked = Table.AddColumn(runs,",
+    "    \"rank\", each Table.RowCount(",
+    "      Table.SelectRows(runs,",
+    "        each [km] >= [km])))",
+    "in Ranked"
+  ],
+  "notes": {
+    "5": "[km] >= [km] is true in every row, so all three are counted."
+  },
+  "ask": "Ben ran the most. What is his rank?",
+  "answer": "out$rank[out$who == \"Ben\"]",
+  "why": "each is short for (_) =>, and [km] for _[km]. The inner each hides the outer one, so both [km] are of the same row.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Ranked = Table.AddColumn(runs,",
+        "    \"rank\", (r) => Table.RowCount(",
+        "      Table.SelectRows(runs,",
+        "        each [km] >= r[km])))",
+        "in Ranked"
+      ],
+      "why": "1 needs a name for the outer row: (r) => and r[km]."
+    },
+    {
+      "code": [
+        "let",
+        "  Ranked = Table.AddColumn(runs,",
+        "    \"rank\", (r) => Table.RowCount(",
+        "      Table.SelectRows(runs,",
+        "        each [km] > r[km])))",
+        "in Ranked"
+      ],
+      "why": "0 counts only who ran more. That is the rank minus one."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "Table.AddRankColumn()",
+      "code": [
+        "let",
+        "  Ranked = Table.AddRankColumn(",
+        "    runs, \"rank\",",
+        "    {\"km\", Order.Descending})",
+        "in Ranked"
+      ],
+      "say": "There is a function for it. It also sorts the table."
+    }
+  ]
+}

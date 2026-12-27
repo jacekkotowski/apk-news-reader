@@ -1,0 +1,122 @@
+{
+  "id": "dax-016",
+  "topic": "the total of a budget",
+  "title": "A plan without a product",
+  "setup": [
+    "Sales <- tibble(Item = c(\"tea\", \"jam\", \"soap\"), Eur = c(30, 10, 5))",
+    "Product <- tibble(Item = c(\"tea\", \"jam\", \"soap\"), Kind = c(\"food\", \"food\", \"home\"))",
+    "Budget <- tibble(Kind = c(\"food\", \"home\", \"toys\"), Plan = c(80, 10, 5))"
+  ],
+  "relations": [
+    {
+      "from": "Product[Item]",
+      "to": "Sales[Item]"
+    },
+    {
+      "from": "Product[Kind]",
+      "to": "Budget[Kind]",
+      "many": true
+    }
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Product[Kind]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "Planned = SUM(Budget[Plan])"
+  ],
+  "ask": "No product is a toy. In a table by Product[Kind], what is Planned in the total?",
+  "answer": "out$Planned[out$Kind == \"Total\"]",
+  "why": "The total has no filter on Kind, so Budget is not filtered and toys counts: 80 + 10 + 5. A many-to-many relationship adds no blank row that would tell you.",
+  "steps": [
+    {
+      "lines": [
+        1,
+        1
+      ],
+      "note": "food and home have their rows. toys has a plan but no product, so it has none. The total has no filter and counts it."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Planned = CALCULATE(",
+        "  SUM(Budget[Plan]),",
+        "  VALUES(Product[Kind])",
+        ")"
+      ],
+      "why": "90 are the two rows above. The total does not add them up, it asks Budget again."
+    },
+    {
+      "code": [
+        "Planned = IF(",
+        "  HASONEVALUE(Product[Kind]),",
+        "  SUM(Budget[Plan])",
+        ")"
+      ],
+      "why": "blank needs a test such as HASONEVALUE."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "only kinds with a product",
+      "code": [
+        "Planned = CALCULATE(",
+        "  SUM(Budget[Plan]),",
+        "  VALUES(Product[Kind])",
+        ")"
+      ],
+      "say": "VALUES puts the kinds of the products into the total as a filter."
+    },
+    {
+      "label": "by Budget[Kind]",
+      "code": [
+        "Planned = SUM(Budget[Plan])"
+      ],
+      "visual": {
+        "by": [
+          "Budget[Kind]"
+        ],
+        "show": [
+          "Sold"
+        ]
+      },
+      "say": "toys is here now. But the filter does not go back to Product, so Sold is the same in every row."
+    }
+  ],
+  "write": {
+    "goal": "a total without plans that have no product",
+    "why": "VALUES gives the kinds of the products, in the total too, and they filter Budget.",
+    "code": [
+      "Planned = CALCULATE(",
+      "  SUM(Budget[Plan]),",
+      "  VALUES(Product[Kind])",
+      ")"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "ALL(Product[Kind])"
+        ],
+        "why": "ALL takes the filter on Kind away, so every row shows all plans."
+      },
+      {
+        "code": [
+          "ALLSELECTED(Product)"
+        ],
+        "why": "No slicer is set, so this takes the filter of the row away, like ALL."
+      }
+    ]
+  }
+}

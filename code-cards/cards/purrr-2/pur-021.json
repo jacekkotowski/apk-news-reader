@@ -1,0 +1,81 @@
+{
+  "id": "pur-021",
+  "topic": "map2() and all pairs",
+  "title": "Side by side, not each with each",
+  "setup": [
+    "plan <- tibble(price = c(10, 20), off = c(0.1, 0.5))"
+  ],
+  "code": [
+    "plan |>",
+    "  mutate(pay = map2_dbl(",
+    "    price, off,",
+    "    \\(p, o) p * (1 - o)))"
+  ],
+  "notes": {
+    "4": "The first price with the first discount, the second with the second."
+  },
+  "ask": "You want every price with every discount. How many results do you get?",
+  "answer": "nrow(out)",
+  "why": "map2() and pmap() go through their inputs side by side. For each with each make the table of all pairs first: expand_grid() or expand().",
+  "wrong": [
+    {
+      "code": [
+        "plan |>",
+        "  expand(price, off) |>",
+        "  mutate(pay = map2_dbl(",
+        "    price, off,",
+        "    \\(p, o) p * (1 - o)))"
+      ],
+      "why": "4 needs all pairs first: expand(price, off)."
+    },
+    {
+      "code": [
+        "plan |>",
+        "  summarise(pay =",
+        "    sum(price * (1 - off)))"
+      ],
+      "why": "1 is the sum of both."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "expand_grid()",
+      "code": [
+        "expand_grid(price = c(10, 20),",
+        "  off = c(0.1, 0.5)) |>",
+        "  mutate(pay = price * (1 - off))"
+      ],
+      "say": "For simple sums you need no map2() at all: the columns do it."
+    },
+    {
+      "label": "one value for all",
+      "code": [
+        "plan |>",
+        "  mutate(pay = map2_dbl(",
+        "    price, 0.5,",
+        "    \\(p, o) p * (1 - o)))"
+      ],
+      "say": "A single value is used for every element."
+    }
+  ],
+  "write": {
+    "goal": "every price with every discount",
+    "why": "First all pairs, then the sum.",
+    "code": [
+      "plan |>",
+      "  expand(price, off) |>",
+      "  mutate(pay = price * (1 - off))"
+    ],
+    "early": {
+      "3": "There are only two pairs so far."
+    },
+    "wrong": [
+      {
+        "code": [
+          "distinct(price)"
+        ],
+        "why": "This drops the discounts."
+      }
+    ]
+  }
+}

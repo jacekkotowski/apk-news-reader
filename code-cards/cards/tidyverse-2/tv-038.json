@@ -1,0 +1,72 @@
+{
+  "id": "tv-038",
+  "topic": "semi_join",
+  "title": "Bought twice, listed once",
+  "setup": [
+    "customers <- tibble(id = 1:3, name = c(\"Ana\", \"Bo\", \"Cy\"))",
+    "orders <- tibble(id = c(1, 1, 3), amount = c(10, 20, 30))"
+  ],
+  "code": [
+    "customers |>",
+    "  semi_join(orders, by = \"id\")"
+  ],
+  "ask": "How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "semi_join() only asks: is there an order for this customer? Ana has two and still gets one row, and no column is added.",
+  "notes": {
+    "1": "Ana ordered twice, Bo never.",
+    "2": "The customers with an order, once each."
+  },
+  "wrong": [
+    {
+      "code": [
+        "customers |>",
+        "  inner_join(orders, by = \"id\")"
+      ],
+      "why": "Three is inner_join(): Ana comes once for each order."
+    },
+    {
+      "code": [
+        "customers |>",
+        "  left_join(orders, by = \"id\")"
+      ],
+      "why": "Four is left_join(): Ana twice, Cy, and Bo without an amount."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "inner_join",
+      "code": [
+        "customers |>",
+        "  inner_join(orders, by = \"id\")"
+      ],
+      "say": "Count the customers here and you count Ana twice."
+    },
+    {
+      "label": "the others",
+      "code": [
+        "customers |>",
+        "  anti_join(orders, by = \"id\")"
+      ],
+      "say": "anti_join() is the opposite: customers without an order."
+    }
+  ],
+  "write": {
+    "goal": "the customers who ordered, each of them once",
+    "why": "semi_join() filters by the other table and never repeats a row.",
+    "wrong": [
+      {
+        "code": [
+          "inner_join(orders, by = \"id\")"
+        ],
+        "why": "inner_join() repeats Ana and adds a column."
+      },
+      {
+        "code": [
+          "anti_join(orders, by = \"id\")"
+        ],
+        "why": "anti_join() keeps those who did not order."
+      }
+    ]
+  }
+}

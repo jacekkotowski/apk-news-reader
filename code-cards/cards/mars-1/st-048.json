@@ -1,0 +1,73 @@
+{
+  "id": "st-048",
+  "topic": "evimp()",
+  "title": "Orders do not matter?",
+  "setup": [
+    "set.seed(4)",
+    "clients <- tibble(visits = runif(150, 0, 20), orders = visits * 0.3 + rnorm(150, 0, 0.3), age = runif(150, 20, 70), eur = 20 + 5 * visits + 0.5 * pmax(0, age - 45) + rnorm(150, 0, 5))"
+  ],
+  "long": {
+    "clients": "orders go up with visits: correlation 0.99"
+  },
+  "code": [
+    "earth(eur ~ visits + orders +",
+    "      age, data = clients) |>",
+    "  evimp(trim = FALSE) |>",
+    "  as.data.frame.matrix() |>",
+    "  rownames_to_column(\"column\") |>",
+    "  select(column, rss)"
+  ],
+  "look": {
+    "2": "enframe(coef(out), \"term\", \"value\")",
+    "3": "rownames_to_column(as.data.frame(unclass(out)), \"column\") |> select(column, nsubsets, rss)",
+    "4": "rownames_to_column(out, \"column\") |> select(column, nsubsets, rss)",
+    "5": "select(out, column, nsubsets, rss)"
+  },
+  "notes": {
+    "2": "visits and age are in the model, and a crumb of orders.",
+    "3": "rss says how much each column takes from the error; the best one has 100."
+  },
+  "ask": "visits and orders say almost the same. How important is orders, from 0 to 100?",
+  "answer": "round(out$rss[out$column == \"orders\"])",
+  "why": "MARS chooses one of two twins, and the other one finds nothing left to do. So “not important” means only “not needed beside visits”. Alone, orders would be almost as good. A forest shares the importance out between them, that misleads in another way.",
+  "wrong": [
+    {
+      "code": [
+        "earth(eur ~ orders + age,",
+        "    data = clients) |>",
+        "  evimp(trim = FALSE) |>",
+        "  as.data.frame.matrix() |>",
+        "  rownames_to_column(\"column\") |>",
+        "  select(column, rss)"
+      ],
+      "why": "100 is what orders gets when visits is not there."
+    },
+    {
+      "code": [
+        "earth(eur ~ visits + orders +",
+        "      age, data = clients) |>",
+        "  evimp(trim = FALSE) |>",
+        "  as.data.frame.matrix() |>",
+        "  rownames_to_column(\"column\") |>",
+        "  select(column, rss)"
+      ],
+      "answer": "round(out$rss[out$column == \"age\"])",
+      "why": "That is age."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "leave visits out",
+      "code": [
+        "tibble(",
+        "  with = c(\"visits\", \"orders\"),",
+        "  r2 = c(",
+        "    earth(eur ~ visits + age,",
+        "      data = clients)$rsq,",
+        "    earth(eur ~ orders + age,",
+        "      data = clients)$rsq))"
+      ],
+      "say": "orders alone explains almost as much."
+    }
+  ]
+}

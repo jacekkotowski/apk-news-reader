@@ -1,0 +1,92 @@
+{
+  "id": "st-016",
+  "topic": "gam() and s()",
+  "title": "The best price is in the middle",
+  "setup": [
+    "set.seed(3)",
+    "shops <- tibble(price = round(runif(120, 4, 20), 1), eur = round(40 * price - 1.7 * price^2 + rnorm(120, 0, 18)))"
+  ],
+  "long": {
+    "shops": "one for each shop"
+  },
+  "code": [
+    "gam(eur ~ s(price),",
+    "    data = shops) |>",
+    "  augment(newdata = tibble(",
+    "    price = seq(4, 20, 2))) |>",
+    "  select(price, .fitted) |>",
+    "  slice_max(.fitted)"
+  ],
+  "look": {
+    "2": "curve_of(out, shops, \"price\", \"eur\")"
+  },
+  "notes": {
+    "2": "s() is a curve. The data choose its shape, and a penalty keeps it as smooth as it can be.",
+    "4": "What a shop takes at nine prices."
+  },
+  "ask": "At which of these prices does a shop take the most?",
+  "answer": "out$price",
+  "why": "Low prices bring little for each piece, high prices bring few buyers. s(price) finds the hill between them. A straight line has its best price always at one of the ends.",
+  "wrong": [
+    {
+      "code": [
+        "lm(eur ~ price,",
+        "    data = shops) |>",
+        "  augment(newdata = tibble(",
+        "    price = seq(4, 20, 2))) |>",
+        "  select(price, .fitted) |>",
+        "  slice_max(.fitted)"
+      ],
+      "why": "4 is what lm() says. Its line goes down a little, so the lowest price wins."
+    },
+    {
+      "code": [
+        "shops |>",
+        "  slice_max(eur)"
+      ],
+      "why": "That is the shop with the most money. One shop can be lucky, the curve looks at all 120."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the same curve in a chart",
+      "code": [
+        "ggplot(shops, aes(price, eur)) +",
+        "  geom_point() +",
+        "  geom_smooth(method = \"gam\",",
+        "    formula = y ~ s(x))"
+      ],
+      "say": "geom_smooth() fits the same model. The band is the margin of the curve, not of a single shop."
+    },
+    {
+      "label": "how sure is it?",
+      "code": [
+        "gam(eur ~ s(price),",
+        "    data = shops) |>",
+        "  augment(newdata = tibble(",
+        "    price = c(4, 12, 20)))"
+      ],
+      "say": ".se.fit is largest at the ends, where a curve has neighbours on one side only."
+    }
+  ],
+  "write": {
+    "goal": "the best price by the curve",
+    "why": "The model says what each price brings, slice_max() takes the best one.",
+    "lines": [
+      3,
+      6
+    ],
+    "early": {
+      "5": "There is no .fitted yet.",
+      "6": "There is no .fitted yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "slice_max(price)"
+        ],
+        "why": "This is the highest price, not the one that brings the most."
+      }
+    ]
+  }
+}

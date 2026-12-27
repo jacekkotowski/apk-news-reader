@@ -1,0 +1,82 @@
+{
+  "id": "sql-022",
+  "topic": "nth_value()",
+  "title": "The second best is late",
+  "setup": [
+    "sales <- tibble(id = 1:5, shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\", \"Rome\"), eur = c(5, 9, 4, 8, 8))"
+  ],
+  "order": [
+    "id"
+  ],
+  "code": [
+    "SELECT id, shop, eur,",
+    "  nth_value(eur, 2) OVER (",
+    "    PARTITION BY shop",
+    "    ORDER BY eur DESC",
+    "  ) AS second",
+    "FROM sales"
+  ],
+  "ask": "Sale 2 is the best one of Oslo. What is second there?",
+  "answer": "out$second[out$id == 2]",
+  "why": "With ORDER BY the window ends at the row itself. The best sale stands first and does not see the second.",
+  "steps": [
+    {
+      "lines": [
+        6,
+        6
+      ],
+      "run": [
+        "FROM sales"
+      ],
+      "note": "Oslo sold for 5 and 9."
+    },
+    {
+      "lines": [
+        1,
+        5
+      ],
+      "note": "At the best sale of Oslo the window has only one row, so there is no second one yet."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT id, shop, eur,",
+        "  nth_value(eur, 2) OVER (",
+        "    PARTITION BY shop",
+        "    ORDER BY eur DESC",
+        "    ROWS BETWEEN",
+        "      UNBOUNDED PRECEDING AND",
+        "      UNBOUNDED FOLLOWING",
+        "  ) AS second",
+        "FROM sales"
+      ],
+      "why": "5 needs a frame to the end of the shop: UNBOUNDED FOLLOWING."
+    },
+    {
+      "code": [
+        "SELECT id, shop, eur,",
+        "  nth_value(eur, 1) OVER (",
+        "    PARTITION BY shop",
+        "    ORDER BY eur DESC",
+        "  ) AS second",
+        "FROM sales"
+      ],
+      "why": "9 is the first value, and the first one is always in sight."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "lead()",
+      "code": [
+        "SELECT id, shop, eur,",
+        "  lead(eur) OVER (",
+        "    PARTITION BY shop",
+        "    ORDER BY eur DESC",
+        "  ) AS lower",
+        "FROM sales"
+      ],
+      "say": "lag() and lead() do not look at the frame. They go through the whole partition."
+    }
+  ]
+}

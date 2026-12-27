@@ -1,0 +1,80 @@
+{
+  "id": "dat-013",
+  "topic": "days from Excel",
+  "title": "70 years too late",
+  "setup": [
+    "log <- tibble(id = 1:2, day = c(46143, 46174))"
+  ],
+  "code": [
+    "log |>",
+    "  mutate(day = as_date(day),",
+    "    year = year(day))"
+  ],
+  "notes": {
+    "3": "R counts the days from 1970."
+  },
+  "ask": "In Excel 46143 is 1 May 2026. Which year does R see?",
+  "answer": "out$year[1]",
+  "why": "Excel counts from the end of 1899, R from 1970. A column of dates that comes as numbers near 46000 is from Excel: as_date(day, origin = \"1899-12-30\").",
+  "wrong": [
+    {
+      "code": [
+        "log |>",
+        "  mutate(day = as_date(day,",
+        "    origin = \"1899-12-30\"),",
+        "    year = year(day))"
+      ],
+      "why": "2026 needs origin = \"1899-12-30\"."
+    },
+    {
+      "code": [
+        "log |>",
+        "  mutate(day = as_date(",
+        "    as_datetime(day)),",
+        "    year = year(day))"
+      ],
+      "why": "1970 is what you get when the number is taken as seconds."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with the time",
+      "code": [
+        "tibble(x = 46143.75) |>",
+        "  mutate(at = as_datetime(",
+        "    (x - 25569) * 86400))"
+      ],
+      "say": "The part after the dot is the time of the day. 25569 days lie between the two starts."
+    }
+  ],
+  "write": {
+    "goal": "both rows with the day as Excel shows it",
+    "why": "Excel’s day 0 is 30 December 1899.",
+    "code": [
+      "log |>",
+      "  mutate(",
+      "    day = as_date(day,",
+      "      origin = \"1899-12-30\")",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "day = as_date(day)"
+        ],
+        "why": "This counts from 1970."
+      },
+      {
+        "code": [
+          "day = as_date(day,",
+          "  origin = \"1900-01-01\")"
+        ],
+        "why": "Two days too late: Excel starts at 1 and knows a 29 February 1900 that never was."
+      }
+    ]
+  }
+}

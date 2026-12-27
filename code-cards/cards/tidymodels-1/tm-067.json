@@ -1,0 +1,60 @@
+{
+  "id": "tm-067",
+  "topic": "bootstraps()",
+  "title": "As many rows, but not all",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "tibble(id = 1:1000) |>",
+    "  bootstraps(times = 3) |>",
+    "  mutate(different = map_int(",
+    "    splits, \\(s) n_distinct(",
+    "      analysis(s)$id)))"
+  ],
+  "look": {
+    "1": "tibble(rows = nrow(out))"
+  },
+  "notes": {
+    "2": "Each sample draws 1000 rows and puts each one back after drawing it.",
+    "5": "Some rows come twice or three times, others never."
+  },
+  "ask": "A bootstrap sample draws 1000 rows of 1000. How many different ones are in the first?",
+  "answer": "out$different[1]",
+  "why": "About 63 % of the rows are in each sample. The other 37 % are the test rows of that sample. Repeated rows hide how little data there really is, for example to a nearest neighbour.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(id = 1:1000) |>",
+        "  bootstraps(times = 3) |>",
+        "  mutate(different = map_int(",
+        "    splits, \\(s) nrow(",
+        "      analysis(s))))"
+      ],
+      "why": "1000 is the number of rows, with those that come twice."
+    },
+    {
+      "code": [
+        "tibble(id = 1:1000) |>",
+        "  bootstraps(times = 3) |>",
+        "  mutate(different = map_int(",
+        "    splits, \\(s) nrow(",
+        "      assessment(s))))"
+      ],
+      "why": "370 or so are the rows that were not drawn."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "vfold_cv()",
+      "code": [
+        "tibble(id = 1:1000) |>",
+        "  vfold_cv(v = 3) |>",
+        "  mutate(different = map_int(",
+        "    splits, \\(s) n_distinct(",
+        "      analysis(s)$id)))"
+      ],
+      "say": "In folds no row comes twice: each one is tested once."
+    }
+  ]
+}

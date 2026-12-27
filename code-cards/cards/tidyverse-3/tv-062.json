@@ -1,0 +1,80 @@
+{
+  "id": "tv-062",
+  "topic": "unite()",
+  "title": "The gap becomes a word",
+  "setup": [
+    "homes <- tibble(street = c(\"Via 1\", NA), city = c(\"Rome\", \"Oslo\"), land = c(\"IT\", NA))"
+  ],
+  "code": [
+    "homes |>",
+    "  unite(\"full\", street:land,",
+    "    sep = \", \")"
+  ],
+  "ask": "Of the second home only the city is known. What does full say?",
+  "answer": "out$full[2]",
+  "why": "unite() writes a gap as the two letters NA. It is a text then, and is.na() no longer finds it. na.rm = TRUE leaves the gaps out.",
+  "wrong": [
+    {
+      "code": [
+        "homes |>",
+        "  unite(\"full\", street:land,",
+        "    sep = \", \", na.rm = TRUE)"
+      ],
+      "why": "Oslo alone needs na.rm = TRUE."
+    },
+    {
+      "code": [
+        "homes |>",
+        "  mutate(full = str_c(street,",
+        "    city, land, sep = \", \"))"
+      ],
+      "answer": "as.character(out$full[2])",
+      "why": "NA is what str_c() gives: one gap, and the whole text is gone."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without the gaps",
+      "code": [
+        "homes |>",
+        "  unite(\"full\", street:land,",
+        "    sep = \", \", na.rm = TRUE)"
+      ],
+      "say": "No comma is left over either."
+    },
+    {
+      "label": "keep the parts",
+      "code": [
+        "homes |>",
+        "  unite(\"full\", city, land,",
+        "    sep = \" / \", na.rm = TRUE,",
+        "    remove = FALSE)"
+      ],
+      "say": "unite() takes the old columns away unless you say remove = FALSE."
+    }
+  ],
+  "write": {
+    "goal": "one address each, without gaps",
+    "why": "na.rm leaves out what is not known, with its comma.",
+    "code": [
+      "homes |>",
+      "  unite(\"full\", street:land,",
+      "    sep = \", \", na.rm = TRUE)"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "unite(\"full\", street:land,",
+          "    sep = \", \")"
+        ],
+        "why": "The gaps are written as NA."
+      },
+      {
+        "code": [
+          "unite(\"full\", everything())"
+        ],
+        "why": "Without sep the parts are joined with _."
+      }
+    ]
+  }
+}

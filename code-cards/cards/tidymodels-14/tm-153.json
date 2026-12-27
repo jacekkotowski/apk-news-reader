@@ -1,0 +1,79 @@
+{
+  "id": "tm-153",
+  "topic": "rsq() in groups",
+  "title": "It only knows the city",
+  "setup": [
+    "tests <- tibble(city = rep(c(\"Rome\", \"Oslo\"), each = 3), eur = c(9, 10, 11, 89, 90, 91), .pred = c(10, 9, 10, 90, 89, 90))"
+  ],
+  "code": [
+    "tests |>",
+    "  group_by(city) |>",
+    "  rsq(eur, .pred)"
+  ],
+  "notes": {
+    "1": "Flats in Oslo cost about 90, in Rome about 10.",
+    "3": "Metrics of yardstick respect the groups: one row for each city."
+  },
+  "ask": "For all six flats R² is 1. What is it within Rome?",
+  "answer": "round(out$.estimate[out$city == \"Rome\"], 2)",
+  "why": "The big difference between the cities fills the whole R². Which flat in Rome is dearer the model does not know at all. Always look at a metric in the groups for which you use the model.",
+  "wrong": [
+    {
+      "code": [
+        "tests |>",
+        "  rsq(eur, .pred)"
+      ],
+      "answer": "round(out$.estimate, 2)",
+      "why": "1 is R² for both cities together."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  filter(city == \"Rome\") |>",
+        "  rsq_trad(eur, .pred)"
+      ],
+      "answer": "round(out$.estimate, 2)",
+      "why": "-0.5 is rsq_trad() in Rome: the predictions are worse than the mean of the city."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "together",
+      "code": [
+        "tests |>",
+        "  rsq(eur, .pred)"
+      ],
+      "say": "Nearly perfect, because of the two cities."
+    },
+    {
+      "label": "only the mean",
+      "code": [
+        "tests |>",
+        "  mutate(.pred = mean(eur),",
+        "    .by = city) |>",
+        "  rsq(eur, .pred)"
+      ],
+      "say": "A model that says only the mean of the city is just as good."
+    }
+  ],
+  "write": {
+    "goal": "R² in each city",
+    "why": "group_by() goes before the metric.",
+    "code": [
+      "tests |>",
+      "  group_by(city) |>",
+      "  rsq(eur, .pred)"
+    ],
+    "early": {
+      "3": "This is R² for both cities together."
+    },
+    "wrong": [
+      {
+        "code": [
+          "arrange(city)"
+        ],
+        "why": "The order of the rows changes no metric."
+      }
+    ]
+  }
+}

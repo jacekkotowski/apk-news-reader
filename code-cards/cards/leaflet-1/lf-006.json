@@ -1,0 +1,75 @@
+{
+  "id": "lf-006",
+  "topic": "tileOptions(maxZoom)",
+  "title": "The background holds the map",
+  "setup": [
+    "shops <- tribble(~city, ~lat, ~lng, ~eur,",
+    "  \"Rome\", 41.9, 12.5, 10,",
+    "  \"Bern\", 46.9, 7.4, 40,",
+    "  \"Oslo\", 59.9, 10.8, 90)"
+  ],
+  "touch": [
+    {
+      "zoom": 6
+    }
+  ],
+  "code": [
+    "leaflet(shops) |>",
+    "  addTiles(options =",
+    "    tileOptions(maxZoom = 4)) |>",
+    "  addMarkers()"
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "3": "The limit of the only background.",
+    "4": "The reader has tried to get to 6. The map stops at 4."
+  },
+  "ask": "The reader wants to zoom in to 6. How far does the map go?",
+  "answer": "facts(out)$zoom",
+  "why": "Without a limit of its own the map goes as far as its deepest background. Add a second one that goes deeper, and the first is no longer drawn from 5 on.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addMarkers()"
+      ],
+      "why": "6 needs a background that goes so deep. addTiles() alone goes to 18."
+    },
+    {
+      "code": [
+        "leaflet(shops, options =",
+        "  leafletOptions(maxZoom = 3)) |>",
+        "  addTiles(options =",
+        "    tileOptions(maxZoom = 4)) |>",
+        "  addMarkers()"
+      ],
+      "why": "3 would be a limit of the map itself, in leafletOptions(). It wins over the background."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a view beyond the limit",
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles(options =",
+        "    tileOptions(maxZoom = 4)) |>",
+        "  addMarkers() |>",
+        "  setView(10, 45, zoom = 6)"
+      ],
+      "touch": [],
+      "say": "setView() stops at 4 as well, without a word."
+    },
+    {
+      "label": "stretch the last tiles",
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles(options = tileOptions(",
+        "    maxZoom = 18,",
+        "    maxNativeZoom = 4)) |>",
+        "  addMarkers()"
+      ],
+      "say": "maxNativeZoom is the last level that the provider has. Above it leaflet enlarges those tiles: coarse, but there."
+    }
+  ]
+}

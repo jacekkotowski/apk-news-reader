@@ -1,0 +1,148 @@
+{
+  "id": "dax-019",
+  "topic": "ISFILTERED and ISINSCOPE",
+  "title": "A slicer hides the plan",
+  "setup": [
+    "Sales <- tibble(Item = c(\"tea\", \"jam\", \"soap\"), Eur = c(30, 10, 5))",
+    "Product <- tibble(Item = c(\"tea\", \"jam\", \"soap\"), Kind = c(\"food\", \"food\", \"home\"))",
+    "Budget <- tibble(Kind = c(\"food\", \"home\", \"toys\"), Plan = c(80, 10, 5))"
+  ],
+  "relations": [
+    {
+      "from": "Product[Item]",
+      "to": "Sales[Item]"
+    },
+    {
+      "from": "Product[Kind]",
+      "to": "Budget[Kind]",
+      "many": true
+    }
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Product[Kind]"
+    ],
+    "show": [
+      "Sold"
+    ],
+    "slicer": [
+      "TREATAS({\"tea\"}, Product[Item])"
+    ]
+  },
+  "code": [
+    "Planned = IF(",
+    "  NOT ISFILTERED(Product[Item]),",
+    "  SUM(Budget[Plan])",
+    ")"
+  ],
+  "ask": "A slicer is set to tea. In a table by Product[Kind], what is Planned for food?",
+  "answer": "out$Planned[out$Kind == \"food\"]",
+  "why": "ISFILTERED asks whether Item has any filter, and the slicer is one. The table shows no items, but the plan is hidden all the same.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "run": [
+        "Test = ISFILTERED(Product[Item])"
+      ],
+      "note": "The slicer is a filter on Item, so the answer is True everywhere, in the total too."
+    },
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "note": "IF never comes to the plan."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Planned = IF(",
+        "  NOT ISINSCOPE(Product[Item]),",
+        "  SUM(Budget[Plan])",
+        ")"
+      ],
+      "why": "80 is the plan of food. ISINSCOPE would show it: the table is not split by Item."
+    },
+    {
+      "code": [
+        "Planned = SUM(Budget[Plan]) *",
+        "  DIVIDE([Sold], CALCULATE(",
+        "    [Sold],",
+        "    ALL(Product),",
+        "    VALUES(Product[Kind])))"
+      ],
+      "why": "60 is the part of tea in the plan of food: 30 of 40. That needs a formula of its own."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "ISINSCOPE",
+      "code": [
+        "Planned = IF(",
+        "  NOT ISINSCOPE(Product[Item]),",
+        "  SUM(Budget[Plan])",
+        ")"
+      ],
+      "say": "ISINSCOPE asks whether the table is split by Item. A slicer does not matter to it."
+    },
+    {
+      "label": "by Product[Item]",
+      "code": [
+        "Planned = IF(",
+        "  NOT ISFILTERED(Product[Item]),",
+        "  SUM(Budget[Plan])",
+        ")"
+      ],
+      "visual": {
+        "by": [
+          "Product[Item]"
+        ],
+        "show": [
+          "Sold"
+        ]
+      },
+      "say": "Here both tests hide the plan: the table is split by Item."
+    }
+  ],
+  "write": {
+    "goal": "the plan of the kind, whatever the slicer",
+    "why": "The table is split by Kind, not by Item, so ISINSCOPE is false and the plan is shown.",
+    "code": [
+      "Planned = IF(",
+      "  NOT ISINSCOPE(Product[Item]),",
+      "  SUM(Budget[Plan])",
+      ")"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "NOT ISFILTERED(Product[Item])"
+        ],
+        "why": "The slicer is a filter on Item too."
+      },
+      {
+        "code": [
+          "NOT HASONEVALUE(Product[Item])"
+        ],
+        "why": "The slicer leaves one item, so the plan is hidden."
+      },
+      {
+        "code": [
+          "ISINSCOPE(Product[Item])"
+        ],
+        "why": "The table is not split by Item, so this is false."
+      }
+    ]
+  }
+}

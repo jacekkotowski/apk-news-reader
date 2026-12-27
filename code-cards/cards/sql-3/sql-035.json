@@ -1,0 +1,69 @@
+{
+  "id": "sql-035",
+  "topic": "UNION",
+  "title": "Two equal sales",
+  "setup": [
+    "may <- tibble(item = c(\"pen\", \"pen\"), eur = c(2, 2))",
+    "june <- tibble(item = c(\"pen\", \"ink\"), eur = c(2, 5))"
+  ],
+  "order": [
+    "item",
+    "eur"
+  ],
+  "code": [
+    "FROM may",
+    "UNION",
+    "FROM june"
+  ],
+  "ask": "Four sales in two months. How many rows come back?",
+  "answer": "nrow(out)",
+  "why": "UNION removes every double, as DISTINCT would. A total after it is too small. UNION ALL puts the tables below each other and changes nothing.",
+  "steps": [
+    {
+      "lines": [
+        1,
+        1
+      ],
+      "run": [
+        "FROM may"
+      ],
+      "note": "Two equal rows in May."
+    },
+    {
+      "lines": [
+        2,
+        3
+      ],
+      "note": "Equal rows are kept once, also those that were in the same table."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "FROM may",
+        "UNION ALL",
+        "FROM june"
+      ],
+      "why": "4 needs UNION ALL."
+    },
+    {
+      "code": [
+        "FROM (SELECT DISTINCT * FROM may)",
+        "UNION ALL",
+        "FROM june"
+      ],
+      "why": "3 would lose only the double inside May. UNION compares all four."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "BY NAME",
+      "code": [
+        "FROM may",
+        "UNION ALL BY NAME",
+        "SELECT eur, item FROM june"
+      ],
+      "say": "UNION matches columns by their place. BY NAME looks at the names, and a missing one is filled with NULL."
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "st-027",
+  "topic": "select = TRUE",
+  "title": "Let a curve go to nothing",
+  "setup": [
+    "set.seed(11)",
+    "clients <- tibble(visits = runif(200, 0, 20), age = runif(200, 20, 70), shoe = runif(200, 36, 46), eur = round(30 + 4 * visits - 0.12 * visits^2 + 8 * sin(age / 8) + rnorm(200, 0, 8)))"
+  ],
+  "long": {
+    "clients": "one for each client; shoe is the size of the shoes"
+  },
+  "code": [
+    "gam(eur ~ s(visits) + s(age) +",
+    "      s(shoe), data = clients,",
+    "    select = TRUE,",
+    "    method = \"REML\") |>",
+    "  tidy() |>",
+    "  select(term, edf)"
+  ],
+  "look": {
+    "4": "curve_of(out, clients, \"shoe\", \"eur\", point = .8)",
+    "5": "transmute(out, term, edf, statistic, p = p.value)"
+  },
+  "notes": {
+    "4": "The curve for the size of the shoes is almost flat."
+  },
+  "ask": "The size of the shoes has nothing to do with the money. How bent is its curve?",
+  "answer": "round(out$edf[3], 1)",
+  "why": "The usual penalty stops at a straight line, so a useless column keeps at least a slope. select = TRUE adds a second penalty that can take the whole curve away. Near 0 means: leave it out.",
+  "wrong": [
+    {
+      "code": [
+        "gam(eur ~ s(visits) + s(age) +",
+        "      s(shoe), data = clients,",
+        "    method = \"REML\") |>",
+        "  tidy() |>",
+        "  select(term, edf)"
+      ],
+      "why": "That is without select: a curve made of chance."
+    },
+    {
+      "code": [
+        "gam(eur ~ s(visits) + s(age) +",
+        "      shoe, data = clients,",
+        "    method = \"REML\") |>",
+        "  tidy(parametric = TRUE) |>",
+        "  select(term, estimate)"
+      ],
+      "answer": "nrow(out) - 1",
+      "why": "1 is a straight line, the least that is possible without select = TRUE."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the p-value",
+      "code": [
+        "gam(eur ~ s(visits) + s(age) +",
+        "      s(shoe), data = clients,",
+        "    method = \"REML\") |>",
+        "  tidy() |>",
+        "  select(term, p = p.value)"
+      ],
+      "say": "It says the same here. These p-values are only approximate, the help page says."
+    }
+  ]
+}

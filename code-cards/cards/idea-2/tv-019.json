@@ -1,0 +1,68 @@
+{
+  "id": "tv-019",
+  "topic": "join direction",
+  "title": "Which unmatched rows stay?",
+  "setup": [
+    "left <- tibble(id = c(1,2),",
+    "  name = c(\"A\",\"B\"))",
+    "right <- tibble(id = c(2,3),",
+    "  score = c(20,30))"
+  ],
+  "code": [
+    "left |>",
+    "  full_join(right, by = \"id\")"
+  ],
+  "ask": "How many rows come from this join?",
+  "answer": "nrow(out)",
+  "why": "Id 1 comes only from left, id 2 from both, and id 3 only from right. That is 3 rows.",
+  "wrong": [
+    {
+      "code": [
+        "left |>",
+        "  left_join(right, by = \"id\")"
+      ],
+      "why": "left_join() drops id 3. It keeps only ids 1 and 2, so 2 rows remain."
+    },
+    {
+      "code": [
+        "left |>",
+        "  inner_join(right, by = \"id\")"
+      ],
+      "why": "inner_join() keeps only the shared id 2. It gives 1 row."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "keep right rows",
+      "code": [
+        "left |>",
+        "  right_join(right, by = \"id\")"
+      ],
+      "say": "right_join() keeps ids 2 and 3. It gives 2 rows."
+    }
+  ],
+  "write": {
+    "goal": "all ids, from left and from right",
+    "why": "full_join() keeps the ids of both tables and puts NA where something is missing.",
+    "wrong": [
+      {
+        "code": [
+          "left_join(right, by = \"id\")"
+        ],
+        "why": "left_join() drops id 3, which is only in right."
+      },
+      {
+        "code": [
+          "right_join(right, by = \"id\")"
+        ],
+        "why": "right_join() drops id 1, which is only in left."
+      },
+      {
+        "code": [
+          "inner_join(right, by = \"id\")"
+        ],
+        "why": "inner_join() keeps only id 2, which is in both."
+      }
+    ]
+  }
+}

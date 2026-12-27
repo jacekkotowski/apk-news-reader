@@ -1,0 +1,81 @@
+{
+  "id": "tm-029",
+  "topic": "recall() with three classes",
+  "title": "Right in 8 of 10, and 0.33",
+  "setup": [
+    "animals <- tibble(seen = factor(c(\"cat\", \"cow\", \"dog\")), guess = factor(\"cat\", levels = c(\"cat\", \"cow\", \"dog\")), n = c(8, 1, 1))"
+  ],
+  "code": [
+    "animals |>",
+    "  uncount(n) |>",
+    "  recall(seen, guess)"
+  ],
+  "notes": {
+    "1": "10 animals. The model says cat every time.",
+    "2": "One row for each animal.",
+    "3": "All cats found, no cow and no dog: (1 + 0 + 0) / 3."
+  },
+  "ask": "The model says cat every time and is right 8 of 10 times. What does recall() say?",
+  "answer": "round(out$.estimate, 2)",
+  "why": "With more than two classes yardstick takes the mean over the classes (macro). Each class counts the same, also one with a single animal.",
+  "wrong": [
+    {
+      "code": [
+        "animals |>",
+        "  uncount(n) |>",
+        "  recall(seen, guess,",
+        "    estimator = \"micro\")"
+      ],
+      "why": "0.8 needs estimator = \"micro\": all animals together. That is the same as accuracy()."
+    },
+    {
+      "code": [
+        "animals |>",
+        "  uncount(n) |>",
+        "  bal_accuracy(seen, guess)"
+      ],
+      "why": "0.5 is bal_accuracy(): for each class the mean of sens and spec. That is what guessing gives."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "\"macro_weighted\"",
+      "code": [
+        "animals |>",
+        "  uncount(n) |>",
+        "  recall(seen, guess,",
+        "    estimator = \"macro_weighted\")"
+      ],
+      "say": "The mean over the classes, but large classes count more. So 0.8 again. The column .estimator tells which one you have."
+    }
+  ],
+  "write": {
+    "goal": "the recall of all animals together",
+    "why": "\"micro\" counts animals, \"macro\" counts classes.",
+    "code": [
+      "animals |>",
+      "  uncount(n) |>",
+      "  recall(seen, guess,",
+      "    estimator = \"micro\"",
+      "  )"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "estimator = \"macro\""
+        ],
+        "why": "This is the default here: each class counts the same."
+      },
+      {
+        "code": [
+          "event_level = \"second\""
+        ],
+        "why": "This is for two classes only. With three it does nothing."
+      }
+    ]
+  }
+}

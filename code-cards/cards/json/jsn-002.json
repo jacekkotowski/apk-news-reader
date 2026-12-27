@@ -1,0 +1,73 @@
+{
+  "id": "jsn-002",
+  "topic": "unnest(keep_empty = TRUE)",
+  "title": "An order without items",
+  "setup": [],
+  "texts": {
+    "answer": [
+      "[{\"id\": 1, \"items\": [{\"eur\": 5}, {\"eur\": 3}]},",
+      " {\"id\": 2, \"items\": []},",
+      " {\"id\": 3, \"items\": [{\"eur\": 4}]}]"
+    ]
+  },
+  "code": [
+    "answer |>",
+    "  fromJSON() |>",
+    "  as_tibble() |>",
+    "  unnest(items) |>",
+    "  summarise(orders =",
+    "    n_distinct(id))"
+  ],
+  "notes": {
+    "3": "items is a list-column: a table for each order, the second one is empty.",
+    "4": "One row for each item."
+  },
+  "ask": "The service sent three orders. How many are counted?",
+  "answer": "out$orders",
+  "why": "unnest() makes one row for each inner row, and an empty list has none. So order 2 is gone, without a word, and the mean for each order comes out too high. keep_empty = TRUE keeps it, with NA.",
+  "wrong": [
+    {
+      "code": [
+        "answer |>",
+        "  fromJSON() |>",
+        "  as_tibble() |>",
+        "  unnest(items,",
+        "    keep_empty = TRUE) |>",
+        "  summarise(orders =",
+        "    n_distinct(id))"
+      ],
+      "why": "That needs keep_empty = TRUE."
+    },
+    {
+      "code": [
+        "tibble(orders = 1L)"
+      ],
+      "why": "1 would be one order. Two of them have items."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with keep_empty",
+      "code": [
+        "answer |>",
+        "  fromJSON() |>",
+        "  as_tibble() |>",
+        "  unnest(items,",
+        "    keep_empty = TRUE)"
+      ],
+      "say": "Order 2 is there, and eur is NA."
+    },
+    {
+      "label": "the euros of each order",
+      "code": [
+        "answer |>",
+        "  fromJSON() |>",
+        "  as_tibble() |>",
+        "  mutate(id, eur = map_dbl(items,",
+        "    \\(d) sum(d$eur)),",
+        "    .keep = \"none\")"
+      ],
+      "say": "The sum of nothing is 0, and no row is lost. So work inside the list where you can."
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "fun-005",
+  "topic": "a name made from {{ }}",
+  "title": "The name of what you gave",
+  "setup": [
+    "flats <- tibble(city = c(\"Oslo\", \"Rome\"), eur = c(9, 15), m2 = c(3, 5))"
+  ],
+  "code": [
+    "avg <- function(d, x) {",
+    "  d |> summarise(",
+    "    \"avg_{{x}}\" := mean({{ x }}))",
+    "}",
+    "flats |>",
+    "  avg(eur / m2)"
+  ],
+  "notes": {
+    "5": "The function is known now.",
+    "6": "The name is made from what stands in the call."
+  },
+  "ask": "What is the new column called?",
+  "answer": "names(out)",
+  "why": "In a text {{ x }} becomes the words of the call. Practical for a column, avg_eur, awkward for a sum: then later code needs backticks. Give such a result a name of its own.",
+  "wrong": [
+    {
+      "code": [
+        "avg <- function(d, x) {",
+        "  d |> summarise(",
+        "    avg_x = mean({{ x }}))",
+        "}",
+        "flats |>",
+        "  avg(eur / m2)"
+      ],
+      "why": "avg_x is what avg_x = would write."
+    },
+    {
+      "code": [
+        "avg <- function(d, x) {",
+        "  d |> summarise(",
+        "    \"avg_{{x}}\" := mean({{ x }}))",
+        "}",
+        "flats |>",
+        "  avg(eur)"
+      ],
+      "why": "avg_eur comes from avg(eur)."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a name as an argument",
+      "code": [
+        "avg <- function(d, x, name) {",
+        "  d |> summarise(",
+        "    \"{name}\" := mean({{ x }}))",
+        "}",
+        "flats |>",
+        "  avg(eur / m2, \"eur_m2\")"
+      ],
+      "say": "One brace for a text, two for a column."
+    }
+  ]
+}

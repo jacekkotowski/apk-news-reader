@@ -1,0 +1,131 @@
+{
+  "id": "sql-014",
+  "topic": "count(DISTINCT …) OVER",
+  "title": "Clients so far",
+  "setup": [
+    "orders <- tibble(day = c(1L, 1L, 2L, 2L, 3L), client = c(\"Ana\", \"Bo\", \"Ana\", \"Cy\", \"Bo\"))"
+  ],
+  "code": [
+    "SELECT DISTINCT day,",
+    "  count(DISTINCT client) OVER (",
+    "    ORDER BY day",
+    "  ) AS clients",
+    "FROM orders",
+    "ORDER BY day"
+  ],
+  "ask": "What is clients on day 2?",
+  "answer": "out$clients[out$day == 2]",
+  "why": "Up to day 2 there were Ana, Bo and Cy. Ana’s second order brings no new client.",
+  "steps": [
+    {
+      "lines": [
+        5,
+        5
+      ],
+      "run": [
+        "FROM orders"
+      ],
+      "note": "Ana and Bo come back."
+    },
+    {
+      "lines": [
+        2,
+        4
+      ],
+      "run": [
+        "SELECT day, client, count(DISTINCT client) OVER (ORDER BY day) AS clients FROM orders ORDER BY day, client"
+      ],
+      "note": "Every order gets the number of clients so far."
+    },
+    {
+      "lines": [
+        1,
+        1
+      ],
+      "run": [
+        "SELECT DISTINCT day, count(DISTINCT client) OVER (ORDER BY day) AS clients FROM orders ORDER BY day"
+      ],
+      "note": "DISTINCT comes after the window functions and leaves one row a day."
+    },
+    {
+      "lines": [
+        6,
+        6
+      ],
+      "note": "Only ORDER BY at the very end puts the rows in order."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT DISTINCT day,",
+        "  count(client) OVER (",
+        "    ORDER BY day",
+        "  ) AS clients",
+        "FROM orders",
+        "ORDER BY day"
+      ],
+      "why": "4 counts the orders, and Ana twice."
+    },
+    {
+      "code": [
+        "SELECT DISTINCT day,",
+        "  count(DISTINCT client) OVER (",
+        "    PARTITION BY day",
+        "  ) AS clients",
+        "FROM orders",
+        "ORDER BY day"
+      ],
+      "why": "2 is day 2 alone: PARTITION BY day begins again each day."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "adding up the days",
+      "code": [
+        "SELECT day,",
+        "  sum(count(DISTINCT client))",
+        "    OVER (ORDER BY day) AS clients",
+        "FROM orders",
+        "GROUP BY day",
+        "ORDER BY day"
+      ],
+      "say": "The daily numbers cannot be added up: Ana and Bo are counted again when they come back."
+    }
+  ],
+  "write": {
+    "goal": "how many different clients so far, day by day",
+    "why": "DISTINCT counts a client only once, however often they come back.",
+    "code": [
+      "SELECT DISTINCT day,",
+      "  count(DISTINCT client)",
+      "  OVER (ORDER BY day) AS clients",
+      "FROM orders",
+      "ORDER BY day"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "count(client)"
+        ],
+        "why": "A client who comes back is counted again."
+      },
+      {
+        "code": [
+          "dense_rank()"
+        ],
+        "why": "This numbers the days."
+      },
+      {
+        "code": [
+          "sum(DISTINCT client)"
+        ],
+        "why": "Names cannot be added up."
+      }
+    ]
+  }
+}

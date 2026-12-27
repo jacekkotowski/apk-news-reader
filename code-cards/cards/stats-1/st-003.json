@@ -1,0 +1,54 @@
+{
+  "id": "st-003",
+  "topic": "x^2 in a formula",
+  "title": "The square that is not there",
+  "setup": [
+    "trips <- tibble(x = 1:5, y = c(1, 5, 8, 17, 24))"
+  ],
+  "code": [
+    "lm(y ~ x + x^2, trips) |>",
+    "  tidy() |>",
+    "  select(term, estimate)"
+  ],
+  "look": {
+    "2": "select(out, term, estimate, p.value) |> mutate(across(-term, \\(x) round(x, 3)))"
+  },
+  "notes": {
+    "1": "In a formula ^ is about interactions. x crossed with itself is x.",
+    "2": "Broom turns the model into a table: one row for each coefficient.",
+    "3": "Only a straight line."
+  },
+  "ask": "How many rows does the table have?",
+  "answer": "nrow(out)",
+  "why": "A formula has its own arithmetic: +, *, : and ^ choose terms. Put real arithmetic into I(x^2), or take poly(x, 2).",
+  "wrong": [
+    {
+      "code": [
+        "lm(y ~ x + I(x^2), trips) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "why": "3 needs I(x^2)."
+    },
+    {
+      "code": [
+        "lm(y ~ 0 + x + x^2, trips) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "why": "1 has no intercept: 0 + in the formula."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "I(x^2)",
+      "code": [
+        "lm(y ~ I(x^2), trips) |>",
+        "  augment() |>",
+        "  transmute(y,",
+        "    fit = round(.fitted, 2))"
+      ],
+      "say": "Now the line can bend, and it stays within one of each point."
+    }
+  ]
+}

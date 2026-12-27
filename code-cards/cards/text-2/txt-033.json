@@ -1,0 +1,59 @@
+{
+  "id": "txt-033",
+  "topic": "str_detect() with two patterns",
+  "title": "Any of the words",
+  "setup": [
+    "orders <- tibble(id = 1:2, item = c(\"milk\", \"tea\"))"
+  ],
+  "code": [
+    "orders |>",
+    "  filter(str_detect(",
+    "    item, c(\"tea\", \"milk\")))"
+  ],
+  "notes": {
+    "3": "Row 1 is asked for tea, row 2 for milk."
+  },
+  "ask": "How many orders have tea or milk in this result?",
+  "answer": "nrow(out)",
+  "why": "Two patterns for two rows are taken in pairs, row by row. For “any of these words” make one pattern out of them: str_flatten(words, \"|\").",
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  filter(str_detect(",
+        "    item, \"tea|milk\"))"
+      ],
+      "why": "2 needs one pattern: \"tea|milk\"."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  filter(str_detect(item, \"tea\"))"
+      ],
+      "why": "1 is only the first word."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a list of words",
+      "code": [
+        "orders |>",
+        "  filter(str_detect(item,",
+        "    str_flatten(c(\"tea\", \"milk\"),",
+        "      \"|\")))"
+      ],
+      "say": "The pattern is made from a list that may grow."
+    },
+    {
+      "label": "three rows",
+      "code": [
+        "tibble(item = c(\"milk\", \"tea\",",
+        "    \"rice\")) |>",
+        "  filter(str_detect(",
+        "    item, c(\"tea\", \"milk\")))"
+      ],
+      "stops": true,
+      "say": "With another number of rows it stops. You were lucky or unlucky with two."
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "id": "ply-018",
+  "topic": "aes(text) in ggplotly()",
+  "title": "A text cuts the line",
+  "setup": [
+    "sales <- tibble(day = c(1, 2, 3, 4), eur = c(2, 5, 4, 6), sky = c(\"rain\", \"rain\", \"sun\", \"sun\"))"
+  ],
+  "touch": [
+    [
+      0,
+      1
+    ]
+  ],
+  "code": [
+    "ggplotly(",
+    "  ggplot(sales, aes(day, eur,",
+    "    text = sky)) +",
+    "    geom_line())"
+  ],
+  "notes": {
+    "4": "text was meant for the label only, but it makes groups: rain and sun."
+  },
+  "ask": "text = sky is only for the label under the finger. In how many pieces is the line drawn?",
+  "answer": "trace(out)$pieces",
+  "why": "In ggplot2 every text in aes() divides the rows into groups, also one that is not drawn. Between day 2 and day 3 the line is missing.",
+  "wrong": [
+    {
+      "code": [
+        "ggplotly(",
+        "  ggplot(sales, aes(day, eur,",
+        "    text = sky, group = 1)) +",
+        "    geom_line())"
+      ],
+      "why": "1 needs group = 1: all rows belong together, whatever the text says."
+    },
+    {
+      "code": [
+        "ggplotly(",
+        "  ggplot(sales, aes(day, eur,",
+        "    text = paste(day, sky))) +",
+        "    geom_line())"
+      ],
+      "why": "0 comes with a text that is different in each row: groups of one row, and a line needs two."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "group = 1",
+      "code": [
+        "ggplotly(",
+        "  ggplot(sales, aes(day, eur,",
+        "    text = sky, group = 1)) +",
+        "    geom_line())"
+      ],
+      "say": "The whole line, but group: 1 stands in the label."
+    },
+    {
+      "label": "tooltip",
+      "code": [
+        "ggplotly(",
+        "  ggplot(sales, aes(day, eur,",
+        "    text = sky, group = 1)) +",
+        "    geom_line(),",
+        "  tooltip = c(\"y\", \"text\"))"
+      ],
+      "say": "tooltip chooses what the label shows, and group is gone."
+    }
+  ],
+  "write": {
+    "goal": "a whole line, only sky in the label",
+    "why": "group = 1 joins the rows, tooltip = \"text\" leaves the rest out.",
+    "touch": [
+      [
+        0,
+        1
+      ]
+    ],
+    "code": [
+      "ggplotly(",
+      "  ggplot(sales, aes(day, eur,",
+      "    text = sky,",
+      "    group = 1",
+      "  )) + geom_line(),",
+      "  tooltip = \"text\"",
+      ")"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "group = sky"
+        ],
+        "why": "This is the group that text makes already."
+      },
+      {
+        "code": [
+          "colour = sky"
+        ],
+        "why": "A colour divides the line too."
+      }
+    ]
+  }
+}

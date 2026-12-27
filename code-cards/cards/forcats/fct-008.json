@@ -1,0 +1,85 @@
+{
+  "id": "fct-008",
+  "topic": "ordered",
+  "title": "Is L more than M?",
+  "setup": [
+    "shirts <- tibble(size = c(\"S\", \"M\", \"L\", \"XL\"), sold = c(4, 9, 6, 1))"
+  ],
+  "code": [
+    "shirts |>",
+    "  filter(size > \"M\") |>",
+    "  summarise(sold = sum(sold))"
+  ],
+  "ask": "size is text. What is sold?",
+  "answer": "out$sold",
+  "why": "Text is compared by the alphabet. S and XL come after M, and L comes before it: 4 + 1.",
+  "notes": {
+    "1": "For us the sizes have an order. For R they are only words.",
+    "2": "S stays and L is gone."
+  },
+  "wrong": [
+    {
+      "code": [
+        "shirts |>",
+        "  mutate(size = ordered(size,",
+        "    c(\"S\", \"M\", \"L\", \"XL\"))) |>",
+        "  filter(size > \"M\") |>",
+        "  summarise(sold = sum(sold))"
+      ],
+      "why": "Seven is L and XL. For that R must know the order of the sizes: ordered()."
+    },
+    {
+      "code": [
+        "shirts |>",
+        "  mutate(size = ordered(size,",
+        "    c(\"S\", \"M\", \"L\", \"XL\"))) |>",
+        "  filter(size >= \"M\") |>",
+        "  summarise(sold = sum(sold))"
+      ],
+      "why": "Sixteen is M and everything larger, with ordered sizes and >=."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "ordered sizes",
+      "code": [
+        "shirts |>",
+        "  mutate(size = ordered(size,",
+        "    c(\"S\", \"M\", \"L\", \"XL\"))) |>",
+        "  filter(size > \"M\")"
+      ],
+      "say": "Now > means larger. max(size) and sorting follow the same order."
+    },
+    {
+      "label": "sorted",
+      "code": [
+        "shirts |>",
+        "  arrange(size)"
+      ],
+      "say": "Sorting text has the same fault: L comes first."
+    }
+  ],
+  "write": {
+    "goal": "how many shirts larger than M were sold",
+    "why": "ordered() tells R the order, then > keeps L and XL: 6 + 1.",
+    "code": [
+      "shirts |>",
+      "  mutate(size = ordered(size,",
+      "    c(\"S\", \"M\", \"L\", \"XL\"))) |>",
+      "  filter(size > \"M\") |>",
+      "  summarise(sold = sum(sold))"
+    ],
+    "early": {
+      "4": "size is still text here, and > goes by the alphabet.",
+      "5": "This adds up all sizes, S and M too."
+    },
+    "wrong": [
+      {
+        "code": [
+          "filter(size >= \"M\")"
+        ],
+        "why": ">= keeps M as well."
+      }
+    ]
+  }
+}

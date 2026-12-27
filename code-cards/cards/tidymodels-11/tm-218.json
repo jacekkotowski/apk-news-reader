@@ -1,0 +1,74 @@
+{
+  "id": "tm-218",
+  "topic": "annealing on a plain",
+  "title": "Thirty steps, and it stops at five",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "decision_tree(\"regression\",",
+    "    min_n = 2,",
+    "    cost_complexity = tune()) |>",
+    "  tune_sim_anneal(mpg ~ .,",
+    "    vfold_cv(mtcars, 5),",
+    "    iter = 30,",
+    "    metrics = metric_set(rmse),",
+    "    control = control_sim_anneal(",
+    "      no_improve = 5)) |>",
+    "  collect_metrics() |>",
+    "  transmute(.iter, mean, power =",
+    "    log10(cost_complexity))"
+  ],
+  "look": {
+    "3": "tibble(engine = out$engine, mode = out$mode)",
+    "9": "tibble(steps = max(out$.iter))",
+    "10": "out |> transmute(.iter, power = log10(cost_complexity), mean)"
+  },
+  "notes": {
+    "3": "Its default range goes from 10^-10 to 10^-1.",
+    "9": "no_improve = 5: stop after five steps without a new best.",
+    "12": "power = -6 means 10^-6. The tree is the same everywhere here."
+  },
+  "ask": "Each step gives the same rmse. What does it tell you?",
+  "answer": "if (dplyr::n_distinct(round(out$mean, 6)) == 1) \"the search never left a flat place\" else \"?\"",
+  "why": "Below 10^-4 nothing cuts this tree back, so all neighbours look alike. A search with small steps cannot see that something is going on far away, and gives up. Start from a small grid (initial = 5), and give a range in which things happen.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(trees = 1)"
+      ],
+      "answer": "\"it has found the best tree\"",
+      "why": "It has only seen one tree, six times."
+    },
+    {
+      "code": [
+        "tibble(trees = 1)"
+      ],
+      "answer": "\"cost_complexity does not matter\"",
+      "why": "It does, above 10^-4."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a range that matters",
+      "code": [
+        "decision_tree(\"regression\",",
+        "    min_n = 2,",
+        "    cost_complexity = tune()) |>",
+        "  tune_sim_anneal(mpg ~ .,",
+        "    vfold_cv(mtcars, 5),",
+        "    iter = 30,",
+        "    param_info = parameters(",
+        "      cost_complexity(c(-4, 0))),",
+        "    metrics = metric_set(rmse),",
+        "    control = control_sim_anneal(",
+        "      no_improve = 5)) |>",
+        "  collect_metrics() |>",
+        "  summarise(steps = max(.iter),",
+        "    first = first(mean),",
+        "    best = min(mean))"
+      ],
+      "say": "Now there is a slope to feel, and the search goes on for 29 steps."
+    }
+  ]
+}

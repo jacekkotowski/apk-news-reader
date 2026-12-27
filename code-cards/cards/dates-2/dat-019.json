@@ -1,0 +1,82 @@
+{
+  "id": "dat-019",
+  "topic": "quarter(fiscal_start)",
+  "title": "April 2026 is in 2027",
+  "setup": [
+    "sales <- tibble(day = as.Date(c(\"2026-01-15\", \"2026-03-31\", \"2026-04-01\")), eur = c(5, 8, 6))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(q = quarter(day,",
+    "    type = \"year.quarter\",",
+    "    fiscal_start = 4))"
+  ],
+  "notes": {
+    "4": "The year is the one in which the business year ends."
+  },
+  "ask": "The business year starts in April. What does the code call 1 April 2026?",
+  "answer": "as.character(out$q[3])",
+  "why": "April 2026 is the first quarter of the business year that ends in March 2027, and lubridate names it by its end. Your company may name it by its start, so ask before you compare.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(q = quarter(day,",
+        "    type = \"year.quarter\"))"
+      ],
+      "why": "2026.2 is the quarter of the calendar."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  mutate(q = quarter(day %m-%",
+        "    months(3),",
+        "    type = \"year.quarter\"))"
+      ],
+      "why": "2026.1 names the year by its start: go back 3 months first."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "quarter as a date",
+      "code": [
+        "sales |>",
+        "  count(q = floor_date(day,",
+        "    \"quarter\"), wt = eur)"
+      ],
+      "say": "For a chart a date is better than 2026.1, which looks like a number."
+    }
+  ],
+  "write": {
+    "goal": "business year named by its start",
+    "why": "Three months back April is January.",
+    "code": [
+      "sales |>",
+      "  mutate(",
+      "    q = quarter(day %m-% months(3),",
+      "      type = \"year.quarter\")",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "q = quarter(day,",
+          "  fiscal_start = 4,",
+          "  type = \"year.quarter\")"
+        ],
+        "why": "This names the year by its end."
+      },
+      {
+        "code": [
+          "q = quarter(day,",
+          "  type = \"year.quarter\")"
+        ],
+        "why": "This is the calendar."
+      }
+    ]
+  }
+}

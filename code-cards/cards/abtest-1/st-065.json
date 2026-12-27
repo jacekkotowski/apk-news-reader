@@ -1,0 +1,70 @@
+{
+  "id": "st-065",
+  "topic": "a split that changes",
+  "title": "B wins every day and loses the week",
+  "setup": [
+    "ab <- tibble(day = c(\"Fri\", \"Fri\", \"Sat\", \"Sat\"), group = c(\"A\", \"B\", \"A\", \"B\"), clients = c(9000, 1000, 5000, 5000), orders = c(1800, 210, 500, 550))"
+  ],
+  "code": [
+    "ab |>",
+    "  summarise(share =",
+    "    100 * sum(orders) /",
+    "      sum(clients),",
+    "    .by = group) |>",
+    "  summarise(lead = diff(share))"
+  ],
+  "notes": {
+    "1": "On Friday only a tenth of the clients saw B, on Saturday half of them. On Saturdays people buy less.",
+    "6": "B minus A, in points."
+  },
+  "ask": "On each of the two days B is one point ahead. By how many points is it ahead in the sum?",
+  "answer": "round(out$lead, 1)",
+  "why": "It is behind. B has 21 % against 20 % on Friday and 11 % against 10 % on Saturday, but most of its clients came on the bad day. When the split changes, compare within each day: glm(… ~ group + day), or leave the first days out. Better not to change it at all.",
+  "wrong": [
+    {
+      "code": [
+        "ab |>",
+        "  summarise(share = 100 *",
+        "    mean(orders / clients),",
+        "    .by = group) |>",
+        "  summarise(lead = diff(share))"
+      ],
+      "why": "That is when each day counts the same."
+    },
+    {
+      "code": [
+        "ab |>",
+        "  summarise(share = 100 *",
+        "    sum(orders / clients),",
+        "    .by = group) |>",
+        "  summarise(lead = diff(share))"
+      ],
+      "why": "The shares of two days cannot be added."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "day by day",
+      "code": [
+        "ab |>",
+        "  mutate(share = 100 *",
+        "    orders / clients) |>",
+        "  select(day, group, share)"
+      ],
+      "say": "B is one point better on both days."
+    },
+    {
+      "label": "with the day in the model",
+      "code": [
+        "ab |>",
+        "  glm(cbind(orders,",
+        "      clients - orders) ~",
+        "      group + day, data = _,",
+        "    family = binomial) |>",
+        "  tidy() |>",
+        "  select(term, estimate, p.value)"
+      ],
+      "say": "groupB is above 0: B is ahead again. Whether that is more than chance, this small Friday cannot say."
+    }
+  ]
+}

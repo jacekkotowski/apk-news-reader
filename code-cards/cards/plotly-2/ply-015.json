@@ -1,0 +1,72 @@
+{
+  "id": "ply-015",
+  "topic": "a formula and groups",
+  "title": "The mean of everybody",
+  "setup": [
+    "sales <- tibble(day = c(1, 2, 1, 2), eur = c(3, 4, 6, 9), shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\"))"
+  ],
+  "code": [
+    "plot_ly(sales, x = ~day,",
+    "    y = ~eur, color = ~shop) |>",
+    "  add_lines() |>",
+    "  add_lines(y = ~mean(eur))"
+  ],
+  "notes": {
+    "2": "Without a type plotly guesses points.",
+    "3": "A line for each shop.",
+    "4": "One line more, but the legend has two new entries: both shops have the same mean, one line lies on the other."
+  },
+  "ask": "At what height is the new line of Oslo?",
+  "answer": "trace(out, 3)$y[1]",
+  "why": "A formula is worked out on the whole table before it is divided by color. So it is the mean of all four rows.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(m = mean(eur),",
+        "    .by = shop) |>",
+        "  plot_ly(x = ~day, y = ~eur,",
+        "    color = ~shop) |>",
+        "  add_lines() |>",
+        "  add_lines(y = ~m)"
+      ],
+      "why": "3.5 is the mean of Oslo. Work it out before the chart, for each shop."
+    },
+    {
+      "code": [
+        "plot_ly(sales, x = ~day,",
+        "    y = ~eur, color = ~shop) |>",
+        "  add_lines() |>",
+        "  add_lines(y = ~median(eur))"
+      ],
+      "why": "5 is the median, also of all four rows."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "one mean for all",
+      "code": [
+        "plot_ly(sales, x = ~day,",
+        "    y = ~eur, color = ~shop) |>",
+        "  add_lines() |>",
+        "  add_lines(y = ~mean(eur),",
+        "    color = I(\"gray\"),",
+        "    name = \"all\")"
+      ],
+      "say": "When you want the mean of all, say so: one colour and one name."
+    },
+    {
+      "label": "a mean for each shop",
+      "code": [
+        "sales |>",
+        "  mutate(m = mean(eur),",
+        "    .by = shop) |>",
+        "  plot_ly(x = ~day, y = ~eur,",
+        "    color = ~shop) |>",
+        "  add_lines() |>",
+        "  add_lines(y = ~m)"
+      ],
+      "say": "The groups are made in dplyr, and plotly only draws."
+    }
+  ]
+}

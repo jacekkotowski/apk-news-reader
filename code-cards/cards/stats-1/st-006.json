@@ -1,0 +1,63 @@
+{
+  "id": "st-006",
+  "topic": "exponentiate = TRUE",
+  "title": "Four times the odds, not the chance",
+  "setup": [
+    "clicks <- tibble(red = c(0, 1), yes = c(20, 50), no = c(80, 50))"
+  ],
+  "code": [
+    "glm(cbind(yes, no) ~ red,",
+    "    binomial, clicks) |>",
+    "  tidy(exponentiate = TRUE) |>",
+    "  filter(term == \"red\") |>",
+    "  select(term, estimate)"
+  ],
+  "look": {
+    "3": "select(out, term, estimate, p.value) |> mutate(across(-term, \\(x) round(x, 3)))",
+    "4": "select(out, term, estimate, p.value) |> mutate(across(-term, \\(x) round(x, 3)))"
+  },
+  "notes": {
+    "2": "A logistic regression.",
+    "3": "The odds ratio, no longer its logarithm.",
+    "5": "1 to 1 with red, 1 to 4 without."
+  },
+  "ask": "The chance goes from 20 % to 50 %, that is 2.5 times. What does the model say?",
+  "answer": "round(out$estimate, 2)",
+  "why": "It says 4: the odds 50 : 50 divided by 20 : 80. An odds ratio is near the ratio of the chances only when the event is rare. “Four times as likely” is wrong here.",
+  "wrong": [
+    {
+      "code": [
+        "glm(cbind(yes, no) ~ red,",
+        "    binomial(\"log\"), clicks) |>",
+        "  tidy(exponentiate = TRUE) |>",
+        "  filter(term == \"red\") |>",
+        "  select(term, estimate)"
+      ],
+      "why": "2.5 is the ratio of the chances: binomial(\"log\")."
+    },
+    {
+      "code": [
+        "glm(cbind(yes, no) ~ red,",
+        "    binomial, clicks) |>",
+        "  tidy() |>",
+        "  filter(term == \"red\") |>",
+        "  select(term, estimate)"
+      ],
+      "why": "1.39 is the logarithm of 4."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a rare event",
+      "code": [
+        "tibble(red = 0:1, yes = c(2, 5),",
+        "    no = c(998, 995)) |>",
+        "  glm(cbind(yes, no) ~ red,",
+        "    binomial, data = _) |>",
+        "  tidy(exponentiate = TRUE) |>",
+        "  select(term, estimate)"
+      ],
+      "say": "From 0.2 % to 0.5 %, again 2.5 times. Here the odds ratio says nearly the same."
+    }
+  ]
+}

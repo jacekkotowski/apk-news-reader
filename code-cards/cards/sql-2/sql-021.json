@@ -1,0 +1,123 @@
+{
+  "id": "sql-021",
+  "topic": "WINDOW w and OVER (w …)",
+  "title": "One word more, another sum",
+  "setup": [
+    "sales <- tibble(id = 1:5, shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\", \"Rome\"), eur = c(5, 9, 4, 8, 8))"
+  ],
+  "order": [
+    "id"
+  ],
+  "code": [
+    "SELECT id, shop,",
+    "  sum(eur) OVER w AS a,",
+    "  sum(eur) OVER (",
+    "    w ORDER BY eur) AS b",
+    "FROM sales",
+    "WINDOW w AS (PARTITION BY shop)"
+  ],
+  "ask": "Sale 1 is the smaller one of Oslo. What are a and b?",
+  "answer": "paste(out$a[1], \"and\", out$b[1])",
+  "why": "w is taken over and ORDER BY is added. ORDER BY also sets the frame: up to this row, so b is a running total.",
+  "steps": [
+    {
+      "lines": [
+        5,
+        5
+      ],
+      "run": [
+        "FROM sales"
+      ],
+      "note": "Two shops."
+    },
+    {
+      "lines": [
+        6,
+        6
+      ],
+      "run": [
+        "SELECT id, shop, eur,",
+        "  sum(eur) OVER w AS a",
+        "FROM sales",
+        "WINDOW w AS (PARTITION BY shop)"
+      ],
+      "note": "w is the whole shop."
+    },
+    {
+      "lines": [
+        1,
+        4
+      ],
+      "note": "(w ORDER BY eur) is w with an order, and with an order the window ends at the row and its ties."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT id, shop,",
+        "  sum(eur) OVER w AS a,",
+        "  sum(eur) OVER (w) AS b",
+        "FROM sales",
+        "WINDOW w AS (PARTITION BY shop)"
+      ],
+      "why": "14 and 14 comes without an ORDER BY: (w) is the same as w."
+    },
+    {
+      "code": [
+        "SELECT id, shop,",
+        "  sum(eur) OVER w AS a,",
+        "  sum(eur) OVER (",
+        "    w ORDER BY eur) AS b",
+        "FROM sales",
+        "WINDOW w AS (",
+        "  PARTITION BY shop, id)"
+      ],
+      "why": "5 and 5 has every sale in a window of its own."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a second order",
+      "code": [
+        "SELECT id, shop,",
+        "  sum(eur) OVER (",
+        "    w ORDER BY eur) AS b",
+        "FROM sales",
+        "WINDOW w AS (",
+        "  PARTITION BY shop ORDER BY id)"
+      ],
+      "stops": true,
+      "say": "An order can be added to w, but the one in w cannot be changed."
+    }
+  ],
+  "write": {
+    "goal": "the sum of the shop, and a running total",
+    "why": "Only the second one has an order.",
+    "code": [
+      "SELECT id, shop,",
+      "  sum(eur) OVER w AS all_eur,",
+      "  sum(eur) OVER (",
+      "    w ORDER BY id) AS so_far",
+      "FROM sales",
+      "WINDOW w AS (PARTITION BY shop)"
+    ],
+    "lines": [
+      6,
+      6
+    ],
+    "wrong": [
+      {
+        "code": [
+          "WINDOW w AS (ORDER BY shop)"
+        ],
+        "why": "Rome would add up both shops, and w has an order already."
+      },
+      {
+        "code": [
+          "WINDOW w AS ()"
+        ],
+        "why": "This is all shops together."
+      }
+    ]
+  }
+}

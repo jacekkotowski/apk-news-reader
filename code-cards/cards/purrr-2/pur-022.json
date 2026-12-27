@@ -1,0 +1,58 @@
+{
+  "id": "pur-022",
+  "topic": "imap()",
+  "title": "Its name or its number",
+  "setup": [
+    "sales <- tibble(may = c(5, 3), june = c(6, 9))"
+  ],
+  "code": [
+    "sales |>",
+    "  imap(\\(x, i) tibble(col = i,",
+    "    total = sum(x))) |>",
+    "  list_rbind()"
+  ],
+  "look": {
+    "3": "tibble(data = out)"
+  },
+  "notes": {
+    "1": "A table is a list of columns, and each has a name.",
+    "3": "A small table for each column.",
+    "4": "One under the other."
+  },
+  "ask": "What stands in col in the first row?",
+  "answer": "as.character(out$col[1])",
+  "why": "imap() gives the function the element and its name. Only when there are no names it gives the number of the place. So the same code changes when the names get lost on the way.",
+  "wrong": [
+    {
+      "code": [
+        "list(c(5, 3), c(6, 9)) |>",
+        "  imap(\\(x, i) tibble(col = i,",
+        "    total = sum(x))) |>",
+        "  list_rbind()"
+      ],
+      "why": "1 is what you get when the names are gone."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  imap(\\(i, x) tibble(col = i[1],",
+        "    total = 0)) |>",
+        "  list_rbind()"
+      ],
+      "why": "5 is the first value of may: the element comes first, its name second."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without imap()",
+      "code": [
+        "sales |>",
+        "  pivot_longer(everything(),",
+        "    names_to = \"col\") |>",
+        "  summarise(total = sum(value),",
+        "    .by = col)"
+      ],
+      "say": "The same result with a long table. imap() is for things that are no table: plots, files, models."
+    }
+  ]
+}

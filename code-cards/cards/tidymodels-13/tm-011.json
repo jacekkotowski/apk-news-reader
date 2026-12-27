@@ -1,0 +1,81 @@
+{
+  "id": "tm-011",
+  "topic": "event_level",
+  "title": "It found all the healthy ones",
+  "setup": [
+    "tests <- tibble(ill = factor(c(\"yes\", \"yes\", \"no\", \"no\", \"no\")), guess = factor(c(\"yes\", \"no\", \"no\", \"no\", \"no\")))"
+  ],
+  "code": [
+    "tests |>",
+    "  sens(ill, guess)"
+  ],
+  "notes": {
+    "1": "Five people. ill is the truth, guess what the test says.",
+    "2": "One of the two ill was missed, and still the result is 1."
+  },
+  "ask": "sens() is the share of real cases that were found. What is .estimate?",
+  "answer": "out$.estimate",
+  "why": "The event is the first level, and levels stand in the order of the alphabet: no before yes. So this is the share of the healthy who were called healthy, 3 of 3.",
+  "wrong": [
+    {
+      "code": [
+        "tests |>",
+        "  sens(ill, guess,",
+        "    event_level = \"second\")"
+      ],
+      "why": "0.5 is 1 of the 2 ill. For that yes has to be the event: event_level = \"second\"."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  accuracy(ill, guess)"
+      ],
+      "why": "0.8 is the share of right guesses, 4 of 5. That is accuracy(), which needs no event."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "spec()",
+      "code": [
+        "tests |>",
+        "  spec(ill, guess)"
+      ],
+      "say": "The share of the other level that was found: 1 of the 2 ill. With the wrong event sens() and spec() change places."
+    },
+    {
+      "label": "yes as the first level",
+      "code": [
+        "tests |>",
+        "  mutate(",
+        "    ill = fct_rev(ill),",
+        "    guess = fct_rev(guess)) |>",
+        "  sens(ill, guess)"
+      ],
+      "say": "This works for every metric at once. Both columns need the same levels in the same order."
+    }
+  ],
+  "write": {
+    "goal": "the share of the ill who were found",
+    "why": "First the truth, then the guess, and yes is the second level.",
+    "code": [
+      "tests |>",
+      "  sens(",
+      "    truth = ill,",
+      "    estimate = guess,",
+      "    event_level = \"second\"",
+      "  )"
+    ],
+    "lines": [
+      3,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "event_level = \"yes\""
+        ],
+        "why": "It wants \"first\" or \"second\", not the name of a level."
+      }
+    ]
+  }
+}

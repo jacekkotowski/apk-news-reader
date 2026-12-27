@@ -1,0 +1,6313 @@
+{
+  "format": 1,
+  "id": "windows-2",
+  "lang": "R",
+  "title": "Moving windows",
+  "subject": "Tidyverse",
+  "about": "Averages over the last days with slider.",
+  "rules": [
+    ".before = 2 makes three values: two before and the row itself.",
+    "A window that is not full yet uses what is there, unless .complete = TRUE.",
+    "slide_dbl() counts rows, slide_index_dbl() counts days.",
+    "Without .by the window runs on into the next group.",
+    "One NA makes every window that contains it NA."
+  ],
+  "cards": [
+    {
+      "id": "mov-001",
+      "topic": "slide_dbl",
+      "title": "Three before makes four",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "sold"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "30"
+            ],
+            [
+              "4",
+              "40"
+            ],
+            [
+              "5",
+              "100"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, mean, .before = 3",
+        "  ))"
+      ],
+      "ask": "What is avg on day 5?",
+      "right": "47.5",
+      "why": ".before = 3 means the three rows before and the row itself, so four values: (20 + 30 + 40 + 100) / 4.",
+      "wrong": [
+        {
+          "text": "56.67",
+          "code": [
+            "sales |>",
+            "  mutate(avg = slide_dbl(",
+            "    sold, mean, .before = 2",
+            "  ))"
+          ],
+          "why": "56.67 is the average of three days, and that is .before = 2.",
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "20",
+              "15"
+            ],
+            [
+              "3",
+              "30",
+              "20"
+            ],
+            [
+              "4",
+              "40",
+              "30"
+            ],
+            [
+              "5",
+              "100",
+              "56.67"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "40",
+          "code": [
+            "sales |>",
+            "  mutate(avg = slide_dbl(",
+            "    sold, mean, .before = Inf",
+            "  ))"
+          ],
+          "why": "40 is the average of all five days: .before = Inf goes back to the beginning.",
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "20",
+              "15"
+            ],
+            [
+              "3",
+              "30",
+              "20"
+            ],
+            [
+              "4",
+              "40",
+              "25"
+            ],
+            [
+              "5",
+              "100",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Day 5 was unusually good.",
+          "cols": [
+            "day",
+            "sold"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "30"
+            ],
+            [
+              "4",
+              "40"
+            ],
+            [
+              "5",
+              "100"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "A 7-day average needs .before = 6.",
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "20",
+              "15"
+            ],
+            [
+              "3",
+              "30",
+              "20"
+            ],
+            [
+              "4",
+              "40",
+              "25"
+            ],
+            [
+              "5",
+              "100",
+              "47.5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "three values",
+          "code": [
+            "sales |>",
+            "  mutate(avg = slide_dbl(",
+            "    sold, mean, .before = 2",
+            "  ))"
+          ],
+          "say": "Two before and today make three.",
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "20",
+              "15"
+            ],
+            [
+              "3",
+              "30",
+              "20"
+            ],
+            [
+              "4",
+              "40",
+              "30"
+            ],
+            [
+              "5",
+              "100",
+              "56.67"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "everything so far",
+          "code": [
+            "sales |>",
+            "  mutate(avg = slide_dbl(",
+            "    sold, mean, .before = Inf",
+            "  ))"
+          ],
+          "say": "The window only grows. cummean(sold) gives the same.",
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "20",
+              "15"
+            ],
+            [
+              "3",
+              "30",
+              "20"
+            ],
+            [
+              "4",
+              "40",
+              "25"
+            ],
+            [
+              "5",
+              "100",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the 3-day average, NA until there are 3 days",
+        "why": "Two days before and today are three, and .complete waits until all three are there.",
+        "first": [
+          "sales |>",
+          "  mutate(avg = slide_dbl(",
+          "    sold, mean,"
+        ],
+        "last": [
+          "  ))"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "NA"
+            ],
+            [
+              "2",
+              "20",
+              "NA"
+            ],
+            [
+              "3",
+              "30",
+              "20"
+            ],
+            [
+              "4",
+              "40",
+              "30"
+            ],
+            [
+              "5",
+              "100",
+              "56.67"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              ".before = 2"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              ".complete = TRUE"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              ".before = 3"
+            ],
+            "why": "With the day itself this makes four days."
+          },
+          {
+            "code": [
+              ".after = 2"
+            ],
+            "why": "This looks at the two days that come after."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "20",
+                "15"
+              ],
+              [
+                "3",
+                "30",
+                "20"
+              ],
+              [
+                "4",
+                "40",
+                "30"
+              ],
+              [
+                "5",
+                "100",
+                "56.67"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "NA"
+              ],
+              [
+                "2",
+                "20",
+                "NA"
+              ],
+              [
+                "3",
+                "30",
+                "20"
+              ],
+              [
+                "4",
+                "40",
+                "30"
+              ],
+              [
+                "5",
+                "100",
+                "56.67"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": ".before is given twice"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "20"
+              ],
+              [
+                "2",
+                "20",
+                "25"
+              ],
+              [
+                "3",
+                "30",
+                "40"
+              ],
+              [
+                "4",
+                "40",
+                "47.5"
+              ],
+              [
+                "5",
+                "100",
+                "56.67"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "20",
+                "20"
+              ],
+              [
+                "3",
+                "30",
+                "30"
+              ],
+              [
+                "4",
+                "40",
+                "40"
+              ],
+              [
+                "5",
+                "100",
+                "100"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "NA"
+              ],
+              [
+                "2",
+                "20",
+                "NA"
+              ],
+              [
+                "3",
+                "30",
+                "20"
+              ],
+              [
+                "4",
+                "40",
+                "30"
+              ],
+              [
+                "5",
+                "100",
+                "56.67"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "NA"
+              ],
+              [
+                "2",
+                "20",
+                "NA"
+              ],
+              [
+                "3",
+                "30",
+                "NA"
+              ],
+              [
+                "4",
+                "40",
+                "25"
+              ],
+              [
+                "5",
+                "100",
+                "47.5"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "20"
+              ],
+              [
+                "2",
+                "20",
+                "30"
+              ],
+              [
+                "3",
+                "30",
+                "56.67"
+              ],
+              [
+                "4",
+                "40",
+                "NA"
+              ],
+              [
+                "5",
+                "100",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "20",
+                "15"
+              ],
+              [
+                "3",
+                "30",
+                "20"
+              ],
+              [
+                "4",
+                "40",
+                "25"
+              ],
+              [
+                "5",
+                "100",
+                "47.5"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "20"
+              ],
+              [
+                "2",
+                "20",
+                "30"
+              ],
+              [
+                "3",
+                "30",
+                "56.67"
+              ],
+              [
+                "4",
+                "40",
+                "70"
+              ],
+              [
+                "5",
+                "100",
+                "100"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "mov-002",
+      "topic": "slide_dbl + .complete",
+      "title": "The window is not full yet",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "sold"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "60"
+            ],
+            [
+              "4",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, mean, .before = 2",
+        "  ))"
+      ],
+      "ask": "What is avg on day 2?",
+      "right": "15",
+      "why": "Only two days exist so far, and slide_dbl() takes what is there: (10 + 20) / 2. The first averages come from fewer days than the others.",
+      "wrong": [
+        {
+          "text": "NA",
+          "code": [
+            "sales |>",
+            "  mutate(avg = slide_dbl(",
+            "    sold, mean, .before = 2,",
+            "    .complete = TRUE",
+            "  ))"
+          ],
+          "why": "NA needs .complete = TRUE. Then a window that is not full gives no value.",
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "NA"
+            ],
+            [
+              "2",
+              "20",
+              "NA"
+            ],
+            [
+              "3",
+              "60",
+              "30"
+            ],
+            [
+              "4",
+              "30",
+              "36.67"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "10",
+          "code": [
+            "sales |>",
+            "  mutate(avg = slide_dbl(",
+            "    sold, sum, .before = 2) / 3",
+            "  )"
+          ],
+          "why": "10 is the sum so far divided by 3, although there are only two days.",
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "3.33"
+            ],
+            [
+              "2",
+              "20",
+              "10"
+            ],
+            [
+              "3",
+              "60",
+              "30"
+            ],
+            [
+              "4",
+              "30",
+              "36.67"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Nothing is known about the days before day 1.",
+          "cols": [
+            "day",
+            "sold"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "60"
+            ],
+            [
+              "4",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Day 1 is an average of one day, day 2 of two, the rest of three.",
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "20",
+              "15"
+            ],
+            [
+              "3",
+              "60",
+              "30"
+            ],
+            [
+              "4",
+              "30",
+              "36.67"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "only full windows",
+          "code": [
+            "sales |>",
+            "  mutate(avg = slide_dbl(",
+            "    sold, mean, .before = 2,",
+            "    .complete = TRUE",
+            "  ))"
+          ],
+          "say": "Now all averages are from three days and can be compared.",
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "NA"
+            ],
+            [
+              "2",
+              "20",
+              "NA"
+            ],
+            [
+              "3",
+              "60",
+              "30"
+            ],
+            [
+              "4",
+              "30",
+              "36.67"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the days that beat their own 3-day average",
+        "why": "First each day needs its average, then it can be compared with it.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "2",
+              "20",
+              "15"
+            ],
+            [
+              "3",
+              "60",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(avg = slide_dbl(",
+              "  sold, mean, .before = 2))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "filter(sold > avg)"
+            ],
+            "why": "There is no avg yet."
+          },
+          {
+            "code": [
+              "mutate(avg = mean(sold))"
+            ],
+            "why": "This is one average for the whole table, the same for every day."
+          },
+          {
+            "code": [
+              "filter(sold > mean(sold))"
+            ],
+            "why": "This compares with the average of all days, and it takes days out before the window can use them."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "20",
+                "15"
+              ],
+              [
+                "3",
+                "60",
+                "30"
+              ],
+              [
+                "4",
+                "30",
+                "36.67"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "2",
+                "20",
+                "15"
+              ],
+              [
+                "3",
+                "60",
+                "30"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "30"
+              ],
+              [
+                "2",
+                "20",
+                "30"
+              ],
+              [
+                "3",
+                "60",
+                "30"
+              ],
+              [
+                "4",
+                "30",
+                "30"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "3",
+                "60",
+                "30"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column avg"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "30"
+              ],
+              [
+                "2",
+                "20",
+                "30"
+              ],
+              [
+                "3",
+                "60",
+                "30"
+              ],
+              [
+                "4",
+                "30",
+                "30"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold"
+            ],
+            "rows": [
+              [
+                "3",
+                "60"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "mov-003",
+      "topic": "slide_index_dbl",
+      "title": "The row above is not yesterday",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "sold"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "30"
+            ],
+            [
+              "6",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(two = slide_dbl(",
+        "    sold, sum, .before = 1",
+        "  ))"
+      ],
+      "ask": "What is two on day 6?",
+      "right": "70",
+      "why": "slide_dbl() counts rows, not days. The row above day 6 is day 3, so it adds 30 + 40.",
+      "wrong": [
+        {
+          "text": "40",
+          "code": [
+            "sales |>",
+            "  mutate(two = slide_index_dbl(",
+            "    sold, day, sum, .before = 1",
+            "  ))"
+          ],
+          "why": "40 is right by the calendar: on day 5 nothing was sold. For that the window must know the column day.",
+          "cols": [
+            "day",
+            "sold",
+            "two"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "20",
+              "30"
+            ],
+            [
+              "3",
+              "30",
+              "50"
+            ],
+            [
+              "6",
+              "40",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "30",
+          "code": [
+            "sales |>",
+            "  mutate(two = lag(sold))"
+          ],
+          "why": "30 is the row above alone, without today.",
+          "cols": [
+            "day",
+            "sold",
+            "two"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "NA"
+            ],
+            [
+              "2",
+              "20",
+              "10"
+            ],
+            [
+              "3",
+              "30",
+              "20"
+            ],
+            [
+              "6",
+              "40",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Days 4 and 5 are not in the table.",
+          "cols": [
+            "day",
+            "sold"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "30"
+            ],
+            [
+              "6",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "For day 6 this is not the sum of two days in a row.",
+          "cols": [
+            "day",
+            "sold",
+            "two"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "20",
+              "30"
+            ],
+            [
+              "3",
+              "30",
+              "50"
+            ],
+            [
+              "6",
+              "40",
+              "70"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "by the calendar",
+          "code": [
+            "sales |>",
+            "  mutate(two = slide_index_dbl(",
+            "    sold, day, sum, .before = 1",
+            "  ))"
+          ],
+          "say": "slide_index_dbl() takes all rows from day - 1 to day, however many there are.",
+          "cols": [
+            "day",
+            "sold",
+            "two"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "20",
+              "30"
+            ],
+            [
+              "3",
+              "30",
+              "50"
+            ],
+            [
+              "6",
+              "40",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "a row for every day",
+          "code": [
+            "sales |>",
+            "  complete(day = 1:6,",
+            "    fill = list(sold = 0)) |>",
+            "  mutate(two = slide_dbl(",
+            "    sold, sum, .before = 1",
+            "  ))"
+          ],
+          "say": "With the missing days filled in, rows and days are the same again.",
+          "cols": [
+            "day",
+            "sold",
+            "two"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "20",
+              "30"
+            ],
+            [
+              "3",
+              "30",
+              "50"
+            ],
+            [
+              "4",
+              "0",
+              "30"
+            ],
+            [
+              "5",
+              "0",
+              "0"
+            ],
+            [
+              "6",
+              "40",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the sales of the last two calendar days",
+        "why": "slide_index_dbl() reads the column day, so a gap in the calendar counts.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "sold",
+            "two"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "20",
+              "30"
+            ],
+            [
+              "3",
+              "30",
+              "50"
+            ],
+            [
+              "6",
+              "40",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(two = slide_index_dbl(",
+              "  sold, day, sum, .before = 1))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(two = slide_dbl(",
+              "  sold, sum, .before = 1))"
+            ],
+            "why": "This takes the row above, however old it is."
+          },
+          {
+            "code": [
+              "mutate(two = slide_index_dbl(",
+              "  day, sold, sum, .before = 1))"
+            ],
+            "why": "Here day is added up, and sold is used as the calendar."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "sold",
+              "two"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "20",
+                "30"
+              ],
+              [
+                "3",
+                "30",
+                "50"
+              ],
+              [
+                "6",
+                "40",
+                "40"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "two"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "20",
+                "30"
+              ],
+              [
+                "3",
+                "30",
+                "50"
+              ],
+              [
+                "6",
+                "40",
+                "70"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "two"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "1"
+              ],
+              [
+                "2",
+                "20",
+                "2"
+              ],
+              [
+                "3",
+                "30",
+                "3"
+              ],
+              [
+                "6",
+                "40",
+                "6"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "mov-004",
+      "topic": "slide_dbl + .by",
+      "title": "Out of one shop into the next",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "day",
+            "sold"
+          ],
+          "rows": [
+            [
+              "A",
+              "1",
+              "10"
+            ],
+            [
+              "A",
+              "2",
+              "20"
+            ],
+            [
+              "B",
+              "1",
+              "100"
+            ],
+            [
+              "B",
+              "2",
+              "200"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, mean, .before = 1",
+        "  ))"
+      ],
+      "ask": "What is avg in the third row (shop B, day 1)?",
+      "right": "60",
+      "why": "The window does not know about shops. It takes the row above, day 2 of shop A: (20 + 100) / 2.",
+      "wrong": [
+        {
+          "text": "100",
+          "code": [
+            "sales |>",
+            "  mutate(",
+            "    avg = slide_dbl(",
+            "      sold, mean, .before = 1),",
+            "    .by = shop",
+            "  )"
+          ],
+          "why": "100 is right for a first day, and it needs .by = shop.",
+          "cols": [
+            "shop",
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "A",
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "A",
+              "2",
+              "20",
+              "15"
+            ],
+            [
+              "B",
+              "1",
+              "100",
+              "100"
+            ],
+            [
+              "B",
+              "2",
+              "200",
+              "150"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "150",
+          "code": [
+            "sales |>",
+            "  mutate(avg = slide_dbl(",
+            "    sold, mean, .after = 1",
+            "  ))"
+          ],
+          "why": "150 is today and the day after: .after instead of .before.",
+          "cols": [
+            "shop",
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "A",
+              "1",
+              "10",
+              "15"
+            ],
+            [
+              "A",
+              "2",
+              "20",
+              "60"
+            ],
+            [
+              "B",
+              "1",
+              "100",
+              "150"
+            ],
+            [
+              "B",
+              "2",
+              "200",
+              "200"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Shop B begins in the third row.",
+          "cols": [
+            "shop",
+            "day",
+            "sold"
+          ],
+          "rows": [
+            [
+              "A",
+              "1",
+              "10"
+            ],
+            [
+              "A",
+              "2",
+              "20"
+            ],
+            [
+              "B",
+              "1",
+              "100"
+            ],
+            [
+              "B",
+              "2",
+              "200"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Only the third row is wrong, and it does not look wrong.",
+          "cols": [
+            "shop",
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "A",
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "A",
+              "2",
+              "20",
+              "15"
+            ],
+            [
+              "B",
+              "1",
+              "100",
+              "60"
+            ],
+            [
+              "B",
+              "2",
+              "200",
+              "150"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": ".by = shop",
+          "code": [
+            "sales |>",
+            "  mutate(",
+            "    avg = slide_dbl(",
+            "      sold, mean, .before = 1),",
+            "    .by = shop",
+            "  )"
+          ],
+          "say": "Every shop starts with a new window. The same is true for lag(), cumsum() and row_number().",
+          "cols": [
+            "shop",
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "A",
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "A",
+              "2",
+              "20",
+              "15"
+            ],
+            [
+              "B",
+              "1",
+              "100",
+              "100"
+            ],
+            [
+              "B",
+              "2",
+              "200",
+              "150"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the 2-day average inside each shop",
+        "why": "With groups the window ends where the shop ends.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "shop",
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "A",
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "A",
+              "2",
+              "20",
+              "15"
+            ],
+            [
+              "B",
+              "1",
+              "100",
+              "100"
+            ],
+            [
+              "B",
+              "2",
+              "200",
+              "150"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "group_by(shop)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(avg = slide_dbl(",
+              "  sold, mean, .before = 1))"
+            ],
+            "why": "Without groups the window runs from shop A into shop B."
+          },
+          {
+            "code": [
+              "arrange(day)"
+            ],
+            "why": "This mixes the shops, and the row above is always the other shop."
+          },
+          {
+            "code": [
+              "mutate(avg = slide_dbl(",
+              "  sold, mean, .after = 1))"
+            ],
+            "why": ".after looks at the next day, not at the one before."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "day",
+              "sold"
+            ],
+            "rows": [
+              [
+                "A",
+                "1",
+                "10"
+              ],
+              [
+                "A",
+                "2",
+                "20"
+              ],
+              [
+                "B",
+                "1",
+                "100"
+              ],
+              [
+                "B",
+                "2",
+                "200"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": [
+              "shop"
+            ]
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "A",
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "A",
+                "2",
+                "20",
+                "15"
+              ],
+              [
+                "B",
+                "1",
+                "100",
+                "100"
+              ],
+              [
+                "B",
+                "2",
+                "200",
+                "150"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": [
+              "shop"
+            ]
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "day",
+              "sold"
+            ],
+            "rows": [
+              [
+                "A",
+                "1",
+                "10"
+              ],
+              [
+                "B",
+                "1",
+                "100"
+              ],
+              [
+                "A",
+                "2",
+                "20"
+              ],
+              [
+                "B",
+                "2",
+                "200"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": [
+              "shop"
+            ]
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "A",
+                "1",
+                "10",
+                "15"
+              ],
+              [
+                "A",
+                "2",
+                "20",
+                "20"
+              ],
+              [
+                "B",
+                "1",
+                "100",
+                "150"
+              ],
+              [
+                "B",
+                "2",
+                "200",
+                "200"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": [
+              "shop"
+            ]
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "A",
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "A",
+                "2",
+                "20",
+                "15"
+              ],
+              [
+                "B",
+                "1",
+                "100",
+                "60"
+              ],
+              [
+                "B",
+                "2",
+                "200",
+                "150"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "day",
+              "sold"
+            ],
+            "rows": [
+              [
+                "A",
+                "1",
+                "10"
+              ],
+              [
+                "B",
+                "1",
+                "100"
+              ],
+              [
+                "A",
+                "2",
+                "20"
+              ],
+              [
+                "B",
+                "2",
+                "200"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "A",
+                "1",
+                "10",
+                "15"
+              ],
+              [
+                "A",
+                "2",
+                "20",
+                "60"
+              ],
+              [
+                "B",
+                "1",
+                "100",
+                "150"
+              ],
+              [
+                "B",
+                "2",
+                "200",
+                "200"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "mov-005",
+      "topic": "slide_dbl + NA",
+      "title": "One gap, three holes",
+      "data": [
+        {
+          "name": "temps",
+          "cols": [
+            "day",
+            "temp"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "NA"
+            ],
+            [
+              "3",
+              "30"
+            ],
+            [
+              "4",
+              "40"
+            ],
+            [
+              "5",
+              "50"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "temps |>",
+        "  mutate(avg = slide_dbl(",
+        "    temp, mean, .before = 2",
+        "  ))"
+      ],
+      "ask": "How many values of avg are missing?",
+      "right": "3",
+      "why": "Day 2 is in three windows: its own and those of days 3 and 4. Each of them becomes NA. In a 7-day average one gap makes seven.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "temps |>",
+            "  mutate(avg = slide_dbl(",
+            "    temp, mean, na.rm = TRUE,",
+            "    .before = 2",
+            "  ))"
+          ],
+          "why": "None is missing with na.rm = TRUE. slide_dbl() hands it on to mean().",
+          "cols": [
+            "day",
+            "temp",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "NA",
+              "10"
+            ],
+            [
+              "3",
+              "30",
+              "20"
+            ],
+            [
+              "4",
+              "40",
+              "35"
+            ],
+            [
+              "5",
+              "50",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "temps |>",
+            "  mutate(avg = slide_dbl(",
+            "    temp, mean, .before = 0",
+            "  ))"
+          ],
+          "why": "One is the gap itself. A window of a single day does not spread it.",
+          "cols": [
+            "day",
+            "temp",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "NA",
+              "NA"
+            ],
+            [
+              "3",
+              "30",
+              "30"
+            ],
+            [
+              "4",
+              "40",
+              "40"
+            ],
+            [
+              "5",
+              "50",
+              "50"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Day 2 was not measured.",
+          "cols": [
+            "day",
+            "temp"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "NA"
+            ],
+            [
+              "3",
+              "30"
+            ],
+            [
+              "4",
+              "40"
+            ],
+            [
+              "5",
+              "50"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Days 3 and 4 were measured, and still they have no average.",
+          "cols": [
+            "day",
+            "temp",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "NA",
+              "NA"
+            ],
+            [
+              "3",
+              "30",
+              "NA"
+            ],
+            [
+              "4",
+              "40",
+              "NA"
+            ],
+            [
+              "5",
+              "50",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "na.rm",
+          "code": [
+            "temps |>",
+            "  mutate(avg = slide_dbl(",
+            "    temp, mean, na.rm = TRUE,",
+            "    .before = 2",
+            "  ))"
+          ],
+          "say": "No hole any more, but days 2, 3 and 4 are averages of fewer values, and nothing shows it.",
+          "cols": [
+            "day",
+            "temp",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "NA",
+              "10"
+            ],
+            [
+              "3",
+              "30",
+              "20"
+            ],
+            [
+              "4",
+              "40",
+              "35"
+            ],
+            [
+              "5",
+              "50",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "how many values",
+          "code": [
+            "temps |>",
+            "  mutate(n = slide_dbl(",
+            "    temp, \\(x) sum(!is.na(x)),",
+            "    .before = 2",
+            "  ))"
+          ],
+          "say": "This tells how many values stand behind each average.",
+          "cols": [
+            "day",
+            "temp",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "1"
+            ],
+            [
+              "2",
+              "NA",
+              "1"
+            ],
+            [
+              "3",
+              "30",
+              "2"
+            ],
+            [
+              "4",
+              "40",
+              "2"
+            ],
+            [
+              "5",
+              "50",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the 3-day average without the missing value",
+        "why": "na.rm = TRUE goes on to mean(), .before = 2 makes three days.",
+        "first": [
+          "temps |>",
+          "  mutate(avg = slide_dbl(",
+          "    temp, mean,"
+        ],
+        "last": [
+          "  ))"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "day",
+            "temp",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "NA",
+              "10"
+            ],
+            [
+              "3",
+              "30",
+              "20"
+            ],
+            [
+              "4",
+              "40",
+              "35"
+            ],
+            [
+              "5",
+              "50",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "na.rm = TRUE"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              ".before = 2"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              ".before = 3"
+            ],
+            "why": "With the day itself this makes four days."
+          },
+          {
+            "code": [
+              ".complete = TRUE"
+            ],
+            "why": ".complete asks for full windows. With .before = 2 it takes away days 1 and 2, and a gap inside does not matter to it."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "temp",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "NA",
+                "NaN"
+              ],
+              [
+                "3",
+                "30",
+                "30"
+              ],
+              [
+                "4",
+                "40",
+                "40"
+              ],
+              [
+                "5",
+                "50",
+                "50"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "temp",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "NA",
+                "10"
+              ],
+              [
+                "3",
+                "30",
+                "20"
+              ],
+              [
+                "4",
+                "40",
+                "35"
+              ],
+              [
+                "5",
+                "50",
+                "40"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "temp",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "NA",
+                "10"
+              ],
+              [
+                "3",
+                "30",
+                "20"
+              ],
+              [
+                "4",
+                "40",
+                "26.67"
+              ],
+              [
+                "5",
+                "50",
+                "40"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "temp",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "NA",
+                "NaN"
+              ],
+              [
+                "3",
+                "30",
+                "30"
+              ],
+              [
+                "4",
+                "40",
+                "40"
+              ],
+              [
+                "5",
+                "50",
+                "50"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "temp",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "NA",
+                "NA"
+              ],
+              [
+                "3",
+                "30",
+                "NA"
+              ],
+              [
+                "4",
+                "40",
+                "NA"
+              ],
+              [
+                "5",
+                "50",
+                "40"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "temp",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "NA",
+                "10"
+              ],
+              [
+                "3",
+                "30",
+                "20"
+              ],
+              [
+                "4",
+                "40",
+                "35"
+              ],
+              [
+                "5",
+                "50",
+                "40"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": ".before is given twice"
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "temp",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "NA"
+              ],
+              [
+                "2",
+                "NA",
+                "NA"
+              ],
+              [
+                "3",
+                "30",
+                "NA"
+              ],
+              [
+                "4",
+                "40",
+                "NA"
+              ],
+              [
+                "5",
+                "50",
+                "40"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "temp",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "NA",
+                "NA"
+              ],
+              [
+                "3",
+                "30",
+                "NA"
+              ],
+              [
+                "4",
+                "40",
+                "NA"
+              ],
+              [
+                "5",
+                "50",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "temp",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "NA",
+                "NA"
+              ],
+              [
+                "3",
+                "30",
+                "30"
+              ],
+              [
+                "4",
+                "40",
+                "40"
+              ],
+              [
+                "5",
+                "50",
+                "50"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "mov-006",
+      "topic": "slide_dbl + .after",
+      "title": "The average that knows tomorrow",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "sold"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "30"
+            ],
+            [
+              "4",
+              "100"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, mean,",
+        "    .before = 1, .after = 1",
+        "  ))"
+      ],
+      "ask": "What is avg on day 3?",
+      "right": "50",
+      "why": ".after = 1 takes the next row too: (20 + 30 + 100) / 3. That is fine for a smooth line, but on day 3 nobody knew the 100.",
+      "wrong": [
+        {
+          "text": "25",
+          "code": [
+            "sales |>",
+            "  mutate(avg = slide_dbl(",
+            "    sold, mean, .before = 1",
+            "  ))"
+          ],
+          "why": "25 is yesterday and today: (20 + 30) / 2. The day after is missing.",
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "20",
+              "15"
+            ],
+            [
+              "3",
+              "30",
+              "25"
+            ],
+            [
+              "4",
+              "100",
+              "65"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "20",
+          "code": [
+            "sales |>",
+            "  mutate(avg = slide_dbl(",
+            "    sold, mean, .before = 2",
+            "  ))"
+          ],
+          "why": "20 is a 3-day average that ends today: (10 + 20 + 30) / 3.",
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "20",
+              "15"
+            ],
+            [
+              "3",
+              "30",
+              "20"
+            ],
+            [
+              "4",
+              "100",
+              "50"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Day 4 was a surprise.",
+          "cols": [
+            "day",
+            "sold"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "30"
+            ],
+            [
+              "4",
+              "100"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "The average goes up on day 3 already, one day before the good day.",
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "15"
+            ],
+            [
+              "2",
+              "20",
+              "20"
+            ],
+            [
+              "3",
+              "30",
+              "50"
+            ],
+            [
+              "4",
+              "100",
+              "65"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "only the past",
+          "code": [
+            "sales |>",
+            "  mutate(avg = slide_dbl(",
+            "    sold, mean, .before = 2",
+            "  ))"
+          ],
+          "say": "For a forecast the window has to end today. A model that is given the other average learns from the future.",
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "20",
+              "15"
+            ],
+            [
+              "3",
+              "30",
+              "20"
+            ],
+            [
+              "4",
+              "100",
+              "50"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "day before, day, day after; NA at both ends",
+        "why": "One row on each side, and .complete leaves out the ends, where one side is missing.",
+        "first": [
+          "sales |>",
+          "  mutate(avg = slide_dbl(",
+          "    sold, mean,"
+        ],
+        "last": [
+          "  ))"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "NA"
+            ],
+            [
+              "2",
+              "20",
+              "20"
+            ],
+            [
+              "3",
+              "30",
+              "50"
+            ],
+            [
+              "4",
+              "100",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              ".before = 1"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              ".after = 1"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              ".complete = TRUE"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              ".before = 2"
+            ],
+            "why": "This looks two days back, and only one is wanted."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "20",
+                "15"
+              ],
+              [
+                "3",
+                "30",
+                "25"
+              ],
+              [
+                "4",
+                "100",
+                "65"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "15"
+              ],
+              [
+                "2",
+                "20",
+                "20"
+              ],
+              [
+                "3",
+                "30",
+                "50"
+              ],
+              [
+                "4",
+                "100",
+                "65"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "NA"
+              ],
+              [
+                "2",
+                "20",
+                "20"
+              ],
+              [
+                "3",
+                "30",
+                "50"
+              ],
+              [
+                "4",
+                "100",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": ".before is given twice"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "NA"
+              ],
+              [
+                "2",
+                "20",
+                "15"
+              ],
+              [
+                "3",
+                "30",
+                "25"
+              ],
+              [
+                "4",
+                "100",
+                "65"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              2
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "NA"
+              ],
+              [
+                "2",
+                "20",
+                "20"
+              ],
+              [
+                "3",
+                "30",
+                "50"
+              ],
+              [
+                "4",
+                "100",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              2
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": ".before is given twice"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": ".before is given twice"
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "15"
+              ],
+              [
+                "2",
+                "20",
+                "25"
+              ],
+              [
+                "3",
+                "30",
+                "65"
+              ],
+              [
+                "4",
+                "100",
+                "100"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "15"
+              ],
+              [
+                "2",
+                "20",
+                "20"
+              ],
+              [
+                "3",
+                "30",
+                "50"
+              ],
+              [
+                "4",
+                "100",
+                "65"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1,
+              0
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "NA"
+              ],
+              [
+                "2",
+                "20",
+                "20"
+              ],
+              [
+                "3",
+                "30",
+                "50"
+              ],
+              [
+                "4",
+                "100",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1,
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": ".before is given twice"
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "15"
+              ],
+              [
+                "2",
+                "20",
+                "25"
+              ],
+              [
+                "3",
+                "30",
+                "65"
+              ],
+              [
+                "4",
+                "100",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1,
+              2
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "NA"
+              ],
+              [
+                "2",
+                "20",
+                "20"
+              ],
+              [
+                "3",
+                "30",
+                "50"
+              ],
+              [
+                "4",
+                "100",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1,
+              2
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "NA"
+              ],
+              [
+                "2",
+                "20",
+                "NA"
+              ],
+              [
+                "3",
+                "30",
+                "40"
+              ],
+              [
+                "4",
+                "100",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "15"
+              ],
+              [
+                "2",
+                "20",
+                "20"
+              ],
+              [
+                "3",
+                "30",
+                "40"
+              ],
+              [
+                "4",
+                "100",
+                "50"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "20",
+                "20"
+              ],
+              [
+                "3",
+                "30",
+                "30"
+              ],
+              [
+                "4",
+                "100",
+                "100"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              2
+            ],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "NA"
+              ],
+              [
+                "2",
+                "20",
+                "15"
+              ],
+              [
+                "3",
+                "30",
+                "25"
+              ],
+              [
+                "4",
+                "100",
+                "65"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              2,
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "NA"
+              ],
+              [
+                "2",
+                "20",
+                "20"
+              ],
+              [
+                "3",
+                "30",
+                "50"
+              ],
+              [
+                "4",
+                "100",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              2,
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": ".before is given twice"
+          },
+          {
+            "built": [
+              2
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "15"
+              ],
+              [
+                "2",
+                "20",
+                "25"
+              ],
+              [
+                "3",
+                "30",
+                "65"
+              ],
+              [
+                "4",
+                "100",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              2,
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "NA"
+              ],
+              [
+                "2",
+                "20",
+                "20"
+              ],
+              [
+                "3",
+                "30",
+                "50"
+              ],
+              [
+                "4",
+                "100",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              2,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "NA"
+              ],
+              [
+                "2",
+                "20",
+                "NA"
+              ],
+              [
+                "3",
+                "30",
+                "40"
+              ],
+              [
+                "4",
+                "100",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              2
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "NA"
+              ],
+              [
+                "2",
+                "20",
+                "NA"
+              ],
+              [
+                "3",
+                "30",
+                "20"
+              ],
+              [
+                "4",
+                "100",
+                "50"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "20",
+                "15"
+              ],
+              [
+                "3",
+                "30",
+                "20"
+              ],
+              [
+                "4",
+                "100",
+                "50"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "mov-007",
+      "topic": "cumsum + NA",
+      "title": "After the gap nothing is known",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "sold"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "NA"
+            ],
+            [
+              "3",
+              "5"
+            ],
+            [
+              "4",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(total = cumsum(sold))"
+      ],
+      "ask": "What is total on day 4?",
+      "right": "NA",
+      "why": "From the first NA on the running total is not known any more. cumsum() has no na.rm.",
+      "wrong": [
+        {
+          "text": "35",
+          "code": [
+            "sales |>",
+            "  mutate(total = cumsum(",
+            "    coalesce(sold, 0)",
+            "  ))"
+          ],
+          "why": "35 comes out when the gap is filled first: coalesce(sold, 0).",
+          "cols": [
+            "day",
+            "sold",
+            "total"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "NA",
+              "10"
+            ],
+            [
+              "3",
+              "5",
+              "15"
+            ],
+            [
+              "4",
+              "20",
+              "35"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "25",
+          "code": [
+            "sales |>",
+            "  mutate(total = slide_dbl(",
+            "    sold, sum, .before = 1",
+            "  ))"
+          ],
+          "why": "25 is the sum of the last two days only, and the gap is not among them.",
+          "cols": [
+            "day",
+            "sold",
+            "total"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "NA",
+              "NA"
+            ],
+            [
+              "3",
+              "5",
+              "NA"
+            ],
+            [
+              "4",
+              "20",
+              "25"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The sales of day 2 are not known.",
+          "cols": [
+            "day",
+            "sold"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "NA"
+            ],
+            [
+              "3",
+              "5"
+            ],
+            [
+              "4",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Three of four totals are gone because of one gap.",
+          "cols": [
+            "day",
+            "sold",
+            "total"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "NA",
+              "NA"
+            ],
+            [
+              "3",
+              "5",
+              "NA"
+            ],
+            [
+              "4",
+              "20",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "0 for the gap",
+          "code": [
+            "sales |>",
+            "  mutate(total = cumsum(",
+            "    coalesce(sold, 0)",
+            "  ))"
+          ],
+          "say": "The total goes on, but it says at least 35, not exactly 35.",
+          "cols": [
+            "day",
+            "sold",
+            "total"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "NA",
+              "10"
+            ],
+            [
+              "3",
+              "5",
+              "15"
+            ],
+            [
+              "4",
+              "20",
+              "35"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "with slide_dbl",
+          "code": [
+            "sales |>",
+            "  mutate(total = slide_dbl(",
+            "    sold, sum, na.rm = TRUE,",
+            "    .before = Inf",
+            "  ))"
+          ],
+          "say": "The same numbers, and sold keeps its NA.",
+          "cols": [
+            "day",
+            "sold",
+            "total"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "NA",
+              "10"
+            ],
+            [
+              "3",
+              "5",
+              "15"
+            ],
+            [
+              "4",
+              "20",
+              "35"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the running total, with 0 for the missing day",
+        "why": "coalesce() puts 0 in the gap, then cumsum() can go on.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "day",
+            "sold",
+            "total"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "0",
+              "10"
+            ],
+            [
+              "3",
+              "5",
+              "15"
+            ],
+            [
+              "4",
+              "20",
+              "35"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(sold = coalesce(sold, 0))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(total = cumsum(sold))"
+            ],
+            "why": "The gap is still there, and every total after it becomes NA."
+          },
+          {
+            "code": [
+              "filter(!is.na(sold))"
+            ],
+            "why": "This removes day 2 from the table."
+          },
+          {
+            "code": [
+              "mutate(total =",
+              "  sum(sold, na.rm = TRUE))"
+            ],
+            "why": "sum() gives the final total to every day."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "sold"
+            ],
+            "rows": [
+              [
+                "1",
+                "10"
+              ],
+              [
+                "2",
+                "0"
+              ],
+              [
+                "3",
+                "5"
+              ],
+              [
+                "4",
+                "20"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "sold",
+              "total"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "0",
+                "10"
+              ],
+              [
+                "3",
+                "5",
+                "15"
+              ],
+              [
+                "4",
+                "20",
+                "35"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold"
+            ],
+            "rows": [
+              [
+                "1",
+                "10"
+              ],
+              [
+                "2",
+                "0"
+              ],
+              [
+                "3",
+                "5"
+              ],
+              [
+                "4",
+                "20"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "total"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "35"
+              ],
+              [
+                "2",
+                "0",
+                "35"
+              ],
+              [
+                "3",
+                "5",
+                "35"
+              ],
+              [
+                "4",
+                "20",
+                "35"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "total"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "NA",
+                "NA"
+              ],
+              [
+                "3",
+                "5",
+                "NA"
+              ],
+              [
+                "4",
+                "20",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold"
+            ],
+            "rows": [
+              [
+                "1",
+                "10"
+              ],
+              [
+                "3",
+                "5"
+              ],
+              [
+                "4",
+                "20"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "total"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "35"
+              ],
+              [
+                "2",
+                "NA",
+                "35"
+              ],
+              [
+                "3",
+                "5",
+                "35"
+              ],
+              [
+                "4",
+                "20",
+                "35"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "mov-008",
+      "topic": "slide_dbl without today",
+      "title": "The high day hides itself",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "sold"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "30"
+            ],
+            [
+              "4",
+              "100"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, mean,",
+        "    .before = 2, .after = -1",
+        "  ))"
+      ],
+      "ask": "What is avg on day 4?",
+      "right": "25",
+      "why": ".after = -1 ends the window one row above today, so only days 2 and 3 are in it: (20 + 30) / 2.",
+      "wrong": [
+        {
+          "text": "50",
+          "code": [
+            "sales |>",
+            "  mutate(avg = slide_dbl(",
+            "    sold, mean, .before = 2",
+            "  ))"
+          ],
+          "why": "50 has today in it: (20 + 30 + 100) / 3. The high day lifts the average it is compared with.",
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "20",
+              "15"
+            ],
+            [
+              "3",
+              "30",
+              "20"
+            ],
+            [
+              "4",
+              "100",
+              "50"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "20",
+          "code": [
+            "sales |>",
+            "  mutate(avg = slide_dbl(",
+            "    sold, mean,",
+            "    .before = 3, .after = -1",
+            "  ))"
+          ],
+          "why": "20 are the three days before: .before = 3.",
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "NaN"
+            ],
+            [
+              "2",
+              "20",
+              "10"
+            ],
+            [
+              "3",
+              "30",
+              "15"
+            ],
+            [
+              "4",
+              "100",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Is day 4 unusual?",
+          "cols": [
+            "day",
+            "sold"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "30"
+            ],
+            [
+              "4",
+              "100"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "100 against 25: day 4 stands out. Day 1 has nothing before it, and the mean of nothing is NaN.",
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "NaN"
+            ],
+            [
+              "2",
+              "20",
+              "10"
+            ],
+            [
+              "3",
+              "30",
+              "15"
+            ],
+            [
+              "4",
+              "100",
+              "25"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with today",
+          "code": [
+            "sales |>",
+            "  mutate(avg = slide_dbl(",
+            "    sold, mean, .before = 2",
+            "  ))"
+          ],
+          "say": "Against 50 the 100 looks half as strange.",
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "20",
+              "15"
+            ],
+            [
+              "3",
+              "30",
+              "20"
+            ],
+            [
+              "4",
+              "100",
+              "50"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "with lag",
+          "code": [
+            "sales |>",
+            "  mutate(avg = lag(slide_dbl(",
+            "    sold, mean, .before = 1",
+            "  )))"
+          ],
+          "say": "An average of two days, moved one row down: the same, with NA instead of NaN on day 1.",
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "NA"
+            ],
+            [
+              "2",
+              "20",
+              "10"
+            ],
+            [
+              "3",
+              "30",
+              "15"
+            ],
+            [
+              "4",
+              "100",
+              "25"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "days over twice the average of the 2 days before",
+        "why": "Without today in the average, day 4 is compared with 25 and stands out.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "day",
+            "sold",
+            "avg"
+          ],
+          "rows": [
+            [
+              "4",
+              "100",
+              "25"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(avg = slide_dbl(sold, mean,",
+              "  .before = 2, .after = -1))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "filter(sold > 2 * avg)"
+            ],
+            "why": "There is no avg yet."
+          },
+          {
+            "code": [
+              "mutate(avg = slide_dbl(sold, mean,",
+              "  .before = 2))"
+            ],
+            "why": "Today is in this average, so the 100 is compared with 50 and does not stand out."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "NaN"
+              ],
+              [
+                "2",
+                "20",
+                "10"
+              ],
+              [
+                "3",
+                "30",
+                "15"
+              ],
+              [
+                "4",
+                "100",
+                "25"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "4",
+                "100",
+                "25"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "20",
+                "15"
+              ],
+              [
+                "3",
+                "30",
+                "20"
+              ],
+              [
+                "4",
+                "100",
+                "50"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column avg"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "avg"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "20",
+                "15"
+              ],
+              [
+                "3",
+                "30",
+                "20"
+              ],
+              [
+                "4",
+                "100",
+                "50"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "mov-009",
+      "topic": "cummax",
+      "title": "How far below the best?",
+      "data": [
+        {
+          "name": "price",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "100"
+            ],
+            [
+              "2",
+              "125"
+            ],
+            [
+              "3",
+              "90"
+            ],
+            [
+              "4",
+              "110"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "price |>",
+        "  mutate(",
+        "    drop = eur / cummax(eur) - 1",
+        "  )"
+      ],
+      "ask": "What is drop on day 4?",
+      "right": "-0.12",
+      "why": "cummax() keeps the highest price so far, 125 from day 2, until there is a higher one: 110 / 125 - 1.",
+      "wrong": [
+        {
+          "text": "0.22",
+          "code": [
+            "price |>",
+            "  mutate(",
+            "    drop = eur / lag(eur) - 1",
+            "  )"
+          ],
+          "why": "0.22 is the change from the day before: 110 / 90 - 1.",
+          "cols": [
+            "day",
+            "eur",
+            "drop"
+          ],
+          "rows": [
+            [
+              "1",
+              "100",
+              "NA"
+            ],
+            [
+              "2",
+              "125",
+              "0.25"
+            ],
+            [
+              "3",
+              "90",
+              "-0.28"
+            ],
+            [
+              "4",
+              "110",
+              "0.22"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.1",
+          "code": [
+            "price |>",
+            "  mutate(",
+            "    drop = eur / first(eur) - 1",
+            "  )"
+          ],
+          "why": "0.1 is the change since day 1: 110 / 100 - 1.",
+          "cols": [
+            "day",
+            "eur",
+            "drop"
+          ],
+          "rows": [
+            [
+              "1",
+              "100",
+              "0"
+            ],
+            [
+              "2",
+              "125",
+              "0.25"
+            ],
+            [
+              "3",
+              "90",
+              "-0.1"
+            ],
+            [
+              "4",
+              "110",
+              "0.1"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The price was highest on day 2.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "100"
+            ],
+            [
+              "2",
+              "125"
+            ],
+            [
+              "3",
+              "90"
+            ],
+            [
+              "4",
+              "110"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "0 on a day with a new record, else how far the price is below it.",
+          "cols": [
+            "day",
+            "eur",
+            "drop"
+          ],
+          "rows": [
+            [
+              "1",
+              "100",
+              "0"
+            ],
+            [
+              "2",
+              "125",
+              "0"
+            ],
+            [
+              "3",
+              "90",
+              "-0.28"
+            ],
+            [
+              "4",
+              "110",
+              "-0.12"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "max",
+          "code": [
+            "price |>",
+            "  mutate(",
+            "    drop = eur / max(eur) - 1",
+            "  )"
+          ],
+          "say": "max() knows the 125 on day 1 already and finds a drop where there was none.",
+          "cols": [
+            "day",
+            "eur",
+            "drop"
+          ],
+          "rows": [
+            [
+              "1",
+              "100",
+              "-0.2"
+            ],
+            [
+              "2",
+              "125",
+              "0"
+            ],
+            [
+              "3",
+              "90",
+              "-0.28"
+            ],
+            [
+              "4",
+              "110",
+              "-0.12"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "against yesterday",
+          "code": [
+            "price |>",
+            "  mutate(",
+            "    drop = eur / lag(eur) - 1",
+            "  )"
+          ],
+          "say": "Day 4 looks like a good day, although the price is still 12 % below the best.",
+          "cols": [
+            "day",
+            "eur",
+            "drop"
+          ],
+          "rows": [
+            [
+              "1",
+              "100",
+              "NA"
+            ],
+            [
+              "2",
+              "125",
+              "0.25"
+            ],
+            [
+              "3",
+              "90",
+              "-0.28"
+            ],
+            [
+              "4",
+              "110",
+              "0.22"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the best price so far, and the drop from it",
+        "why": "cummax() gives each day the best price up to that day, and the drop is measured from it.",
+        "first": [
+          "price |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "day",
+            "eur",
+            "top",
+            "drop"
+          ],
+          "rows": [
+            [
+              "1",
+              "100",
+              "100",
+              "0"
+            ],
+            [
+              "2",
+              "125",
+              "125",
+              "0"
+            ],
+            [
+              "3",
+              "90",
+              "125",
+              "-0.28"
+            ],
+            [
+              "4",
+              "110",
+              "125",
+              "-0.12"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(top = cummax(eur))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(drop = eur / top - 1)"
+            ],
+            "why": "There is no top yet."
+          },
+          {
+            "code": [
+              "mutate(top = max(eur))"
+            ],
+            "why": "On day 1 nobody knows that 125 will come."
+          },
+          {
+            "code": [
+              "mutate(top = lag(eur))"
+            ],
+            "why": "This is the price of the day before, not the best so far."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "top"
+            ],
+            "rows": [
+              [
+                "1",
+                "100",
+                "100"
+              ],
+              [
+                "2",
+                "125",
+                "125"
+              ],
+              [
+                "3",
+                "90",
+                "125"
+              ],
+              [
+                "4",
+                "110",
+                "125"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "eur",
+              "top",
+              "drop"
+            ],
+            "rows": [
+              [
+                "1",
+                "100",
+                "100",
+                "0"
+              ],
+              [
+                "2",
+                "125",
+                "125",
+                "0"
+              ],
+              [
+                "3",
+                "90",
+                "125",
+                "-0.28"
+              ],
+              [
+                "4",
+                "110",
+                "125",
+                "-0.12"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "top"
+            ],
+            "rows": [
+              [
+                "1",
+                "100",
+                "125"
+              ],
+              [
+                "2",
+                "125",
+                "125"
+              ],
+              [
+                "3",
+                "90",
+                "125"
+              ],
+              [
+                "4",
+                "110",
+                "125"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "top"
+            ],
+            "rows": [
+              [
+                "1",
+                "100",
+                "NA"
+              ],
+              [
+                "2",
+                "125",
+                "100"
+              ],
+              [
+                "3",
+                "90",
+                "125"
+              ],
+              [
+                "4",
+                "110",
+                "90"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column top"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "top"
+            ],
+            "rows": [
+              [
+                "1",
+                "100",
+                "125"
+              ],
+              [
+                "2",
+                "125",
+                "125"
+              ],
+              [
+                "3",
+                "90",
+                "125"
+              ],
+              [
+                "4",
+                "110",
+                "125"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "top"
+            ],
+            "rows": [
+              [
+                "1",
+                "100",
+                "NA"
+              ],
+              [
+                "2",
+                "125",
+                "100"
+              ],
+              [
+                "3",
+                "90",
+                "125"
+              ],
+              [
+                "4",
+                "110",
+                "90"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    }
+  ]
+}

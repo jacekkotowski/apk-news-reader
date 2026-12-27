@@ -1,0 +1,78 @@
+{
+  "id": "dat-012",
+  "topic": "as.Date() of 01/05/2026",
+  "title": "In the year 1",
+  "setup": [
+    "sales <- tibble(id = 1, txt = \"01/05/2026\", eur = 20)"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(day = as.Date(txt),",
+    "    year = year(day))"
+  ],
+  "notes": {
+    "3": "as.Date() has read 01 as the year, 05 as the month and 20 as the day."
+  },
+  "ask": "The text says 1 May 2026. Which year does the code read?",
+  "answer": "out$year",
+  "why": "as.Date() without a format tries year/month/day, and 01/05/20 fits, so there is no error and no warning. Name the order with dmy(), and look at range(day) after every import.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(day = dmy(txt),",
+        "    year = year(day))"
+      ],
+      "why": "2026 needs dmy(), or as.Date(txt, \"%d/%m/%Y\")."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  mutate(day = as.Date(",
+        "    txt, \"%d/%m/%y\"),",
+        "    year = year(day))"
+      ],
+      "why": "2020 comes from %y, a year of two digits."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "find such days",
+      "code": [
+        "sales |>",
+        "  mutate(day = as.Date(txt)) |>",
+        "  filter(!between(year(day),",
+        "    2000, 2030))"
+      ],
+      "say": "A check that costs one line."
+    }
+  ],
+  "write": {
+    "goal": "the sale of 1 May 2026, with a real date",
+    "why": "dmy() says: day, month, year.",
+    "code": [
+      "sales |>",
+      "  mutate(",
+      "    day = dmy(txt)",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "day = as.Date(txt)"
+        ],
+        "why": "This is in the year 1."
+      },
+      {
+        "code": [
+          "day = mdy(txt)"
+        ],
+        "why": "This reads 5 January."
+      }
+    ]
+  }
+}

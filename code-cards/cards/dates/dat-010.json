@@ -1,0 +1,49 @@
+{
+  "id": "dat-010",
+  "topic": "ceiling_date()",
+  "title": "Up, even from the first",
+  "setup": [
+    "bills <- tibble(id = 1:2, day = as.Date(c(\"2026-05-01\", \"2026-05-20\")))"
+  ],
+  "code": [
+    "bills |>",
+    "  mutate(due =",
+    "    ceiling_date(day, \"month\"))"
+  ],
+  "notes": {
+    "3": "Up to the first day of the next month, also from the first of May."
+  },
+  "ask": "due is the next first of a month. How many of the two are due in June?",
+  "answer": "sum(month(out$due) == 6)",
+  "why": "For a date ceiling_date() always goes up, even from a first of the month. For a time at midnight it stays. change_on_boundary says it openly.",
+  "wrong": [
+    {
+      "code": [
+        "bills |>",
+        "  mutate(due = ceiling_date(",
+        "    day, \"month\",",
+        "    change_on_boundary = FALSE))"
+      ],
+      "why": "1 needs change_on_boundary = FALSE: then 1 May stays."
+    },
+    {
+      "code": [
+        "bills |>",
+        "  mutate(due =",
+        "    floor_date(day, \"month\"))"
+      ],
+      "why": "0 is floor_date(), which goes down."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the last day of a month",
+      "code": [
+        "bills |>",
+        "  mutate(last = ceiling_date(",
+        "    day, \"month\") - 1)"
+      ],
+      "say": "Because it always goes up, one day less is always the end of the month."
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "tv-024",
+  "topic": ".by",
+  "title": "Who comes first?",
+  "setup": [
+    "sales <- tibble(store = c(\"C\", \"A\", \"B\", \"A\"), amount = c(10, 20, 50, 5))"
+  ],
+  "code": [
+    "sales |>",
+    "  summarise(",
+    "    total = sum(amount),",
+    "    .by = store",
+    "  )"
+  ],
+  "ask": "Which store is in the first row?",
+  "answer": "out$store[1]",
+  "why": "With .by the groups stay in the order in which they first appear, and C is in the first row of the data.",
+  "notes": {
+    "1": "The stores come in no special order.",
+    "5": "C, A, B: as in the data."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  group_by(store) |>",
+        "  summarise(total = sum(amount))"
+      ],
+      "why": "A is first with group_by(), because group_by() sorts the groups."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  summarise(",
+        "    total = sum(amount),",
+        "    .by = store",
+        "  ) |>",
+        "  arrange(desc(total))"
+      ],
+      "why": "B sold the most, but nothing here sorts by the total. That needs arrange()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "group_by instead",
+      "code": [
+        "sales |>",
+        "  group_by(store) |>",
+        "  summarise(total = sum(amount))"
+      ],
+      "say": "The same totals, now sorted by store. Whoever changes group_by() to .by changes the order of the rows as well."
+    }
+  ],
+  "write": {
+    "goal": "the total of each store, the best one first",
+    "why": "summarise() makes the totals, then arrange() can sort by them.",
+    "code": [
+      "sales |>",
+      "  summarise(",
+      "    total = sum(amount),",
+      "    .by = store",
+      "  ) |>",
+      "  arrange(desc(total))"
+    ],
+    "early": {
+      "6": "There is no total to sort by yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "arrange(total)"
+        ],
+        "why": "This puts the smallest total first."
+      }
+    ]
+  }
+}

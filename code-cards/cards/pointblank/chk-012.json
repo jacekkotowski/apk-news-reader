@@ -1,0 +1,88 @@
+{
+  "id": "chk-012",
+  "topic": "a check that could not run",
+  "title": "The column has a new name",
+  "setup": [
+    "sales <- tibble(id = 1:3, price = c(5, 7, 6))"
+  ],
+  "code": [
+    "sales |>",
+    "  create_agent() |>",
+    "  col_vals_gt(id, 0) |>",
+    "  col_vals_gt(eur, 0) |>",
+    "  interrogate() |>",
+    "  get_agent_report(",
+    "    display_table = FALSE) |>",
+    "  filter(n_pass < units) |>",
+    "  select(columns, n_pass)"
+  ],
+  "look": {
+    "7": "select(out, columns, eval, units, n_pass)",
+    "8": "select(out, columns, eval, units, n_pass)"
+  },
+  "notes": {
+    "1": "Since this week eur is called price.",
+    "5": "The second check has no rows.",
+    "7": "eval says how it went: ERROR.",
+    "8": "You look for the checks with bad rows."
+  },
+  "ask": "How many problems does your filter find?",
+  "answer": "nrow(out)",
+  "why": "A check that cannot run does not stop the agent, and its numbers are NA. filter() throws NA away, so the worst problem is the one you do not see. all_passed() says FALSE here: ask that first, and look at eval.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_gt(id, 0) |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  interrogate() |>",
+        "  get_agent_report(",
+        "    display_table = FALSE) |>",
+        "  filter(eval != \"OK\") |>",
+        "  select(columns, eval)"
+      ],
+      "why": "That is with a filter for eval."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_gt(id, 0) |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  interrogate() |>",
+        "  get_agent_report(",
+        "    display_table = FALSE) |>",
+        "  select(columns, eval)"
+      ],
+      "why": "That is the number of checks."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "look at eval",
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_gt(id, 0) |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  interrogate() |>",
+        "  get_agent_report(",
+        "    display_table = FALSE) |>",
+        "  filter(eval != \"OK\") |>",
+        "  select(columns, eval)"
+      ],
+      "say": "The check of eur could not run."
+    },
+    {
+      "label": "ask for the columns first",
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_exists(c(id, eur)) |>",
+        "  interrogate()"
+      ],
+      "say": "One check for each column, and the missing one fails like any other."
+    }
+  ]
+}

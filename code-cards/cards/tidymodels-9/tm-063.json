@@ -1,0 +1,72 @@
+{
+  "id": "tm-063",
+  "topic": "fit_best()",
+  "title": "Four models, and then a fifth",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "recipe(mpg ~ wt, data = mtcars) |>",
+    "  step_poly(wt,",
+    "    degree = tune()) |>",
+    "  workflow(linear_reg()) |>",
+    "  tune_grid(vfold_cv(mtcars, 4),",
+    "    grid = 2, control =",
+    "      control_grid(",
+    "        save_workflow = TRUE)) |>",
+    "  fit_best(metric = \"rmse\") |>",
+    "  extract_fit_engine() |>",
+    "  glance() |>",
+    "  select(nobs)"
+  ],
+  "look": {
+    "8": "tibble(fold = out$id, learns_from = map_int(out$splits, \\(s) nrow(rsample::analysis(s))))",
+    "11": "select(out, r.squared, nobs)"
+  },
+  "notes": {
+    "8": "In each fold a model learns from 24 cars and is scored on the other 8.",
+    "9": "It takes the best degree and learns once more.",
+    "12": "nobs: the rows that the model has learned from."
+  },
+  "ask": "There are 32 cars and four folds. How many cars has the last model learned from?",
+  "answer": "out$nobs",
+  "why": "Folds are only there to choose. Their models are thrown away, and the winner learns again from all training rows. select_best() gives a row of settings, not a model.",
+  "wrong": [
+    {
+      "code": [
+        "vfold_cv(mtcars, 4) |>",
+        "  mutate(nobs = map_int(splits,",
+        "    \\(s) nrow(analysis(s)))) |>",
+        "  slice(1) |>",
+        "  select(nobs)"
+      ],
+      "why": "24 are the rows of the model of one fold."
+    },
+    {
+      "code": [
+        "vfold_cv(mtcars, 4) |>",
+        "  mutate(nobs = map_int(splits,",
+        "    \\(s) nrow(assessment(s)))) |>",
+        "  slice(1) |>",
+        "  select(nobs)"
+      ],
+      "why": "8 are the rows on which a fold is scored."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "finalize_workflow() only",
+      "code": [
+        "recipe(mpg ~ wt, data = mtcars) |>",
+        "  step_poly(wt,",
+        "    degree = tune()) |>",
+        "  workflow(linear_reg()) |>",
+        "  finalize_workflow(",
+        "    tibble(degree = 2)) |>",
+        "  predict(mtcars)"
+      ],
+      "stops": true,
+      "say": "The settings are in, but nothing is learned yet. fit(mtcars) is missing."
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "id": "tm-064",
+  "topic": "last_fit() with a validation set",
+  "title": "Thirteen cars left out",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "mtcars |>",
+    "  initial_validation_split() |>",
+    "  last_fit(linear_reg(), mpg ~ wt,",
+    "    split = _) |>",
+    "  extract_fit_engine() |>",
+    "  glance() |>",
+    "  select(nobs)"
+  ],
+  "look": {
+    "1": "tibble(cars = nrow(out))",
+    "2": "tibble(part = c(\"training\", \"validation\", \"test\"), cars = c(nrow(rsample::training(out)), nrow(rsample::validation(out)), nrow(rsample::testing(out))))",
+    "4": "select(collect_metrics(out), .metric, .estimate)",
+    "6": "select(out, r.squared, nobs)"
+  },
+  "notes": {
+    "2": "Three parts: to learn, to choose, and to test at the end.",
+    "4": "last_fit() learns once and is scored on the test set.",
+    "7": "The validation rows were not used, although the choosing is over."
+  },
+  "ask": "The parts have 19, 6 and 7 cars. How many does the last model learn from?",
+  "answer": "out$nobs",
+  "why": "last_fit() takes the training part only. When the choosing is done, the validation rows could teach the model too: add_validation_set = TRUE.",
+  "wrong": [
+    {
+      "code": [
+        "mtcars |>",
+        "  initial_validation_split() |>",
+        "  last_fit(linear_reg(), mpg ~ wt,",
+        "    split = _,",
+        "    add_validation_set = TRUE) |>",
+        "  extract_fit_engine() |>",
+        "  glance() |>",
+        "  select(nobs)"
+      ],
+      "why": "25 needs add_validation_set = TRUE."
+    },
+    {
+      "code": [
+        "linear_reg() |>",
+        "  fit(mpg ~ wt, mtcars) |>",
+        "  glance() |>",
+        "  select(nobs)"
+      ],
+      "why": "32 would use the test rows as well, and nobody could test it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "add_validation_set",
+      "code": [
+        "mtcars |>",
+        "  initial_validation_split() |>",
+        "  last_fit(linear_reg(), mpg ~ wt,",
+        "    split = _,",
+        "    add_validation_set = TRUE) |>",
+        "  extract_fit_engine() |>",
+        "  glance() |>",
+        "  select(nobs)"
+      ],
+      "say": "19 and 6."
+    },
+    {
+      "label": "other sizes",
+      "code": [
+        "mtcars |>",
+        "  initial_validation_split(",
+        "    prop = c(0.8, 0.1)) |>",
+        "  training() |>",
+        "  summarise(cars = n())"
+      ],
+      "say": "The first number is the training part, the second the validation part. The rest is the test."
+    }
+  ],
+  "write": {
+    "goal": "learn from the validation part too",
+    "why": "The choosing is over, so 19 and 6 cars may teach the model.",
+    "code": [
+      "mtcars |>",
+      "  initial_validation_split() |>",
+      "  last_fit(linear_reg(), mpg ~ wt,",
+      "    split = _,",
+      "    add_validation_set = TRUE",
+      "  ) |>",
+      "  extract_fit_engine() |>",
+      "  glance() |>",
+      "  select(nobs)"
+    ],
+    "lines": [
+      5,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "metrics = metric_set(rmse)"
+        ],
+        "why": "This changes how it is scored, not what it learns from."
+      },
+      {
+        "code": [
+          "add_validation_set = FALSE"
+        ],
+        "why": "This is the default: 19 cars."
+      }
+    ]
+  }
+}

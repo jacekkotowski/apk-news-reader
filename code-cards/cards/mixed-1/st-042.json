@@ -1,0 +1,82 @@
+{
+  "id": "st-042",
+  "topic": "AIC and REML",
+  "title": "A better model by another unit",
+  "setup": [
+    "set.seed(6)",
+    "days <- tibble(shop = rep(1:8, each = 10), week = rep(1:10, 8), eur = round(100 + rep(rnorm(8, 0, 10), each = 10) + rnorm(80, 0, 5)))"
+  ],
+  "long": {
+    "days": "10 weeks of 8 shops; the week does nothing"
+  },
+  "code": [
+    "list(",
+    "  lmer(eur ~ 1 + (1 | shop),",
+    "    data = days),",
+    "  lmer(eur ~ I(week / 1000) +",
+    "    (1 | shop), data = days)) |>",
+    "  map_dbl(AIC) |>",
+    "  enframe(\"model\", \"AIC\")"
+  ],
+  "look": {
+    "5": "tibble(model = 1:2, fixed = c(\"1\", \"week / 1000\"))",
+    "6": "enframe(out, \"model\", \"AIC\")"
+  },
+  "notes": {
+    "5": "Without the week, and with it, counted in thousands.",
+    "6": "The lower the better, one usually says."
+  },
+  "ask": "The week has no effect. By how much is the AIC of the model with the week better?",
+  "answer": "round(out$AIC[1] - out$AIC[2])",
+  "why": "lmer() fits by REML, and a REML number can be compared only between models with the same fixed effects. Here even the unit of the week changes it. For such a choice fit with REML = FALSE. anova() does that for you.",
+  "wrong": [
+    {
+      "code": [
+        "list(",
+        "  lmer(eur ~ 1 + (1 | shop),",
+        "    data = days, REML = FALSE),",
+        "  lmer(eur ~ I(week / 1000) +",
+        "    (1 | shop), data = days,",
+        "    REML = FALSE)) |>",
+        "  map_dbl(AIC) |>",
+        "  enframe(\"model\", \"AIC\")"
+      ],
+      "why": "That is with REML = FALSE: the week makes the AIC worse, as it should."
+    },
+    {
+      "code": [
+        "tibble(model = 1:2, AIC = 0)"
+      ],
+      "why": "0 would be two equal models. The second one has one number more."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "anova()",
+      "code": [
+        "anova(",
+        "  lmer(eur ~ 1 + (1 | shop),",
+        "    data = days),",
+        "  lmer(eur ~ I(week / 1000) +",
+        "    (1 | shop), data = days)) |>",
+        "  as_tibble() |>",
+        "  select(npar, AIC,",
+        "    p = \"Pr(>Chisq)\")"
+      ],
+      "say": "It fits both again without REML and says so. The week does nothing."
+    },
+    {
+      "label": "the same week, not in thousands",
+      "code": [
+        "list(",
+        "  lmer(eur ~ 1 + (1 | shop),",
+        "    data = days),",
+        "  lmer(eur ~ week + (1 | shop),",
+        "    data = days)) |>",
+        "  map_dbl(AIC) |>",
+        "  enframe(\"model\", \"AIC\")"
+      ],
+      "say": "The same model in another unit, and now the week is worse. So these numbers say nothing."
+    }
+  ]
+}

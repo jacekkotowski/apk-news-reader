@@ -1,0 +1,106 @@
+{
+  "id": "chk-001",
+  "topic": "col_vals_gt(na_pass = )",
+  "title": "Is a gap a mistake?",
+  "setup": [
+    "sales <- tibble(id = 1:4, eur = c(5, -1, NA, 8))"
+  ],
+  "code": [
+    "sales |>",
+    "  create_agent() |>",
+    "  col_vals_gt(eur, 0) |>",
+    "  interrogate()"
+  ],
+  "notes": {
+    "2": "An agent collects checks for this table.",
+    "3": "Only a plan. Nothing has been checked yet.",
+    "4": "Now the checks run, and none of them stops your code."
+  },
+  "ask": "Rows 1 and 4 are above 0, row 2 is not, row 3 is NA. How many rows pass?",
+  "answer": "out$validation_set$n_passed[1]",
+  "why": "NA does not pass, because na_pass = FALSE is the default of every col_vals_ check. That is strict and mostly right. If a gap is allowed, say na_pass = TRUE and check the gaps on their own with col_vals_not_null(), so that you see which of the two went wrong.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_gt(eur, 0,",
+        "    na_pass = TRUE) |>",
+        "  interrogate()"
+      ],
+      "why": "That needs na_pass = TRUE."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_gt(id, 0) |>",
+        "  interrogate()"
+      ],
+      "why": "All four rows would pass a check of id."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "which rows are bad?",
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  interrogate() |>",
+        "  get_data_extracts(i = 1)"
+      ],
+      "say": "i is the number of the check. The rows come as a table: send them to whoever can repair them."
+    },
+    {
+      "label": "two questions",
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_gt(eur, 0,",
+        "    na_pass = TRUE) |>",
+        "  col_vals_not_null(eur) |>",
+        "  interrogate()"
+      ],
+      "say": "One value is wrong, and one is missing."
+    },
+    {
+      "label": "without interrogate()",
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  all_passed()"
+      ],
+      "stops": true,
+      "say": "A forgotten interrogate() is found here."
+    }
+  ],
+  "write": {
+    "goal": "the rows whose eur is not above 0",
+    "why": "Plan, run, then take the rows of check 1.",
+    "code": [
+      "sales |>",
+      "  create_agent() |>",
+      "  col_vals_gt(eur, 0) |>",
+      "  interrogate() |>",
+      "  get_data_extracts(i = 1)"
+    ],
+    "lines": [
+      3,
+      5
+    ],
+    "early": {
+      "4": "The plan has no check yet.",
+      "5": "Nothing has been checked yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "col_vals_lt(eur, 0)"
+        ],
+        "why": "Then the good rows are the bad ones."
+      }
+    ]
+  }
+}

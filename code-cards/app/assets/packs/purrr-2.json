@@ -1,0 +1,4919 @@
+{
+  "format": 1,
+  "id": "purrr-2",
+  "lang": "R",
+  "title": "Lists: files, answers, models",
+  "subject": "Tidyverse",
+  "about": "Many files into one table, answers of a web service, a model for each group (purrr).",
+  "rules": [
+    "Give a list names before you bind it: list_rbind(names_to = \"file\").",
+    "Tables are bound by the names of their columns. Compare them first.",
+    "A list with names wants unnest_wider(), a list of equal things unnest_longer().",
+    "A table is a list of its columns, so map() goes from column to column.",
+    "map2() and pmap() go side by side. For each with each make all pairs first.",
+    "Beside a model for each group show the number of its rows."
+  ],
+  "cards": [
+    {
+      "id": "pur-010",
+      "topic": "list_rbind(names_to)",
+      "title": "Which file was it?",
+      "data": [
+        {
+          "name": "files",
+          "cols": [
+            "name",
+            "data"
+          ],
+          "rows": [
+            [
+              "may",
+              "<tibble [2 × 1]>"
+            ],
+            [
+              "june",
+              "<tibble [1 × 1]>"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "files$data |>",
+        "  list_rbind(names_to = \"file\")"
+      ],
+      "ask": "What stands in the column file for the 8 euros?",
+      "right": "2",
+      "why": "names_to takes the names of the list. If there are none, it gives 1, 2, 3, and after a new file in the folder the numbers mean other files. Give names first: set_names().",
+      "wrong": [
+        {
+          "text": "june",
+          "code": [
+            "files$data |>",
+            "  set_names(files$name) |>",
+            "  list_rbind(names_to = \"file\")"
+          ],
+          "why": "june needs set_names() before.",
+          "cols": [
+            "file",
+            "eur"
+          ],
+          "rows": [
+            [
+              "may",
+              "5"
+            ],
+            [
+              "may",
+              "3"
+            ],
+            [
+              "june",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "files$data |>",
+            "  list_rbind() |>",
+            "  mutate(file = row_number())"
+          ],
+          "why": "3 is the number of the row.",
+          "cols": [
+            "eur",
+            "file"
+          ],
+          "rows": [
+            [
+              "5",
+              "1"
+            ],
+            [
+              "3",
+              "2"
+            ],
+            [
+              "8",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Two tables in a list. The list has no names.",
+          "cols": [
+            "data"
+          ],
+          "rows": [
+            [
+              "<tibble [2 × 1]>"
+            ],
+            [
+              "<tibble [1 × 1]>"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Without names the place in the list is written down.",
+          "cols": [
+            "file",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "1",
+              "3"
+            ],
+            [
+              "2",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "unnest()",
+          "code": [
+            "files |>",
+            "  unnest(data)"
+          ],
+          "say": "When the list is a column of a table, its name is beside it already.",
+          "cols": [
+            "name",
+            "eur"
+          ],
+          "rows": [
+            [
+              "may",
+              "5"
+            ],
+            [
+              "may",
+              "3"
+            ],
+            [
+              "june",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "reading a folder",
+          "code": [
+            "files$data |>",
+            "  set_names(str_c(files$name,",
+            "    \".csv\")) |>",
+            "  list_rbind(names_to = \"file\") |>",
+            "  mutate(file = str_remove(",
+            "    file, \"\\\\.csv$\"))"
+          ],
+          "say": "The usual way with files: names of the paths, read, bind, clean the name.",
+          "cols": [
+            "file",
+            "eur"
+          ],
+          "rows": [
+            [
+              "may",
+              "5"
+            ],
+            [
+              "may",
+              "3"
+            ],
+            [
+              "june",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "all rows, each with the name of its file",
+        "why": "The names have to be there before the list becomes a table.",
+        "first": [
+          "files$data |>"
+        ],
+        "last": [
+          "  list_rbind(names_to = \"file\")"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "file",
+            "eur"
+          ],
+          "rows": [
+            [
+              "may",
+              "5"
+            ],
+            [
+              "may",
+              "3"
+            ],
+            [
+              "june",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "set_names(files$name)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "set_names(sort(files$name))"
+            ],
+            "why": "Sorted, june comes first, and each name stands beside the wrong table."
+          },
+          {
+            "code": [
+              "unname()"
+            ],
+            "why": "Without names the column says 1 and 2."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "file",
+              "eur"
+            ],
+            "rows": [
+              [
+                "may",
+                "5"
+              ],
+              [
+                "may",
+                "3"
+              ],
+              [
+                "june",
+                "8"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "file",
+              "eur"
+            ],
+            "rows": [
+              [
+                "june",
+                "5"
+              ],
+              [
+                "june",
+                "3"
+              ],
+              [
+                "may",
+                "8"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "file",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "5"
+              ],
+              [
+                "1",
+                "3"
+              ],
+              [
+                "2",
+                "8"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-011",
+      "topic": "list_rbind() and names",
+      "title": "Eur is not eur",
+      "data": [
+        {
+          "name": "files",
+          "cols": [
+            "name",
+            "data"
+          ],
+          "rows": [
+            [
+              "may",
+              "<tibble [1 × 1]>"
+            ],
+            [
+              "june",
+              "<tibble [1 × 1]>"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "files$data |>",
+        "  list_rbind() |>",
+        "  summarise(total = sum(eur,",
+        "    na.rm = TRUE))"
+      ],
+      "ask": "May has 5 euros, June 8. What is the total?",
+      "right": "5",
+      "why": "Tables are bound by the names of their columns. A new name makes a new column and fills the rest with NA, without a warning. Compare the names of the files before you bind them.",
+      "wrong": [
+        {
+          "text": "13",
+          "code": [
+            "files$data |>",
+            "  map(\\(d) rename_with(",
+            "    d, str_to_lower)) |>",
+            "  list_rbind() |>",
+            "  summarise(total = sum(eur))"
+          ],
+          "why": "13 needs the same names in every file.",
+          "cols": [
+            "total"
+          ],
+          "rows": [
+            [
+              "13"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "NA",
+          "code": [
+            "files$data |>",
+            "  list_rbind() |>",
+            "  summarise(total = sum(eur))"
+          ],
+          "why": "NA is what the sum says when you do not hide the gap. That would have been a warning.",
+          "cols": [
+            "total"
+          ],
+          "rows": [
+            [
+              "NA"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "In June somebody wrote the name of the column with a capital.",
+          "cols": [
+            "names"
+          ],
+          "rows": [
+            [
+              "eur"
+            ],
+            [
+              "Eur"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Two columns, each with a gap.",
+          "cols": [
+            "eur",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "5",
+              "NA"
+            ],
+            [
+              "NA",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "na.rm = TRUE hides the gap.",
+          "cols": [
+            "total"
+          ],
+          "rows": [
+            [
+              "5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "do the names agree?",
+          "code": [
+            "files |>",
+            "  mutate(cols = map_chr(data, \\(d)",
+            "    str_flatten(names(d), \", \")))"
+          ],
+          "say": "One line for each file: look at it before you bind.",
+          "cols": [
+            "name",
+            "data",
+            "cols"
+          ],
+          "rows": [
+            [
+              "may",
+              "<tibble [1 × 1]>",
+              "eur"
+            ],
+            [
+              "june",
+              "<tibble [1 × 1]>",
+              "Eur"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "another type",
+          "code": [
+            "list(tibble(eur = 5),",
+            "  tibble(eur = \"8\")) |>",
+            "  list_rbind()"
+          ],
+          "say": "With text in one file and numbers in the other it stops. That is better than a silent gap.",
+          "stop": "can't combine `..1$eur` <double> and `..2$eur` <character>"
+        }
+      ],
+      "write": {
+        "goal": "one column eur for both months",
+        "why": "All names in small letters, then bind.",
+        "first": [
+          "files |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "name",
+            "eur"
+          ],
+          "rows": [
+            [
+              "may",
+              "5"
+            ],
+            [
+              "june",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(data = map(data, \\(d)",
+              "  rename_with(d, tolower)))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "unnest(data)"
+            ],
+            "why": "The names still differ, so there are two columns."
+          },
+          {
+            "code": [
+              "rename_with(tolower)"
+            ],
+            "why": "This changes the names of the outer table, not those inside."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "name",
+              "data"
+            ],
+            "rows": [
+              [
+                "may",
+                "<tibble [1 × 1]>"
+              ],
+              [
+                "june",
+                "<tibble [1 × 1]>"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "name",
+              "eur"
+            ],
+            "rows": [
+              [
+                "may",
+                "5"
+              ],
+              [
+                "june",
+                "8"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "data"
+            ],
+            "rows": [
+              [
+                "may",
+                "<tibble [1 × 1]>"
+              ],
+              [
+                "june",
+                "<tibble [1 × 1]>"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "eur",
+              "Eur"
+            ],
+            "rows": [
+              [
+                "may",
+                "5",
+                "NA"
+              ],
+              [
+                "june",
+                "NA",
+                "8"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "data"
+            ],
+            "rows": [
+              [
+                "may",
+                "<tibble [1 × 1]>"
+              ],
+              [
+                "june",
+                "<tibble [1 × 1]>"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-012",
+      "topic": "map_chr() by name",
+      "title": "The answer without a city",
+      "data": [
+        {
+          "name": "users",
+          "cols": [
+            "id",
+            "reply"
+          ],
+          "rows": [
+            [
+              "1",
+              "[city: [Rome]]"
+            ],
+            [
+              "2",
+              "[town: [Bern]]"
+            ],
+            [
+              "3",
+              "[city: [NA]]"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "users |>",
+        "  mutate(city = map_chr(reply,",
+        "    \"city\", .default = \"none\"))"
+      ],
+      "ask": "How many users have the city “none”?",
+      "right": "1",
+      "why": "map_chr(x, \"city\") takes the part called city. .default is for a part that is not there. A part that is there and says NA stays NA.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "users |>",
+            "  mutate(city = map_chr(reply,",
+            "    \"city\", .default = NA),",
+            "    city = coalesce(city, \"none\"))"
+          ],
+          "why": "2 needs coalesce(): it fills both kinds of gaps.",
+          "cols": [
+            "id",
+            "reply",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "[city: [Rome]]",
+              "Rome"
+            ],
+            [
+              "2",
+              "[town: [Bern]]",
+              "none"
+            ],
+            [
+              "3",
+              "[city: [NA]]",
+              "none"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "users |>",
+            "  mutate(city = map_chr(",
+            "    reply, \\(x) coalesce(",
+            "      x$city, x$town, NA)))"
+          ],
+          "why": "0 would look for the town as well.",
+          "cols": [
+            "id",
+            "reply",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "[city: [Rome]]",
+              "Rome"
+            ],
+            [
+              "2",
+              "[town: [Bern]]",
+              "Bern"
+            ],
+            [
+              "3",
+              "[city: [NA]]",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Answers of a web service: each is a list, and not all have a city.",
+          "cols": [
+            "id",
+            "reply"
+          ],
+          "rows": [
+            [
+              "1",
+              "[city: [Rome]]"
+            ],
+            [
+              "2",
+              "[town: [Bern]]"
+            ],
+            [
+              "3",
+              "[city: [NA]]"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "A text in place of a function takes the part with that name.",
+          "cols": [
+            "id",
+            "reply",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "[city: [Rome]]",
+              "Rome"
+            ],
+            [
+              "2",
+              "[town: [Bern]]",
+              "none"
+            ],
+            [
+              "3",
+              "[city: [NA]]",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without .default",
+          "code": [
+            "users |>",
+            "  mutate(city = map_chr(",
+            "    reply, \"city\"))"
+          ],
+          "say": "It stops at the first user without a city.",
+          "stop": "result must be length 1, not 0"
+        },
+        {
+          "label": "a way down",
+          "code": [
+            "tibble(reply = list(list(",
+            "  home = list(zip = \"1010\")))) |>",
+            "  mutate(zip = map_chr(",
+            "    reply, c(\"home\", \"zip\")))"
+          ],
+          "say": "Two names go two levels down.",
+          "cols": [
+            "reply",
+            "zip"
+          ],
+          "rows": [
+            [
+              "[home: [zip: [1010]]]",
+              "1010"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "each user and the city, or “none”",
+        "why": "First take what is there, then fill all gaps.",
+        "first": [
+          "users |>",
+          "  mutate("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "id",
+            "reply",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "[city: [Rome]]",
+              "Rome"
+            ],
+            [
+              "2",
+              "[town: [Bern]]",
+              "none"
+            ],
+            [
+              "3",
+              "[city: [NA]]",
+              "none"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "city = map_chr(reply, \"city\",",
+              "  .default = NA)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "city = coalesce(city, \"none\")"
+            ],
+            "why": "city is not there yet."
+          },
+          {
+            "code": [
+              "city = map_chr(reply, 1),"
+            ],
+            "why": "This takes the first part, whatever its name: Bern is a town."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id",
+              "reply",
+              "city"
+            ],
+            "rows": [
+              [
+                "1",
+                "[city: [Rome]]",
+                "Rome"
+              ],
+              [
+                "2",
+                "[town: [Bern]]",
+                "NA"
+              ],
+              [
+                "3",
+                "[city: [NA]]",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "reply",
+              "city"
+            ],
+            "rows": [
+              [
+                "1",
+                "[city: [Rome]]",
+                "Rome"
+              ],
+              [
+                "2",
+                "[town: [Bern]]",
+                "none"
+              ],
+              [
+                "3",
+                "[city: [NA]]",
+                "none"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "reply",
+              "city"
+            ],
+            "rows": [
+              [
+                "1",
+                "[city: [Rome]]",
+                "Rome"
+              ],
+              [
+                "2",
+                "[town: [Bern]]",
+                "Bern"
+              ],
+              [
+                "3",
+                "[city: [NA]]",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column city"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "reply",
+              "city"
+            ],
+            "rows": [
+              [
+                "1",
+                "[city: [Rome]]",
+                "Rome"
+              ],
+              [
+                "2",
+                "[town: [Bern]]",
+                "Bern"
+              ],
+              [
+                "3",
+                "[city: [NA]]",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-013",
+      "topic": "unnest_wider()",
+      "title": "Longer or wider?",
+      "data": [
+        {
+          "name": "users",
+          "cols": [
+            "id",
+            "reply"
+          ],
+          "rows": [
+            [
+              "1",
+              "[city: [Rome], age: [30]]"
+            ],
+            [
+              "2",
+              "[city: [Bern]]"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "users |>",
+        "  unnest_longer(reply,",
+        "    indices_to = \"what\",",
+        "    transform = as.character)"
+      ],
+      "ask": "There are two users. How many rows does the result have?",
+      "right": "3",
+      "why": "unnest_longer() makes a row of each part, unnest_wider() a column of each name. A list with names is mostly one thing with its properties, so it wants to be wider.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "users |>",
+            "  unnest_wider(reply)"
+          ],
+          "why": "2 needs unnest_wider(): one row for each user.",
+          "cols": [
+            "id",
+            "city",
+            "age"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome",
+              "30"
+            ],
+            [
+              "2",
+              "Bern",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "users |>",
+            "  unnest_wider(reply) |>",
+            "  drop_na()"
+          ],
+          "why": "1 is the only user with both parts.",
+          "cols": [
+            "id",
+            "city",
+            "age"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Each reply is a list with names.",
+          "cols": [
+            "id",
+            "reply"
+          ],
+          "rows": [
+            [
+              "1",
+              "[city: [Rome], age: [30]]"
+            ],
+            [
+              "2",
+              "[city: [Bern]]"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Each part of a reply has become a row.",
+          "cols": [
+            "id",
+            "what",
+            "reply"
+          ],
+          "rows": [
+            [
+              "1",
+              "city",
+              "Rome"
+            ],
+            [
+              "1",
+              "age",
+              "30"
+            ],
+            [
+              "2",
+              "city",
+              "Bern"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "unnest_wider()",
+          "code": [
+            "users |>",
+            "  unnest_wider(reply)"
+          ],
+          "say": "A part that is missing becomes NA.",
+          "cols": [
+            "id",
+            "city",
+            "age"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome",
+              "30"
+            ],
+            [
+              "2",
+              "Bern",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "only one part",
+          "code": [
+            "users |>",
+            "  hoist(reply, city = \"city\") |>",
+            "  select(id, city)"
+          ],
+          "say": "hoist() takes out what you name and leaves the rest in the list.",
+          "cols": [
+            "id",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome"
+            ],
+            [
+              "2",
+              "Bern"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "one row for each user, a column for each part",
+        "why": "Names become columns.",
+        "first": [
+          "users |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "city",
+            "age"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome",
+              "30"
+            ],
+            [
+              "2",
+              "Bern",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "unnest_wider(reply)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "unnest_longer(reply,",
+              "  transform = as.character)"
+            ],
+            "why": "This gives a row for each part."
+          },
+          {
+            "code": [
+              "hoist(reply, city = \"city\")"
+            ],
+            "why": "This takes out the city only. The age stays in the list."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "city",
+              "age"
+            ],
+            "rows": [
+              [
+                "1",
+                "Rome",
+                "30"
+              ],
+              [
+                "2",
+                "Bern",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "reply_id",
+              "reply"
+            ],
+            "rows": [
+              [
+                "1",
+                "city",
+                "Rome"
+              ],
+              [
+                "1",
+                "age",
+                "30"
+              ],
+              [
+                "2",
+                "city",
+                "Bern"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "city",
+              "reply"
+            ],
+            "rows": [
+              [
+                "1",
+                "Rome",
+                "[age: [30]]"
+              ],
+              [
+                "2",
+                "Bern",
+                "[]"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-014",
+      "topic": "reduce(left_join)",
+      "title": "Only those of the first table",
+      "data": [
+        {
+          "name": "jan",
+          "cols": [
+            "shop",
+            "jan"
+          ],
+          "rows": [
+            [
+              "A",
+              "5"
+            ],
+            [
+              "B",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "feb",
+          "cols": [
+            "shop",
+            "feb"
+          ],
+          "rows": [
+            [
+              "A",
+              "6"
+            ],
+            [
+              "C",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "mar",
+          "cols": [
+            "shop",
+            "mar"
+          ],
+          "rows": [
+            [
+              "B",
+              "7"
+            ],
+            [
+              "C",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "list(jan, feb, mar) |>",
+        "  reduce(left_join, by = \"shop\")"
+      ],
+      "ask": "There are three shops in all. How many rows does the result have?",
+      "right": "2",
+      "why": "reduce() joins the first two and then the result with the next. With left_join() only the shops of the first table can stay: shop C opened in February and is lost.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "list(jan, feb, mar) |>",
+            "  reduce(full_join, by = \"shop\")"
+          ],
+          "why": "3 needs full_join().",
+          "cols": [
+            "shop",
+            "jan",
+            "feb",
+            "mar"
+          ],
+          "rows": [
+            [
+              "A",
+              "5",
+              "6",
+              "NA"
+            ],
+            [
+              "B",
+              "3",
+              "NA",
+              "7"
+            ],
+            [
+              "C",
+              "NA",
+              "4",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "list(jan, feb, mar) |>",
+            "  reduce(inner_join, by = \"shop\")"
+          ],
+          "why": "0 is inner_join(): no shop is in all three.",
+          "cols": [
+            "shop",
+            "jan",
+            "feb",
+            "mar"
+          ],
+          "rows": [],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Three tables in a list.",
+          "cols": [
+            "table"
+          ],
+          "rows": [
+            [
+              "<tibble [2 × 2]>"
+            ],
+            [
+              "<tibble [2 × 2]>"
+            ],
+            [
+              "<tibble [2 × 2]>"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "jan with feb, and the result with mar.",
+          "cols": [
+            "shop",
+            "jan",
+            "feb",
+            "mar"
+          ],
+          "rows": [
+            [
+              "A",
+              "5",
+              "6",
+              "NA"
+            ],
+            [
+              "B",
+              "3",
+              "NA",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "long in place of wide",
+          "code": [
+            "list(jan, feb, mar) |>",
+            "  map(\\(d) pivot_longer(d, -shop,",
+            "    names_to = \"month\",",
+            "    values_to = \"eur\")) |>",
+            "  list_rbind()"
+          ],
+          "say": "For one more month each time a long table is easier: only rows are added.",
+          "cols": [
+            "shop",
+            "month",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "jan",
+              "5"
+            ],
+            [
+              "B",
+              "jan",
+              "3"
+            ],
+            [
+              "A",
+              "feb",
+              "6"
+            ],
+            [
+              "C",
+              "feb",
+              "4"
+            ],
+            [
+              "B",
+              "mar",
+              "7"
+            ],
+            [
+              "C",
+              "mar",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "the steps of it",
+          "code": [
+            "list(jan, feb, mar) |>",
+            "  accumulate(full_join,",
+            "    by = \"shop\") |>",
+            "  map_int(nrow) |>",
+            "  enframe(value = \"rows\")"
+          ],
+          "say": "accumulate() keeps the result after each join, so you see where rows come or go.",
+          "cols": [
+            "name",
+            "rows"
+          ],
+          "rows": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "3"
+            ],
+            [
+              "3",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "all shops, a column for each month",
+        "why": "full_join() keeps the shops of both sides each time.",
+        "first": [
+          "list(jan, feb, mar) |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "shop",
+            "jan",
+            "feb",
+            "mar"
+          ],
+          "rows": [
+            [
+              "A",
+              "5",
+              "6",
+              "NA"
+            ],
+            [
+              "B",
+              "3",
+              "NA",
+              "7"
+            ],
+            [
+              "C",
+              "NA",
+              "4",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "reduce(full_join, by = \"shop\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "reduce(left_join, by = \"shop\")"
+            ],
+            "why": "Shop C is not in January and is lost."
+          },
+          {
+            "code": [
+              "list_rbind()"
+            ],
+            "why": "This puts them under each other, with gaps."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "jan",
+              "feb",
+              "mar"
+            ],
+            "rows": [
+              [
+                "A",
+                "5",
+                "6",
+                "NA"
+              ],
+              [
+                "B",
+                "3",
+                "NA",
+                "7"
+              ],
+              [
+                "C",
+                "NA",
+                "4",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "jan",
+              "feb",
+              "mar"
+            ],
+            "rows": [
+              [
+                "A",
+                "5",
+                "6",
+                "NA"
+              ],
+              [
+                "B",
+                "3",
+                "NA",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "jan",
+              "feb",
+              "mar"
+            ],
+            "rows": [
+              [
+                "A",
+                "5",
+                "NA",
+                "NA"
+              ],
+              [
+                "B",
+                "3",
+                "NA",
+                "NA"
+              ],
+              [
+                "A",
+                "NA",
+                "6",
+                "NA"
+              ],
+              [
+                "C",
+                "NA",
+                "4",
+                "NA"
+              ],
+              [
+                "B",
+                "NA",
+                "NA",
+                "7"
+              ],
+              [
+                "C",
+                "NA",
+                "NA",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-015",
+      "topic": "compact()",
+      "title": "An empty table is not nothing",
+      "data": [
+        {
+          "name": "files",
+          "cols": [
+            "name",
+            "data"
+          ],
+          "rows": [
+            [
+              "a",
+              "<tibble [1 × 1]>"
+            ],
+            [
+              "b",
+              "<tibble [0 × 1]>"
+            ],
+            [
+              "c",
+              "NULL"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "files$data |>",
+        "  compact() |>",
+        "  map_int(nrow) |>",
+        "  enframe(value = \"rows\")"
+      ],
+      "ask": "How many tables are left?",
+      "right": "2",
+      "why": "compact() removes what has length 0. The length of a table is the number of its columns, so a table without rows stays. Say what you mean: keep(\\(d) nrow(d) > 0).",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "files$data |>",
+            "  compact() |>",
+            "  keep(\\(d) nrow(d) > 0) |>",
+            "  map_int(nrow) |>",
+            "  enframe(value = \"rows\")"
+          ],
+          "why": "1 needs keep() with nrow(d) > 0.",
+          "cols": [
+            "name",
+            "rows"
+          ],
+          "rows": [
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "files$data |>",
+            "  map_int(\\(d) sum(nrow(d))) |>",
+            "  enframe(value = \"rows\")"
+          ],
+          "why": "3 is what you get without compact().",
+          "cols": [
+            "name",
+            "rows"
+          ],
+          "rows": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "0"
+            ],
+            [
+              "3",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "One file with a row, one with no rows, one that could not be read.",
+          "cols": [
+            "data"
+          ],
+          "rows": [
+            [
+              "<tibble [1 × 1]>"
+            ],
+            [
+              "<tibble [0 × 1]>"
+            ],
+            [
+              "NULL"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "compact() has removed the NULL, and only that.",
+          "cols": [
+            "data"
+          ],
+          "rows": [
+            [
+              "<tibble [1 × 1]>"
+            ],
+            [
+              "<tibble [0 × 1]>"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The rows of each table.",
+          "cols": [
+            "rows"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "name",
+            "rows"
+          ],
+          "rows": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "length() of a table",
+          "code": [
+            "files |>",
+            "  mutate(",
+            "    len = map_int(data, length),",
+            "    rows = map_int(data, \\(d)",
+            "      sum(nrow(d))))"
+          ],
+          "say": "File b has length 1: one column.",
+          "cols": [
+            "name",
+            "data",
+            "len",
+            "rows"
+          ],
+          "rows": [
+            [
+              "a",
+              "<tibble [1 × 1]>",
+              "1",
+              "1"
+            ],
+            [
+              "b",
+              "<tibble [0 × 1]>",
+              "1",
+              "0"
+            ],
+            [
+              "c",
+              "NULL",
+              "0",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "which are empty?",
+          "code": [
+            "files |>",
+            "  filter(map_lgl(data, \\(d)",
+            "    is.null(d) || nrow(d) == 0))"
+          ],
+          "say": "Before you drop a file, look which one it is.",
+          "cols": [
+            "name",
+            "data"
+          ],
+          "rows": [
+            [
+              "b",
+              "<tibble [0 × 1]>"
+            ],
+            [
+              "c",
+              "NULL"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "pur-016",
+      "topic": "map() over a table",
+      "title": "It goes through the columns",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "may",
+            "june",
+            "july"
+          ],
+          "rows": [
+            [
+              "A",
+              "5",
+              "6",
+              "7"
+            ],
+            [
+              "B",
+              "NA",
+              "NA",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  map_int(\\(x) sum(is.na(x))) |>",
+        "  enframe(value = \"missing\")"
+      ],
+      "ask": "How many rows does the result have?",
+      "right": "4",
+      "why": "For purrr a table is a list of its columns, so map() goes from column to column. This is a quick look at the gaps of a new table. For rows use rowSums() or pmap().",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "sales |>",
+            "  mutate(missing = rowSums(",
+            "    is.na(pick(everything()))))"
+          ],
+          "why": "2 is the number of rows. For the gaps in each row use rowSums().",
+          "cols": [
+            "shop",
+            "may",
+            "june",
+            "july",
+            "missing"
+          ],
+          "rows": [
+            [
+              "A",
+              "5",
+              "6",
+              "7",
+              "0"
+            ],
+            [
+              "B",
+              "NA",
+              "NA",
+              "9",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "sales |>",
+            "  select(where(is.numeric)) |>",
+            "  map_int(\\(x) sum(is.na(x))) |>",
+            "  enframe(value = \"missing\")"
+          ],
+          "why": "3 would leave out the text column. map() takes all of them.",
+          "cols": [
+            "name",
+            "missing"
+          ],
+          "rows": [
+            [
+              "may",
+              "1"
+            ],
+            [
+              "june",
+              "1"
+            ],
+            [
+              "july",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "shop",
+            "may",
+            "june",
+            "july"
+          ],
+          "rows": [
+            [
+              "A",
+              "5",
+              "6",
+              "7"
+            ],
+            [
+              "B",
+              "NA",
+              "NA",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "x is a column each time.",
+          "cols": [
+            "shop",
+            "may",
+            "june",
+            "july"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "1",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "enframe() makes a table of a vector with names.",
+          "cols": [
+            "name",
+            "missing"
+          ],
+          "rows": [
+            [
+              "shop",
+              "0"
+            ],
+            [
+              "may",
+              "1"
+            ],
+            [
+              "june",
+              "1"
+            ],
+            [
+              "july",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "one row for each shop",
+          "code": [
+            "sales |>",
+            "  mutate(missing = rowSums(",
+            "    is.na(pick(everything()))),",
+            "    .keep = \"unused\")"
+          ],
+          "say": "Shop B has two gaps.",
+          "cols": [
+            "missing"
+          ],
+          "rows": [
+            [
+              "0"
+            ],
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "types of the columns",
+          "code": [
+            "sales |>",
+            "  map_chr(\\(x) class(x)[1]) |>",
+            "  enframe(value = \"type\")"
+          ],
+          "say": "The same idea: a number that is stored as text shows itself here.",
+          "cols": [
+            "name",
+            "type"
+          ],
+          "rows": [
+            [
+              "shop",
+              "character"
+            ],
+            [
+              "may",
+              "numeric"
+            ],
+            [
+              "june",
+              "numeric"
+            ],
+            [
+              "july",
+              "numeric"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the gaps in each column, side by side",
+        "why": "across() goes from column to column as well.",
+        "first": [
+          "sales |>",
+          "  summarise("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "shop",
+            "may",
+            "june",
+            "july"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "1",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "across(everything(),",
+              "  \\(x) sum(is.na(x)))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "n = sum(is.na(may))"
+            ],
+            "why": "This looks at one column only."
+          },
+          {
+            "code": [
+              "n = sum(is.na(sales))"
+            ],
+            "why": "This is one number for the whole table."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "may",
+              "june",
+              "july"
+            ],
+            "rows": [
+              [
+                "0",
+                "1",
+                "1",
+                "0"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "n"
+            ],
+            "rows": [
+              [
+                "1"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "n"
+            ],
+            "rows": [
+              [
+                "2"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-017",
+      "topic": "safely()",
+      "title": "Which half is empty?",
+      "data": [
+        {
+          "name": "files",
+          "cols": [
+            "id",
+            "data"
+          ],
+          "rows": [
+            [
+              "a",
+              "[5]"
+            ],
+            [
+              "b",
+              "[x]"
+            ],
+            [
+              "c",
+              "[7]"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "files |>",
+        "  mutate(res = map(data,",
+        "    safely(sum))) |>",
+        "  filter(map_lgl(res, \\(x)",
+        "    is.null(x$result))) |>",
+        "  select(id)"
+      ],
+      "ask": "Which files does the code keep?",
+      "right": "b",
+      "why": "With safely() a mistake does not stop the others. Every element has result and error: error is NULL for the good ones, result is NULL for the bad ones.",
+      "wrong": [
+        {
+          "text": "a, c",
+          "code": [
+            "files |>",
+            "  mutate(res = map(data,",
+            "    safely(sum))) |>",
+            "  filter(map_lgl(res, \\(x)",
+            "    is.null(x$error))) |>",
+            "  select(id)"
+          ],
+          "why": "a, c are the good ones: is.null(x$error).",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "c"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "a, b, c",
+          "code": [
+            "files |>",
+            "  mutate(res = map(data,",
+            "    safely(sum))) |>",
+            "  filter(map_lgl(res, is.list)) |>",
+            "  select(id)"
+          ],
+          "why": "a, b, c: every res is a list, the bad one too.",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "b"
+            ],
+            [
+              "c"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "File b holds a text, and a text has no sum.",
+          "cols": [
+            "id",
+            "data"
+          ],
+          "rows": [
+            [
+              "a",
+              "[5]"
+            ],
+            [
+              "b",
+              "[x]"
+            ],
+            [
+              "c",
+              "[7]"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Each res is a list with two parts, result and error. One of them is NULL.",
+          "cols": [
+            "id",
+            "data",
+            "res"
+          ],
+          "rows": [
+            [
+              "a",
+              "[5]",
+              "[result: [5], error: NULL]"
+            ],
+            [
+              "b",
+              "[x]",
+              "[result: NULL, error: <smplErrr>]"
+            ],
+            [
+              "c",
+              "[7]",
+              "[result: [7], error: NULL]"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "result is NULL where it failed.",
+          "cols": [
+            "id",
+            "data",
+            "res"
+          ],
+          "rows": [
+            [
+              "b",
+              "[x]",
+              "[result: NULL, error: <smplErrr>]"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "b"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "what did it say?",
+          "code": [
+            "files |>",
+            "  mutate(res = map(data,",
+            "    safely(sum))) |>",
+            "  mutate(why = map_chr(res, \\(x)",
+            "    toString(x$error$message))) |>",
+            "  select(id, why)"
+          ],
+          "say": "The message of each error, and an empty text where all is well.",
+          "cols": [
+            "id",
+            "why"
+          ],
+          "rows": [
+            [
+              "a",
+              ""
+            ],
+            [
+              "b",
+              "invalid 'type' (character) of argument"
+            ],
+            [
+              "c",
+              ""
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "possibly()",
+          "code": [
+            "files |>",
+            "  mutate(sum = map_dbl(data,",
+            "    possibly(sum, NA)))"
+          ],
+          "say": "When you do not need the reason: a value in place of the error.",
+          "cols": [
+            "id",
+            "data",
+            "sum"
+          ],
+          "rows": [
+            [
+              "a",
+              "[5]",
+              "5"
+            ],
+            [
+              "b",
+              "[x]",
+              "NA"
+            ],
+            [
+              "c",
+              "[7]",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the files that have a sum",
+        "why": "No error: x$error is NULL.",
+        "first": [
+          "files |>",
+          "  mutate(res = map(data,",
+          "    safely(sum))) |>",
+          "  filter(map_lgl(res,"
+        ],
+        "last": [
+          "  )) |>",
+          "  select(id)"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "c"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "\\(x) is.null(x$error)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "\\(x) is.null(x$result)"
+            ],
+            "why": "These are the ones that failed."
+          },
+          {
+            "code": [
+              "\\(x) !is.null(x)"
+            ],
+            "why": "No element is NULL itself."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id"
+            ],
+            "rows": [
+              [
+                "a"
+              ],
+              [
+                "c"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id"
+            ],
+            "rows": [
+              [
+                "b"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id"
+            ],
+            "rows": [
+              [
+                "a"
+              ],
+              [
+                "b"
+              ],
+              [
+                "c"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-018",
+      "topic": "R² for each group",
+      "title": "Perfect, with two points",
+      "data": [
+        {
+          "name": "ads",
+          "cols": [
+            "shop",
+            "ad",
+            "sold"
+          ],
+          "rows": [
+            [
+              "A",
+              "1",
+              "3"
+            ],
+            [
+              "A",
+              "2",
+              "6"
+            ],
+            [
+              "A",
+              "3",
+              "5"
+            ],
+            [
+              "A",
+              "4",
+              "9"
+            ],
+            [
+              "B",
+              "1",
+              "8"
+            ],
+            [
+              "B",
+              "2",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "ads |>",
+        "  nest(.by = shop) |>",
+        "  mutate(r2 = map_dbl(data, \\(d)",
+        "    summary(lm(sold ~ ad, d))$",
+        "      r.squared))"
+      ],
+      "ask": "Shop B has two rows. What is its R²?",
+      "right": "1",
+      "why": "Two points always lie on one line, so R² is 1 and says nothing. When you make a model for each group, count the rows beside it and drop the small groups.",
+      "wrong": [
+        {
+          "text": "0.77",
+          "code": [
+            "ads |>",
+            "  filter(n() > 2, .by = shop) |>",
+            "  nest(.by = shop) |>",
+            "  mutate(r2 = map_dbl(data, \\(d)",
+            "    summary(lm(sold ~ ad, d))$",
+            "      r.squared))"
+          ],
+          "why": "0.77 is shop A, with four rows.",
+          "cols": [
+            "shop",
+            "data",
+            "r2"
+          ],
+          "rows": [
+            [
+              "A",
+              "<tibble [4 × 2]>",
+              "0.77"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "ads |>",
+            "  nest(.by = shop) |>",
+            "  mutate(r2 = map_dbl(data, \\(d)",
+            "    summary(lm(sold ~ 1, d))$",
+            "      r.squared))"
+          ],
+          "why": "0 is a model without ad: it explains nothing.",
+          "cols": [
+            "shop",
+            "data",
+            "r2"
+          ],
+          "rows": [
+            [
+              "A",
+              "<tibble [4 × 2]>",
+              "0"
+            ],
+            [
+              "B",
+              "<tibble [2 × 2]>",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "shop",
+            "ad",
+            "sold"
+          ],
+          "rows": [
+            [
+              "A",
+              "1",
+              "3"
+            ],
+            [
+              "A",
+              "2",
+              "6"
+            ],
+            [
+              "A",
+              "3",
+              "5"
+            ],
+            [
+              "A",
+              "4",
+              "9"
+            ],
+            [
+              "B",
+              "1",
+              "8"
+            ],
+            [
+              "B",
+              "2",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "One table for each shop.",
+          "cols": [
+            "shop",
+            "data"
+          ],
+          "rows": [
+            [
+              "A",
+              "<tibble [4 × 2]>"
+            ],
+            [
+              "B",
+              "<tibble [2 × 2]>"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "A line through two points always fits. The shop with the least data looks best.",
+          "cols": [
+            "shop",
+            "data",
+            "r2"
+          ],
+          "rows": [
+            [
+              "A",
+              "<tibble [4 × 2]>",
+              "0.77"
+            ],
+            [
+              "B",
+              "<tibble [2 × 2]>",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "beside it the rows",
+          "code": [
+            "ads |>",
+            "  nest(.by = shop) |>",
+            "  mutate(n = map_int(data, nrow),",
+            "    r2 = map_dbl(data, \\(d)",
+            "      summary(lm(sold ~ ad, d))$",
+            "        r.squared)) |>",
+            "  select(shop, n, r2)"
+          ],
+          "say": "With the number of rows beside it nobody is fooled.",
+          "cols": [
+            "shop",
+            "n",
+            "r2"
+          ],
+          "rows": [
+            [
+              "A",
+              "4",
+              "0.77"
+            ],
+            [
+              "B",
+              "2",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the shops with enough rows for a line",
+        "why": "Two points fit every line, so ask for more.",
+        "first": [
+          "ads |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "shop",
+            "data",
+            "n"
+          ],
+          "rows": [
+            [
+              "A",
+              "<tibble [4 × 2]>",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "nest(.by = shop)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(n = map_int(data, nrow))"
+            ],
+            "why": "There is no column data before nest()."
+          },
+          {
+            "code": [
+              "filter(n > 2)"
+            ],
+            "why": "n is not there yet."
+          },
+          {
+            "code": [
+              "mutate(n = map_int(data, length))"
+            ],
+            "why": "The length of a table is its number of columns."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "data"
+            ],
+            "rows": [
+              [
+                "A",
+                "<tibble [4 × 2]>"
+              ],
+              [
+                "B",
+                "<tibble [2 × 2]>"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "data",
+              "n"
+            ],
+            "rows": [
+              [
+                "A",
+                "<tibble [4 × 2]>",
+                "4"
+              ],
+              [
+                "B",
+                "<tibble [2 × 2]>",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "data",
+              "n"
+            ],
+            "rows": [
+              [
+                "A",
+                "<tibble [4 × 2]>",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "data",
+              "n"
+            ],
+            "rows": [
+              [
+                "A",
+                "<tibble [4 × 2]>",
+                "2"
+              ],
+              [
+                "B",
+                "<tibble [2 × 2]>",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "comparison (>) is possible only for atomic and list types"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "data",
+              "n"
+            ],
+            "rows": [
+              [
+                "A",
+                "<tibble [4 × 2]>",
+                "2"
+              ],
+              [
+                "B",
+                "<tibble [2 × 2]>",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "`.x` must be a vector, not a function"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "comparison (>) is possible only for atomic and list types"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "`.x` must be a vector, not a function"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-019",
+      "topic": "map_vec()",
+      "title": "The last day of each",
+      "data": [
+        {
+          "name": "users",
+          "cols": [
+            "id",
+            "days"
+          ],
+          "rows": [
+            [
+              "1",
+              "<date [2]>"
+            ],
+            [
+              "2",
+              "<date [1]>"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "users |>",
+        "  mutate(last =",
+        "    map_dbl(days, max))"
+      ],
+      "ask": "User 1 came last on 9 May 2026. What does last say?",
+      "right": "20582",
+      "why": "map_dbl() keeps only the number inside a date. map_vec() keeps the type of what you give back: dates, times and factors.",
+      "wrong": [
+        {
+          "text": "2026-05-09",
+          "code": [
+            "users |>",
+            "  mutate(last =",
+            "    map_vec(days, max))"
+          ],
+          "why": "2026-05-09 needs map_vec().",
+          "cols": [
+            "id",
+            "days",
+            "last"
+          ],
+          "rows": [
+            [
+              "1",
+              "<date [2]>",
+              "2026-05-09"
+            ],
+            [
+              "2",
+              "<date [1]>",
+              "2026-05-04"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "users |>",
+            "  mutate(last =",
+            "    map_int(days, length))"
+          ],
+          "why": "2 is how many days there are.",
+          "cols": [
+            "id",
+            "days",
+            "last"
+          ],
+          "rows": [
+            [
+              "1",
+              "<date [2]>",
+              "2"
+            ],
+            [
+              "2",
+              "<date [1]>",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "days"
+          ],
+          "rows": [
+            [
+              "1",
+              "<date [2]>"
+            ],
+            [
+              "2",
+              "<date [1]>"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "map_dbl() makes plain numbers, so the days are counted from 1970.",
+          "cols": [
+            "id",
+            "days",
+            "last"
+          ],
+          "rows": [
+            [
+              "1",
+              "<date [2]>",
+              "20582"
+            ],
+            [
+              "2",
+              "<date [1]>",
+              "20577"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without a list",
+          "code": [
+            "users |>",
+            "  unnest(days) |>",
+            "  summarise(last = max(days),",
+            "    .by = id)"
+          ],
+          "say": "Often the long table is the easier way. No map() and no loss.",
+          "cols": [
+            "id",
+            "last"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-09"
+            ],
+            [
+              "2",
+              "2026-05-04"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "each user and the first day",
+        "why": "map_vec() gives dates back as dates.",
+        "first": [
+          "users |>",
+          "  mutate("
+        ],
+        "last": [
+          "    .keep = \"unused\"",
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": ",",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "first"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01"
+            ],
+            [
+              "2",
+              "2026-05-04"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "first = map_vec(days, min)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "first = map_dbl(days, min),"
+            ],
+            "why": "These are numbers of days since 1970."
+          },
+          {
+            "code": [
+              "first = map_vec(days, max),"
+            ],
+            "why": "This is the last day."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "first"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-05-01"
+              ],
+              [
+                "2",
+                "2026-05-04"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "first"
+            ],
+            "rows": [
+              [
+                "1",
+                "20574"
+              ],
+              [
+                "2",
+                "20577"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "first"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-05-09"
+              ],
+              [
+                "2",
+                "2026-05-04"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-020",
+      "topic": "modify_if()",
+      "title": "The year went up too",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "year",
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025",
+              "A",
+              "100"
+            ],
+            [
+              "2026",
+              "B",
+              "200"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  modify_if(is.numeric, \\(x)",
+        "    x * 1.1)"
+      ],
+      "ask": "The prices go up by 10 %. How many columns change?",
+      "right": "2",
+      "why": "Years, ids and postcodes are stored as numbers, but nobody calculates with them. “All numeric columns” takes them too. Name the columns, or make text of the ids when you read them.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "sales |>",
+            "  modify_at(\"eur\", \\(x)",
+            "    x * 1.1)"
+          ],
+          "why": "1 needs the name of the column: modify_at(\"eur\", …).",
+          "cols": [
+            "year",
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025",
+              "A",
+              "110"
+            ],
+            [
+              "2026",
+              "B",
+              "220"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "sales |>",
+            "  modify_if(is.integer, \\(x)",
+            "    x * 1.1)"
+          ],
+          "why": "0 looks for whole numbers of the type integer, and here is none.",
+          "cols": [
+            "year",
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025",
+              "A",
+              "100"
+            ],
+            [
+              "2026",
+              "B",
+              "200"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "year",
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025",
+              "A",
+              "100"
+            ],
+            [
+              "2026",
+              "B",
+              "200"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Every number is 10 % higher. The year is a number.",
+          "cols": [
+            "year",
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2227.5",
+              "A",
+              "110"
+            ],
+            [
+              "2228.6",
+              "B",
+              "220"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "across()",
+          "code": [
+            "sales |>",
+            "  mutate(across(",
+            "    where(is.numeric) & !year,",
+            "    \\(x) x * 1.1))"
+          ],
+          "say": "The same in dplyr, with an exception.",
+          "cols": [
+            "year",
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025",
+              "A",
+              "110"
+            ],
+            [
+              "2026",
+              "B",
+              "220"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "map() in place of modify()",
+          "code": [
+            "sales |>",
+            "  map(\\(x) x[1]) |>",
+            "  as_tibble()"
+          ],
+          "say": "map() gives a list, modify() gives back what came in: here a table.",
+          "cols": [
+            "year",
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025",
+              "A",
+              "100"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "only the euros, 10 % higher",
+        "why": "A name is safer than a type.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "year",
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025",
+              "A",
+              "110"
+            ],
+            [
+              "2026",
+              "B",
+              "220"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "modify_at(\"eur\", \\(x) x * 1.1)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "modify_if(is.numeric, \\(x) x * 1.1)"
+            ],
+            "why": "This changes the year as well."
+          },
+          {
+            "code": [
+              "modify(\\(x) x * 1.1)"
+            ],
+            "why": "This tries the text too, and stops."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "year",
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2025",
+                "A",
+                "110"
+              ],
+              [
+                "2026",
+                "B",
+                "220"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "year",
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2227.5",
+                "A",
+                "110"
+              ],
+              [
+                "2228.6",
+                "B",
+                "220"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "non-numeric argument to binary operator"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-021",
+      "topic": "map2() and all pairs",
+      "title": "Side by side, not each with each",
+      "data": [
+        {
+          "name": "plan",
+          "cols": [
+            "price",
+            "off"
+          ],
+          "rows": [
+            [
+              "10",
+              "0.1"
+            ],
+            [
+              "20",
+              "0.5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "plan |>",
+        "  mutate(pay = map2_dbl(",
+        "    price, off,",
+        "    \\(p, o) p * (1 - o)))"
+      ],
+      "ask": "You want every price with every discount. How many results do you get?",
+      "right": "2",
+      "why": "map2() and pmap() go through their inputs side by side. For each with each make the table of all pairs first: expand_grid() or expand().",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "plan |>",
+            "  expand(price, off) |>",
+            "  mutate(pay = map2_dbl(",
+            "    price, off,",
+            "    \\(p, o) p * (1 - o)))"
+          ],
+          "why": "4 needs all pairs first: expand(price, off).",
+          "cols": [
+            "price",
+            "off",
+            "pay"
+          ],
+          "rows": [
+            [
+              "10",
+              "0.1",
+              "9"
+            ],
+            [
+              "10",
+              "0.5",
+              "5"
+            ],
+            [
+              "20",
+              "0.1",
+              "18"
+            ],
+            [
+              "20",
+              "0.5",
+              "10"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "plan |>",
+            "  summarise(pay =",
+            "    sum(price * (1 - off)))"
+          ],
+          "why": "1 is the sum of both.",
+          "cols": [
+            "pay"
+          ],
+          "rows": [
+            [
+              "19"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "price",
+            "off"
+          ],
+          "rows": [
+            [
+              "10",
+              "0.1"
+            ],
+            [
+              "20",
+              "0.5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The first price with the first discount, the second with the second.",
+          "cols": [
+            "price",
+            "off",
+            "pay"
+          ],
+          "rows": [
+            [
+              "10",
+              "0.1",
+              "9"
+            ],
+            [
+              "20",
+              "0.5",
+              "10"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "expand_grid()",
+          "code": [
+            "expand_grid(price = c(10, 20),",
+            "  off = c(0.1, 0.5)) |>",
+            "  mutate(pay = price * (1 - off))"
+          ],
+          "say": "For simple sums you need no map2() at all: the columns do it.",
+          "cols": [
+            "price",
+            "off",
+            "pay"
+          ],
+          "rows": [
+            [
+              "10",
+              "0.1",
+              "9"
+            ],
+            [
+              "10",
+              "0.5",
+              "5"
+            ],
+            [
+              "20",
+              "0.1",
+              "18"
+            ],
+            [
+              "20",
+              "0.5",
+              "10"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "one value for all",
+          "code": [
+            "plan |>",
+            "  mutate(pay = map2_dbl(",
+            "    price, 0.5,",
+            "    \\(p, o) p * (1 - o)))"
+          ],
+          "say": "A single value is used for every element.",
+          "cols": [
+            "price",
+            "off",
+            "pay"
+          ],
+          "rows": [
+            [
+              "10",
+              "0.1",
+              "5"
+            ],
+            [
+              "20",
+              "0.5",
+              "10"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "every price with every discount",
+        "why": "First all pairs, then the sum.",
+        "first": [
+          "plan |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "price",
+            "off",
+            "pay"
+          ],
+          "rows": [
+            [
+              "10",
+              "0.1",
+              "9"
+            ],
+            [
+              "10",
+              "0.5",
+              "5"
+            ],
+            [
+              "20",
+              "0.1",
+              "18"
+            ],
+            [
+              "20",
+              "0.5",
+              "10"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "expand(price, off)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(pay = price * (1 - off))"
+            ],
+            "why": "There are only two pairs so far."
+          },
+          {
+            "code": [
+              "distinct(price)"
+            ],
+            "why": "This drops the discounts."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "price",
+              "off"
+            ],
+            "rows": [
+              [
+                "10",
+                "0.1"
+              ],
+              [
+                "10",
+                "0.5"
+              ],
+              [
+                "20",
+                "0.1"
+              ],
+              [
+                "20",
+                "0.5"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "price",
+              "off",
+              "pay"
+            ],
+            "rows": [
+              [
+                "10",
+                "0.1",
+                "9"
+              ],
+              [
+                "10",
+                "0.5",
+                "5"
+              ],
+              [
+                "20",
+                "0.1",
+                "18"
+              ],
+              [
+                "20",
+                "0.5",
+                "10"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "price"
+            ],
+            "rows": [
+              [
+                "10"
+              ],
+              [
+                "20"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "price",
+              "off",
+              "pay"
+            ],
+            "rows": [
+              [
+                "10",
+                "0.1",
+                "9"
+              ],
+              [
+                "20",
+                "0.5",
+                "10"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "price"
+            ],
+            "rows": [
+              [
+                "10"
+              ],
+              [
+                "20"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pur-022",
+      "topic": "imap()",
+      "title": "Its name or its number",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "may",
+            "june"
+          ],
+          "rows": [
+            [
+              "5",
+              "6"
+            ],
+            [
+              "3",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  imap(\\(x, i) tibble(col = i,",
+        "    total = sum(x))) |>",
+        "  list_rbind()"
+      ],
+      "ask": "What stands in col in the first row?",
+      "right": "may",
+      "why": "imap() gives the function the element and its name. Only when there are no names it gives the number of the place. So the same code changes when the names get lost on the way.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "list(c(5, 3), c(6, 9)) |>",
+            "  imap(\\(x, i) tibble(col = i,",
+            "    total = sum(x))) |>",
+            "  list_rbind()"
+          ],
+          "why": "1 is what you get when the names are gone.",
+          "cols": [
+            "col",
+            "total"
+          ],
+          "rows": [
+            [
+              "1",
+              "8"
+            ],
+            [
+              "2",
+              "15"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "5",
+          "code": [
+            "sales |>",
+            "  imap(\\(i, x) tibble(col = i[1],",
+            "    total = 0)) |>",
+            "  list_rbind()"
+          ],
+          "why": "5 is the first value of may: the element comes first, its name second.",
+          "cols": [
+            "col",
+            "total"
+          ],
+          "rows": [
+            [
+              "5",
+              "0"
+            ],
+            [
+              "6",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "A table is a list of columns, and each has a name.",
+          "cols": [
+            "may",
+            "june"
+          ],
+          "rows": [
+            [
+              "5",
+              "6"
+            ],
+            [
+              "3",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "A small table for each column.",
+          "cols": [
+            "data"
+          ],
+          "rows": [
+            [
+              "<tibble [1 × 2]>"
+            ],
+            [
+              "<tibble [1 × 2]>"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "One under the other.",
+          "cols": [
+            "col",
+            "total"
+          ],
+          "rows": [
+            [
+              "may",
+              "8"
+            ],
+            [
+              "june",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without imap()",
+          "code": [
+            "sales |>",
+            "  pivot_longer(everything(),",
+            "    names_to = \"col\") |>",
+            "  summarise(total = sum(value),",
+            "    .by = col)"
+          ],
+          "say": "The same result with a long table. imap() is for things that are no table: plots, files, models.",
+          "cols": [
+            "col",
+            "total"
+          ],
+          "rows": [
+            [
+              "may",
+              "8"
+            ],
+            [
+              "june",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

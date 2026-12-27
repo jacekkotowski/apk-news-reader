@@ -1,0 +1,125 @@
+{
+  "id": "dax-009",
+  "topic": "ALL and “Sort by column”",
+  "title": "The column you do not see",
+  "setup": [
+    "Sales <- tibble(No = 1:3, Month = c(\"Jan\", \"Feb\", \"Mar\"), Eur = c(10, 20, 30))"
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Sales[No]",
+      "Sales[Month]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "Year = CALCULATE(",
+    "  [Sold],",
+    "  ALL(Sales[Month])",
+    ")"
+  ],
+  "ask": "Month is sorted by No. In a table by Month, what is Year for Feb?",
+  "answer": "out$Year[which(out$Month == \"Feb\")]",
+  "why": "To sort by No, the report puts No into its query, so a row filters both columns. ALL takes only Month away, and No = 2 is still February.",
+  "steps": [
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "run": [
+        "EVALUATE",
+        "CALCULATETABLE(CALCULATETABLE(Sales, ALL(Sales[Month])), Sales[No] = 2, Sales[Month] = \"Feb\")"
+      ],
+      "note": "For Feb: the filter on Month goes, the one on No stays. One row is left."
+    },
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "note": "Every row shows itself."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Year = CALCULATE(",
+        "  [Sold],",
+        "  ALL(Sales[Month], Sales[No])",
+        ")"
+      ],
+      "why": "60 is the whole year. For that the hidden filter on No has to go too."
+    },
+    {
+      "code": [
+        "Year = CALCULATE(",
+        "  [Sold],",
+        "  Sales[Month] = \"Jan\"",
+        ")"
+      ],
+      "why": "blank happens when you ask for Jan: No is still 2, and no row is both."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "both columns",
+      "code": [
+        "Year = CALCULATE(",
+        "  [Sold],",
+        "  ALL(Sales[Month], Sales[No])",
+        ")"
+      ],
+      "say": "Now every row shows the year."
+    },
+    {
+      "label": "Month is Jan",
+      "code": [
+        "Year = CALCULATE(",
+        "  [Sold],",
+        "  Sales[Month] = \"Jan\"",
+        ")"
+      ],
+      "say": "The same trap: only the row January still fits."
+    }
+  ],
+  "write": {
+    "goal": "the whole year in every row",
+    "why": "Both filters of the row go: the month and the column that sorts it.",
+    "code": [
+      "Year = CALCULATE(",
+      "  [Sold],",
+      "  ALL(Sales[Month], Sales[No])",
+      ")"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "ALL(Sales[Month])"
+        ],
+        "why": "The row also filters No, because the report sorts by it."
+      },
+      {
+        "code": [
+          "ALL(Sales[No])"
+        ],
+        "why": "The filter on Month is still there."
+      },
+      {
+        "code": [
+          "VALUES(Sales[Month])"
+        ],
+        "why": "VALUES keeps the month of the row."
+      }
+    ]
+  }
+}

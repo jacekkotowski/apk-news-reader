@@ -1,0 +1,72 @@
+{
+  "id": "tv-012",
+  "topic": "filter in groups",
+  "title": "Above whose average?",
+  "setup": [
+    "sales <- tibble(store = c(\"A\", \"A\", \"A\", \"B\", \"B\", \"B\"), amount = c(10, 20, 60, 90, 100, 200))"
+  ],
+  "code": [
+    "sales |>",
+    "  group_by(store) |>",
+    "  filter(amount > mean(amount))"
+  ],
+  "ask": "How many rows are left?",
+  "answer": "nrow(out)",
+  "why": "mean() is worked out inside each store: 30 for A and 130 for B. Only 60 and 200 are above their own store's mean.",
+  "notes": {
+    "1": "Store B sells much more than store A.",
+    "2": "Two groups, still six rows.",
+    "3": "One row from each store."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  filter(amount > mean(amount))"
+      ],
+      "why": "Three rows is the answer without group_by(). The mean of the whole table is 80, and only rows of store B pass it."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  group_by(store) |>",
+        "  filter(amount >= median(amount))"
+      ],
+      "why": "Four rows is what \"at least the median\" keeps. One big sale pulls the mean above the middle value."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "no group_by",
+      "code": [
+        "sales |>",
+        "  filter(amount > mean(amount))"
+      ],
+      "say": "Store A disappears completely, although it had a good sale for its size."
+    },
+    {
+      "label": "see the mean first",
+      "code": [
+        "sales |>",
+        "  group_by(store) |>",
+        "  mutate(avg = mean(amount))"
+      ],
+      "say": "In mutate() the same mean is repeated on every row of its store. filter() compares with exactly these numbers."
+    }
+  ],
+  "write": {
+    "goal": "the sales above their own store's average",
+    "why": "After group_by(), mean() is worked out inside each store: 30 for A and 130 for B.",
+    "early": {
+      "3": "Without group_by() first, mean() is the average of all stores, 80."
+    },
+    "wrong": [
+      {
+        "code": [
+          "filter(amount >= median(amount))"
+        ],
+        "why": "median() is the middle value, not the average."
+      }
+    ]
+  }
+}

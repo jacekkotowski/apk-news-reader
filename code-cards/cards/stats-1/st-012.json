@@ -1,0 +1,67 @@
+{
+  "id": "st-012",
+  "topic": "r.squared",
+  "title": "Better with dice",
+  "setup": [
+    "sales <- tibble(eur = c(3, 5, 4, 8, 7, 9), ads = 1:6, dice = c(1, 4, 3, 6, 5, 2))"
+  ],
+  "code": [
+    "list(eur ~ ads,",
+    "  eur ~ ads + dice) |>",
+    "  map(\\(f) lm(f, sales)) |>",
+    "  map(glance) |>",
+    "  list_rbind() |>",
+    "  select(r.squared)"
+  ],
+  "notes": {
+    "2": "Two formulas, the second one with a throw of dice.",
+    "3": "Two models.",
+    "4": "One row about each.",
+    "5": "One table.",
+    "6": "The second model looks better."
+  },
+  "look": {
+    "2": "tibble(formula = map_chr(out, deparse))",
+    "3": "tibble(columns = map_int(out, \\(m) length(coef(m)) - 1L))",
+    "4": "tibble(rows = map_int(out, nrow))",
+    "5": "select(out, r.squared, adj.r.squared, nobs)"
+  },
+  "ask": "Row 2 is the model with the dice. Which row has the higher R²?",
+  "answer": "if (diff(out[[1]]) > 0) \"row 2\" else if (diff(out[[1]]) < 0) \"row 1\" else \"both the same\"",
+  "why": "R² never falls when a column is added, whatever is in it. adj.r.squared takes something off for each column. Only new data tell the truth.",
+  "wrong": [
+    {
+      "code": [
+        "list(eur ~ ads,",
+        "  eur ~ ads + dice) |>",
+        "  map(\\(f) lm(f, sales)) |>",
+        "  map(glance) |>",
+        "  list_rbind() |>",
+        "  select(adj.r.squared)"
+      ],
+      "why": "Row 1 is right for adj.r.squared: the dice are not worth a column."
+    },
+    {
+      "code": [
+        "list(eur ~ ads,",
+        "  eur ~ ads + ads) |>",
+        "  map(\\(f) lm(f, sales)) |>",
+        "  map(glance) |>",
+        "  list_rbind() |>",
+        "  select(r.squared)"
+      ],
+      "why": "Both the same needs a column that brings nothing at all, such as the ads once more."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a bent line",
+      "code": [
+        "lm(eur ~ poly(ads, 4), sales) |>",
+        "  glance() |>",
+        "  select(r.squared, adj.r.squared)"
+      ],
+      "say": "Four columns for six rows. R² is as good as with one, and adj.r.squared has fallen from 0.77 to 0.08."
+    }
+  ]
+}

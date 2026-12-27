@@ -1,0 +1,59 @@
+{
+  "id": "st-005",
+  "topic": "glm(): the scale",
+  "title": "A chance of 1.39?",
+  "setup": [
+    "clicks <- tibble(red = c(0, 1), yes = c(20, 50), no = c(80, 50))"
+  ],
+  "code": [
+    "glm(cbind(yes, no) ~ red,",
+    "    binomial, clicks) |>",
+    "  tidy() |>",
+    "  select(term, estimate)"
+  ],
+  "look": {
+    "3": "select(out, term, estimate, p.value) |> mutate(across(-term, \\(x) round(x, 3)))"
+  },
+  "notes": {
+    "2": "A logistic regression: 20 % click without red, 50 % with it.",
+    "3": "Broom turns the model into a table: one row for each coefficient.",
+    "4": "The logarithm of an odds ratio."
+  },
+  "ask": "20 % click without red, 50 % with it. What is the estimate for red?",
+  "answer": "round(out$estimate[2], 2)",
+  "why": "glm() speaks in logarithms of odds: log((50 / 50) / (20 / 80)). It is neither the difference of the chances nor how many times as likely a click is.",
+  "wrong": [
+    {
+      "code": [
+        "glm(cbind(yes, no) ~ red,",
+        "    binomial, clicks) |>",
+        "  tidy(exponentiate = TRUE) |>",
+        "  select(term, estimate)"
+      ],
+      "why": "4 is the odds ratio: exponentiate = TRUE."
+    },
+    {
+      "code": [
+        "glm(cbind(yes, no) ~ red,",
+        "    binomial(\"identity\"),",
+        "    clicks) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "why": "0.3 is the difference of the chances, from a model with another link."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "as chances",
+      "code": [
+        "glm(cbind(yes, no) ~ red,",
+        "    binomial, clicks) |>",
+        "  augment(",
+        "    newdata = tibble(red = 0:1),",
+        "    type.predict = \"response\")"
+      ],
+      "say": "The clearest way to tell it: 0.2 and 0.5."
+    }
+  ]
+}

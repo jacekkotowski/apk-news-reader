@@ -1,0 +1,77 @@
+{
+  "id": "st-035",
+  "topic": "(1 | region / shop)",
+  "title": "Shop 1 exists twice",
+  "setup": [
+    "set.seed(2)",
+    "days <- expand_grid(region = c(\"North\", \"South\"), shop = 1:3, day = 1:8) |> mutate(eur = round(200 + rnorm(6, 0, 20)[(region == \"South\") * 3 + shop] + rnorm(48, 0, 6)))"
+  ],
+  "long": {
+    "days": "8 days; North and South have each a shop 1, 2 and 3"
+  },
+  "code": [
+    "lmer(eur ~ region + (1 | shop),",
+    "    data = days) |>",
+    "  ngrps() |>",
+    "  enframe(\"group\", \"shops\")"
+  ],
+  "look": {
+    "2": "summarise(days, eur = mean(eur), .by = c(region, shop))",
+    "3": "enframe(out, \"group\", \"shops\")"
+  },
+  "notes": {
+    "2": "Six shops with six means.",
+    "3": "ngrps() says how many groups the model sees."
+  },
+  "ask": "There are six shops. How many does the model see?",
+  "answer": "out$shops",
+  "why": "shop holds only 1, 2 and 3, so shop 1 of the North and shop 1 of the South become one shop. Nothing warns you. Write (1 | region:shop), or give each shop a name of its own. After each fit look at ngrps().",
+  "wrong": [
+    {
+      "code": [
+        "lmer(eur ~ region +",
+        "      (1 | region:shop),",
+        "    data = days) |>",
+        "  ngrps() |>",
+        "  enframe(\"group\", \"shops\")"
+      ],
+      "why": "6 needs (1 | region:shop)."
+    },
+    {
+      "code": [
+        "days |>",
+        "  count(region, shop, day) |>",
+        "  summarise(shops = n())"
+      ],
+      "why": "48 are the rows."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "two levels",
+      "code": [
+        "lmer(eur ~ 1 + (1 | region/shop),",
+        "    data = days) |>",
+        "  ngrps() |>",
+        "  enframe(\"group\", \"groups\")"
+      ],
+      "say": "region/shop is short for region and region:shop. But two regions are too few for a scatter of regions. Take region as a fixed effect."
+    },
+    {
+      "label": "seller and product",
+      "code": [
+        "expand_grid(seller = letters[1:5],",
+        "  product = LETTERS[1:4],",
+        "  week = 1:3) |>",
+        "  mutate(eur = rnorm(60, 50, 9) +",
+        "    6 * match(seller, letters) +",
+        "    9 * match(product, LETTERS))|>",
+        "  lmer(eur ~ 1 + (1 | seller) +",
+        "    (1 | product), data = _) |>",
+        "  ngrps() |>",
+        "  enframe(\"group\", \"groups\")"
+      ],
+      "say": "Each seller sells each product: that is crossed, not nested. Then two separate terms are right."
+    }
+  ]
+}

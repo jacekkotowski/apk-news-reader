@@ -1,0 +1,72 @@
+{
+  "id": "chk-010",
+  "topic": "row_count_match()",
+  "title": "The join that made money",
+  "setup": [
+    "orders <- tibble(client = 1:3, eur = c(5, 7, 6))",
+    "clients <- tibble(client = c(1, 2, 2, 3), city = c(\"Rome\", \"Oslo\", \"Bern\", \"Rome\"))"
+  ],
+  "code": [
+    "orders |>",
+    "  left_join(clients, \"client\") |>",
+    "  row_count_match(orders,",
+    "    actions = warn_on_fail()) |>",
+    "  summarise(eur = sum(eur))"
+  ],
+  "notes": {
+    "1": "Three orders, 18 € in all.",
+    "2": "Client 2 has two addresses.",
+    "4": "Are there as many rows as in orders? It warns."
+  },
+  "ask": "What is the sum after the join?",
+  "answer": "out$eur",
+  "why": "The order of client 2 is counted twice. dplyr is silent, because one order with several addresses is allowed. row_count_match() after each join costs one line. Leave actions away, and the wrong sum never gets into the report.",
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  left_join(clients |> distinct(",
+        "    client, .keep_all = TRUE),",
+        "    \"client\") |>",
+        "  row_count_match(orders) |>",
+        "  summarise(eur = sum(eur))"
+      ],
+      "why": "That is with one address for each client."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  semi_join(clients |>",
+        "    filter(city == \"Rome\"),",
+        "    \"client\") |>",
+        "  summarise(eur = sum(eur))"
+      ],
+      "why": "Those are the clients in Rome."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without actions",
+      "code": [
+        "orders |>",
+        "  left_join(clients, \"client\") |>",
+        "  row_count_match(orders) |>",
+        "  summarise(eur = sum(eur))"
+      ],
+      "stops": true,
+      "say": "It stops right after the join, where the mistake is."
+    },
+    {
+      "label": "the rule in the join",
+      "code": [
+        "orders |>",
+        "  left_join(clients, \"client\",",
+        "    relationship =",
+        "      \"many-to-one\") |>",
+        "  summarise(eur = sum(eur))"
+      ],
+      "stops": true,
+      "say": "dplyr can do it too: many orders, one client."
+    }
+  ]
+}

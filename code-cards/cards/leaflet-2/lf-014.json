@@ -1,0 +1,55 @@
+{
+  "id": "lf-014",
+  "topic": "layerId",
+  "title": "The last one stays",
+  "setup": [
+    "shops <- tribble(~city, ~lat, ~lng, ~eur,",
+    "  \"Rome\", 41.9, 12.5, 10,",
+    "  \"Rome\", 45.5, 9.2, 40,",
+    "  \"Oslo\", 59.9, 10.8, 90)"
+  ],
+  "code": [
+    "leaflet(shops) |>",
+    "  addTiles() |>",
+    "  addMarkers(layerId = ~city)"
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "2": "The background.",
+    "3": "The second Rome takes the place of the first."
+  },
+  "ask": "The table has three rows. How many pins are drawn?",
+  "answer": "facts(out)$markers",
+  "why": "A layerId belongs to one layer. When the same one comes again, the older pin is removed without a word. Use a column that is different in every row.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addMarkers(group = ~city)"
+      ],
+      "why": "3 needs group = ~city: a group may have many pins, a layerId only one."
+    },
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addMarkers(layerId = \"shop\")"
+      ],
+      "why": "1 is one id for all three: only the last row is left."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "an id for each row",
+      "code": [
+        "shops |>",
+        "  mutate(id = row_number()) |>",
+        "  leaflet() |>",
+        "  addTiles() |>",
+        "  addMarkers(layerId = ~id)"
+      ],
+      "say": "In Shiny this id is what a tap on the pin gives back, so it has to be there and to be unique."
+    }
+  ]
+}

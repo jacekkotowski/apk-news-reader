@@ -1,0 +1,89 @@
+{
+  "id": "dat-036",
+  "topic": "months between two days",
+  "title": "One month, or none yet?",
+  "setup": [
+    "users <- tibble(id = 1:2, first = as.Date(c(\"2026-01-31\", \"2025-12-15\")), last = as.Date(c(\"2026-02-01\", \"2026-01-20\")))"
+  ],
+  "code": [
+    "users |>",
+    "  mutate(m =",
+    "    month(last) - month(first))"
+  ],
+  "notes": {
+    "3": "User 1 has 1 after one day. User 2 has 1 - 12."
+  },
+  "ask": "User 2 stayed from December to January. How many months does the code give?",
+  "answer": "out$m[2]",
+  "why": "month() forgets the year. For whole months between two days use interval(first, last) %/% months(1). For the number of the month since the start use 12 * years + months.",
+  "wrong": [
+    {
+      "code": [
+        "users |>",
+        "  mutate(m = interval(first, last)",
+        "    %/% months(1))"
+      ],
+      "why": "1 needs interval(first, last) %/% months(1)."
+    },
+    {
+      "code": [
+        "users |>",
+        "  mutate(m = as.numeric(",
+        "    last - first) %/% 365 * 12)"
+      ],
+      "why": "0 is what whole years give."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "whole months",
+      "code": [
+        "users |>",
+        "  mutate(m = interval(first, last)",
+        "    %/% months(1))"
+      ],
+      "say": "User 1 has 0 after one day, and user 2 has 1."
+    },
+    {
+      "label": "months of the calendar",
+      "code": [
+        "users |>",
+        "  mutate(",
+        "    y = year(last) - year(first),",
+        "    m = 12 * y + month(last) -",
+        "      month(first)) |>",
+        "  select(id, m)"
+      ],
+      "say": "For tables by the month of the start: any day in the next month counts as 1."
+    }
+  ],
+  "write": {
+    "goal": "each user and the whole months so far",
+    "why": "interval() knows the calendar and the year.",
+    "code": [
+      "users |>",
+      "  mutate(",
+      "    m = interval(first, last) %/%",
+      "      months(1)",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "m = month(last) - month(first)"
+        ],
+        "why": "This forgets the year."
+      },
+      {
+        "code": [
+          "m = day(last) - day(first)"
+        ],
+        "why": "This looks at the day of the month only."
+      }
+    ]
+  }
+}

@@ -1,0 +1,2868 @@
+{
+  "format": 2,
+  "id": "tidymodels-1",
+  "lang": "tidymodels",
+  "title": "1 · Split before you look",
+  "subject": "Tidymodels",
+  "about": "Who goes into the test: days, people, rare classes. Everything after this step stands on it.",
+  "rules": [
+    "Several rows of one person belong to one side: group_initial_split(), group_vfold_cv().",
+    "With dates the test is later than the training: initial_time_split(), sliding_period(). Sort by date first.",
+    "A class under 10 % is not kept apart unless you make pool smaller.",
+    "The test set is opened once, at the very end."
+  ],
+  "cards": [
+    {
+      "id": "tm-015",
+      "topic": "initial_time_split()",
+      "title": "The last row, not the last day",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-04",
+              "4"
+            ],
+            [
+              "2025-01-01",
+              "1"
+            ],
+            [
+              "2025-01-03",
+              "3"
+            ],
+            [
+              "2025-01-02",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  initial_time_split() |>",
+        "  testing()"
+      ],
+      "ask": "Which day is kept for the test?",
+      "right": "2025-01-02",
+      "why": "initial_time_split() takes the last rows as they stand. It does not look at the dates, and these rows are not sorted.",
+      "wrong": [
+        {
+          "text": "2025-01-04",
+          "code": [
+            "sales |>",
+            "  arrange(day) |>",
+            "  initial_time_split() |>",
+            "  testing()"
+          ],
+          "why": "4 January is the last day. For that the rows have to be sorted first.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-04",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2025-01-01",
+          "code": [
+            "sales |>",
+            "  initial_split() |>",
+            "  testing()"
+          ],
+          "why": "1 January was drawn by chance. That is what initial_split() does, and then the model learns from later days.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-01",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Four days, not in order.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-04",
+              "4"
+            ],
+            [
+              "2025-01-01",
+              "1"
+            ],
+            [
+              "2025-01-03",
+              "3"
+            ],
+            [
+              "2025-01-02",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "By default three quarters are for the training: the first three rows. The last day of all, 4 January, is among them.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-04",
+              "4"
+            ],
+            [
+              "2025-01-01",
+              "1"
+            ],
+            [
+              "2025-01-03",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The model is tested on a day before the last one that it has seen.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-02",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "arrange(day) first",
+          "code": [
+            "sales |>",
+            "  arrange(day) |>",
+            "  initial_time_split() |>",
+            "  testing()"
+          ],
+          "say": "Now the test is the future: the model learns from 1 to 3 January.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-04",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "prop = 1/2",
+          "code": [
+            "sales |>",
+            "  initial_time_split(",
+            "    prop = 1/2) |>",
+            "  testing()"
+          ],
+          "say": "Half and half. The training has 4 January and the test 2 and 3 January, so the model knows the future.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-03",
+              "3"
+            ],
+            [
+              "2025-01-02",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the last day as the test",
+        "why": "The rows are sorted, so the last quarter of them is the latest day.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-04",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-04",
+              "4"
+            ],
+            [
+              "2025-01-01",
+              "1"
+            ],
+            [
+              "2025-01-03",
+              "3"
+            ],
+            [
+              "2025-01-02",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "arrange(day)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "initial_time_split()"
+            ],
+            "why": "It takes the last row as it stands, so the rows have to be sorted before."
+          },
+          {
+            "code": [
+              "testing()"
+            ],
+            "why": "There is no split yet."
+          },
+          {
+            "code": [
+              "arrange(desc(day))"
+            ],
+            "why": "This puts the last day first, but the test is taken from the end."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2025-01-01",
+                "1"
+              ],
+              [
+                "2025-01-02",
+                "2"
+              ],
+              [
+                "2025-01-03",
+                "3"
+              ],
+              [
+                "2025-01-04",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "words": "a split: 3 rows to train, 1 row to test"
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2025-01-04",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "arrange() does not take a split"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "this function does not take a table"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2025-01-04",
+                "4"
+              ],
+              [
+                "2025-01-03",
+                "3"
+              ],
+              [
+                "2025-01-02",
+                "2"
+              ],
+              [
+                "2025-01-01",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "words": "a split: 3 rows to train, 1 row to test"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "this function does not take a table"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2025-01-04",
+                "4"
+              ],
+              [
+                "2025-01-03",
+                "3"
+              ],
+              [
+                "2025-01-02",
+                "2"
+              ],
+              [
+                "2025-01-01",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-024",
+      "topic": "group_initial_split()",
+      "title": "The test knows these people already",
+      "data": [
+        {
+          "name": "visits",
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ],
+            [
+              "Ada"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Dora"
+            ],
+            [
+              "Dora"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "visits |>",
+        "  initial_split() |>",
+        "  testing()"
+      ],
+      "ask": "Each person has two visits. How many people in the test set are in the training too?",
+      "right": "2",
+      "why": "initial_split() draws rows, not people. The model has seen these people and only has to remember them, so the test looks better than daily life.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "visits |>",
+            "  group_initial_split(who) |>",
+            "  testing()"
+          ],
+          "why": "0 needs group_initial_split(who): all visits of a person go to the same side.",
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ben"
+            ],
+            [
+              "Ben"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "visits |>",
+            "  initial_split(prop = 7 / 8) |>",
+            "  testing()"
+          ],
+          "why": "1 comes with only one row in the test. A smaller test set does not cure the leak.",
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Cem"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Four people with two visits each.",
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ],
+            [
+              "Ada"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Dora"
+            ],
+            [
+              "Dora"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Rows are drawn by chance, whoever they belong to.",
+          "words": "a split: 6 rows to train, 2 rows to test"
+        },
+        {
+          "line": 3,
+          "note": "Two people, and the other visit of each is in the training.",
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Cem"
+            ],
+            [
+              "Dora"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "group_initial_split()",
+          "code": [
+            "visits |>",
+            "  group_initial_split(who) |>",
+            "  testing()"
+          ],
+          "say": "One person with both visits. The model has never met them. For folds there is group_vfold_cv().",
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ben"
+            ],
+            [
+              "Ben"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "strata = who",
+          "code": [
+            "visits |>",
+            "  initial_split(strata = who) |>",
+            "  testing()"
+          ],
+          "say": "strata does the opposite: one visit of everybody on each side. Now the test knows all four.",
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Dora"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "a test set with new people only",
+        "why": "group_initial_split() deals out whole people, not visits.",
+        "first": [
+          "visits |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ben"
+            ],
+            [
+              "Ben"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ],
+            [
+              "Ada"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Dora"
+            ],
+            [
+              "Dora"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "group_initial_split(who)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "testing()"
+            ],
+            "why": "There is no split yet."
+          },
+          {
+            "code": [
+              "initial_split(strata = who)"
+            ],
+            "why": "strata spreads each group over both sides, which is the leak itself."
+          },
+          {
+            "code": [
+              "distinct(who)"
+            ],
+            "why": "This throws away the second visit of everybody."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "words": "a split: 6 rows to train, 2 rows to test"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "who"
+            ],
+            "rows": [
+              [
+                "Ben"
+              ],
+              [
+                "Ben"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "can't select columns with `who`"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "distinct() does not take a split"
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "this function does not take a table"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "words": "a split: 4 rows to train, 4 rows to test"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "who"
+            ],
+            "rows": [
+              [
+                "Ada"
+              ],
+              [
+                "Ben"
+              ],
+              [
+                "Cem"
+              ],
+              [
+                "Dora"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-017",
+      "topic": "strata",
+      "title": "A rare class is not kept apart",
+      "data": [
+        {
+          "name": "tests",
+          "cols": [
+            "ill",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "4"
+            ],
+            [
+              "no",
+              "76"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  count(strata = make_strata(ill))"
+      ],
+      "ask": "initial_split(strata = ill) groups the rows like this. How many groups are there?",
+      "right": "1",
+      "why": "A class with less than 10 % of the rows gets no group of its own (pool = 0.1), its rows are mixed into the others. ill has 5 %, so one group is left, the split is pure chance, and R does not warn.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  count(strata = make_strata(ill,",
+            "    pool = 0.05))"
+          ],
+          "why": "2 needs a smaller pool. Then R warns that it may be risky, but only then the rare class is kept apart.",
+          "cols": [
+            "strata",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "76"
+            ],
+            [
+              "yes",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": [],
+          "says": "Stratifying groups that make up 5% of the data may be statistically risky."
+        },
+        {
+          "text": "4",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  mutate(age = row_number()) |>",
+            "  count(strata = make_strata(age))"
+          ],
+          "why": "4 is what a number gets: it is cut into 4 parts of the same size.",
+          "cols": [
+            "strata",
+            "n"
+          ],
+          "rows": [
+            [
+              "[1,20.8]",
+              "20"
+            ],
+            [
+              "(20.8,40.5]",
+              "20"
+            ],
+            [
+              "(40.5,60.2]",
+              "20"
+            ],
+            [
+              "(60.2,80]",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "80 people in two rows.",
+          "cols": [
+            "ill",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "4"
+            ],
+            [
+              "no",
+              "76"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "One row for each person: 80 rows, 5 % of them ill.",
+          "cols": [
+            "ill",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "76"
+            ],
+            [
+              "yes",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "make_strata() is what strata = ill uses inside initial_split() and vfold_cv().",
+          "cols": [
+            "strata",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "80"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the test set",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  initial_split(strata = ill) |>",
+            "  testing() |>",
+            "  count(ill)"
+          ],
+          "say": "With this seed none of the 4 ill is in the test set, although strata = ill is there.",
+          "cols": [
+            "ill",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "pool = 0.05",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  initial_split(strata = ill,",
+            "    pool = 0.05) |>",
+            "  testing() |>",
+            "  count(ill)"
+          ],
+          "say": "Now it is 1 of 4 with every seed. The warning is about how small the group is, not about the split.",
+          "cols": [
+            "ill",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "19"
+            ],
+            [
+              "yes",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": [],
+          "says": "Stratifying groups that make up 5% of the data may be statistically risky."
+        }
+      ],
+      "write": {
+        "goal": "a quarter of each class, the rare one too",
+        "why": "pool has to be as small as the share of the rare class, 5 %.",
+        "first": [
+          "tests |>",
+          "  uncount(n) |>",
+          "  initial_split("
+        ],
+        "last": [
+          "  ) |>",
+          "  testing() |>",
+          "  count(ill)"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "ill",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "19"
+            ],
+            [
+              "yes",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": [],
+          "says": "Stratifying groups that make up 5% of the data may be statistically risky."
+        },
+        "now": {
+          "words": "a table with 80 rows"
+        },
+        "lines": [
+          {
+            "code": [
+              "strata = ill"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "pool = 0.05"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "pool = 0.1"
+            ],
+            "why": "This is the default. 5 % is less, so the ill are mixed into the others."
+          },
+          {
+            "code": [
+              "breaks = 2"
+            ],
+            "why": "breaks is for numbers, which are cut into parts."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "19"
+              ],
+              [
+                "yes",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": [],
+            "says": "Stratifying groups that make up 5% of the data may be statistically risky."
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "19"
+              ],
+              [
+                "yes",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": [],
+            "says": "Stratifying groups that make up 5% of the data may be statistically risky."
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "pool is given twice"
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-016",
+      "topic": "sliding_window()",
+      "title": "lookback = 2 makes three rows",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "3",
+              "6"
+            ],
+            [
+              "4",
+              "9"
+            ],
+            [
+              "5",
+              "8"
+            ],
+            [
+              "6",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  sliding_window(lookback = 2)"
+      ],
+      "ask": "How many rows does the first slice learn from?",
+      "right": "3",
+      "why": "lookback counts the rows before the current one. With the row itself that makes 3, as with .before in slide_dbl().",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "sales |>",
+            "  sliding_window(lookback = 1)"
+          ],
+          "why": "2 is lookback = 1: one row before and the row itself.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [2/1]>",
+              "Slice1"
+            ],
+            [
+              "<split [2/1]>",
+              "Slice2"
+            ],
+            [
+              "<split [2/1]>",
+              "Slice3"
+            ],
+            [
+              "<split [2/1]>",
+              "Slice4"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "sales |>",
+            "  sliding_window(lookback = 2,",
+            "    complete = FALSE)"
+          ],
+          "why": "1 needs complete = FALSE. Then the first window is already there when only one row is.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [1/1]>",
+              "Slice1"
+            ],
+            [
+              "<split [2/1]>",
+              "Slice2"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice3"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice4"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice5"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Six days in order.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "3",
+              "6"
+            ],
+            [
+              "4",
+              "9"
+            ],
+            [
+              "5",
+              "8"
+            ],
+            [
+              "6",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "[3/1] means: 3 rows to learn from, 1 row to test on. The next row is the test.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [3/1]>",
+              "Slice1"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice2"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice3"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "complete = FALSE",
+          "code": [
+            "sales |>",
+            "  sliding_window(lookback = 2,",
+            "    complete = FALSE)"
+          ],
+          "say": "Two more slices at the start, which learn from 1 and from 2 rows.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [1/1]>",
+              "Slice1"
+            ],
+            [
+              "<split [2/1]>",
+              "Slice2"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice3"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice4"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice5"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "a gap of one day",
+          "code": [
+            "sales |>",
+            "  sliding_window(lookback = 2,",
+            "    assess_start = 2,",
+            "    assess_stop = 2)"
+          ],
+          "say": "The test is two rows after the last one learned from, as when you forecast tomorrow and know only yesterday.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [3/1]>",
+              "Slice1"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice2"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "learn from all days so far, 3 or more",
+        "why": "lookback = Inf lets the window grow, and skip leaves out the first two slices.",
+        "first": [
+          "sales |>",
+          "  sliding_window("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [3/1]>",
+              "Slice1"
+            ],
+            [
+              "<split [4/1]>",
+              "Slice2"
+            ],
+            [
+              "<split [5/1]>",
+              "Slice3"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "3",
+              "6"
+            ],
+            [
+              "4",
+              "9"
+            ],
+            [
+              "5",
+              "8"
+            ],
+            [
+              "6",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "lookback = Inf"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "skip = 2"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "lookback = 2"
+            ],
+            "why": "This window has always 3 rows. It moves on, but it does not grow."
+          },
+          {
+            "code": [
+              "complete = FALSE"
+            ],
+            "why": "This adds windows that are not full, and those are at the start."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [1/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [2/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [3/1]>",
+                "Slice3"
+              ],
+              [
+                "<split [4/1]>",
+                "Slice4"
+              ],
+              [
+                "<split [5/1]>",
+                "Slice5"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [3/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [4/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [5/1]>",
+                "Slice3"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "lookback is given twice"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [1/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [2/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [3/1]>",
+                "Slice3"
+              ],
+              [
+                "<split [4/1]>",
+                "Slice4"
+              ],
+              [
+                "<split [5/1]>",
+                "Slice5"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [1/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice3"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [3/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [4/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [5/1]>",
+                "Slice3"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [3/1]>",
+                "Slice1"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [1/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice3"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [3/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [3/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [3/1]>",
+                "Slice3"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [1/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice3"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice4"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice5"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-066",
+      "topic": "vfold_cv() and days",
+      "title": "It has seen the future",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "3"
+            ],
+            [
+              "2",
+              "4"
+            ],
+            [
+              "3",
+              "6"
+            ],
+            [
+              "4",
+              "7"
+            ],
+            [
+              "5",
+              "9"
+            ],
+            [
+              "6",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  vfold_cv(v = 3) |>",
+        "  mutate(test = map_int(splits,",
+        "    \\(s) min(assessment(s)$day)),",
+        "    last = map_int(splits,",
+        "    \\(s) max(analysis(s)$day)))"
+      ],
+      "ask": "In how many of the folds does the model learn from days after the first test day?",
+      "right": "3",
+      "why": "Folds by chance mix the days, and the model learns from tomorrow to predict today. In real life it cannot, so the score is too good. rolling_origin() and sliding_period() keep the order.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "sales |>",
+            "  rolling_origin(initial = 3,",
+            "    assess = 1) |>",
+            "  mutate(test = map_int(splits,",
+            "    \\(s) min(assessment(s)$day)),",
+            "    last = map_int(splits,",
+            "    \\(s) max(analysis(s)$day)))"
+          ],
+          "why": "0 needs folds in the order of time, such as rolling_origin().",
+          "cols": [
+            "splits",
+            "id",
+            "test",
+            "last"
+          ],
+          "rows": [
+            [
+              "<split [3/1]>",
+              "Slice1",
+              "4",
+              "3"
+            ],
+            [
+              "<split [4/1]>",
+              "Slice2",
+              "5",
+              "4"
+            ],
+            [
+              "<split [5/1]>",
+              "Slice3",
+              "6",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "sales |>",
+            "  vfold_cv(v = 2) |>",
+            "  mutate(test = map_int(splits,",
+            "    \\(s) min(assessment(s)$day)),",
+            "    last = map_int(splits,",
+            "    \\(s) max(analysis(s)$day)))"
+          ],
+          "why": "2 would be all of two folds.",
+          "cols": [
+            "splits",
+            "id",
+            "test",
+            "last"
+          ],
+          "rows": [
+            [
+              "<split [3/3]>",
+              "Fold1",
+              "1",
+              "5"
+            ],
+            [
+              "<split [3/3]>",
+              "Fold2",
+              "3",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "3"
+            ],
+            [
+              "2",
+              "4"
+            ],
+            [
+              "3",
+              "6"
+            ],
+            [
+              "4",
+              "7"
+            ],
+            [
+              "5",
+              "9"
+            ],
+            [
+              "6",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Rows are put into folds by chance.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [4/2]>",
+              "Fold1"
+            ],
+            [
+              "<split [4/2]>",
+              "Fold2"
+            ],
+            [
+              "<split [4/2]>",
+              "Fold3"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "test is the first day that has to be predicted, last the newest day that the model has learned from.",
+          "cols": [
+            "splits",
+            "id",
+            "test",
+            "last"
+          ],
+          "rows": [
+            [
+              "<split [4/2]>",
+              "Fold1",
+              "2",
+              "6"
+            ],
+            [
+              "<split [4/2]>",
+              "Fold2",
+              "1",
+              "6"
+            ],
+            [
+              "<split [4/2]>",
+              "Fold3",
+              "3",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "rolling_origin()",
+          "code": [
+            "sales |>",
+            "  rolling_origin(initial = 3,",
+            "    assess = 1) |>",
+            "  mutate(test = map_int(splits,",
+            "    \\(s) min(assessment(s)$day)),",
+            "    last = map_int(splits,",
+            "    \\(s) max(analysis(s)$day)))"
+          ],
+          "say": "It learns from day 1 to 3 and predicts day 4, then from 1 to 4 and predicts 5.",
+          "cols": [
+            "splits",
+            "id",
+            "test",
+            "last"
+          ],
+          "rows": [
+            [
+              "<split [3/1]>",
+              "Slice1",
+              "4",
+              "3"
+            ],
+            [
+              "<split [4/1]>",
+              "Slice2",
+              "5",
+              "4"
+            ],
+            [
+              "<split [5/1]>",
+              "Slice3",
+              "6",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "cumulative = FALSE",
+          "code": [
+            "sales |>",
+            "  rolling_origin(initial = 3,",
+            "    assess = 1,",
+            "    cumulative = FALSE) |>",
+            "  mutate(from = map_int(splits,",
+            "    \\(s) min(analysis(s)$day)))"
+          ],
+          "say": "The window moves on: old days are forgotten, always three to learn from.",
+          "cols": [
+            "splits",
+            "id",
+            "from"
+          ],
+          "rows": [
+            [
+              "<split [3/1]>",
+              "Slice1",
+              "1"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice2",
+              "2"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice3",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "test days that come after all learned days",
+        "why": "rolling_origin() goes through the rows in their order.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [
+          "  mutate(test = map_int(splits,",
+          "    \\(s) min(assessment(s)$day)),",
+          "    last = map_int(splits,",
+          "    \\(s) max(analysis(s)$day)))"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "splits",
+            "id",
+            "test",
+            "last"
+          ],
+          "rows": [
+            [
+              "<split [3/1]>",
+              "Slice1",
+              "4",
+              "3"
+            ],
+            [
+              "<split [4/1]>",
+              "Slice2",
+              "5",
+              "4"
+            ],
+            [
+              "<split [5/1]>",
+              "Slice3",
+              "6",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "3"
+            ],
+            [
+              "2",
+              "4"
+            ],
+            [
+              "3",
+              "6"
+            ],
+            [
+              "4",
+              "7"
+            ],
+            [
+              "5",
+              "9"
+            ],
+            [
+              "6",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "rolling_origin(initial = 3,",
+              "  assess = 1)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "vfold_cv(v = 3)"
+            ],
+            "why": "Chance mixes the days."
+          },
+          {
+            "code": [
+              "mc_cv(prop = 0.5, times = 3)"
+            ],
+            "why": "This draws the test days by chance as well."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "splits",
+              "id",
+              "test",
+              "last"
+            ],
+            "rows": [
+              [
+                "<split [3/1]>",
+                "Slice1",
+                "4",
+                "3"
+              ],
+              [
+                "<split [4/1]>",
+                "Slice2",
+                "5",
+                "4"
+              ],
+              [
+                "<split [5/1]>",
+                "Slice3",
+                "6",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "splits",
+              "id",
+              "test",
+              "last"
+            ],
+            "rows": [
+              [
+                "<split [4/2]>",
+                "Fold1",
+                "2",
+                "6"
+              ],
+              [
+                "<split [4/2]>",
+                "Fold2",
+                "1",
+                "6"
+              ],
+              [
+                "<split [4/2]>",
+                "Fold3",
+                "3",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "splits",
+              "id",
+              "test",
+              "last"
+            ],
+            "rows": [
+              [
+                "<split [3/3]>",
+                "Resample1",
+                "2",
+                "6"
+              ],
+              [
+                "<split [3/3]>",
+                "Resample2",
+                "2",
+                "6"
+              ],
+              [
+                "<split [3/3]>",
+                "Resample3",
+                "4",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-067",
+      "topic": "bootstraps()",
+      "title": "As many rows, but not all",
+      "data": [],
+      "code": [
+        "tibble(id = 1:1000) |>",
+        "  bootstraps(times = 3) |>",
+        "  mutate(different = map_int(",
+        "    splits, \\(s) n_distinct(",
+        "      analysis(s)$id)))"
+      ],
+      "ask": "A bootstrap sample draws 1000 rows of 1000. How many different ones are in the first?",
+      "right": "630",
+      "why": "About 63 % of the rows are in each sample. The other 37 % are the test rows of that sample. Repeated rows hide how little data there really is, for example to a nearest neighbour.",
+      "wrong": [
+        {
+          "text": "1000",
+          "code": [
+            "tibble(id = 1:1000) |>",
+            "  bootstraps(times = 3) |>",
+            "  mutate(different = map_int(",
+            "    splits, \\(s) nrow(",
+            "      analysis(s))))"
+          ],
+          "why": "1000 is the number of rows, with those that come twice.",
+          "cols": [
+            "splits",
+            "id",
+            "different"
+          ],
+          "rows": [
+            [
+              "<split [1000/370]>",
+              "Bootstrap1",
+              "1000"
+            ],
+            [
+              "<split [1000/364]>",
+              "Bootstrap2",
+              "1000"
+            ],
+            [
+              "<split [1000/356]>",
+              "Bootstrap3",
+              "1000"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "370",
+          "code": [
+            "tibble(id = 1:1000) |>",
+            "  bootstraps(times = 3) |>",
+            "  mutate(different = map_int(",
+            "    splits, \\(s) nrow(",
+            "      assessment(s))))"
+          ],
+          "why": "370 or so are the rows that were not drawn.",
+          "cols": [
+            "splits",
+            "id",
+            "different"
+          ],
+          "rows": [
+            [
+              "<split [1000/370]>",
+              "Bootstrap1",
+              "370"
+            ],
+            [
+              "<split [1000/364]>",
+              "Bootstrap2",
+              "364"
+            ],
+            [
+              "<split [1000/356]>",
+              "Bootstrap3",
+              "356"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "rows"
+          ],
+          "rows": [
+            [
+              "1000"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Each sample draws 1000 rows and puts each one back after drawing it.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [1000/370]>",
+              "Bootstrap1"
+            ],
+            [
+              "<split [1000/364]>",
+              "Bootstrap2"
+            ],
+            [
+              "<split [1000/356]>",
+              "Bootstrap3"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "Some rows come twice or three times, others never.",
+          "cols": [
+            "splits",
+            "id",
+            "different"
+          ],
+          "rows": [
+            [
+              "<split [1000/370]>",
+              "Bootstrap1",
+              "630"
+            ],
+            [
+              "<split [1000/364]>",
+              "Bootstrap2",
+              "636"
+            ],
+            [
+              "<split [1000/356]>",
+              "Bootstrap3",
+              "644"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "vfold_cv()",
+          "code": [
+            "tibble(id = 1:1000) |>",
+            "  vfold_cv(v = 3) |>",
+            "  mutate(different = map_int(",
+            "    splits, \\(s) n_distinct(",
+            "      analysis(s)$id)))"
+          ],
+          "say": "In folds no row comes twice: each one is tested once.",
+          "cols": [
+            "splits",
+            "id",
+            "different"
+          ],
+          "rows": [
+            [
+              "<split [666/334]>",
+              "Fold1",
+              "666"
+            ],
+            [
+              "<split [667/333]>",
+              "Fold2",
+              "667"
+            ],
+            [
+              "<split [667/333]>",
+              "Fold3",
+              "667"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

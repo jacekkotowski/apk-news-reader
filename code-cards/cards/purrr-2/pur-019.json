@@ -1,0 +1,78 @@
+{
+  "id": "pur-019",
+  "topic": "map_vec()",
+  "title": "The last day of each",
+  "setup": [
+    "users <- tibble(id = 1:2, days = list(as.Date(c(\"2026-05-01\", \"2026-05-09\")), as.Date(\"2026-05-04\")))"
+  ],
+  "code": [
+    "users |>",
+    "  mutate(last =",
+    "    map_dbl(days, max))"
+  ],
+  "notes": {
+    "3": "map_dbl() makes plain numbers, so the days are counted from 1970."
+  },
+  "ask": "User 1 came last on 9 May 2026. What does last say?",
+  "answer": "as.character(out$last[1])",
+  "why": "map_dbl() keeps only the number inside a date. map_vec() keeps the type of what you give back: dates, times and factors.",
+  "wrong": [
+    {
+      "code": [
+        "users |>",
+        "  mutate(last =",
+        "    map_vec(days, max))"
+      ],
+      "why": "2026-05-09 needs map_vec()."
+    },
+    {
+      "code": [
+        "users |>",
+        "  mutate(last =",
+        "    map_int(days, length))"
+      ],
+      "why": "2 is how many days there are."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without a list",
+      "code": [
+        "users |>",
+        "  unnest(days) |>",
+        "  summarise(last = max(days),",
+        "    .by = id)"
+      ],
+      "say": "Often the long table is the easier way. No map() and no loss."
+    }
+  ],
+  "write": {
+    "goal": "each user and the first day",
+    "why": "map_vec() gives dates back as dates.",
+    "code": [
+      "users |>",
+      "  mutate(",
+      "    first = map_vec(days, min),",
+      "    .keep = \"unused\"",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "first = map_dbl(days, min),"
+        ],
+        "why": "These are numbers of days since 1970."
+      },
+      {
+        "code": [
+          "first = map_vec(days, max),"
+        ],
+        "why": "This is the last day."
+      }
+    ]
+  }
+}

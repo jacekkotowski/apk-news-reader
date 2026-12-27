@@ -1,0 +1,129 @@
+{
+  "id": "dax-022",
+  "topic": "a monthly plan for some days",
+  "title": "Only a part of the month",
+  "setup": [
+    "Sales <- tibble(Day = as.Date(c(\"2026-04-01\", \"2026-04-20\", \"2026-05-05\")), Eur = c(10, 30, 20))",
+    "Dates <- tibble(Day = as.Date(c(\"2026-04-01\", \"2026-04-20\", \"2026-05-01\", \"2026-05-05\")), Month = c(\"Apr\", \"Apr\", \"May\", \"May\"))",
+    "Budget <- tibble(Month = c(\"Apr\", \"May\"), Plan = c(50, 40))"
+  ],
+  "relations": [
+    {
+      "from": "Dates[Day]",
+      "to": "Sales[Day]"
+    },
+    {
+      "from": "Dates[Month]",
+      "to": "Budget[Month]",
+      "many": true
+    }
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])",
+    "Plan = SUM(Budget[Plan])"
+  ],
+  "visual": {
+    "by": [
+      "Dates[Month]"
+    ],
+    "show": [
+      "Sold"
+    ],
+    "slicer": [
+      "FILTER(ALL(Dates[Day]), Dates[Day] >= DATE(2026, 4, 10))"
+    ]
+  },
+  "code": [
+    "Planned = SUMX(",
+    "  VALUES(Dates[Month]),",
+    "  [Plan] * DIVIDE(",
+    "    CALCULATE(COUNTROWS(Dates)),",
+    "    CALCULATE(COUNTROWS(Dates),",
+    "      ALL(Dates[Day])))",
+    ")"
+  ],
+  "ask": "A slicer starts on 10 April. In a table by Month, what is Planned for Apr?",
+  "answer": "out$Planned[out$Month == \"Apr\"]",
+  "why": "Dates has two days of April, and the slicer leaves one. So April gets half of its plan: 50 * 1 / 2.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "run": [
+        "EVALUATE",
+        "CALCULATETABLE(VALUES(Dates[Month]), Dates[Day] >= DATE(2026, 4, 10))",
+        "ORDER BY Dates[Month]"
+      ],
+      "note": "SUMX goes through the months."
+    },
+    {
+      "lines": [
+        3,
+        6
+      ],
+      "run": [
+        "DEFINE MEASURE Budget[Plan sum] = SUM(Budget[Plan])",
+        "EVALUATE",
+        "CALCULATETABLE(ADDCOLUMNS(VALUES(Dates[Month]), \"Plan\", [Plan sum], \"days\", CALCULATE(COUNTROWS(Dates)), \"all\", CALCULATE(COUNTROWS(Dates), ALL(Dates[Day]))), Dates[Day] >= DATE(2026, 4, 10))",
+        "ORDER BY Dates[Month]"
+      ],
+      "note": "The plan of the month, times the days that the slicer leaves, divided by all days of the month."
+    },
+    {
+      "lines": [
+        1,
+        1
+      ],
+      "note": "Then the months are added up, also in the total."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Planned = [Plan]"
+      ],
+      "why": "50 is the plan of the whole month, too much for the sales of a part of it."
+    },
+    {
+      "code": [
+        "Planned = SUMX(",
+        "  VALUES(Dates[Month]),",
+        "  [Plan] / CALCULATE(",
+        "    COUNTROWS(Dates), ALL(Dates)))"
+      ],
+      "why": "12.5 divides by all four days, not by the days of April."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "[Plan] alone",
+      "code": [
+        "Planned = [Plan]"
+      ],
+      "say": "Every month shows its whole plan, whatever the slicer leaves."
+    },
+    {
+      "label": "by Day",
+      "code": [
+        "Planned = SUMX(",
+        "  VALUES(Dates[Month]),",
+        "  [Plan] * DIVIDE(",
+        "    CALCULATE(COUNTROWS(Dates)),",
+        "    CALCULATE(COUNTROWS(Dates),",
+        "      ALL(Dates[Day])))",
+        ")"
+      ],
+      "visual": {
+        "by": [
+          "Dates[Day]"
+        ],
+        "show": [
+          "Sold"
+        ]
+      },
+      "say": "Without a slicer each day gets its part, and the total is the whole plan."
+    }
+  ]
+}

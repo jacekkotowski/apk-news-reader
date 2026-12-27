@@ -1,0 +1,4193 @@
+{
+  "format": 2,
+  "id": "sql-3",
+  "lang": "SQL",
+  "title": "Joins, gaps and shapes",
+  "subject": "SQL",
+  "about": "What a join multiplies or drops, what NULL does to a condition, and how to turn a table.",
+  "rules": [
+    "NOT IN with a NULL gives no rows. Take NOT EXISTS or ANTI JOIN.",
+    "A condition on the right table belongs into ON, not into WHERE.",
+    "After a LEFT JOIN count a column of the right table, not *.",
+    "Add up each table first, then join.",
+    "UNION removes doubles, UNION ALL does not.",
+    "A month: at >= its first day AND at < the first day of the next.",
+    "Two NULLs never match with =."
+  ],
+  "cards": [
+    {
+      "id": "sql-030",
+      "topic": "NOT IN + NULL",
+      "title": "One gap, no rows",
+      "data": [
+        {
+          "name": "clients",
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Cem"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "orders",
+          "cols": [
+            "name",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "5"
+            ],
+            [
+              "NULL",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT name",
+        "FROM clients",
+        "WHERE name NOT IN (",
+        "  SELECT name FROM orders)"
+      ],
+      "ask": "Ben and Cem have no order. How many rows come back?",
+      "right": "0",
+      "why": "NOT IN asks: different from all of them? Against NULL the answer is unknown, so no row passes. One gap in the subquery empties the result.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "SELECT name",
+            "FROM clients AS c",
+            "WHERE NOT EXISTS (",
+            "  FROM orders AS o",
+            "  WHERE o.name = c.name)"
+          ],
+          "why": "2 is what NOT EXISTS gives: it asks whether a match exists, and there is none for Ben and Cem.",
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Ben"
+            ],
+            [
+              "Cem"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "SELECT name",
+            "FROM clients",
+            "WHERE name IN (",
+            "  SELECT name FROM orders)"
+          ],
+          "why": "1 is IN: Ada. With IN a gap does no harm.",
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Three clients.",
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Cem"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "from": 4,
+          "note": "One order has no name.",
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ],
+            [
+              "NULL"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "from": 1,
+          "note": "Is Ben in (Ada, NULL)? Nobody knows, and WHERE keeps only what is true.",
+          "cols": [
+            "name"
+          ],
+          "rows": [],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "ANTI JOIN",
+          "code": [
+            "SELECT name",
+            "FROM clients",
+            "ANTI JOIN orders USING (name)"
+          ],
+          "say": "DuckDB has a join for it. A gap never matches, so it cannot spoil anything.",
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Ben"
+            ],
+            [
+              "Cem"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the clients without an order",
+        "why": "ANTI JOIN keeps the rows that find no match.",
+        "first": [
+          "SELECT name",
+          "FROM clients"
+        ],
+        "last": [],
+        "indent": "",
+        "sep": "",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Ben"
+            ],
+            [
+              "Cem"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Cem"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "ANTI JOIN orders USING (name)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "SEMI JOIN orders USING (name)"
+            ],
+            "why": "This keeps those who did order, once each."
+          },
+          {
+            "code": [
+              "LEFT JOIN orders USING (name)"
+            ],
+            "why": "This keeps everybody."
+          },
+          {
+            "code": [
+              "JOIN orders USING (name)"
+            ],
+            "why": "This keeps the matches."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "name"
+            ],
+            "rows": [
+              [
+                "Ben"
+              ],
+              [
+                "Cem"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name"
+            ],
+            "rows": [
+              [
+                "Ada"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name"
+            ],
+            "rows": [
+              [
+                "Ada"
+              ],
+              [
+                "Ben"
+              ],
+              [
+                "Cem"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name"
+            ],
+            "rows": [
+              [
+                "Ada"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-031",
+      "topic": "LEFT JOIN + WHERE",
+      "title": "The left join that was undone",
+      "data": [
+        {
+          "name": "clients",
+          "cols": [
+            "id",
+            "name"
+          ],
+          "rows": [
+            [
+              "1",
+              "Ada"
+            ],
+            [
+              "2",
+              "Ben"
+            ],
+            [
+              "3",
+              "Cem"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "orders",
+          "cols": [
+            "id",
+            "paid"
+          ],
+          "rows": [
+            [
+              "1",
+              "true"
+            ],
+            [
+              "2",
+              "false"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT name, paid",
+        "FROM clients",
+        "LEFT JOIN orders USING (id)",
+        "WHERE paid"
+      ],
+      "ask": "How many of the three clients are left?",
+      "right": "1",
+      "why": "A condition on the right table in WHERE throws away the rows that LEFT JOIN has kept. Inside ON the condition only decides what matches.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "SELECT name, paid",
+            "FROM clients AS c",
+            "LEFT JOIN orders AS o",
+            "  ON c.id = o.id AND o.paid"
+          ],
+          "why": "3 needs the condition in ON: every client stays, and only a paid order is joined.",
+          "cols": [
+            "name",
+            "paid"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "true"
+            ],
+            [
+              "Ben",
+              "NULL"
+            ],
+            [
+              "Cem",
+              "NULL"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "SELECT name, paid",
+            "FROM clients",
+            "LEFT JOIN orders USING (id)",
+            "WHERE paid IS NOT FALSE"
+          ],
+          "why": "2 is IS NOT FALSE: it keeps the unknown ones.",
+          "cols": [
+            "name",
+            "paid"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "true"
+            ],
+            [
+              "Cem",
+              "NULL"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 2,
+          "note": "Cem has no order: paid is NULL.",
+          "cols": [
+            "name",
+            "paid"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "true"
+            ],
+            [
+              "Ben",
+              "false"
+            ],
+            [
+              "Cem",
+              "NULL"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "from": 1,
+          "note": "NULL is not true, so Cem goes, and Ben too.",
+          "cols": [
+            "name",
+            "paid"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "true"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "in ON",
+          "code": [
+            "SELECT name, paid",
+            "FROM clients AS c",
+            "LEFT JOIN orders AS o",
+            "  ON c.id = o.id AND o.paid"
+          ],
+          "say": "All three, and paid only where it was paid.",
+          "cols": [
+            "name",
+            "paid"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "true"
+            ],
+            [
+              "Ben",
+              "NULL"
+            ],
+            [
+              "Cem",
+              "NULL"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "sql-032",
+      "topic": "count(*) after a LEFT JOIN",
+      "title": "One order that is none",
+      "data": [
+        {
+          "name": "clients",
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ],
+            [
+              "Ben"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "orders",
+          "cols": [
+            "name",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "5"
+            ],
+            [
+              "Ada",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT name, count(*) AS n",
+        "FROM clients",
+        "LEFT JOIN orders USING (name)",
+        "GROUP BY name"
+      ],
+      "ask": "Ben has no order. What is n for Ben?",
+      "right": "1",
+      "why": "The left join makes one row for Ben with NULL in it. count(*) counts it. Count a column of the right table: count(eur).",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "SELECT name, count(eur) AS n",
+            "FROM clients",
+            "LEFT JOIN orders USING (name)",
+            "GROUP BY name"
+          ],
+          "why": "0 needs count(eur), which passes over NULL.",
+          "cols": [
+            "name",
+            "n"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "2"
+            ],
+            [
+              "Ben",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "NULL",
+          "code": [
+            "SELECT name, sum(eur) AS n",
+            "FROM clients",
+            "LEFT JOIN orders USING (name)",
+            "GROUP BY name"
+          ],
+          "why": "NULL is the sum of nothing, not the count.",
+          "cols": [
+            "name",
+            "n"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "13"
+            ],
+            [
+              "Ben",
+              "NULL"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 2,
+          "note": "Ben has no order, but he has a row.",
+          "cols": [
+            "name",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "5"
+            ],
+            [
+              "Ada",
+              "8"
+            ],
+            [
+              "Ben",
+              "NULL"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "from": 1,
+          "note": "count(*) counts rows, also the one that is only there to keep Ben.",
+          "cols": [
+            "name",
+            "n"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "2"
+            ],
+            [
+              "Ben",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a sum with a zero",
+          "code": [
+            "SELECT name,",
+            "  coalesce(sum(eur), 0) AS eur",
+            "FROM clients",
+            "LEFT JOIN orders USING (name)",
+            "GROUP BY name"
+          ],
+          "say": "coalesce() around the sum: Ben sold nothing, and the report says 0.",
+          "cols": [
+            "name",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "13"
+            ],
+            [
+              "Ben",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the number of orders of each client",
+        "why": "count(eur) passes over the empty row of Ben.",
+        "first": [
+          "SELECT name,"
+        ],
+        "last": [
+          "FROM clients",
+          "LEFT JOIN orders USING (name)",
+          "GROUP BY name"
+        ],
+        "indent": "  ",
+        "sep": "",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "name",
+            "n"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "2"
+            ],
+            [
+              "Ben",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ],
+            [
+              "Ben"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "count(eur) AS n"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "count(*) AS n"
+            ],
+            "why": "This counts the row that keeps Ben in the table."
+          },
+          {
+            "code": [
+              "count(name) AS n"
+            ],
+            "why": "The name comes from the left table, so it is never NULL."
+          },
+          {
+            "code": [
+              "sum(eur) AS n"
+            ],
+            "why": "This is money, not orders."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "name",
+              "n"
+            ],
+            "rows": [
+              [
+                "Ada",
+                "2"
+              ],
+              [
+                "Ben",
+                "0"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "n"
+            ],
+            "rows": [
+              [
+                "Ada",
+                "2"
+              ],
+              [
+                "Ben",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "n"
+            ],
+            "rows": [
+              [
+                "Ada",
+                "2"
+              ],
+              [
+                "Ben",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "n"
+            ],
+            "rows": [
+              [
+                "Ada",
+                "13"
+              ],
+              [
+                "Ben",
+                "NULL"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-033",
+      "topic": "two joins and a sum",
+      "title": "Paid twice over",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "100"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "items",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "pen"
+            ],
+            [
+              "1",
+              "ink"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "pays",
+          "cols": [
+            "id",
+            "paid"
+          ],
+          "rows": [
+            [
+              "1",
+              "60"
+            ],
+            [
+              "1",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT id, sum(paid) AS paid",
+        "FROM orders",
+        "JOIN items USING (id)",
+        "JOIN pays USING (id)",
+        "GROUP BY id"
+      ],
+      "ask": "60 and 40 were paid. What is the sum?",
+      "right": "200",
+      "why": "Items and payments have nothing to do with each other, but both hang on the order, so the join pairs all of them. Add up each table first, then join.",
+      "wrong": [
+        {
+          "text": "100",
+          "code": [
+            "SELECT id, sum(paid) AS paid",
+            "FROM orders",
+            "JOIN pays USING (id)",
+            "GROUP BY id"
+          ],
+          "why": "100 is the sum without the items.",
+          "cols": [
+            "id",
+            "paid"
+          ],
+          "rows": [
+            [
+              "1",
+              "100"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "300",
+          "code": [
+            "SELECT id,",
+            "  sum(DISTINCT eur + paid) AS paid",
+            "FROM orders",
+            "JOIN items USING (id)",
+            "JOIN pays USING (id)",
+            "GROUP BY id"
+          ],
+          "why": "300 would be the price of the order added to each payment as well.",
+          "cols": [
+            "id",
+            "paid"
+          ],
+          "rows": [
+            [
+              "1",
+              "300"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 2,
+          "note": "One order, two items: two rows.",
+          "cols": [
+            "id",
+            "eur",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "100",
+              "pen"
+            ],
+            [
+              "1",
+              "100",
+              "ink"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "from": 4,
+          "note": "Each item meets each payment: four rows.",
+          "cols": [
+            "id",
+            "eur",
+            "item",
+            "paid"
+          ],
+          "rows": [
+            [
+              "1",
+              "100",
+              "pen",
+              "40"
+            ],
+            [
+              "1",
+              "100",
+              "ink",
+              "40"
+            ],
+            [
+              "1",
+              "100",
+              "pen",
+              "60"
+            ],
+            [
+              "1",
+              "100",
+              "ink",
+              "60"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "from": 1,
+          "note": "Every payment is added twice.",
+          "cols": [
+            "id",
+            "paid"
+          ],
+          "rows": [
+            [
+              "1",
+              "200"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "sum(DISTINCT paid)",
+          "code": [
+            "SELECT id,",
+            "  sum(DISTINCT paid) AS paid",
+            "FROM orders",
+            "JOIN items USING (id)",
+            "JOIN pays USING (id)",
+            "GROUP BY id"
+          ],
+          "say": "It is right here only because the payments differ. Two payments of 50 would count once.",
+          "cols": [
+            "id",
+            "paid"
+          ],
+          "rows": [
+            [
+              "1",
+              "100"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "add up first",
+          "code": [
+            "SELECT id, eur, paid",
+            "FROM orders",
+            "JOIN (",
+            "  SELECT id, sum(paid) AS paid",
+            "  FROM pays",
+            "  GROUP BY id) USING (id)"
+          ],
+          "say": "One row for each order on both sides, so nothing can multiply.",
+          "cols": [
+            "id",
+            "eur",
+            "paid"
+          ],
+          "rows": [
+            [
+              "1",
+              "100",
+              "100"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "sql-034",
+      "topic": "ASOF JOIN",
+      "title": "The price on that day",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "5",
+              "3"
+            ],
+            [
+              "9",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "prices",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "3",
+              "10"
+            ],
+            [
+              "6",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT s.day, n, eur",
+        "FROM sales AS s",
+        "ASOF JOIN prices AS p",
+        "  ON s.day >= p.day"
+      ],
+      "ask": "There are three sales. How many rows come back?",
+      "right": "2",
+      "why": "ASOF JOIN finds the nearest earlier row, one for each sale. It is an inner join: a sale before the first price is dropped. ASOF LEFT JOIN keeps it.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "SELECT s.day, n, eur",
+            "FROM sales AS s",
+            "ASOF LEFT JOIN prices AS p",
+            "  ON s.day >= p.day"
+          ],
+          "why": "3 needs ASOF LEFT JOIN.",
+          "cols": [
+            "day",
+            "n",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "2",
+              "NULL"
+            ],
+            [
+              "5",
+              "3",
+              "10"
+            ],
+            [
+              "9",
+              "1",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "SELECT s.day, n, eur",
+            "FROM sales AS s",
+            "JOIN prices AS p",
+            "  ON s.day = p.day"
+          ],
+          "why": "0 is a join on the same day: there is none.",
+          "cols": [
+            "day",
+            "n",
+            "eur"
+          ],
+          "rows": [],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Three sales. The first price came on day 3.",
+          "cols": [
+            "day",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "5",
+              "3"
+            ],
+            [
+              "9",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "from": 1,
+          "note": "Each sale takes the last price that is not later. Day 1 has none and goes.",
+          "cols": [
+            "day",
+            "n",
+            "eur"
+          ],
+          "rows": [
+            [
+              "5",
+              "3",
+              "10"
+            ],
+            [
+              "9",
+              "1",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without ASOF",
+          "code": [
+            "SELECT s.day, n, eur",
+            "FROM sales AS s",
+            "JOIN prices AS p",
+            "  ON s.day >= p.day"
+          ],
+          "say": "Every earlier price, not only the last one: day 9 comes twice.",
+          "cols": [
+            "day",
+            "n",
+            "eur"
+          ],
+          "rows": [
+            [
+              "5",
+              "3",
+              "10"
+            ],
+            [
+              "9",
+              "1",
+              "10"
+            ],
+            [
+              "9",
+              "1",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "ASOF LEFT JOIN",
+          "code": [
+            "SELECT s.day, n, eur",
+            "FROM sales AS s",
+            "ASOF LEFT JOIN prices AS p",
+            "  ON s.day >= p.day"
+          ],
+          "say": "All sales, and NULL where no price was known yet.",
+          "cols": [
+            "day",
+            "n",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "2",
+              "NULL"
+            ],
+            [
+              "5",
+              "3",
+              "10"
+            ],
+            [
+              "9",
+              "1",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "sql-035",
+      "topic": "UNION",
+      "title": "Two equal sales",
+      "data": [
+        {
+          "name": "may",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "pen",
+              "2"
+            ],
+            [
+              "pen",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "june",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "pen",
+              "2"
+            ],
+            [
+              "ink",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "FROM may",
+        "UNION",
+        "FROM june"
+      ],
+      "ask": "Four sales in two months. How many rows come back?",
+      "right": "2",
+      "why": "UNION removes every double, as DISTINCT would. A total after it is too small. UNION ALL puts the tables below each other and changes nothing.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "FROM may",
+            "UNION ALL",
+            "FROM june"
+          ],
+          "why": "4 needs UNION ALL.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "ink",
+              "5"
+            ],
+            [
+              "pen",
+              "2"
+            ],
+            [
+              "pen",
+              "2"
+            ],
+            [
+              "pen",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "FROM (SELECT DISTINCT * FROM may)",
+            "UNION ALL",
+            "FROM june"
+          ],
+          "why": "3 would lose only the double inside May. UNION compares all four.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "ink",
+              "5"
+            ],
+            [
+              "pen",
+              "2"
+            ],
+            [
+              "pen",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "from": 1,
+          "note": "Two equal rows in May.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "pen",
+              "2"
+            ],
+            [
+              "pen",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "from": 2,
+          "note": "Equal rows are kept once, also those that were in the same table.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "ink",
+              "5"
+            ],
+            [
+              "pen",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "BY NAME",
+          "code": [
+            "FROM may",
+            "UNION ALL BY NAME",
+            "SELECT eur, item FROM june"
+          ],
+          "say": "UNION matches columns by their place. BY NAME looks at the names, and a missing one is filled with NULL.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "ink",
+              "5"
+            ],
+            [
+              "pen",
+              "2"
+            ],
+            [
+              "pen",
+              "2"
+            ],
+            [
+              "pen",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "sql-036",
+      "topic": "WITH RECURSIVE",
+      "title": "Who works for Ada?",
+      "data": [
+        {
+          "name": "staff",
+          "cols": [
+            "name",
+            "boss"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "NULL"
+            ],
+            [
+              "Ben",
+              "Ada"
+            ],
+            [
+              "Cem",
+              "Ben"
+            ],
+            [
+              "Dora",
+              "Cem"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "WITH RECURSIVE t AS (",
+        "  SELECT name, 0 AS depth",
+        "  FROM staff WHERE name = 'Ada'",
+        "  UNION ALL",
+        "  SELECT s.name, depth + 1",
+        "  FROM t JOIN staff s",
+        "    ON s.boss = t.name)",
+        "FROM t"
+      ],
+      "ask": "What is depth for Dora?",
+      "right": "3",
+      "why": "Ben is found in round 1, Cem in 2, Dora in 3. Each round sees only the rows of the last one, not all of t.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "WITH RECURSIVE t AS (",
+            "  SELECT name, 1 AS depth",
+            "  FROM staff WHERE name = 'Ada'",
+            "  UNION ALL",
+            "  SELECT s.name, depth + 1",
+            "  FROM t JOIN staff s",
+            "    ON s.boss = t.name)",
+            "FROM t"
+          ],
+          "why": "4 is a count that starts with 1 for Ada.",
+          "cols": [
+            "name",
+            "depth"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "1"
+            ],
+            [
+              "Ben",
+              "2"
+            ],
+            [
+              "Cem",
+              "3"
+            ],
+            [
+              "Dora",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "SELECT name, 1 AS depth",
+            "FROM staff",
+            "WHERE boss IS NOT NULL"
+          ],
+          "why": "1 is one step only: everybody who has a boss.",
+          "cols": [
+            "name",
+            "depth"
+          ],
+          "rows": [
+            [
+              "Ben",
+              "1"
+            ],
+            [
+              "Cem",
+              "1"
+            ],
+            [
+              "Dora",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 2,
+          "note": "The start: Ada alone.",
+          "cols": [
+            "name",
+            "depth"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "from": 1,
+          "note": "Each round looks for those whose boss came in the round before. It ends when a round finds nobody.",
+          "cols": [
+            "name",
+            "depth"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "0"
+            ],
+            [
+              "Ben",
+              "1"
+            ],
+            [
+              "Cem",
+              "2"
+            ],
+            [
+              "Dora",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a limit",
+          "code": [
+            "WITH RECURSIVE t AS (",
+            "  SELECT name, 0 AS depth",
+            "  FROM staff WHERE name = 'Ada'",
+            "  UNION ALL",
+            "  SELECT s.name, depth + 1",
+            "  FROM t JOIN staff s",
+            "    ON s.boss = t.name",
+            "  WHERE depth < 2)",
+            "FROM t"
+          ],
+          "say": "If the data hold a circle, the query never ends. A limit on the depth stops it.",
+          "cols": [
+            "name",
+            "depth"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "0"
+            ],
+            [
+              "Ben",
+              "1"
+            ],
+            [
+              "Cem",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "sql-037",
+      "topic": "ROLLUP",
+      "title": "Two rows called NULL",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "Rome",
+              "8"
+            ],
+            [
+              "NULL",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT shop, sum(eur) AS eur",
+        "FROM sales",
+        "GROUP BY ROLLUP (shop)"
+      ],
+      "ask": "How many rows have NULL as the shop?",
+      "right": "2",
+      "why": "ROLLUP writes NULL for “all shops”, and the unknown shop is NULL too. grouping(shop) tells them apart: 1 in the total.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "SELECT shop, sum(eur) AS eur",
+            "FROM sales",
+            "GROUP BY shop"
+          ],
+          "why": "1 is a query without the total.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "NULL",
+              "2"
+            ],
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "Rome",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "SELECT shop, sum(eur) AS eur",
+            "FROM sales",
+            "WHERE shop IS NOT NULL",
+            "GROUP BY shop"
+          ],
+          "why": "0 would leave the unknown shop out, and its 2 euros.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "Rome",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "One sale has no shop.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "NULL",
+              "2"
+            ],
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "Rome",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "from": 1,
+          "note": "One row for each shop and one for the total. The total has no shop either.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "NULL",
+              "2"
+            ],
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "Rome",
+              "8"
+            ],
+            [
+              "NULL",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "grouping()",
+          "code": [
+            "SELECT",
+            "  CASE WHEN grouping(shop) = 1",
+            "    THEN 'all'",
+            "    ELSE coalesce(shop, '?')",
+            "  END AS shop, sum(eur) AS eur",
+            "FROM sales",
+            "GROUP BY ROLLUP (shop)"
+          ],
+          "say": "Now the total and the unknown shop have different names.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "?",
+              "2"
+            ],
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "Rome",
+              "8"
+            ],
+            [
+              "all",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "sql-038",
+      "topic": "BETWEEN and a time",
+      "title": "The last day ends at midnight",
+      "data": [
+        {
+          "name": "visits",
+          "cols": [
+            "id",
+            "seen"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01 09:00"
+            ],
+            [
+              "2",
+              "2026-05-31 00:00"
+            ],
+            [
+              "3",
+              "2026-05-31 18:00"
+            ],
+            [
+              "4",
+              "2026-06-01 08:00"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT id",
+        "FROM visits",
+        "WHERE seen BETWEEN '2026-05-01'",
+        "  AND '2026-05-31'"
+      ],
+      "ask": "Three of the four visits were in May. How many rows come back?",
+      "right": "2",
+      "why": "BETWEEN includes both ends, but the end is the first moment of 31 May. Write it half open: seen >= the first day and seen < the first day of the next month.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "SELECT id",
+            "FROM visits",
+            "WHERE seen >= '2026-05-01'",
+            "  AND seen < '2026-06-01'"
+          ],
+          "why": "3 needs the half open form, up to 1 June.",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "SELECT id",
+            "FROM visits",
+            "WHERE seen > '2026-05-01'",
+            "  AND seen < '2026-05-31'"
+          ],
+          "why": "1 would leave out both ends.",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Three visits in May and one in June.",
+          "cols": [
+            "id",
+            "seen"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01 09:00"
+            ],
+            [
+              "2",
+              "2026-05-31 00:00"
+            ],
+            [
+              "3",
+              "2026-05-31 18:00"
+            ],
+            [
+              "4",
+              "2026-06-01 08:00"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "from": 1,
+          "note": "A date without a time is 00:00. The evening of the 31st is later.",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "seen::DATE",
+          "code": [
+            "SELECT id",
+            "FROM visits",
+            "WHERE seen::DATE BETWEEN",
+            "  '2026-05-01' AND '2026-05-31'"
+          ],
+          "say": "Without the time it works too. In some databases it is slow, because an index on seen is not used.",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "every visit in May",
+        "why": "Up to 1 June, and 1 June itself is out.",
+        "first": [
+          "SELECT id",
+          "FROM visits",
+          "WHERE seen >= '2026-05-01'"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": "",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "3"
+            ],
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "AND seen < '2026-06-01'"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "AND seen <= '2026-05-31'"
+            ],
+            "why": "This is midnight, so the evening is lost."
+          },
+          {
+            "code": [
+              "AND seen < '2026-05-31'"
+            ],
+            "why": "This loses the whole last day."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id"
+            ],
+            "rows": [
+              [
+                "1"
+              ],
+              [
+                "2"
+              ],
+              [
+                "3"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id"
+            ],
+            "rows": [
+              [
+                "1"
+              ],
+              [
+                "2"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id"
+            ],
+            "rows": [
+              [
+                "1"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-039",
+      "topic": "arg_max()",
+      "title": "The best one has no name",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "who",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "Ada",
+              "5"
+            ],
+            [
+              "Rome",
+              "NULL",
+              "9"
+            ],
+            [
+              "Oslo",
+              "Cem",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT shop,",
+        "  arg_max(who, eur) AS best",
+        "FROM sales",
+        "GROUP BY shop"
+      ],
+      "ask": "The best sale of Rome is 9. What is best for Rome?",
+      "right": "Ada",
+      "why": "arg_max(who, eur) leaves out rows in which who or eur is NULL. Ada did not have the best sale, only the best one with a name.",
+      "wrong": [
+        {
+          "text": "NULL",
+          "code": [
+            "SELECT shop,",
+            "  arg_max({w: who}, eur).w AS best",
+            "FROM sales",
+            "GROUP BY shop"
+          ],
+          "why": "NULL is what the row with 9 really says. A struct around who is never NULL.",
+          "cols": [
+            "shop",
+            "best"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "Cem"
+            ],
+            [
+              "Rome",
+              "NULL"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "Cem",
+          "code": [
+            "SELECT arg_max(who, eur) AS best",
+            "FROM sales"
+          ],
+          "why": "Cem is the best of all shops, without GROUP BY.",
+          "cols": [
+            "best"
+          ],
+          "rows": [
+            [
+              "Cem"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 3,
+          "note": "The best sale of Rome has no name.",
+          "cols": [
+            "shop",
+            "who",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "Cem",
+              "7"
+            ],
+            [
+              "Rome",
+              "Ada",
+              "5"
+            ],
+            [
+              "Rome",
+              "NULL",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "from": 1,
+          "note": "The row without a name is passed over, and the next best one wins.",
+          "cols": [
+            "shop",
+            "best"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "Cem"
+            ],
+            [
+              "Rome",
+              "Ada"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the whole row",
+          "code": [
+            "SELECT shop, who, eur",
+            "FROM sales",
+            "QUALIFY row_number() OVER (",
+            "  PARTITION BY shop",
+            "  ORDER BY eur DESC) = 1"
+          ],
+          "say": "row_number() takes the row as it is, with its gap.",
+          "cols": [
+            "shop",
+            "who",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "Cem",
+              "7"
+            ],
+            [
+              "Rome",
+              "NULL",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "the best two",
+          "code": [
+            "SELECT shop,",
+            "  arg_max(who, eur, 2) AS best",
+            "FROM sales",
+            "GROUP BY shop"
+          ],
+          "say": "With a number DuckDB gives a list, the best first. Rome has only one sale with a name.",
+          "cols": [
+            "shop",
+            "best"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "[Cem]"
+            ],
+            [
+              "Rome",
+              "[Ada]"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "sql-040",
+      "topic": "PIVOT",
+      "title": "Every other column makes rows",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "id",
+            "shop",
+            "size",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome",
+              "S",
+              "5"
+            ],
+            [
+              "2",
+              "Rome",
+              "L",
+              "9"
+            ],
+            [
+              "3",
+              "Oslo",
+              "S",
+              "7"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "PIVOT sales",
+        "ON size IN ('L', 'S')",
+        "USING sum(eur)"
+      ],
+      "ask": "Two shops, two sizes. How many rows come back?",
+      "right": "3",
+      "why": "id is still there and differs in every row, so nothing is put together. Say what a row is: GROUP BY shop.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "PIVOT sales",
+            "ON size IN ('L', 'S')",
+            "USING sum(eur)",
+            "GROUP BY shop"
+          ],
+          "why": "2 needs GROUP BY shop.",
+          "cols": [
+            "shop",
+            "L",
+            "S"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "NULL",
+              "7"
+            ],
+            [
+              "Rome",
+              "9",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "PIVOT (SELECT size, eur",
+            "  FROM sales)",
+            "ON size IN ('L', 'S')",
+            "USING sum(eur)"
+          ],
+          "why": "1 is what is left without id and shop.",
+          "cols": [
+            "L",
+            "S"
+          ],
+          "rows": [
+            [
+              "9",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "from": 1,
+          "note": "Three sales, each with its id.",
+          "cols": [
+            "id",
+            "shop",
+            "size",
+            "eur"
+          ],
+          "rows": [
+            [
+              "3",
+              "Oslo",
+              "S",
+              "7"
+            ],
+            [
+              "1",
+              "Rome",
+              "S",
+              "5"
+            ],
+            [
+              "2",
+              "Rome",
+              "L",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "from": 2,
+          "note": "What is neither in ON nor in USING says what a row is: here id and shop.",
+          "cols": [
+            "id",
+            "shop",
+            "L",
+            "S"
+          ],
+          "rows": [
+            [
+              "3",
+              "Oslo",
+              "NULL",
+              "7"
+            ],
+            [
+              "1",
+              "Rome",
+              "NULL",
+              "5"
+            ],
+            [
+              "2",
+              "Rome",
+              "9",
+              "NULL"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "GROUP BY shop",
+          "code": [
+            "PIVOT sales",
+            "ON size IN ('L', 'S')",
+            "USING sum(eur)",
+            "GROUP BY shop"
+          ],
+          "say": "One row for each shop. Oslo sold no L: NULL, not 0.",
+          "cols": [
+            "shop",
+            "L",
+            "S"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "NULL",
+              "7"
+            ],
+            [
+              "Rome",
+              "9",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "one row a shop, one column a size",
+        "why": "GROUP BY says what a row is, and id is left out.",
+        "first": [
+          "PIVOT sales",
+          "ON size IN ('L', 'S')",
+          "USING sum(eur)"
+        ],
+        "last": [],
+        "indent": "",
+        "sep": "",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "shop",
+            "L",
+            "S"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "NULL",
+              "7"
+            ],
+            [
+              "Rome",
+              "9",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "id",
+            "shop",
+            "L",
+            "S"
+          ],
+          "rows": [
+            [
+              "3",
+              "Oslo",
+              "NULL",
+              "7"
+            ],
+            [
+              "1",
+              "Rome",
+              "NULL",
+              "5"
+            ],
+            [
+              "2",
+              "Rome",
+              "9",
+              "NULL"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "GROUP BY shop"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "GROUP BY id"
+            ],
+            "why": "One row for each sale again."
+          },
+          {
+            "code": [
+              "GROUP BY shop, id"
+            ],
+            "why": "id still splits the rows of a shop."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "L",
+              "S"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "NULL",
+                "7"
+              ],
+              [
+                "Rome",
+                "9",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "L",
+              "S"
+            ],
+            "rows": [
+              [
+                "1",
+                "NULL",
+                "5"
+              ],
+              [
+                "3",
+                "NULL",
+                "7"
+              ],
+              [
+                "2",
+                "9",
+                "NULL"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "id",
+              "L",
+              "S"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "3",
+                "NULL",
+                "7"
+              ],
+              [
+                "Rome",
+                "1",
+                "NULL",
+                "5"
+              ],
+              [
+                "Rome",
+                "2",
+                "9",
+                "NULL"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-041",
+      "topic": "UNPIVOT",
+      "title": "The month that is gone",
+      "data": [
+        {
+          "name": "plan",
+          "cols": [
+            "shop",
+            "may",
+            "june"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5",
+              "NULL"
+            ],
+            [
+              "Rome",
+              "8",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "UNPIVOT plan",
+        "ON may, june",
+        "INTO NAME month VALUE eur"
+      ],
+      "ask": "Two shops, two months. How many rows come back?",
+      "right": "3",
+      "why": "UNPIVOT leaves NULL out, unlike pivot_longer() of tidyr. UNPIVOT … INCLUDE NULLS keeps the row.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "FROM plan UNPIVOT INCLUDE NULLS (",
+            "  eur FOR month IN (may, june))"
+          ],
+          "why": "4 needs INCLUDE NULLS.",
+          "cols": [
+            "shop",
+            "month",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "june",
+              "NULL"
+            ],
+            [
+              "Oslo",
+              "may",
+              "5"
+            ],
+            [
+              "Rome",
+              "june",
+              "9"
+            ],
+            [
+              "Rome",
+              "may",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "UNPIVOT plan",
+            "ON may",
+            "INTO NAME month VALUE eur"
+          ],
+          "why": "2 is one month only.",
+          "cols": [
+            "shop",
+            "june",
+            "month",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "NULL",
+              "may",
+              "5"
+            ],
+            [
+              "Rome",
+              "9",
+              "may",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "from": 1,
+          "note": "Oslo has no number for June.",
+          "cols": [
+            "shop",
+            "may",
+            "june"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5",
+              "NULL"
+            ],
+            [
+              "Rome",
+              "8",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "from": 2,
+          "note": "A row for each value, and NULL is not a value.",
+          "cols": [
+            "shop",
+            "month",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "may",
+              "5"
+            ],
+            [
+              "Rome",
+              "june",
+              "9"
+            ],
+            [
+              "Rome",
+              "may",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "INCLUDE NULLS",
+          "code": [
+            "FROM plan UNPIVOT INCLUDE NULLS (",
+            "  eur FOR month IN (may, june))"
+          ],
+          "say": "The longer form, from the SQL standard. June of Oslo is there, with NULL.",
+          "cols": [
+            "shop",
+            "month",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "june",
+              "NULL"
+            ],
+            [
+              "Oslo",
+              "may",
+              "5"
+            ],
+            [
+              "Rome",
+              "june",
+              "9"
+            ],
+            [
+              "Rome",
+              "may",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "sql-042",
+      "topic": "LATERAL",
+      "title": "The last two of each",
+      "data": [
+        {
+          "name": "shops",
+          "cols": [
+            "shop"
+          ],
+          "rows": [
+            [
+              "Oslo"
+            ],
+            [
+              "Rome"
+            ],
+            [
+              "Bern"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "day"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "4"
+            ],
+            [
+              "Rome",
+              "1"
+            ],
+            [
+              "Rome",
+              "2"
+            ],
+            [
+              "Rome",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT s.shop, day",
+        "FROM shops s, LATERAL (",
+        "  SELECT day FROM sales",
+        "  WHERE shop = s.shop",
+        "  ORDER BY day DESC LIMIT 2)"
+      ],
+      "ask": "The last two sales of each shop. How many rows?",
+      "right": "3",
+      "why": "LATERAL may use s.shop, the row on its left, so LIMIT counts for each shop: 1 for Oslo, 2 for Rome. A comma is an inner join, so a shop without a sale is dropped.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "SELECT shop, day",
+            "FROM sales",
+            "ORDER BY day DESC LIMIT 2"
+          ],
+          "why": "2 is a LIMIT for the whole table.",
+          "cols": [
+            "shop",
+            "day"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "4"
+            ],
+            [
+              "Rome",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "SELECT s.shop, day",
+            "FROM shops s",
+            "LEFT JOIN LATERAL (",
+            "  SELECT day FROM sales",
+            "  WHERE shop = s.shop",
+            "  ORDER BY day DESC LIMIT 2",
+            ") ON true"
+          ],
+          "why": "4 needs LEFT JOIN LATERAL … ON true, which keeps Bern.",
+          "cols": [
+            "shop",
+            "day"
+          ],
+          "rows": [
+            [
+              "Bern",
+              "NULL"
+            ],
+            [
+              "Oslo",
+              "4"
+            ],
+            [
+              "Rome",
+              "2"
+            ],
+            [
+              "Rome",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Three shops. Bern sold nothing.",
+          "cols": [
+            "shop"
+          ],
+          "rows": [
+            [
+              "Bern"
+            ],
+            [
+              "Oslo"
+            ],
+            [
+              "Rome"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "from": 1,
+          "note": "The query in brackets runs for each shop. For Bern it gives nothing, and Bern goes.",
+          "cols": [
+            "shop",
+            "day"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "4"
+            ],
+            [
+              "Rome",
+              "2"
+            ],
+            [
+              "Rome",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "LEFT JOIN LATERAL",
+          "code": [
+            "SELECT s.shop, day",
+            "FROM shops s",
+            "LEFT JOIN LATERAL (",
+            "  SELECT day FROM sales",
+            "  WHERE shop = s.shop",
+            "  ORDER BY day DESC LIMIT 2",
+            ") ON true"
+          ],
+          "say": "Bern stays, with NULL.",
+          "cols": [
+            "shop",
+            "day"
+          ],
+          "rows": [
+            [
+              "Bern",
+              "NULL"
+            ],
+            [
+              "Oslo",
+              "4"
+            ],
+            [
+              "Rome",
+              "2"
+            ],
+            [
+              "Rome",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "sql-043",
+      "topic": "ORDER BY … LIMIT + NULL",
+      "title": "Where the unknown stands",
+      "data": [
+        {
+          "name": "tests",
+          "cols": [
+            "who",
+            "points"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "7"
+            ],
+            [
+              "Ben",
+              "NULL"
+            ],
+            [
+              "Cem",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT who, points",
+        "FROM tests",
+        "ORDER BY points DESC",
+        "LIMIT 2"
+      ],
+      "ask": "Who is not among the first two?",
+      "right": "Ben",
+      "why": "In DuckDB NULL comes last in both directions. In PostgreSQL and Oracle NULL comes first with DESC, and Ben would lead. Write NULLS LAST, then it is the same everywhere.",
+      "wrong": [
+        {
+          "text": "Ada",
+          "code": [
+            "SELECT who, points",
+            "FROM tests",
+            "ORDER BY points DESC NULLS FIRST",
+            "LIMIT 2"
+          ],
+          "why": "Ada would be out with NULLS FIRST: Ben, then Cem.",
+          "cols": [
+            "who",
+            "points"
+          ],
+          "rows": [
+            [
+              "Cem",
+              "9"
+            ],
+            [
+              "Ben",
+              "NULL"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "Cem",
+          "code": [
+            "SELECT who, points",
+            "FROM tests",
+            "ORDER BY points NULLS FIRST",
+            "LIMIT 2"
+          ],
+          "why": "Cem would be out when the smallest come first, and NULL before them.",
+          "cols": [
+            "who",
+            "points"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "7"
+            ],
+            [
+              "Ben",
+              "NULL"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Ben has no result yet.",
+          "cols": [
+            "who",
+            "points"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "7"
+            ],
+            [
+              "Cem",
+              "9"
+            ],
+            [
+              "Ben",
+              "NULL"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "from": 3,
+          "note": "DuckDB puts NULL last, up or down.",
+          "cols": [
+            "who",
+            "points"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "7"
+            ],
+            [
+              "Cem",
+              "9"
+            ],
+            [
+              "Ben",
+              "NULL"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "from": 1,
+          "note": "The two best with a result.",
+          "cols": [
+            "who",
+            "points"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "7"
+            ],
+            [
+              "Cem",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "NULLS FIRST",
+          "code": [
+            "SELECT who, points",
+            "FROM tests",
+            "ORDER BY points DESC NULLS FIRST",
+            "LIMIT 2"
+          ],
+          "say": "What the same query without NULLS … gives in PostgreSQL.",
+          "cols": [
+            "who",
+            "points"
+          ],
+          "rows": [
+            [
+              "Cem",
+              "9"
+            ],
+            [
+              "Ben",
+              "NULL"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "sql-044",
+      "topic": "IS NOT DISTINCT FROM",
+      "title": "Two gaps are no pair",
+      "data": [
+        {
+          "name": "a",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "5"
+            ],
+            [
+              "NULL",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "b",
+          "cols": [
+            "shop",
+            "plan"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "6"
+            ],
+            [
+              "NULL",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT a.shop, eur, plan",
+        "FROM a",
+        "JOIN b ON a.shop = b.shop"
+      ],
+      "ask": "Both tables have a row without a shop. How many rows come back?",
+      "right": "1",
+      "why": "In SQL NULL equals nothing, not even NULL. dplyr is different: there NA matches NA. A query moved from one to the other gives another number.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "SELECT a.shop, eur, plan",
+            "FROM a",
+            "JOIN b ON a.shop",
+            "  IS NOT DISTINCT FROM b.shop"
+          ],
+          "why": "2 needs IS NOT DISTINCT FROM: an = for which two gaps are equal.",
+          "cols": [
+            "shop",
+            "eur",
+            "plan"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "5",
+              "6"
+            ],
+            [
+              "NULL",
+              "7",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "SELECT a.shop, eur, plan",
+            "FROM a, b"
+          ],
+          "why": "4 is every row with every row.",
+          "cols": [
+            "shop",
+            "eur",
+            "plan"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "5",
+              "6"
+            ],
+            [
+              "Rome",
+              "5",
+              "8"
+            ],
+            [
+              "NULL",
+              "7",
+              "6"
+            ],
+            [
+              "NULL",
+              "7",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "One row without a shop.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "5"
+            ],
+            [
+              "NULL",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "from": 1,
+          "note": "NULL = NULL is not true, so these two never meet.",
+          "cols": [
+            "shop",
+            "eur",
+            "plan"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "5",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "IS NOT DISTINCT FROM",
+          "code": [
+            "SELECT a.shop, eur, plan",
+            "FROM a",
+            "JOIN b ON a.shop",
+            "  IS NOT DISTINCT FROM b.shop"
+          ],
+          "say": "Now the two gaps are a pair. Ask first whether the two unknown shops are the same one.",
+          "cols": [
+            "shop",
+            "eur",
+            "plan"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "5",
+              "6"
+            ],
+            [
+              "NULL",
+              "7",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "sql-045",
+      "topic": "/ and //",
+      "title": "Not the division you know",
+      "data": [
+        {
+          "name": "packs",
+          "cols": [
+            "id",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "SELECT id, n / 2 AS half",
+        "FROM packs"
+      ],
+      "ask": "n is a whole number, 5 in the first row. What is half there?",
+      "right": "2.5",
+      "why": "In DuckDB / always gives a fraction, and // is the division of whole numbers. In PostgreSQL, SQL Server and SQLite 5 / 2 is 2, so there write n / 2.0.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "SELECT id, n // 2 AS half",
+            "FROM packs"
+          ],
+          "why": "2 is //, or / in PostgreSQL.",
+          "cols": [
+            "id",
+            "half"
+          ],
+          "rows": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "SELECT id, round(n / 2) AS half",
+            "FROM packs"
+          ],
+          "why": "3 is rounded: half goes away from zero.",
+          "cols": [
+            "id",
+            "half"
+          ],
+          "rows": [
+            [
+              "1",
+              "3"
+            ],
+            [
+              "2",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Whole numbers.",
+          "cols": [
+            "id",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 1,
+          "from": 1,
+          "note": "The result has a fraction.",
+          "cols": [
+            "id",
+            "half"
+          ],
+          "rows": [
+            [
+              "1",
+              "2.5"
+            ],
+            [
+              "2",
+              "3.5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a share",
+          "code": [
+            "SELECT id,",
+            "  n / sum(n) OVER () AS share",
+            "FROM packs"
+          ],
+          "say": "A share of two counts works at once here. In PostgreSQL the same line gives a different result, 0, if both are whole numbers.",
+          "cols": [
+            "id",
+            "share"
+          ],
+          "rows": [
+            [
+              "1",
+              "0.42"
+            ],
+            [
+              "2",
+              "0.58"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

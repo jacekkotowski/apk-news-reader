@@ -1,0 +1,82 @@
+{
+  "id": "pq-024",
+  "topic": "Table.FirstN()",
+  "title": "It stops at the first no",
+  "setup": [
+    "sales <- tibble(day = 1:5, eur = c(5, 9, 4, 7, 8))"
+  ],
+  "code": [
+    "let",
+    "  Good = Table.FirstN(sales,",
+    "    each [eur] > 4)",
+    "in Good"
+  ],
+  "notes": {
+    "3": "Day 3 has only 4, and nothing after it is looked at."
+  },
+  "ask": "How many rows are left?",
+  "answer": "nrow(out)",
+  "why": "With a condition Table.FirstN() takes rows from the top as long as it is true. It is no filter.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Good = Table.SelectRows(sales,",
+        "    each [eur] > 4)",
+        "in Good"
+      ],
+      "why": "4 is Table.SelectRows(): it asks every row."
+    },
+    {
+      "code": [
+        "let",
+        "  Good = Table.Skip(sales,",
+        "    each [eur] > 4)",
+        "in Good"
+      ],
+      "why": "3 is Table.Skip(), the rest: from day 3 on."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "what it is good for",
+      "code": [
+        "let",
+        "  Data = Table.Skip(sales,",
+        "    each [eur] <> 4)",
+        "in Data"
+      ],
+      "say": "Table.Skip() with a condition is handy for a file with some lines above the header: skip until the header comes."
+    }
+  ],
+  "write": {
+    "goal": "every day with more than 4",
+    "why": "Table.SelectRows() asks every row.",
+    "code": [
+      "let",
+      "  Good = Table.SelectRows(sales,",
+      "    each [eur] > 4)",
+      "in Good"
+    ],
+    "lines": [
+      2,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Good = Table.FirstN(sales,",
+          "  each [eur] > 4)"
+        ],
+        "why": "This stops at day 3."
+      },
+      {
+        "code": [
+          "Good = Table.Skip(sales,",
+          "  each [eur] <= 4)"
+        ],
+        "why": "Day 1 has more than 4 already, so nothing is skipped."
+      }
+    ]
+  }
+}

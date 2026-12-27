@@ -1,0 +1,69 @@
+{
+  "id": "tm-227",
+  "topic": "out-of-bag error of a forest",
+  "title": "One fit instead of ten",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "rand_forest(\"regression\",",
+    "    trees = 1000) |>",
+    "  fit(mpg ~ ., mtcars) |>",
+    "  extract_fit_engine() |>",
+    "  pluck(\"prediction.error\") |>",
+    "  tibble(error = _)"
+  ],
+  "look": {
+    "2": "tibble(engine = out$engine, mode = out$mode)",
+    "3": "tibble(engine = out$spec$engine)",
+    "4": "tibble(trees = out$num.trees, prediction.error = out$prediction.error)",
+    "5": "tibble(prediction.error = out)"
+  },
+  "notes": {
+    "3": "Each tree learns from a random part of the cars. The others are “out of the bag” for this tree.",
+    "4": "ranger lets every tree predict the cars it has not seen, and gives the error for free."
+  },
+  "ask": "How many miles per gallon is the forest off, on cars its trees have not seen?",
+  "answer": "round(sqrt(out$error), 1)",
+  "why": "prediction.error is the mean of the squares, so take the root to compare it with an rmse. Ten folds give about the same number for ten times the work. Good for a quick look at mtry or min_n. With several rows for one person it is too good: then take folds by group.",
+  "wrong": [
+    {
+      "code": [
+        "rand_forest(\"regression\",",
+        "    trees = 1000) |>",
+        "  fit(mpg ~ ., mtcars) |>",
+        "  extract_fit_engine() |>",
+        "  pluck(\"prediction.error\") |>",
+        "  tibble(error = _)"
+      ],
+      "answer": "round(out$error, 1)",
+      "why": "This is the error in squared miles. Take the root."
+    },
+    {
+      "code": [
+        "rand_forest(\"regression\",",
+        "    trees = 1000) |>",
+        "  fit(mpg ~ ., mtcars) |>",
+        "  augment(mtcars) |>",
+        "  rmse(mpg, .pred)"
+      ],
+      "answer": "round(out$.estimate, 1)",
+      "why": "This is the error on cars the trees know, much too good."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "ten folds",
+      "code": [
+        "rand_forest(\"regression\",",
+        "    trees = 1000) |>",
+        "  fit_resamples(mpg ~ .,",
+        "    vfold_cv(mtcars, 10),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics() |>",
+        "  select(.metric, mean, n)"
+      ],
+      "say": "Ten more fits for nearly the same answer."
+    }
+  ]
+}

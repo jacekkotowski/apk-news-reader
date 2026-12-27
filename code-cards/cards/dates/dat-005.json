@@ -1,0 +1,48 @@
+{
+  "id": "dat-005",
+  "topic": "isoweek() and year()",
+  "title": "Week 53 of the wrong year",
+  "setup": [
+    "sales <- tibble(day = as.Date(c(\"2026-01-02\", \"2027-01-02\")), eur = c(5, 8))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(year = year(day),",
+    "    week = isoweek(day))"
+  ],
+  "notes": {
+    "3": "2 January 2027 is a Saturday, and its week began in 2026."
+  },
+  "ask": "Which week does 2 January 2027 get?",
+  "answer": "out$week[2]",
+  "why": "An ISO week belongs to the year of its Thursday, so this is week 53 of 2026. Beside year = 2027 it lands at the end of the wrong year. isoyear() goes with isoweek().",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(year = year(day),",
+        "    week = week(day))"
+      ],
+      "why": "1 is week(): it counts sevens from 1 January."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  mutate(year = year(day),",
+        "    week = isoweek(day - 7))"
+      ],
+      "why": "52 is the week before."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "isoyear()",
+      "code": [
+        "sales |>",
+        "  mutate(year = isoyear(day),",
+        "    week = isoweek(day))"
+      ],
+      "say": "Week 53 of 2026. Year and week belong together now."
+    }
+  ]
+}

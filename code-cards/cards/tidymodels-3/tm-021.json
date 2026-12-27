@@ -1,0 +1,80 @@
+{
+  "id": "tm-021",
+  "topic": "step_range()",
+  "title": "Everything above the top is the top",
+  "setup": [
+    "train <- tibble(kg = c(0, 4, 10))",
+    "new <- tibble(kg = c(5, 20))"
+  ],
+  "code": [
+    "recipe(~ kg, data = train) |>",
+    "  step_range(kg) |>",
+    "  prep() |>",
+    "  bake(new_data = new)"
+  ],
+  "notes": {
+    "1": "A plan for one column.",
+    "2": "One step in the plan.",
+    "3": "It has learned the smallest and the largest kg of train: 0 and 10.",
+    "4": "5 is half way. 20 is twice the top and still 1."
+  },
+  "ask": "step_range() turns 0 to 10 into 0 to 1. What becomes of 20 kg?",
+  "answer": "round(out$kg[2], 2)",
+  "why": "clipping = TRUE is the default: what is outside of train is set to its edge. 10 kg, 20 kg and 500 kg are the same row for the model, and nothing warns.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_range(kg,",
+        "    clipping = FALSE) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "why": "2 needs clipping = FALSE. Then the scale simply goes on."
+    },
+    {
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_normalize(kg) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "why": "This is step_normalize(): how many standard deviations above the mean of train. It has no edge."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "clipping = FALSE",
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_range(kg,",
+        "    clipping = FALSE) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "say": "Now you can see that a row lies outside of what the model knows."
+    }
+  ],
+  "write": {
+    "goal": "the scale of train, going on above 1",
+    "why": "clipping = FALSE leaves values outside of 0 to 1 as they come.",
+    "code": [
+      "recipe(~ kg, data = train) |>",
+      "  step_range(kg, clipping = FALSE) |>",
+      "  prep() |>",
+      "  bake(new_data = new)"
+    ],
+    "early": {
+      "3": "prep() trains the steps that are there, and there is none yet.",
+      "4": "Nothing has been learned yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "step_range(kg, max = 2)"
+        ],
+        "why": "This makes 2 out of the top of train, and 20 kg is still cut there."
+      }
+    ]
+  }
+}

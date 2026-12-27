@@ -1,0 +1,137 @@
+{
+  "id": "sql-003",
+  "topic": "WHERE + lag()",
+  "title": "The day that lag() never saw",
+  "setup": [
+    "temps <- tibble(day = 1:5, temp = c(21, 18, 25, 19, 30))"
+  ],
+  "order": [
+    "day"
+  ],
+  "code": [
+    "SELECT day, temp,",
+    "  temp - lag(temp) OVER (",
+    "    ORDER BY day",
+    "  ) AS change",
+    "FROM temps",
+    "WHERE temp > 20"
+  ],
+  "ask": "What is change on day 3?",
+  "answer": "out$change[out$day == 3]",
+  "why": "WHERE runs before every window function. Day 2 is already gone, so day 3 is compared with day 1: 25 - 21.",
+  "steps": [
+    {
+      "lines": [
+        5,
+        5
+      ],
+      "run": [
+        "FROM temps"
+      ],
+      "note": "On day 2 it was 18 degrees."
+    },
+    {
+      "lines": [
+        6,
+        6
+      ],
+      "run": [
+        "FROM temps WHERE temp > 20"
+      ],
+      "note": "Days 2 and 4 are gone before the window functions begin."
+    },
+    {
+      "lines": [
+        1,
+        4
+      ],
+      "note": "lag() takes the row before, and that is day 1 now."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT day, temp,",
+        "  temp - lag(temp) OVER (",
+        "    ORDER BY day",
+        "  ) AS change",
+        "FROM temps",
+        "QUALIFY temp > 20"
+      ],
+      "why": "7 is the change since day 2. For that the filter has to run after the window: QUALIFY."
+    },
+    {
+      "code": [
+        "SELECT day, temp,",
+        "  temp - lead(temp) OVER (",
+        "    ORDER BY day",
+        "  ) AS change",
+        "FROM temps",
+        "WHERE temp > 20"
+      ],
+      "why": "-5 compares with the next row, and that is lead()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "filter afterwards",
+      "code": [
+        "SELECT day, temp,",
+        "  temp - lag(temp) OVER (",
+        "    ORDER BY day",
+        "  ) AS change",
+        "FROM temps",
+        "QUALIFY temp > 20"
+      ],
+      "say": "QUALIFY is a WHERE that runs after the window functions. Every change is since the day before."
+    },
+    {
+      "label": "filter by the change",
+      "code": [
+        "SELECT day, temp,",
+        "  temp - lag(temp) OVER (",
+        "    ORDER BY day",
+        "  ) AS change",
+        "FROM temps",
+        "QUALIFY change > 0"
+      ],
+      "say": "QUALIFY can use change. WHERE change > 0 would stop: there is no change yet when WHERE runs."
+    }
+  ],
+  "write": {
+    "goal": "days over 20 and the change since the day before",
+    "why": "QUALIFY filters when lag() has already looked at every day.",
+    "code": [
+      "SELECT day, temp,",
+      "  temp - lag(temp) OVER (",
+      "    ORDER BY day",
+      "  ) AS change",
+      "FROM temps",
+      "QUALIFY temp > 20"
+    ],
+    "lines": [
+      6,
+      6
+    ],
+    "wrong": [
+      {
+        "code": [
+          "WHERE temp > 20"
+        ],
+        "why": "The cold days are gone before lag() can look at them."
+      },
+      {
+        "code": [
+          "HAVING temp > 20"
+        ],
+        "why": "HAVING is for groups, and there is no GROUP BY."
+      },
+      {
+        "code": [
+          "WHERE change > 0"
+        ],
+        "why": "WHERE runs first, when change is not calculated yet."
+      }
+    ]
+  }
+}

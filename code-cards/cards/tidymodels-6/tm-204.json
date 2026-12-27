@@ -1,0 +1,58 @@
+{
+  "id": "tm-204",
+  "topic": "encoding a number of customers",
+  "title": "The answer in disguise",
+  "setup": [
+    "sales <- tibble(customer = c(\"c1\", \"c2\", \"c3\", \"c4\", \"c5\"), eur = c(12, 95, 40, 7, 61))"
+  ],
+  "code": [
+    "recipe(eur ~ customer, sales) |>",
+    "  step_lencode_glm(customer,",
+    "    outcome = vars(eur)) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL)"
+  ],
+  "look": {
+    "1": "select(summary(out), variable, role)",
+    "3": "tibble(steps = length(out$steps))",
+    "4": "select(tidy(out, 1), level, value)"
+  },
+  "notes": {
+    "5": "The predictor and the outcome are the same column now."
+  },
+  "ask": "Every customer bought once. Which number does customer c2 get?",
+  "answer": "out$customer[2]",
+  "why": "The mean of one row is the row. The model finds a perfect predictor in the training, and for a new customer it is worth nothing. Give an id a role of its own, and look at count(customer) before you encode anything.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  summarise(eur = mean(eur))"
+      ],
+      "answer": "out$eur",
+      "why": "43 is the mean of all, what a new customer gets."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  filter(customer != \"c2\") |>",
+        "  summarise(eur = mean(eur))"
+      ],
+      "answer": "out$eur",
+      "why": "30 would be honest: the mean of the others. The step does not leave a row out."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a new customer",
+      "code": [
+        "recipe(eur ~ customer, sales) |>",
+        "  step_lencode_glm(customer,",
+        "    outcome = vars(eur)) |>",
+        "  prep() |>",
+        "  bake(tibble(customer = \"c6\"))"
+      ],
+      "say": "The mean of all. The model has never learned that this column can be wrong."
+    }
+  ]
+}

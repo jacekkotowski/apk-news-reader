@@ -1,0 +1,103 @@
+{
+  "id": "sql-033",
+  "topic": "two joins and a sum",
+  "title": "Paid twice over",
+  "setup": [
+    "orders <- tibble(id = 1L, eur = 100)",
+    "items <- tibble(id = c(1L, 1L), item = c(\"pen\", \"ink\"))",
+    "pays <- tibble(id = c(1L, 1L), paid = c(60, 40))"
+  ],
+  "order": [
+    "id"
+  ],
+  "code": [
+    "SELECT id, sum(paid) AS paid",
+    "FROM orders",
+    "JOIN items USING (id)",
+    "JOIN pays USING (id)",
+    "GROUP BY id"
+  ],
+  "ask": "60 and 40 were paid. What is the sum?",
+  "answer": "out$paid",
+  "why": "Items and payments have nothing to do with each other, but both hang on the order, so the join pairs all of them. Add up each table first, then join.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        3
+      ],
+      "run": [
+        "FROM orders",
+        "JOIN items USING (id)"
+      ],
+      "note": "One order, two items: two rows."
+    },
+    {
+      "lines": [
+        4,
+        4
+      ],
+      "run": [
+        "FROM orders",
+        "JOIN items USING (id)",
+        "JOIN pays USING (id)"
+      ],
+      "note": "Each item meets each payment: four rows."
+    },
+    {
+      "lines": [
+        1,
+        5
+      ],
+      "note": "Every payment is added twice."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT id, sum(paid) AS paid",
+        "FROM orders",
+        "JOIN pays USING (id)",
+        "GROUP BY id"
+      ],
+      "why": "100 is the sum without the items."
+    },
+    {
+      "code": [
+        "SELECT id,",
+        "  sum(DISTINCT eur + paid) AS paid",
+        "FROM orders",
+        "JOIN items USING (id)",
+        "JOIN pays USING (id)",
+        "GROUP BY id"
+      ],
+      "why": "300 would be the price of the order added to each payment as well."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "sum(DISTINCT paid)",
+      "code": [
+        "SELECT id,",
+        "  sum(DISTINCT paid) AS paid",
+        "FROM orders",
+        "JOIN items USING (id)",
+        "JOIN pays USING (id)",
+        "GROUP BY id"
+      ],
+      "say": "It is right here only because the payments differ. Two payments of 50 would count once."
+    },
+    {
+      "label": "add up first",
+      "code": [
+        "SELECT id, eur, paid",
+        "FROM orders",
+        "JOIN (",
+        "  SELECT id, sum(paid) AS paid",
+        "  FROM pays",
+        "  GROUP BY id) USING (id)"
+      ],
+      "say": "One row for each order on both sides, so nothing can multiply."
+    }
+  ]
+}

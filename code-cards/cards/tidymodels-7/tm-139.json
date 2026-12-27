@@ -1,0 +1,72 @@
+{
+  "id": "tm-139",
+  "topic": "anomalize()",
+  "title": "Thirty is strange only on a Wednesday",
+  "setup": [
+    "set.seed(1)",
+    "start <- tibble(day = as.Date(\"2026-03-02\"))"
+  ],
+  "code": [
+    "start |>",
+    "  reframe(day = day + 0:41,",
+    "    eur = rep(c(10, 11, 12, 13,",
+    "      14, 40, 41), 6) + rnorm(42),",
+    "    eur = replace(eur, 24, 30)) |>",
+    "  anomalize(day, eur, .trend = 42,",
+    "    .message = FALSE) |>",
+    "  filter(anomaly == \"Yes\") |>",
+    "  select(day, observed, season)"
+  ],
+  "look": {
+    "5": "slice(out, 22:28)",
+    "7": "select(slice(out, 22:28), day, observed, season, anomaly)",
+    "8": "select(out, day, observed, season, anomaly)"
+  },
+  "notes": {
+    "5": "One of six weeks. At the weekend the shop sells 40, else about 12. 25 March is a Wednesday, and it sold 30.",
+    "7": "First the week and the trend are taken away, then it looks at what is left."
+  },
+  "ask": "Six weekends with 40 and one Wednesday with 30. How many days are called strange?",
+  "answer": "nrow(out)",
+  "why": "30 is an everyday number for the whole table, so a rule such as mean ± 2 sd finds nothing. Against a normal Wednesday it is far too high. Take the season away before you look for outliers.",
+  "wrong": [
+    {
+      "code": [
+        "start |>",
+        "  reframe(day = day + 0:41,",
+        "    eur = rep(c(10, 11, 12, 13,",
+        "      14, 40, 41), 6) + rnorm(42),",
+        "    eur = replace(eur, 24, 30)) |>",
+        "  filter(abs(eur - mean(eur)) >",
+        "    2 * sd(eur))"
+      ],
+      "why": "0 is the rule mean ± 2 sd: nothing is far enough."
+    },
+    {
+      "code": [
+        "start |>",
+        "  reframe(day = day + 0:41,",
+        "    eur = rep(c(10, 11, 12, 13,",
+        "      14, 40, 41), 6) + rnorm(42),",
+        "    eur = replace(eur, 24, 30)) |>",
+        "  summarise(days = sum(eur > 35))"
+      ],
+      "answer": "out$days",
+      "why": "12 are the weekend days. High, but not strange."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the other Wednesdays",
+      "code": [
+        "start |>",
+        "  reframe(day = day + 0:41,",
+        "    eur = rep(c(10, 11, 12, 13,",
+        "      14, 40, 41), 6) + rnorm(42),",
+        "    eur = replace(eur, 24, 30)) |>",
+        "  slice(seq(3, 42, 7))"
+      ],
+      "say": "About 12 on each of them but one."
+    }
+  ]
+}

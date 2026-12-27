@@ -1,0 +1,93 @@
+{
+  "id": "gg-018",
+  "topic": "labs(dictionary)",
+  "title": "It looks up what you wrote",
+  "setup": [
+    "sales <- tibble(kg = c(2, 4, 6), eur = c(1, 4, 5))"
+  ],
+  "code": [
+    "ggplot(sales, aes(kg / 2, eur)) +",
+    "  geom_point(size = 3) +",
+    "  labs(dictionary = c(",
+    "    kg = \"Weight\", eur = \"Price\"))"
+  ],
+  "notes": {
+    "1": "The axes are named after what stands in aes().",
+    "2": "The three points.",
+    "4": "eur is in the dictionary, kg/2 is not."
+  },
+  "ask": "What stands under the x axis?",
+  "answer": "get_labs(out)$x",
+  "why": "The dictionary (new in 4.0) is asked for the whole expression in aes(). That is kg/2, and only kg is in it. So x keeps its name, y becomes Price.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(sales, aes(kg, eur)) +",
+        "  geom_point(size = 3) +",
+        "  labs(dictionary = c(",
+        "    kg = \"Weight\", eur = \"Price\"))"
+      ],
+      "why": "Weight is for kg alone. Dividing by 2 makes another expression, and another meaning."
+    },
+    {
+      "code": [
+        "ggplot(sales, aes(kg / 2, eur)) +",
+        "  geom_point(size = 3) +",
+        "  labs(x = \"Half\", dictionary = c(",
+        "    kg = \"Weight\", eur = \"Price\"))"
+      ],
+      "why": "Half needs a label of its own: labs(x = ). It beats the dictionary."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "kg alone",
+      "code": [
+        "ggplot(sales, aes(kg, eur)) +",
+        "  geom_point(size = 3) +",
+        "  labs(dictionary = c(",
+        "    kg = \"Weight\", eur = \"Price\"))"
+      ],
+      "say": "One dictionary for all pictures of a report: each one finds its own names."
+    },
+    {
+      "label": "a function",
+      "code": [
+        "ggplot(sales, aes(kg / 2, eur)) +",
+        "  geom_point(size = 3) +",
+        "  labs(y = toupper)"
+      ],
+      "say": "A label can also be a function since 4.0. It gets the name that would stand there."
+    }
+  ],
+  "write": {
+    "goal": "Half under x, Price beside y",
+    "why": "x has a label of its own, y finds eur in the dictionary.",
+    "code": [
+      "ggplot(sales, aes(kg / 2, eur)) +",
+      "  geom_point(size = 3) +",
+      "  labs(",
+      "    x = \"Half\",",
+      "    dictionary = c(eur = \"Price\")",
+      "  )"
+    ],
+    "lines": [
+      4,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "kg = \"Half\""
+        ],
+        "why": "labs() has a label for each aesthetic, and kg is a column."
+      },
+      {
+        "code": [
+          "dictionary = c(kg = \"Half\")"
+        ],
+        "why": "The dictionary is asked for kg/2, not for kg."
+      }
+    ]
+  }
+}

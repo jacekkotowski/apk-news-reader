@@ -1,0 +1,3212 @@
+{
+  "format": 2,
+  "id": "stats-1",
+  "lang": "tidymodels",
+  "title": "What a model’s numbers say",
+  "subject": "Statistics",
+  "about": "Coefficients, odds, p-values and intervals: the ones that are easy to read wrongly.",
+  "rules": [
+    "The first level is the reference. The others are distances from it.",
+    "A code such as region 3 belongs into factor().",
+    "Arithmetic in a formula needs I(): I(x^2).",
+    "With an interaction each effect stands for the place where the other one is 0.",
+    "exp() of a logistic coefficient is an odds ratio, not a ratio of chances.",
+    "lm() leaves out rows with gaps. Compare nobs first.",
+    "For one new case take interval = \"prediction\"."
+  ],
+  "cards": [
+    {
+      "id": "st-001",
+      "topic": "lm() with a group",
+      "title": "Where is Bern?",
+      "data": [
+        {
+          "name": "flats",
+          "cols": [
+            "city",
+            "rent"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "9"
+            ],
+            [
+              "Oslo",
+              "11"
+            ],
+            [
+              "Rome",
+              "6"
+            ],
+            [
+              "Rome",
+              "8"
+            ],
+            [
+              "Bern",
+              "12"
+            ],
+            [
+              "Bern",
+              "14"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "lm(rent ~ city, flats) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "ask": "The mean rent is 10 in Oslo, 7 in Rome, 13 in Bern. What is the estimate for Rome?",
+      "right": "-6",
+      "why": "The first level, here by the alphabet, is the reference. Every other number is the distance from it: 7 - 13. The p-value of Rome tests this distance, not Rome itself.",
+      "wrong": [
+        {
+          "text": "7",
+          "code": [
+            "lm(rent ~ 0 + city, flats) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "why": "7 is the mean of Rome: a model without an intercept, rent ~ 0 + city.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "cityBern",
+              "13"
+            ],
+            [
+              "cityOslo",
+              "10"
+            ],
+            [
+              "cityRome",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "-3",
+          "code": [
+            "flats |>",
+            "  mutate(city = fct_relevel(city,",
+            "    \"Oslo\")) |>",
+            "  lm(rent ~ city, data = _) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "why": "-3 is the distance from Oslo. For that Oslo has to be the first level.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "10"
+            ],
+            [
+              "cityBern",
+              "3"
+            ],
+            [
+              "cityRome",
+              "-3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "A model with three cities.",
+          "words": "a fitted model"
+        },
+        {
+          "line": 2,
+          "note": "Broom turns the model into a table: one row for each coefficient.",
+          "cols": [
+            "term",
+            "estimate",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "13",
+              "0"
+            ],
+            [
+              "cityOslo",
+              "-3",
+              "0.12"
+            ],
+            [
+              "cityRome",
+              "-6",
+              "0.02"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Bern has no row of its own: it is the intercept, 13. Rome is 6 below Bern.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "13"
+            ],
+            [
+              "cityOslo",
+              "-3"
+            ],
+            [
+              "cityRome",
+              "-6"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "another reference",
+          "code": [
+            "flats |>",
+            "  mutate(city = fct_relevel(city,",
+            "    \"Oslo\")) |>",
+            "  lm(rent ~ city, data = _) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "say": "The same model with the same predictions. Only the question behind each number is another one.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "10"
+            ],
+            [
+              "cityBern",
+              "3"
+            ],
+            [
+              "cityRome",
+              "-3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-002",
+      "topic": "a number that is a name",
+      "title": "Region 3 is not three times 1",
+      "data": [
+        {
+          "name": "shops",
+          "cols": [
+            "region",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "4"
+            ],
+            [
+              "1",
+              "6"
+            ],
+            [
+              "2",
+              "19"
+            ],
+            [
+              "2",
+              "21"
+            ],
+            [
+              "3",
+              "9"
+            ],
+            [
+              "3",
+              "11"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "lm(eur ~ region, shops) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "ask": "Three regions with codes 1, 2, 3. How many rows does the table have?",
+      "right": "2",
+      "why": "A code is a name. As a number it gets one slope, as if region 3 were twice as far from 1 as region 2. factor(region) gives each its own number.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "lm(eur ~ factor(region), shops) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "why": "3 needs factor(region): the intercept and two distances.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "5"
+            ],
+            [
+              "factor(region)2",
+              "15"
+            ],
+            [
+              "factor(region)3",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "lm(eur ~ 1, shops) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "why": "1 is a model with the mean only.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "11.67"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "region is a number, so the model draws one straight line through 1, 2 and 3.",
+          "words": "a fitted model"
+        },
+        {
+          "line": 2,
+          "note": "Broom turns the model into a table: one row for each coefficient.",
+          "cols": [
+            "term",
+            "estimate",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "6.67",
+              "0.45"
+            ],
+            [
+              "region",
+              "2.5",
+              "0.53"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "One slope for all regions. That region 2 sells most is not seen.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "6.67"
+            ],
+            [
+              "region",
+              "2.5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "factor(region)",
+          "code": [
+            "lm(eur ~ factor(region), shops) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "say": "Region 2 is 15 above region 1, region 3 only 5.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "5"
+            ],
+            [
+              "factor(region)2",
+              "15"
+            ],
+            [
+              "factor(region)3",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-003",
+      "topic": "x^2 in a formula",
+      "title": "The square that is not there",
+      "data": [
+        {
+          "name": "trips",
+          "cols": [
+            "x",
+            "y"
+          ],
+          "rows": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "5"
+            ],
+            [
+              "3",
+              "8"
+            ],
+            [
+              "4",
+              "17"
+            ],
+            [
+              "5",
+              "24"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "lm(y ~ x + x^2, trips) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "ask": "How many rows does the table have?",
+      "right": "2",
+      "why": "A formula has its own arithmetic: +, *, : and ^ choose terms. Put real arithmetic into I(x^2), or take poly(x, 2).",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "lm(y ~ x + I(x^2), trips) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "why": "3 needs I(x^2).",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "-0.4"
+            ],
+            [
+              "x",
+              "0.66"
+            ],
+            [
+              "I(x^2)",
+              "0.86"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "lm(y ~ 0 + x + x^2, trips) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "why": "1 has no intercept: 0 + in the formula.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "x",
+              "4.05"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "In a formula ^ is about interactions. x crossed with itself is x.",
+          "words": "a fitted model"
+        },
+        {
+          "line": 2,
+          "note": "Broom turns the model into a table: one row for each coefficient.",
+          "cols": [
+            "term",
+            "estimate",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "-6.4",
+              "0.06"
+            ],
+            [
+              "x",
+              "5.8",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Only a straight line.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "-6.4"
+            ],
+            [
+              "x",
+              "5.8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "I(x^2)",
+          "code": [
+            "lm(y ~ I(x^2), trips) |>",
+            "  augment() |>",
+            "  transmute(y,",
+            "    fit = round(.fitted, 2))"
+          ],
+          "say": "Now the line can bend, and it stays within one of each point.",
+          "cols": [
+            "y",
+            "fit"
+          ],
+          "rows": [
+            [
+              "1",
+              "1.37"
+            ],
+            [
+              "5",
+              "4.26"
+            ],
+            [
+              "8",
+              "9.07"
+            ],
+            [
+              "17",
+              "15.81"
+            ],
+            [
+              "24",
+              "24.48"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-004",
+      "topic": "an interaction",
+      "title": "The effect at age zero",
+      "data": [
+        {
+          "name": "runs",
+          "cols": [
+            "age",
+            "coach",
+            "km"
+          ],
+          "rows": [
+            [
+              "20",
+              "0",
+              "9"
+            ],
+            [
+              "40",
+              "0",
+              "9"
+            ],
+            [
+              "20",
+              "0",
+              "11"
+            ],
+            [
+              "40",
+              "0",
+              "11"
+            ],
+            [
+              "20",
+              "1",
+              "13"
+            ],
+            [
+              "40",
+              "1",
+              "17"
+            ],
+            [
+              "20",
+              "1",
+              "15"
+            ],
+            [
+              "40",
+              "1",
+              "19"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "lm(km ~ age * coach, runs) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "ask": "With a coach they run 4 km more at 20, and 8 more at 40. What is the estimate for coach?",
+      "right": "0",
+      "why": "With an interaction in the model, coach is no mean effect any more. It is the effect at age 0, where nobody runs. Centre age, and it becomes the effect at the mean age.",
+      "wrong": [
+        {
+          "text": "6",
+          "code": [
+            "lm(km ~ age + coach, runs) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "why": "6 is the mean effect, from the model without the interaction.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "7"
+            ],
+            [
+              "age",
+              "0.1"
+            ],
+            [
+              "coach",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "runs |>",
+            "  mutate(age = age - 20) |>",
+            "  lm(km ~ age * coach,",
+            "    data = _) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "why": "4 is the effect at 20: then 0 has to mean 20 years.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "10"
+            ],
+            [
+              "age",
+              "0"
+            ],
+            [
+              "coach",
+              "4"
+            ],
+            [
+              "age:coach",
+              "0.2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The effect of a coach may change with age.",
+          "words": "a fitted model"
+        },
+        {
+          "line": 2,
+          "note": "Broom turns the model into a table: one row for each coefficient.",
+          "cols": [
+            "term",
+            "estimate",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "10",
+              "0.01"
+            ],
+            [
+              "age",
+              "0",
+              "1"
+            ],
+            [
+              "coach",
+              "0",
+              "1"
+            ],
+            [
+              "age:coach",
+              "0.2",
+              "0.12"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "coach alone is the effect where age is 0. age:coach is what each year adds to it: 0.2.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "10"
+            ],
+            [
+              "age",
+              "0"
+            ],
+            [
+              "coach",
+              "0"
+            ],
+            [
+              "age:coach",
+              "0.2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "centred",
+          "code": [
+            "runs |>",
+            "  mutate(age = age - mean(age)) |>",
+            "  lm(km ~ age * coach,",
+            "    data = _) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "say": "At the mean age, 30, the effect is 6. The interaction has not changed.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "10"
+            ],
+            [
+              "age",
+              "0"
+            ],
+            [
+              "coach",
+              "6"
+            ],
+            [
+              "age:coach",
+              "0.2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-005",
+      "topic": "glm(): the scale",
+      "title": "A chance of 1.39?",
+      "data": [
+        {
+          "name": "clicks",
+          "cols": [
+            "red",
+            "yes",
+            "no"
+          ],
+          "rows": [
+            [
+              "0",
+              "20",
+              "80"
+            ],
+            [
+              "1",
+              "50",
+              "50"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "glm(cbind(yes, no) ~ red,",
+        "    binomial, clicks) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "ask": "20 % click without red, 50 % with it. What is the estimate for red?",
+      "right": "1.39",
+      "why": "glm() speaks in logarithms of odds: log((50 / 50) / (20 / 80)). It is neither the difference of the chances nor how many times as likely a click is.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "glm(cbind(yes, no) ~ red,",
+            "    binomial, clicks) |>",
+            "  tidy(exponentiate = TRUE) |>",
+            "  select(term, estimate)"
+          ],
+          "why": "4 is the odds ratio: exponentiate = TRUE.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "0.25"
+            ],
+            [
+              "red",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.3",
+          "code": [
+            "glm(cbind(yes, no) ~ red,",
+            "    binomial(\"identity\"),",
+            "    clicks) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "why": "0.3 is the difference of the chances, from a model with another link.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "0.2"
+            ],
+            [
+              "red",
+              "0.3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "A logistic regression: 20 % click without red, 50 % with it.",
+          "words": "a fitted model"
+        },
+        {
+          "line": 3,
+          "note": "Broom turns the model into a table: one row for each coefficient.",
+          "cols": [
+            "term",
+            "estimate",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "-1.39",
+              "0"
+            ],
+            [
+              "red",
+              "1.39",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The logarithm of an odds ratio.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "-1.39"
+            ],
+            [
+              "red",
+              "1.39"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "as chances",
+          "code": [
+            "glm(cbind(yes, no) ~ red,",
+            "    binomial, clicks) |>",
+            "  augment(",
+            "    newdata = tibble(red = 0:1),",
+            "    type.predict = \"response\")"
+          ],
+          "say": "The clearest way to tell it: 0.2 and 0.5.",
+          "cols": [
+            "red",
+            ".fitted"
+          ],
+          "rows": [
+            [
+              "0",
+              "0.2"
+            ],
+            [
+              "1",
+              "0.5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-006",
+      "topic": "exponentiate = TRUE",
+      "title": "Four times the odds, not the chance",
+      "data": [
+        {
+          "name": "clicks",
+          "cols": [
+            "red",
+            "yes",
+            "no"
+          ],
+          "rows": [
+            [
+              "0",
+              "20",
+              "80"
+            ],
+            [
+              "1",
+              "50",
+              "50"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "glm(cbind(yes, no) ~ red,",
+        "    binomial, clicks) |>",
+        "  tidy(exponentiate = TRUE) |>",
+        "  filter(term == \"red\") |>",
+        "  select(term, estimate)"
+      ],
+      "ask": "The chance goes from 20 % to 50 %, that is 2.5 times. What does the model say?",
+      "right": "4",
+      "why": "It says 4: the odds 50 : 50 divided by 20 : 80. An odds ratio is near the ratio of the chances only when the event is rare. “Four times as likely” is wrong here.",
+      "wrong": [
+        {
+          "text": "2.5",
+          "code": [
+            "glm(cbind(yes, no) ~ red,",
+            "    binomial(\"log\"), clicks) |>",
+            "  tidy(exponentiate = TRUE) |>",
+            "  filter(term == \"red\") |>",
+            "  select(term, estimate)"
+          ],
+          "why": "2.5 is the ratio of the chances: binomial(\"log\").",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "red",
+              "2.5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1.39",
+          "code": [
+            "glm(cbind(yes, no) ~ red,",
+            "    binomial, clicks) |>",
+            "  tidy() |>",
+            "  filter(term == \"red\") |>",
+            "  select(term, estimate)"
+          ],
+          "why": "1.39 is the logarithm of 4.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "red",
+              "1.39"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "A logistic regression.",
+          "words": "a fitted model"
+        },
+        {
+          "line": 3,
+          "note": "The odds ratio, no longer its logarithm.",
+          "cols": [
+            "term",
+            "estimate",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "0.25",
+              "0"
+            ],
+            [
+              "red",
+              "4",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "term",
+            "estimate",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "red",
+              "4",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "1 to 1 with red, 1 to 4 without.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "red",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a rare event",
+          "code": [
+            "tibble(red = 0:1, yes = c(2, 5),",
+            "    no = c(998, 995)) |>",
+            "  glm(cbind(yes, no) ~ red,",
+            "    binomial, data = _) |>",
+            "  tidy(exponentiate = TRUE) |>",
+            "  select(term, estimate)"
+          ],
+          "say": "From 0.2 % to 0.5 %, again 2.5 times. Here the odds ratio says nearly the same.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "0"
+            ],
+            [
+              "red",
+              "2.51"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-007",
+      "topic": "log(y) in lm()",
+      "title": "The mean of the logs",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "ad",
+            "eur"
+          ],
+          "rows": [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "100"
+            ],
+            [
+              "1",
+              "10"
+            ],
+            [
+              "1",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "lm(log(eur) ~ ad, sales) |>",
+        "  augment(",
+        "    newdata = tibble(ad = 0:1)) |>",
+        "  mutate(eur = exp(.fitted))"
+      ],
+      "ask": "Without the ad the sales are 1 and 100. What does the model predict for ad 0?",
+      "right": "10",
+      "why": "The mean of the logarithms, turned back, is the geometric mean: the root of 1 × 100. It is always below the mean, so totals built from it are too small.",
+      "wrong": [
+        {
+          "text": "50.5",
+          "code": [
+            "lm(eur ~ ad, sales) |>",
+            "  augment(",
+            "    newdata = tibble(ad = 0:1)) |>",
+            "  mutate(eur = .fitted)"
+          ],
+          "why": "50.5 is the mean, from a model of eur itself.",
+          "cols": [
+            "ad",
+            ".fitted",
+            "eur"
+          ],
+          "rows": [
+            [
+              "0",
+              "50.5",
+              "50.5"
+            ],
+            [
+              "1",
+              "25",
+              "25"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2.3",
+          "code": [
+            "lm(log(eur) ~ ad, sales) |>",
+            "  augment(",
+            "    newdata = tibble(ad = 0:1)) |>",
+            "  mutate(eur = .fitted)"
+          ],
+          "why": "2.3 is the logarithm.",
+          "cols": [
+            "ad",
+            ".fitted",
+            "eur"
+          ],
+          "rows": [
+            [
+              "0",
+              "2.3",
+              "2.3"
+            ],
+            [
+              "1",
+              "3",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The model works with logarithms.",
+          "words": "a fitted model"
+        },
+        {
+          "line": 3,
+          "note": "The predictions, still as logarithms.",
+          "cols": [
+            "ad",
+            ".fitted"
+          ],
+          "rows": [
+            [
+              "0",
+              "2.3"
+            ],
+            [
+              "1",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Back in euros: 10 and 20, the geometric means.",
+          "cols": [
+            "ad",
+            ".fitted",
+            "eur"
+          ],
+          "rows": [
+            [
+              "0",
+              "2.3",
+              "10"
+            ],
+            [
+              "1",
+              "3",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a mean with a log link",
+          "code": [
+            "glm(eur ~ ad, sales,",
+            "    family = quasi(\"log\")) |>",
+            "  augment(",
+            "    newdata = tibble(ad = 0:1),",
+            "    type.predict = \"response\")"
+          ],
+          "say": "glm() takes the logarithm of the mean, not the mean of the logarithms. So the means come back: 50.5 and 25.",
+          "cols": [
+            "ad",
+            ".fitted"
+          ],
+          "rows": [
+            [
+              "0",
+              "50.5"
+            ],
+            [
+              "1",
+              "25"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-008",
+      "topic": "p.adjust()",
+      "title": "Four tests, one left",
+      "data": [
+        {
+          "name": "tests",
+          "cols": [
+            "q",
+            "p"
+          ],
+          "rows": [
+            [
+              "a",
+              "0.01"
+            ],
+            [
+              "b",
+              "0.02"
+            ],
+            [
+              "c",
+              "0.03"
+            ],
+            [
+              "d",
+              "0.04"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "tests |>",
+        "  mutate(p2 = p.adjust(p)) |>",
+        "  filter(p2 < 0.05)"
+      ],
+      "ask": "All four p-values are below 0.05. How many are left?",
+      "right": "1",
+      "why": "The more questions, the more false alarms. Holm holds the chance of a single false alarm at 5 %. \"BH\" holds the share of false alarms among those found, and lets more through.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "tests |>",
+            "  mutate(",
+            "    p2 = p.adjust(p, \"BH\")) |>",
+            "  filter(p2 < 0.05)"
+          ],
+          "why": "4 needs \"BH\": the false discovery rate.",
+          "cols": [
+            "q",
+            "p",
+            "p2"
+          ],
+          "rows": [
+            [
+              "a",
+              "0.01",
+              "0.04"
+            ],
+            [
+              "b",
+              "0.02",
+              "0.04"
+            ],
+            [
+              "c",
+              "0.03",
+              "0.04"
+            ],
+            [
+              "d",
+              "0.04",
+              "0.04"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "tests |>",
+            "  mutate(",
+            "    p2 = p.adjust(p, n = 10)) |>",
+            "  filter(p2 < 0.05)"
+          ],
+          "why": "0 comes when you admit that you have asked ten questions: n = 10.",
+          "cols": [
+            "q",
+            "p",
+            "p2"
+          ],
+          "rows": [],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "q",
+            "p"
+          ],
+          "rows": [
+            [
+              "a",
+              "0.01"
+            ],
+            [
+              "b",
+              "0.02"
+            ],
+            [
+              "c",
+              "0.03"
+            ],
+            [
+              "d",
+              "0.04"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "The default is the method of Holm: the smallest p times 4, the next times 3, and never smaller than the one before.",
+          "cols": [
+            "q",
+            "p",
+            "p2"
+          ],
+          "rows": [
+            [
+              "a",
+              "0.01",
+              "0.04"
+            ],
+            [
+              "b",
+              "0.02",
+              "0.06"
+            ],
+            [
+              "c",
+              "0.03",
+              "0.06"
+            ],
+            [
+              "d",
+              "0.04",
+              "0.06"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Only a is left.",
+          "cols": [
+            "q",
+            "p",
+            "p2"
+          ],
+          "rows": [
+            [
+              "a",
+              "0.01",
+              "0.04"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "side by side",
+          "code": [
+            "tests |>",
+            "  mutate(holm = p.adjust(p),",
+            "    bh = p.adjust(p, \"BH\"))"
+          ],
+          "say": "Holm for a few planned questions, BH for a search among many.",
+          "cols": [
+            "q",
+            "p",
+            "holm",
+            "bh"
+          ],
+          "rows": [
+            [
+              "a",
+              "0.01",
+              "0.04",
+              "0.04"
+            ],
+            [
+              "b",
+              "0.02",
+              "0.06",
+              "0.04"
+            ],
+            [
+              "c",
+              "0.03",
+              "0.06",
+              "0.04"
+            ],
+            [
+              "d",
+              "0.04",
+              "0.06",
+              "0.04"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-009",
+      "topic": "a paired test",
+      "title": "The people differ, the change does not",
+      "data": [
+        {
+          "name": "diet",
+          "cols": [
+            "who",
+            "before",
+            "after"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "60",
+              "58"
+            ],
+            [
+              "Ben",
+              "75",
+              "72"
+            ],
+            [
+              "Cem",
+              "90",
+              "88"
+            ],
+            [
+              "Dora",
+              "105",
+              "101"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "t.test(diet$before, diet$after) |>",
+        "  tidy() |>",
+        "  transmute(p = round(p.value, 3))"
+      ],
+      "ask": "Everybody has lost 2 to 4 kilos. Is p below 0.05?",
+      "right": "no, far from it",
+      "why": "Each person was weighed twice. With paired = TRUE only the four changes are compared, and the differences between people drop out.",
+      "wrong": [
+        {
+          "text": "yes, clearly",
+          "code": [
+            "t.test(diet$before, diet$after,",
+            "    paired = TRUE) |>",
+            "  tidy() |>",
+            "  transmute(p = round(p.value, 3))"
+          ],
+          "why": "Yes needs paired = TRUE: p is about 0.01.",
+          "cols": [
+            "p"
+          ],
+          "rows": [
+            [
+              "0.01"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "just about",
+          "code": [
+            "t.test(diet$before[1:2],",
+            "    diet$after[1:2],",
+            "    paired = TRUE) |>",
+            "  tidy() |>",
+            "  transmute(p = round(p.value, 3))"
+          ],
+          "why": "Just about is what two people alone give, even when paired: too few to say.",
+          "cols": [
+            "p"
+          ],
+          "rows": [
+            [
+              "0.13"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Two groups that have nothing to do with each other: that is what t.test() believes.",
+          "words": "the result of a test"
+        },
+        {
+          "line": 2,
+          "note": "The test as a table.",
+          "cols": [
+            "estimate",
+            "statistic",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "2.75",
+              "0.2",
+              "0.84"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The loss of 2 to 4 kilos is lost between people of 60 and 105.",
+          "cols": [
+            "p"
+          ],
+          "rows": [
+            [
+              "0.84"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the same as a test of the changes",
+          "code": [
+            "t.test(",
+            "    diet$before - diet$after) |>",
+            "  tidy() |>",
+            "  transmute(p = round(p.value, 3),",
+            "    estimate)"
+          ],
+          "say": "A paired test is a test whether the mean change is zero.",
+          "cols": [
+            "p",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "0.01",
+              "2.75"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-010",
+      "topic": "a confounder",
+      "title": "The sign turns round",
+      "data": [
+        {
+          "name": "shops",
+          "cols": [
+            "big",
+            "price",
+            "sold"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "5"
+            ],
+            [
+              "0",
+              "2",
+              "3"
+            ],
+            [
+              "0",
+              "3",
+              "3"
+            ],
+            [
+              "1",
+              "6",
+              "13"
+            ],
+            [
+              "1",
+              "7",
+              "11"
+            ],
+            [
+              "1",
+              "8",
+              "11"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "lm(sold ~ price, shops) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "ask": "Among small shops, and among big ones, one euro more sells one piece less. What is the estimate for price?",
+      "right": "1.35",
+      "why": "Big shops have high prices and many clients. Without big in the model, price takes the credit. Put in what drives both, and the sign turns.",
+      "wrong": [
+        {
+          "text": "-1",
+          "code": [
+            "lm(sold ~ price + big, shops) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "why": "-1 needs big in the model.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "5.67"
+            ],
+            [
+              "price",
+              "-1"
+            ],
+            [
+              "big",
+              "13"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "8",
+          "code": [
+            "shops |>",
+            "  summarise(price = mean(sold),",
+            "    .by = big)"
+          ],
+          "why": "8 is how much more a big shop sells on the whole.",
+          "cols": [
+            "big",
+            "price"
+          ],
+          "rows": [
+            [
+              "0",
+              "3.67"
+            ],
+            [
+              "1",
+              "11.67"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Only the price is in the model.",
+          "words": "a fitted model"
+        },
+        {
+          "line": 2,
+          "note": "Broom turns the model into a table: one row for each coefficient.",
+          "cols": [
+            "term",
+            "estimate",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "1.59",
+              "0.48"
+            ],
+            [
+              "price",
+              "1.35",
+              "0.03"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "A higher price seems to sell more, because the dear shops are the big ones.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "1.59"
+            ],
+            [
+              "price",
+              "1.35"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with big",
+          "code": [
+            "lm(sold ~ price + big, shops) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "say": "One euro more, one piece less, and a big shop sells 13 more at the same price.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "5.67"
+            ],
+            [
+              "price",
+              "-1"
+            ],
+            [
+              "big",
+              "13"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-011",
+      "topic": "rows with a gap",
+      "title": "Two models, not the same people",
+      "data": [
+        {
+          "name": "people",
+          "cols": [
+            "y",
+            "age",
+            "eur"
+          ],
+          "rows": [
+            [
+              "3",
+              "1",
+              "2"
+            ],
+            [
+              "5",
+              "2",
+              "NA"
+            ],
+            [
+              "4",
+              "3",
+              "4"
+            ],
+            [
+              "8",
+              "4",
+              "NA"
+            ],
+            [
+              "7",
+              "5",
+              "5"
+            ],
+            [
+              "9",
+              "6",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "lm(y ~ age + eur, people) |>",
+        "  glance() |>",
+        "  select(nobs)"
+      ],
+      "ask": "The table has 6 rows. How many does the model use?",
+      "right": "4",
+      "why": "lm() drops incomplete rows without a warning, only summary() mentions it. A model with age alone uses all six, so their AIC or R² cannot be compared: they are about other people.",
+      "wrong": [
+        {
+          "text": "6",
+          "code": [
+            "lm(y ~ age, people) |>",
+            "  glance() |>",
+            "  select(nobs)"
+          ],
+          "why": "6 is the model without eur.",
+          "cols": [
+            "nobs"
+          ],
+          "rows": [
+            [
+              "6"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "lm(y ~ age + eur, people,",
+            "    subset = age > 1) |>",
+            "  glance() |>",
+            "  select(nobs)"
+          ],
+          "why": "3 would be left if the first row were taken out as well.",
+          "cols": [
+            "nobs"
+          ],
+          "rows": [
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "A row with a gap in any column of the formula is left out.",
+          "words": "a fitted model"
+        },
+        {
+          "line": 2,
+          "note": "One row about the whole model.",
+          "cols": [
+            "r.squared",
+            "nobs"
+          ],
+          "rows": [
+            [
+              "0.96",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Four of the six.",
+          "cols": [
+            "nobs"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "refuse gaps",
+          "code": [
+            "lm(y ~ age + eur, people,",
+            "    na.action = na.fail) |>",
+            "  glance()"
+          ],
+          "say": "Now R stops, and you decide what to do with the gaps.",
+          "stop": "missing values in object"
+        }
+      ]
+    },
+    {
+      "id": "st-012",
+      "topic": "r.squared",
+      "title": "Better with dice",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "eur",
+            "ads",
+            "dice"
+          ],
+          "rows": [
+            [
+              "3",
+              "1",
+              "1"
+            ],
+            [
+              "5",
+              "2",
+              "4"
+            ],
+            [
+              "4",
+              "3",
+              "3"
+            ],
+            [
+              "8",
+              "4",
+              "6"
+            ],
+            [
+              "7",
+              "5",
+              "5"
+            ],
+            [
+              "9",
+              "6",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "list(eur ~ ads,",
+        "  eur ~ ads + dice) |>",
+        "  map(\\(f) lm(f, sales)) |>",
+        "  map(glance) |>",
+        "  list_rbind() |>",
+        "  select(r.squared)"
+      ],
+      "ask": "Row 2 is the model with the dice. Which row has the higher R²?",
+      "right": "row 2",
+      "why": "R² never falls when a column is added, whatever is in it. adj.r.squared takes something off for each column. Only new data tell the truth.",
+      "wrong": [
+        {
+          "text": "row 1",
+          "code": [
+            "list(eur ~ ads,",
+            "  eur ~ ads + dice) |>",
+            "  map(\\(f) lm(f, sales)) |>",
+            "  map(glance) |>",
+            "  list_rbind() |>",
+            "  select(adj.r.squared)"
+          ],
+          "why": "Row 1 is right for adj.r.squared: the dice are not worth a column.",
+          "cols": [
+            "adj.r.squared"
+          ],
+          "rows": [
+            [
+              "0.77"
+            ],
+            [
+              "0.75"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "both the same",
+          "code": [
+            "list(eur ~ ads,",
+            "  eur ~ ads + ads) |>",
+            "  map(\\(f) lm(f, sales)) |>",
+            "  map(glance) |>",
+            "  list_rbind() |>",
+            "  select(r.squared)"
+          ],
+          "why": "Both the same needs a column that brings nothing at all, such as the ads once more.",
+          "cols": [
+            "r.squared"
+          ],
+          "rows": [
+            [
+              "0.82"
+            ],
+            [
+              "0.82"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "Two formulas, the second one with a throw of dice.",
+          "cols": [
+            "formula"
+          ],
+          "rows": [
+            [
+              "eur ~ ads"
+            ],
+            [
+              "eur ~ ads + dice"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Two models.",
+          "cols": [
+            "columns"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "One row about each.",
+          "cols": [
+            "rows"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "One table.",
+          "cols": [
+            "r.squared",
+            "adj.r.squared",
+            "nobs"
+          ],
+          "rows": [
+            [
+              "0.82",
+              "0.77",
+              "6"
+            ],
+            [
+              "0.85",
+              "0.75",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "The second model looks better.",
+          "cols": [
+            "r.squared"
+          ],
+          "rows": [
+            [
+              "0.82"
+            ],
+            [
+              "0.85"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a bent line",
+          "code": [
+            "lm(eur ~ poly(ads, 4), sales) |>",
+            "  glance() |>",
+            "  select(r.squared, adj.r.squared)"
+          ],
+          "say": "Four columns for six rows. R² is as good as with one, and adj.r.squared has fallen from 0.77 to 0.08.",
+          "cols": [
+            "r.squared",
+            "adj.r.squared"
+          ],
+          "rows": [
+            [
+              "0.82",
+              "0.08"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-013",
+      "topic": "interval = \"prediction\"",
+      "title": "The mean is easier to hit",
+      "data": [
+        {
+          "name": "runs",
+          "cols": [
+            "day",
+            "km"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "3",
+              "6"
+            ],
+            [
+              "4",
+              "9"
+            ],
+            [
+              "5",
+              "8"
+            ],
+            [
+              "6",
+              "11"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "lm(km ~ day, runs) |>",
+        "  augment(",
+        "    newdata = tibble(day = 7),",
+        "    interval = \"confidence\") |>",
+        "  transmute(day,",
+        "    wide = round(.upper - .lower))"
+      ],
+      "ask": "The interval is 6 km wide. What is expected to lie in it?",
+      "right": "the mean of runs on day 7",
+      "why": "A confidence interval says how well we know the line, the mean. One single run scatters around the line as well, so an interval for tomorrow’s run needs \"prediction\" and is wider.",
+      "wrong": [
+        {
+          "text": "one run on day 7",
+          "code": [
+            "lm(km ~ day, runs) |>",
+            "  augment(",
+            "    newdata = tibble(day = 7),",
+            "    interval = \"prediction\") |>",
+            "  transmute(day,",
+            "    wide = round(.upper - .lower))"
+          ],
+          "why": "One run needs interval = \"prediction\": 8 km wide.",
+          "cols": [
+            "day",
+            "wide"
+          ],
+          "rows": [
+            [
+              "7",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "half of the runs on day 7",
+          "code": [
+            "lm(km ~ day, runs) |>",
+            "  augment(",
+            "    newdata = tibble(day = 7),",
+            "    interval = \"prediction\",",
+            "    conf.level = 0.5) |>",
+            "  transmute(day,",
+            "    wide = round(.upper - .lower))"
+          ],
+          "why": "Half of the runs is a prediction interval with conf.level = 0.5: only 2 km wide.",
+          "cols": [
+            "day",
+            "wide"
+          ],
+          "rows": [
+            [
+              "7",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "A line through six days.",
+          "words": "a fitted model"
+        },
+        {
+          "line": 4,
+          "note": "Day 7, with an interval for the mean of such days.",
+          "cols": [
+            "day",
+            ".fitted",
+            ".lower",
+            ".upper"
+          ],
+          "rows": [
+            [
+              "7",
+              "11.27",
+              "8.43",
+              "14.1"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "It is about the line, not about one run.",
+          "cols": [
+            "day",
+            "wide"
+          ],
+          "rows": [
+            [
+              "7",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "both",
+          "code": [
+            "c(\"confidence\", \"prediction\") |>",
+            "  map(\\(i) augment(",
+            "    lm(km ~ day, runs),",
+            "    newdata = tibble(day = 7),",
+            "    interval = i)) |>",
+            "  list_rbind() |>",
+            "  mutate(across(where(is.numeric),",
+            "    \\(x) round(x, 1)))"
+          ],
+          "say": "The same middle, and very different ends.",
+          "cols": [
+            "day",
+            ".fitted",
+            ".lower",
+            ".upper"
+          ],
+          "rows": [
+            [
+              "7",
+              "11.3",
+              "8.4",
+              "14.1"
+            ],
+            [
+              "7",
+              "11.3",
+              "7.1",
+              "15.4"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-014",
+      "topic": "cor() and one point",
+      "title": "One point makes the trend",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "ads",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "4"
+            ],
+            [
+              "2",
+              "3"
+            ],
+            [
+              "3",
+              "2"
+            ],
+            [
+              "4",
+              "1"
+            ],
+            [
+              "20",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  summarise(r = cor(ads, eur)) |>",
+        "  mutate(r = round(r, 2))"
+      ],
+      "ask": "Four of the five shops: more ads, less sold. What is r?",
+      "right": "0.96",
+      "why": "cor() measures distances from the mean, and one far point has the greatest. Look at a picture before you believe a number.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "sales |>",
+            "  summarise(r = cor(ads, eur,",
+            "    method = \"spearman\")) |>",
+            "  mutate(r = round(r, 2))"
+          ],
+          "why": "0 is Spearman: only the order counts, and the large shop is one place more.",
+          "cols": [
+            "r"
+          ],
+          "rows": [
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "-1",
+          "code": [
+            "sales |>",
+            "  filter(ads < 20) |>",
+            "  summarise(r = cor(ads, eur)) |>",
+            "  mutate(r = round(r, 2))"
+          ],
+          "why": "-1 is the four small shops alone.",
+          "cols": [
+            "r"
+          ],
+          "rows": [
+            [
+              "-1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "ads",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "4"
+            ],
+            [
+              "2",
+              "3"
+            ],
+            [
+              "3",
+              "2"
+            ],
+            [
+              "4",
+              "1"
+            ],
+            [
+              "20",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Four shops go down, one large shop pulls everything up.",
+          "cols": [
+            "r"
+          ],
+          "rows": [
+            [
+              "0.96"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Nearly 1.",
+          "cols": [
+            "r"
+          ],
+          "rows": [
+            [
+              "0.96"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with a gap",
+          "code": [
+            "sales |>",
+            "  add_row(ads = 5, eur = NA) |>",
+            "  summarise(r = cor(ads, eur),",
+            "    r2 = cor(ads, eur,",
+            "      use = \"complete.obs\"))"
+          ],
+          "say": "One gap makes r unknown. use = \"complete.obs\" leaves the row out.",
+          "cols": [
+            "r",
+            "r2"
+          ],
+          "rows": [
+            [
+              "NA",
+              "0.96"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-015",
+      "topic": "the order in anova()",
+      "title": "Who is asked first takes more",
+      "data": [
+        {
+          "name": "runs",
+          "cols": [
+            "km",
+            "age",
+            "kg"
+          ],
+          "rows": [
+            [
+              "3",
+              "1",
+              "2"
+            ],
+            [
+              "5",
+              "2",
+              "3"
+            ],
+            [
+              "4",
+              "3",
+              "1"
+            ],
+            [
+              "8",
+              "4",
+              "5"
+            ],
+            [
+              "7",
+              "5",
+              "4"
+            ],
+            [
+              "9",
+              "6",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "lm(km ~ kg + age, runs) |>",
+        "  anova() |>",
+        "  tidy() |>",
+        "  select(term, sumsq)"
+      ],
+      "ask": "With km ~ age + kg, age explains most. Which one does here?",
+      "right": "kg",
+      "why": "anova() adds the columns one after the other. What two of them share goes to the first. The coefficients of the model do not depend on the order, this table does.",
+      "wrong": [
+        {
+          "text": "age",
+          "code": [
+            "lm(km ~ age + kg, runs) |>",
+            "  anova() |>",
+            "  tidy() |>",
+            "  select(term, sumsq)"
+          ],
+          "why": "age is right when age stands first.",
+          "cols": [
+            "term",
+            "sumsq"
+          ],
+          "rows": [
+            [
+              "age",
+              "22.86"
+            ],
+            [
+              "kg",
+              "4.38"
+            ],
+            [
+              "Residuals",
+              "0.76"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "Residuals",
+          "code": [
+            "lm(km ~ 1, runs) |>",
+            "  anova() |>",
+            "  tidy() |>",
+            "  select(term, sumsq)"
+          ],
+          "why": "Residuals is what nothing explains: a model without columns.",
+          "cols": [
+            "term",
+            "sumsq"
+          ],
+          "rows": [
+            [
+              "Residuals",
+              "28"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "kg and age say nearly the same about km.",
+          "words": "a fitted model"
+        },
+        {
+          "line": 2,
+          "note": "kg is asked first, and age only about what is left.",
+          "cols": [
+            "term",
+            "sumsq"
+          ],
+          "rows": [
+            [
+              "kg",
+              "25.2"
+            ],
+            [
+              "age",
+              "2.04"
+            ],
+            [
+              "Residuals",
+              "0.76"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "As a table.",
+          "cols": [
+            "term",
+            "df",
+            "sumsq"
+          ],
+          "rows": [
+            [
+              "kg",
+              "1",
+              "25.2"
+            ],
+            [
+              "age",
+              "1",
+              "2.04"
+            ],
+            [
+              "Residuals",
+              "3",
+              "0.76"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Most of it goes to kg.",
+          "cols": [
+            "term",
+            "sumsq"
+          ],
+          "rows": [
+            [
+              "kg",
+              "25.2"
+            ],
+            [
+              "age",
+              "2.04"
+            ],
+            [
+              "Residuals",
+              "0.76"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "drop1()",
+          "code": [
+            "lm(km ~ kg + age, runs) |>",
+            "  drop1() |>",
+            "  tidy() |>",
+            "  select(term, sumsq)"
+          ],
+          "say": "drop1() asks each one last: what is lost without it? The order plays no part, and both look small.",
+          "cols": [
+            "term",
+            "sumsq"
+          ],
+          "rows": [
+            [
+              "<none>",
+              "NA"
+            ],
+            [
+              "kg",
+              "4.38"
+            ],
+            [
+              "age",
+              "2.04"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

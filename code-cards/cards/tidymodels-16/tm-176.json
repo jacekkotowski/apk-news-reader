@@ -1,0 +1,66 @@
+{
+  "id": "tm-176",
+  "topic": "the start of predict_parts()",
+  "title": "Why is this car different?",
+  "setup": [],
+  "code": [
+    "lm(mpg ~ wt + hp, mtcars) |>",
+    "  explain(select(mtcars, wt, hp),",
+    "    mtcars$mpg,",
+    "    verbose = FALSE) |>",
+    "  predict_parts(",
+    "    tibble(wt = 5, hp = 200)) |>",
+    "  as_tibble() |>",
+    "  select(variable, contribution)"
+  ],
+  "look": {
+    "1": "select(tidy(out), term, estimate)",
+    "4": "tibble(model = class(out$model), rows = nrow(out$data))",
+    "6": "as_tibble(out) |> select(variable, contribution)",
+    "7": "select(out, variable, contribution, sign)"
+  },
+  "notes": {
+    "6": "From the start to the prediction, column by column. The heavy car loses most by its weight."
+  },
+  "ask": "The model has an intercept of 37.2. From which number does the explanation start?",
+  "answer": "round(out$contribution[1], 1)",
+  "why": "It starts from the mean prediction over the data you gave, not from the coefficient. So each contribution says: compared with these cars. Give other data to explain(), such as only the heavy cars, and the same prediction has another story.",
+  "wrong": [
+    {
+      "code": [
+        "lm(mpg ~ wt + hp, mtcars) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "answer": "round(out$estimate[1], 1)",
+      "why": "37.2 is a car without weight and power. No such car exists."
+    },
+    {
+      "code": [
+        "lm(mpg ~ wt + hp, mtcars) |>",
+        "  predict(tibble(wt = 5,",
+        "    hp = 200)) |>",
+        "  enframe()"
+      ],
+      "answer": "round(out$value, 1)",
+      "why": "This is the end, the prediction for the car."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "compared with heavy cars",
+      "code": [
+        "lm(mpg ~ wt + hp, mtcars) |>",
+        "  explain(",
+        "    select(filter(mtcars, wt > 4),",
+        "      wt, hp),",
+        "    verbose = FALSE) |>",
+        "  predict_parts(",
+        "    tibble(wt = 5, hp = 200)) |>",
+        "  as_tibble() |>",
+        "  select(variable, contribution)"
+      ],
+      "say": "Among heavy cars its weight is hardly a reason."
+    }
+  ]
+}

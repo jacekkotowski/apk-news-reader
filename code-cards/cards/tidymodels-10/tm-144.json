@@ -1,0 +1,69 @@
+{
+  "id": "tm-144",
+  "topic": "leave_var_out_formulas()",
+  "title": "hp_lm is the model without hp",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "leave_var_out_formulas(",
+    "    mpg ~ wt + hp + qsec,",
+    "    mtcars) |>",
+    "  workflow_set(",
+    "    list(lm = linear_reg())) |>",
+    "  workflow_map(\"fit_resamples\",",
+    "    resamples =",
+    "      vfold_cv(mtcars, 5),",
+    "    metrics = metric_set(rmse)) |>",
+    "  rank_results() |>",
+    "  select(rank, wflow_id, mean)"
+  ],
+  "look": {
+    "3": "tibble(name = names(out), formula = map_chr(out, \\(f) paste(all.vars(f)[-1], collapse = \" + \")))",
+    "5": "select(as_tibble(out), wflow_id)",
+    "9": "collect_metrics(out) |> select(wflow_id, .metric, mean)",
+    "10": "select(out, rank, wflow_id, mean, std_err)"
+  },
+  "notes": {
+    "3": "Each name says what is missing in the formula.",
+    "11": "Without wt the error is far bigger. The others hardly matter."
+  },
+  "ask": "hp_lm is at rank 1. Which columns does this model use?",
+  "answer": "if (out$wflow_id[1] == \"hp_lm\") \"wt and qsec\"",
+  "why": "The name is the column that was left out. So the best result here comes without hp, and wt_lm is the worst because wt is missing. It is a quick answer to the question: what does each column bring?",
+  "wrong": [
+    {
+      "code": [
+        "mtcars |>",
+        "  select(hp) |>",
+        "  slice(1)"
+      ],
+      "answer": "\"only hp\"",
+      "why": "Only hp would be mpg ~ hp. No formula here has a single column."
+    },
+    {
+      "code": [
+        "mtcars |>",
+        "  select(wt, hp, qsec) |>",
+        "  slice(1)"
+      ],
+      "answer": "\"wt, hp and qsec\"",
+      "why": "All three are in the workflow called everything_lm."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the formulas",
+      "code": [
+        "leave_var_out_formulas(",
+        "    mpg ~ wt + hp + qsec,",
+        "    mtcars) |>",
+        "  map_chr(\\(f) paste(",
+        "    all.vars(f)[-1],",
+        "    collapse = \" + \")) |>",
+        "  enframe()"
+      ],
+      "say": "The name on the left is missing on the right."
+    }
+  ]
+}

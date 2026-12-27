@@ -1,0 +1,69 @@
+{
+  "id": "lf-021",
+  "topic": "addPolylines() and groups",
+  "title": "The trip that nobody made",
+  "setup": [
+    "trips <- tribble(~trip, ~lat, ~lng,",
+    "  \"a\", 41.9, 12.5,",
+    "  \"a\", 45.5, 9.2,",
+    "  \"b\", 59.9, 10.8,",
+    "  \"b\", 59.3, 18.1)"
+  ],
+  "code": [
+    "leaflet(trips) |>",
+    "  addTiles() |>",
+    "  addPolylines(~lng, ~lat)"
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "2": "The background.",
+    "3": "One line through all four points. Nobody has made the trip from the second to the third."
+  },
+  "ask": "Two trips with two places each. How many lines are drawn?",
+  "answer": "length(facts(out)$shapes)",
+  "why": "A table of points is one line for leaflet. A line for each trip needs an sf object with one row a trip, or a loop that adds them one after the other.",
+  "wrong": [
+    {
+      "code": [
+        "trips |>",
+        "  group_split(trip) |>",
+        "  reduce(\\(m, d) addPolylines(",
+        "    m, d$lng, d$lat),",
+        "    .init = addTiles(leaflet()))"
+      ],
+      "why": "2 needs one call for each trip, for example with reduce()."
+    },
+    {
+      "code": [
+        "leaflet(trips) |>",
+        "  addTiles() |>",
+        "  addCircles(~lng, ~lat)"
+      ],
+      "why": "4 are the places, not the ways between them."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a gap",
+      "code": [
+        "trips |>",
+        "  add_row(lat = NA, .after = 2) |>",
+        "  leaflet() |>",
+        "  addTiles() |>",
+        "  addPolylines(~lng, ~lat)"
+      ],
+      "say": "A row with NA cuts the line, as in base R. It is still one layer: one colour and one popup for both."
+    },
+    {
+      "label": "reduce()",
+      "code": [
+        "trips |>",
+        "  group_split(trip) |>",
+        "  reduce(\\(m, d) addPolylines(",
+        "    m, d$lng, d$lat),",
+        "    .init = addTiles(leaflet()))"
+      ],
+      "say": "Each trip is a layer now and can have its own colour."
+    }
+  ]
+}

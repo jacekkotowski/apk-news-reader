@@ -1,0 +1,91 @@
+{
+  "id": "txt-026",
+  "topic": "separate_longer_delim() and a sum",
+  "title": "Ten euros, two times",
+  "setup": [
+    "sales <- tibble(id = 1:2, tag = c(\"bio,new\", \"bio\"), eur = c(10, 5))"
+  ],
+  "code": [
+    "sales |>",
+    "  separate_longer_delim(",
+    "    tag, \",\") |>",
+    "  summarise(total = sum(eur))"
+  ],
+  "notes": {
+    "3": "Sale 1 has two tags, so it has two rows, and 10 euros in each.",
+    "4": "10 + 10 + 5."
+  },
+  "ask": "The shop sold for 15 euros. What does the code give?",
+  "answer": "out$total",
+  "why": "After the split a row is no longer a sale but a tag of a sale. The totals of the tags are right, each for itself, but together they are more than was sold.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  summarise(total = sum(eur))"
+      ],
+      "why": "15 is the sum before the split."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  separate_longer_delim(",
+        "    tag, \",\") |>",
+        "  filter(tag == \"new\") |>",
+        "  summarise(total = sum(eur))"
+      ],
+      "why": "10 is only the tag “new”."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "for each tag",
+      "code": [
+        "sales |>",
+        "  separate_longer_delim(",
+        "    tag, \",\") |>",
+        "  count(tag, wt = eur)"
+      ],
+      "say": "This is what the split is good for. Do not add these totals up."
+    },
+    {
+      "label": "divide the euros",
+      "code": [
+        "sales |>",
+        "  mutate(eur = eur /",
+        "    (str_count(tag, \",\") + 1)) |>",
+        "  separate_longer_delim(",
+        "    tag, \",\")"
+      ],
+      "say": "Or give each tag its share: then the sum is right again."
+    }
+  ],
+  "write": {
+    "goal": "how much was sold with each tag",
+    "why": "One row for each tag, then one total for each.",
+    "code": [
+      "sales |>",
+      "  separate_longer_delim(tag, \",\") |>",
+      "  count(tag, wt = eur)"
+    ],
+    "early": {
+      "3": "“bio,new” is still one tag."
+    },
+    "wrong": [
+      {
+        "code": [
+          "separate_wider_delim(tag, \",\",",
+          "  names = c(\"tag\", \"b\"),",
+          "  too_few = \"align_start\")"
+        ],
+        "why": "The second tag would land in a column of its own and not be counted."
+      },
+      {
+        "code": [
+          "count(tag)"
+        ],
+        "why": "This counts rows, not euros."
+      }
+    ]
+  }
+}

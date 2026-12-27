@@ -1,0 +1,89 @@
+{
+  "id": "tm-041",
+  "topic": "as.numeric() in step_mutate()",
+  "title": "Prices become 1, 2, 3",
+  "setup": [
+    "sales <- tibble(price = c(\"20\", \"7\", \"30\"))"
+  ],
+  "code": [
+    "recipe(~ price, data = sales) |>",
+    "  step_mutate(",
+    "    price = as.numeric(price)) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL)"
+  ],
+  "notes": {
+    "1": "price is a text here, as after a file with one bad cell.",
+    "4": "A recipe makes factors of all texts. The levels are in the order of the alphabet: 20, 30, 7."
+  },
+  "ask": "What has become of the price 7?",
+  "answer": "out$price[2]",
+  "why": "Inside a recipe a text is a factor, and as.numeric() of a factor gives the place of its level. There is no warning. Make numbers of the text before the recipe.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(price = as.numeric(",
+        "    price)) |>",
+        "  recipe(~ price, data = _) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "7 needs the numbers before the recipe."
+    },
+    {
+      "code": [
+        "recipe(~ price, data = sales) |>",
+        "  step_mutate(price = nchar(",
+        "    as.character(price))) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "1 is the number of its letters."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "inside the recipe",
+      "code": [
+        "recipe(~ price, data = sales) |>",
+        "  step_mutate(price = as.numeric(",
+        "    as.character(price))) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "say": "If it has to be a step: first the text, then the number."
+    }
+  ],
+  "write": {
+    "goal": "the real prices as numbers",
+    "why": "A factor has to be a text again before it can be a number.",
+    "code": [
+      "recipe(~ price, data = sales) |>",
+      "  step_mutate(",
+      "    price = as.numeric(",
+      "      as.character(price))",
+      "  ) |>",
+      "  prep() |>",
+      "  bake(new_data = NULL)"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "price = as.numeric(price)"
+        ],
+        "why": "This is the place of the level in the alphabet."
+      },
+      {
+        "code": [
+          "price = nlevels(price)"
+        ],
+        "why": "This is how many different prices there are."
+      }
+    ]
+  }
+}

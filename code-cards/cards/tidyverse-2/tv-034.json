@@ -1,0 +1,83 @@
+{
+  "id": "tv-034",
+  "topic": "pivot_wider",
+  "title": "The column that splits the rows",
+  "setup": [
+    "sales <- tibble(id = 1:4, store = c(\"A\", \"A\", \"B\", \"B\"), month = c(\"jan\", \"feb\", \"jan\", \"feb\"), sold = c(5, 6, 7, 8))"
+  ],
+  "code": [
+    "sales |>",
+    "  pivot_wider(",
+    "    names_from = month,",
+    "    values_from = sold",
+    "  )"
+  ],
+  "ask": "How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "Every column that is not named says what a row is: store, and id as well. Each id is a row of its own, so jan and feb never meet.",
+  "notes": {
+    "1": "id is only a running number.",
+    "5": "Half of the cells are NA. That is the sign of a column too many."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  pivot_wider(",
+        "    id_cols = store,",
+        "    names_from = month,",
+        "    values_from = sold",
+        "  )"
+      ],
+      "why": "Two rows, one per store, is what you want. It needs id_cols = store, or id taken out first."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  summarise(",
+        "    sold = sum(sold), .by = month",
+        "  ) |>",
+        "  pivot_wider(names_from = month,",
+        "    values_from = sold)"
+      ],
+      "why": "One row is what you get when nothing is left that tells rows apart."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "say what a row is",
+      "code": [
+        "sales |>",
+        "  pivot_wider(",
+        "    id_cols = store,",
+        "    names_from = month,",
+        "    values_from = sold",
+        "  )"
+      ],
+      "say": "With id_cols the id no longer counts, and the two months of a store come together."
+    }
+  ],
+  "write": {
+    "goal": "one row per store, the months side by side",
+    "why": "Without id only store is left to say what a row is.",
+    "code": [
+      "sales |>",
+      "  select(-id) |>",
+      "  pivot_wider(",
+      "    names_from = month,",
+      "    values_from = sold",
+      "  )"
+    ],
+    "early": {
+      "6": "id is still there and makes every row its own."
+    },
+    "wrong": [
+      {
+        "code": [
+          "group_by(store)"
+        ],
+        "why": "pivot_wider() does not look at groups, only at the columns that are left."
+      }
+    ]
+  }
+}

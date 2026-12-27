@@ -1,0 +1,68 @@
+{
+  "id": "tm-216",
+  "topic": "annealing on whole numbers",
+  "title": "The same tree again and again",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "decision_tree(\"regression\",",
+    "    min_n = tune()) |>",
+    "  tune_sim_anneal(mpg ~ .,",
+    "    vfold_cv(mtcars, 3),",
+    "    iter = 10,",
+    "    param_info =",
+    "      parameters(min_n(c(2, 8))),",
+    "    metrics = metric_set(rmse)) |>",
+    "  collect_metrics() |>",
+    "  summarise(tried = n(),",
+    "    different = n_distinct(min_n))"
+  ],
+  "look": {
+    "2": "tibble(engine = out$engine, mode = out$mode)",
+    "8": "tibble(steps = max(out$.iter))",
+    "9": "out |> select(.iter, min_n, mean) |> head(9)"
+  },
+  "notes": {
+    "8": "It starts with one candidate and takes ten small steps.",
+    "9": "Each step goes to a neighbour, not to a new corner."
+  },
+  "ask": "One start and ten steps are 11 candidates. How many different values of min_n were tried?",
+  "answer": "out$different",
+  "why": "A step is small, and with whole numbers the neighbour is soon one you have seen. The help page says it: annealing is not the best way for categories and for whole numbers with few values. Use it for penalty, learn_rate and cost_complexity, and a grid here.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(different = 11)"
+      ],
+      "answer": "out$different",
+      "why": "11 would be a new value at each step."
+    },
+    {
+      "code": [
+        "tibble(different = 1)"
+      ],
+      "answer": "out$different",
+      "why": "1 would mean that it never moves."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "cost_complexity instead",
+      "code": [
+        "decision_tree(\"regression\",",
+        "    min_n = 2,",
+        "    cost_complexity = tune()) |>",
+        "  tune_sim_anneal(mpg ~ .,",
+        "    vfold_cv(mtcars, 3),",
+        "    iter = 10,",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics() |>",
+        "  summarise(tried = n(),",
+        "    different = n_distinct(",
+        "      cost_complexity))"
+      ],
+      "say": "Every step is a new value: a number with decimals has no end of neighbours."
+    }
+  ]
+}

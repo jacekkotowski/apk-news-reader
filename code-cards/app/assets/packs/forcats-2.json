@@ -1,0 +1,5204 @@
+{
+  "format": 1,
+  "id": "forcats-2",
+  "lang": "R",
+  "title": "Factors in real tables",
+  "subject": "Tidyverse",
+  "about": "Survey answers, sizes, groups with a rest, joins and reports (forcats).",
+  "rules": [
+    "factor() without levels goes by the alphabet. For answers with an order write the levels.",
+    "NA is no level: “other” does not take it. fct_na_value_to_level() makes one.",
+    "A join of a factor with a text gives a text, and bind_rows() puts new levels last.",
+    "max(), min() and > need an ordered factor.",
+    "cut() counts the upper edge in: (0, 18]. For “from 18” write right = FALSE.",
+    "A typo in a level is not an error, only an empty result. fct_match() stops."
+  ],
+  "cards": [
+    {
+      "id": "fct-009",
+      "topic": "scores from a factor",
+      "title": "Maybe is less than no",
+      "data": [
+        {
+          "name": "survey",
+          "cols": [
+            "id",
+            "says"
+          ],
+          "rows": [
+            [
+              "1",
+              "no"
+            ],
+            [
+              "2",
+              "maybe"
+            ],
+            [
+              "3",
+              "yes"
+            ],
+            [
+              "4",
+              "no"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "survey |>",
+        "  mutate(says = factor(says),",
+        "    score = as.integer(says)) |>",
+        "  summarise(avg = mean(score))"
+      ],
+      "ask": "no should be 1, maybe 2 and yes 3. Which mean does the code give?",
+      "right": "2",
+      "why": "factor() puts the levels in the order of the alphabet unless you name them. The mean looks good and means nothing. For answers with an order always write the levels.",
+      "wrong": [
+        {
+          "text": "1.75",
+          "code": [
+            "survey |>",
+            "  mutate(says = factor(says,",
+            "    c(\"no\", \"maybe\", \"yes\")),",
+            "    score = as.integer(says)) |>",
+            "  summarise(avg = mean(score))"
+          ],
+          "why": "1.75 needs the levels in their order.",
+          "cols": [
+            "avg"
+          ],
+          "rows": [
+            [
+              "1.75"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2.25",
+          "code": [
+            "survey |>",
+            "  mutate(says = factor(says,",
+            "    c(\"yes\", \"maybe\", \"no\")),",
+            "    score = as.integer(says)) |>",
+            "  summarise(avg = mean(score))"
+          ],
+          "why": "2.25 is the scale the wrong way round: yes is 1.",
+          "cols": [
+            "avg"
+          ],
+          "rows": [
+            [
+              "2.25"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "says"
+          ],
+          "rows": [
+            [
+              "1",
+              "no"
+            ],
+            [
+              "2",
+              "maybe"
+            ],
+            [
+              "3",
+              "yes"
+            ],
+            [
+              "4",
+              "no"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Without levels the order is that of the letters: maybe 1, no 2, yes 3.",
+          "cols": [
+            "id",
+            "says",
+            "score"
+          ],
+          "rows": [
+            [
+              "1",
+              "no",
+              "2"
+            ],
+            [
+              "2",
+              "maybe",
+              "1"
+            ],
+            [
+              "3",
+              "yes",
+              "3"
+            ],
+            [
+              "4",
+              "no",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "(2 + 1 + 3 + 2) / 4.",
+          "cols": [
+            "avg"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "which number is which?",
+          "code": [
+            "survey |>",
+            "  distinct(says) |>",
+            "  mutate(n = as.integer(",
+            "    factor(says)))"
+          ],
+          "say": "A look at the numbers behind the names costs three lines.",
+          "cols": [
+            "says",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "2"
+            ],
+            [
+              "maybe",
+              "1"
+            ],
+            [
+              "yes",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "fct_inorder()",
+          "code": [
+            "survey |>",
+            "  distinct(says) |>",
+            "  mutate(n = as.integer(",
+            "    fct_inorder(says)))"
+          ],
+          "say": "The order of the first rows. Right here, by luck.",
+          "cols": [
+            "says",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "1"
+            ],
+            [
+              "maybe",
+              "2"
+            ],
+            [
+              "yes",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "each answer with its right score",
+        "why": "The levels say what comes first.",
+        "first": [
+          "survey |>",
+          "  mutate(score = as.integer("
+        ],
+        "last": [
+          "  ))"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "says",
+            "score"
+          ],
+          "rows": [
+            [
+              "1",
+              "no",
+              "1"
+            ],
+            [
+              "2",
+              "maybe",
+              "2"
+            ],
+            [
+              "3",
+              "yes",
+              "3"
+            ],
+            [
+              "4",
+              "no",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "factor(says,",
+              "  c(\"no\", \"maybe\", \"yes\"))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "factor(says)"
+            ],
+            "why": "By the alphabet maybe is 1."
+          },
+          {
+            "code": [
+              "fct_rev(says)"
+            ],
+            "why": "By the alphabet from the end yes is 1."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "says",
+              "score"
+            ],
+            "rows": [
+              [
+                "1",
+                "no",
+                "1"
+              ],
+              [
+                "2",
+                "maybe",
+                "2"
+              ],
+              [
+                "3",
+                "yes",
+                "3"
+              ],
+              [
+                "4",
+                "no",
+                "1"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "says",
+              "score"
+            ],
+            "rows": [
+              [
+                "1",
+                "no",
+                "2"
+              ],
+              [
+                "2",
+                "maybe",
+                "1"
+              ],
+              [
+                "3",
+                "yes",
+                "3"
+              ],
+              [
+                "4",
+                "no",
+                "2"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "says",
+              "score"
+            ],
+            "rows": [
+              [
+                "1",
+                "no",
+                "2"
+              ],
+              [
+                "2",
+                "maybe",
+                "3"
+              ],
+              [
+                "3",
+                "yes",
+                "1"
+              ],
+              [
+                "4",
+                "no",
+                "2"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fct-010",
+      "topic": "fct_relevel()",
+      "title": "Only the one that you name",
+      "data": [
+        {
+          "name": "shirts",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "M",
+              "8"
+            ],
+            [
+              "L",
+              "3"
+            ],
+            [
+              "M",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "shirts |>",
+        "  mutate(size =",
+        "    fct_relevel(size, \"S\")) |>",
+        "  count(size, wt = sold)"
+      ],
+      "ask": "You want S, M, L. Which size is in the second row?",
+      "right": "L",
+      "why": "fct_relevel() moves the levels that you name to the front and leaves the others in their old order. Name all of them when all have a place.",
+      "wrong": [
+        {
+          "text": "M",
+          "code": [
+            "shirts |>",
+            "  mutate(size = fct_relevel(",
+            "    size, \"S\", \"M\")) |>",
+            "  count(size, wt = sold)"
+          ],
+          "why": "M needs both names: fct_relevel(size, \"S\", \"M\").",
+          "cols": [
+            "size",
+            "n"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "M",
+              "10"
+            ],
+            [
+              "L",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "S",
+          "code": [
+            "shirts |>",
+            "  mutate(size = fct_relevel(",
+            "    size, \"S\", after = 1)) |>",
+            "  count(size, wt = sold)"
+          ],
+          "why": "S is second with after = 1: one level stays before it.",
+          "cols": [
+            "size",
+            "n"
+          ],
+          "rows": [
+            [
+              "L",
+              "3"
+            ],
+            [
+              "S",
+              "5"
+            ],
+            [
+              "M",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The levels are in the order of the alphabet: L, M, S.",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "M",
+              "8"
+            ],
+            [
+              "L",
+              "3"
+            ],
+            [
+              "M",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "S goes to the front. L and M stay as they were.",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "M",
+              "8"
+            ],
+            [
+              "L",
+              "3"
+            ],
+            [
+              "M",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The rows come in the order of the levels.",
+          "cols": [
+            "size",
+            "n"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "L",
+              "3"
+            ],
+            [
+              "M",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "to the end",
+          "code": [
+            "shirts |>",
+            "  mutate(size = fct_relevel(",
+            "    size, \"L\", after = Inf)) |>",
+            "  count(size, wt = sold)"
+          ],
+          "say": "after = Inf is the last place. Good for “other” and “unknown”.",
+          "cols": [
+            "size",
+            "n"
+          ],
+          "rows": [
+            [
+              "M",
+              "10"
+            ],
+            [
+              "S",
+              "5"
+            ],
+            [
+              "L",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "shirts sold, in the order S, M, L",
+        "why": "All levels are named, so the order is sure.",
+        "first": [
+          "shirts |>",
+          "  mutate("
+        ],
+        "last": [
+          "  ) |>",
+          "  count(size, wt = sold)"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "size",
+            "n"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "M",
+              "10"
+            ],
+            [
+              "L",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "size = fct_relevel(size,",
+              "  \"S\", \"M\", \"L\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "size = fct_relevel(size, \"S\")"
+            ],
+            "why": "L stays before M."
+          },
+          {
+            "code": [
+              "size = fct_infreq(size)"
+            ],
+            "why": "This is the order of the number of rows."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "5"
+              ],
+              [
+                "M",
+                "10"
+              ],
+              [
+                "L",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "5"
+              ],
+              [
+                "L",
+                "3"
+              ],
+              [
+                "M",
+                "10"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "M",
+                "10"
+              ],
+              [
+                "L",
+                "3"
+              ],
+              [
+                "S",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fct-011",
+      "topic": "fct_collapse() and NA",
+      "title": "The rest is not everybody",
+      "data": [
+        {
+          "name": "visits",
+          "cols": [
+            "land",
+            "n"
+          ],
+          "rows": [
+            [
+              "PL",
+              "9"
+            ],
+            [
+              "DE",
+              "5"
+            ],
+            [
+              "FR",
+              "4"
+            ],
+            [
+              "US",
+              "2"
+            ],
+            [
+              "NA",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "visits |>",
+        "  mutate(land = fct_collapse(land,",
+        "    EU = c(\"PL\", \"DE\", \"FR\"),",
+        "    other_level = \"rest\")) |>",
+        "  count(land, wt = n)"
+      ],
+      "ask": "Everything that is not EU should be “rest”. How many visits has “rest”?",
+      "right": "2",
+      "why": "other_level takes all levels that you have not named, but NA is not a level. If the missing ones belong to the rest, make a level of them: fct_na_value_to_level().",
+      "wrong": [
+        {
+          "text": "5",
+          "code": [
+            "visits |>",
+            "  mutate(land = fct_collapse(land,",
+            "    EU = c(\"PL\", \"DE\", \"FR\"),",
+            "    other_level = \"rest\"),",
+            "    land = fct_na_value_to_level(",
+            "      land, \"rest\")) |>",
+            "  count(land, wt = n)"
+          ],
+          "why": "5 needs the missing one made a level too.",
+          "cols": [
+            "land",
+            "n"
+          ],
+          "rows": [
+            [
+              "EU",
+              "18"
+            ],
+            [
+              "rest",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "6",
+          "code": [
+            "visits |>",
+            "  mutate(land = fct_collapse(land,",
+            "    EU = c(\"PL\", \"DE\"),",
+            "    other_level = \"rest\")) |>",
+            "  count(land, wt = n)"
+          ],
+          "why": "6 is what you get when you forget France.",
+          "cols": [
+            "land",
+            "n"
+          ],
+          "rows": [
+            [
+              "EU",
+              "14"
+            ],
+            [
+              "rest",
+              "6"
+            ],
+            [
+              "NA",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "land",
+            "n"
+          ],
+          "rows": [
+            [
+              "PL",
+              "9"
+            ],
+            [
+              "DE",
+              "5"
+            ],
+            [
+              "FR",
+              "4"
+            ],
+            [
+              "US",
+              "2"
+            ],
+            [
+              "NA",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The US is now “rest”. The missing one is no level, so it stays missing.",
+          "cols": [
+            "land",
+            "n"
+          ],
+          "rows": [
+            [
+              "EU",
+              "9"
+            ],
+            [
+              "EU",
+              "5"
+            ],
+            [
+              "EU",
+              "4"
+            ],
+            [
+              "rest",
+              "2"
+            ],
+            [
+              "NA",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "Three rows, not two.",
+          "cols": [
+            "land",
+            "n"
+          ],
+          "rows": [
+            [
+              "EU",
+              "18"
+            ],
+            [
+              "rest",
+              "2"
+            ],
+            [
+              "NA",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a name of its own",
+          "code": [
+            "visits |>",
+            "  mutate(land =",
+            "    fct_na_value_to_level(",
+            "      land, \"unknown\")) |>",
+            "  count(land, wt = n)"
+          ],
+          "say": "Often better: unknown is not the same as other.",
+          "cols": [
+            "land",
+            "n"
+          ],
+          "rows": [
+            [
+              "DE",
+              "5"
+            ],
+            [
+              "FR",
+              "4"
+            ],
+            [
+              "PL",
+              "9"
+            ],
+            [
+              "US",
+              "2"
+            ],
+            [
+              "unknown",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "fct_other()",
+          "code": [
+            "visits |>",
+            "  mutate(land = fct_other(land,",
+            "    keep = \"PL\")) |>",
+            "  count(land, wt = n)"
+          ],
+          "say": "The same trap: the missing one stays apart.",
+          "cols": [
+            "land",
+            "n"
+          ],
+          "rows": [
+            [
+              "PL",
+              "9"
+            ],
+            [
+              "Other",
+              "11"
+            ],
+            [
+              "NA",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "EU, and all others as rest",
+        "why": "First the groups, then the missing one goes to the rest.",
+        "first": [
+          "visits |>",
+          "  mutate(",
+          "    land = fct_collapse(land,",
+          "      EU = c(\"PL\", \"DE\", \"FR\"),",
+          "      other_level = \"rest\"),"
+        ],
+        "last": [
+          "  ) |>",
+          "  count(land, wt = n)"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "land",
+            "n"
+          ],
+          "rows": [
+            [
+              "EU",
+              "18"
+            ],
+            [
+              "rest",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "land = fct_na_value_to_level(",
+              "  land, \"rest\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "land = fct_drop(land)"
+            ],
+            "why": "This removes empty levels. NA stays."
+          },
+          {
+            "code": [
+              "land = fct_other(land, \"EU\")"
+            ],
+            "why": "This only gives the rest another name."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "land",
+              "n"
+            ],
+            "rows": [
+              [
+                "EU",
+                "18"
+              ],
+              [
+                "rest",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "land",
+              "n"
+            ],
+            "rows": [
+              [
+                "EU",
+                "18"
+              ],
+              [
+                "rest",
+                "2"
+              ],
+              [
+                "NA",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "land",
+              "n"
+            ],
+            "rows": [
+              [
+                "EU",
+                "18"
+              ],
+              [
+                "Other",
+                "2"
+              ],
+              [
+                "NA",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fct-012",
+      "topic": "bind_rows() of factors",
+      "title": "M comes after L",
+      "data": [
+        {
+          "name": "a",
+          "cols": [
+            "size",
+            "n"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "L",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "b",
+          "cols": [
+            "size",
+            "n"
+          ],
+          "rows": [
+            [
+              "M",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "bind_rows(a, b) |>",
+        "  arrange(size)"
+      ],
+      "ask": "Which size is in the last row?",
+      "right": "M",
+      "why": "Levels of two factors are put together: first those of the first table, then the new ones at the end. Set the levels again after you have bound tables.",
+      "wrong": [
+        {
+          "text": "L",
+          "code": [
+            "bind_rows(b, a) |>",
+            "  arrange(size)"
+          ],
+          "why": "L is last when the table with all levels comes first.",
+          "cols": [
+            "size",
+            "n"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "M",
+              "8"
+            ],
+            [
+              "L",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "S",
+          "code": [
+            "bind_rows(a, b) |>",
+            "  arrange(as.character(size))"
+          ],
+          "why": "S is last by the alphabet.",
+          "cols": [
+            "size",
+            "n"
+          ],
+          "rows": [
+            [
+              "L",
+              "3"
+            ],
+            [
+              "M",
+              "8"
+            ],
+            [
+              "S",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The levels of a, and after them what is new in b.",
+          "cols": [
+            "size",
+            "n"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "L",
+              "3"
+            ],
+            [
+              "M",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "arrange() goes by the levels.",
+          "cols": [
+            "size",
+            "n"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "L",
+              "3"
+            ],
+            [
+              "M",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "set the order once",
+          "code": [
+            "bind_rows(a, b) |>",
+            "  mutate(size = fct_relevel(",
+            "    size, \"S\", \"M\", \"L\")) |>",
+            "  arrange(size)"
+          ],
+          "say": "After the last bind_rows() and before the chart.",
+          "cols": [
+            "size",
+            "n"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "M",
+              "8"
+            ],
+            [
+              "L",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "both tables in the order S, M, L",
+        "why": "fct_relevel() puts the levels in order, arrange() the rows.",
+        "first": [
+          "bind_rows(a, b) |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "size",
+            "n"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "M",
+              "8"
+            ],
+            [
+              "L",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(size = fct_relevel(",
+              "  size, \"S\", \"M\", \"L\"))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "arrange(size)"
+            ],
+            "why": "M is still the last level."
+          },
+          {
+            "code": [
+              "mutate(size = fct_infreq(size))"
+            ],
+            "why": "This goes by the number of rows."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "5"
+              ],
+              [
+                "L",
+                "3"
+              ],
+              [
+                "M",
+                "8"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "5"
+              ],
+              [
+                "M",
+                "8"
+              ],
+              [
+                "L",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "5"
+              ],
+              [
+                "L",
+                "3"
+              ],
+              [
+                "M",
+                "8"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "5"
+              ],
+              [
+                "L",
+                "3"
+              ],
+              [
+                "M",
+                "8"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "5"
+              ],
+              [
+                "L",
+                "3"
+              ],
+              [
+                "M",
+                "8"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fct-013",
+      "topic": "a join with a factor",
+      "title": "The order is gone after the join",
+      "data": [
+        {
+          "name": "sold",
+          "cols": [
+            "size",
+            "n"
+          ],
+          "rows": [
+            [
+              "M",
+              "8"
+            ],
+            [
+              "S",
+              "5"
+            ],
+            [
+              "L",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "prices",
+          "cols": [
+            "size",
+            "eur"
+          ],
+          "rows": [
+            [
+              "S",
+              "9"
+            ],
+            [
+              "M",
+              "10"
+            ],
+            [
+              "L",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sold |>",
+        "  left_join(prices,",
+        "    by = \"size\") |>",
+        "  arrange(size)"
+      ],
+      "ask": "Which size is in the first row?",
+      "right": "L",
+      "why": "When the keys differ in type, the join gives a text, without a word. The table looks the same, but the next chart or arrange() is in the order of the alphabet.",
+      "wrong": [
+        {
+          "text": "S",
+          "code": [
+            "sold |>",
+            "  left_join(prices |>",
+            "    mutate(size = factor(size,",
+            "      levels(sold$size))),",
+            "    by = \"size\") |>",
+            "  arrange(size)"
+          ],
+          "why": "S needs the same factor on both sides.",
+          "cols": [
+            "size",
+            "n",
+            "eur"
+          ],
+          "rows": [
+            [
+              "S",
+              "5",
+              "9"
+            ],
+            [
+              "M",
+              "8",
+              "10"
+            ],
+            [
+              "L",
+              "3",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "M",
+          "code": [
+            "sold |>",
+            "  left_join(prices,",
+            "    by = \"size\") |>",
+            "  arrange(desc(n))"
+          ],
+          "why": "M is first by the number sold.",
+          "cols": [
+            "size",
+            "n",
+            "eur"
+          ],
+          "rows": [
+            [
+              "M",
+              "8",
+              "10"
+            ],
+            [
+              "S",
+              "5",
+              "9"
+            ],
+            [
+              "L",
+              "3",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "size",
+            "n"
+          ],
+          "rows": [
+            [
+              "M",
+              "8"
+            ],
+            [
+              "S",
+              "5"
+            ],
+            [
+              "L",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "A factor and a text meet, and the result is a text.",
+          "cols": [
+            "size",
+            "n",
+            "eur"
+          ],
+          "rows": [
+            [
+              "M",
+              "8",
+              "10"
+            ],
+            [
+              "S",
+              "5",
+              "9"
+            ],
+            [
+              "L",
+              "3",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The alphabet again.",
+          "cols": [
+            "size",
+            "n",
+            "eur"
+          ],
+          "rows": [
+            [
+              "L",
+              "3",
+              "12"
+            ],
+            [
+              "M",
+              "8",
+              "10"
+            ],
+            [
+              "S",
+              "5",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "which type is it now?",
+          "code": [
+            "sold |>",
+            "  left_join(prices,",
+            "    by = \"size\") |>",
+            "  summarise(type = class(size))"
+          ],
+          "say": "character: the levels are lost.",
+          "cols": [
+            "type"
+          ],
+          "rows": [
+            [
+              "character"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "only in sold",
+          "code": [
+            "sold |>",
+            "  arrange(size)"
+          ],
+          "say": "Before the join the order was right.",
+          "cols": [
+            "size",
+            "n"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "M",
+              "8"
+            ],
+            [
+              "L",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "sold and price, in the order S, M, L",
+        "why": "Make a factor again after the join.",
+        "first": [
+          "sold |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "size",
+            "n",
+            "eur"
+          ],
+          "rows": [
+            [
+              "S",
+              "5",
+              "9"
+            ],
+            [
+              "M",
+              "8",
+              "10"
+            ],
+            [
+              "L",
+              "3",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "left_join(prices,",
+              "  by = \"size\")"
+            ],
+            "why": "The join makes a text of size, whatever was done before."
+          },
+          {
+            "code": [
+              "mutate(size = factor(size,",
+              "  c(\"S\", \"M\", \"L\")))"
+            ],
+            "why": "The join comes after it and makes a text of size again."
+          },
+          {
+            "code": [
+              "arrange(size)"
+            ],
+            "why": "First join, then set the levels, and only then sort."
+          },
+          {
+            "code": [
+              "mutate(size = factor(size))"
+            ],
+            "why": "Without levels the order is L, M, S."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "size",
+              "n",
+              "eur"
+            ],
+            "rows": [
+              [
+                "M",
+                "8",
+                "10"
+              ],
+              [
+                "S",
+                "5",
+                "9"
+              ],
+              [
+                "L",
+                "3",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "size",
+              "n",
+              "eur"
+            ],
+            "rows": [
+              [
+                "M",
+                "8",
+                "10"
+              ],
+              [
+                "S",
+                "5",
+                "9"
+              ],
+              [
+                "L",
+                "3",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "size",
+              "n",
+              "eur"
+            ],
+            "rows": [
+              [
+                "S",
+                "5",
+                "9"
+              ],
+              [
+                "M",
+                "8",
+                "10"
+              ],
+              [
+                "L",
+                "3",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "n",
+              "eur"
+            ],
+            "rows": [
+              [
+                "M",
+                "8",
+                "10"
+              ],
+              [
+                "S",
+                "5",
+                "9"
+              ],
+              [
+                "L",
+                "3",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "n",
+              "eur"
+            ],
+            "rows": [
+              [
+                "L",
+                "3",
+                "12"
+              ],
+              [
+                "M",
+                "8",
+                "10"
+              ],
+              [
+                "S",
+                "5",
+                "9"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "n",
+              "eur"
+            ],
+            "rows": [
+              [
+                "M",
+                "8",
+                "10"
+              ],
+              [
+                "S",
+                "5",
+                "9"
+              ],
+              [
+                "L",
+                "3",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "M",
+                "8"
+              ],
+              [
+                "S",
+                "5"
+              ],
+              [
+                "L",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "n",
+              "eur"
+            ],
+            "rows": [
+              [
+                "M",
+                "8",
+                "10"
+              ],
+              [
+                "S",
+                "5",
+                "9"
+              ],
+              [
+                "L",
+                "3",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "5"
+              ],
+              [
+                "M",
+                "8"
+              ],
+              [
+                "L",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1,
+              2
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "size",
+              "n",
+              "eur"
+            ],
+            "rows": [
+              [
+                "S",
+                "5",
+                "9"
+              ],
+              [
+                "M",
+                "8",
+                "10"
+              ],
+              [
+                "L",
+                "3",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1,
+              2
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "5"
+              ],
+              [
+                "M",
+                "8"
+              ],
+              [
+                "L",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "M",
+                "8"
+              ],
+              [
+                "S",
+                "5"
+              ],
+              [
+                "L",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "5"
+              ],
+              [
+                "M",
+                "8"
+              ],
+              [
+                "L",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              2
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "size",
+              "n",
+              "eur"
+            ],
+            "rows": [
+              [
+                "S",
+                "5",
+                "9"
+              ],
+              [
+                "M",
+                "8",
+                "10"
+              ],
+              [
+                "L",
+                "3",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              2
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "5"
+              ],
+              [
+                "M",
+                "8"
+              ],
+              [
+                "L",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              2,
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "size",
+              "n",
+              "eur"
+            ],
+            "rows": [
+              [
+                "S",
+                "5",
+                "9"
+              ],
+              [
+                "M",
+                "8",
+                "10"
+              ],
+              [
+                "L",
+                "3",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              2,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "5"
+              ],
+              [
+                "M",
+                "8"
+              ],
+              [
+                "L",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              2
+            ],
+            "line": 3,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "5"
+              ],
+              [
+                "M",
+                "8"
+              ],
+              [
+                "L",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              2,
+              3
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "size",
+              "n",
+              "eur"
+            ],
+            "rows": [
+              [
+                "S",
+                "5",
+                "9"
+              ],
+              [
+                "M",
+                "8",
+                "10"
+              ],
+              [
+                "L",
+                "3",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              2,
+              3
+            ],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "5"
+              ],
+              [
+                "M",
+                "8"
+              ],
+              [
+                "L",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "M",
+                "8"
+              ],
+              [
+                "S",
+                "5"
+              ],
+              [
+                "L",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              3
+            ],
+            "line": 0,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "n",
+              "eur"
+            ],
+            "rows": [
+              [
+                "M",
+                "8",
+                "10"
+              ],
+              [
+                "S",
+                "5",
+                "9"
+              ],
+              [
+                "L",
+                "3",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              3
+            ],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "M",
+                "8"
+              ],
+              [
+                "S",
+                "5"
+              ],
+              [
+                "L",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              3
+            ],
+            "line": 2,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "5"
+              ],
+              [
+                "M",
+                "8"
+              ],
+              [
+                "L",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              3,
+              2
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "size",
+              "n",
+              "eur"
+            ],
+            "rows": [
+              [
+                "S",
+                "5",
+                "9"
+              ],
+              [
+                "M",
+                "8",
+                "10"
+              ],
+              [
+                "L",
+                "3",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              3,
+              2
+            ],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "5"
+              ],
+              [
+                "M",
+                "8"
+              ],
+              [
+                "L",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fct-014",
+      "topic": "max() of a text",
+      "title": "S is the biggest shirt",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "who",
+            "size"
+          ],
+          "rows": [
+            [
+              "Ann",
+              "M"
+            ],
+            [
+              "Ben",
+              "S"
+            ],
+            [
+              "Ben",
+              "L"
+            ],
+            [
+              "Ben",
+              "M"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "orders |>",
+        "  summarise(top = max(size),",
+        "    .by = who)"
+      ],
+      "ask": "What is the biggest size that Ben bought, says the code?",
+      "right": "S",
+      "why": "max() of a text is the last one in the alphabet. For sizes, grades and levels make an ordered factor: then max(), min() and > know what is more.",
+      "wrong": [
+        {
+          "text": "L",
+          "code": [
+            "orders |>",
+            "  mutate(size = factor(size,",
+            "    c(\"S\", \"M\", \"L\"),",
+            "    ordered = TRUE)) |>",
+            "  summarise(top = max(size),",
+            "    .by = who)"
+          ],
+          "why": "L needs an ordered factor.",
+          "cols": [
+            "who",
+            "top"
+          ],
+          "rows": [
+            [
+              "Ann",
+              "M"
+            ],
+            [
+              "Ben",
+              "L"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "M",
+          "code": [
+            "orders |>",
+            "  summarise(top = last(size),",
+            "    .by = who)"
+          ],
+          "why": "M is only the last row.",
+          "cols": [
+            "who",
+            "top"
+          ],
+          "rows": [
+            [
+              "Ann",
+              "M"
+            ],
+            [
+              "Ben",
+              "M"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "who",
+            "size"
+          ],
+          "rows": [
+            [
+              "Ann",
+              "M"
+            ],
+            [
+              "Ben",
+              "S"
+            ],
+            [
+              "Ben",
+              "L"
+            ],
+            [
+              "Ben",
+              "M"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The last one in the alphabet wins, and S comes after L and M.",
+          "cols": [
+            "who",
+            "top"
+          ],
+          "rows": [
+            [
+              "Ann",
+              "M"
+            ],
+            [
+              "Ben",
+              "S"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a plain factor",
+          "code": [
+            "orders |>",
+            "  mutate(size = factor(size)) |>",
+            "  summarise(top = max(size))"
+          ],
+          "say": "It stops: a plain factor has no more and less. Better than a wrong answer.",
+          "stop": "‘max’ not meaningful for factors"
+        },
+        {
+          "label": "slice_max()",
+          "code": [
+            "orders |>",
+            "  mutate(size = factor(size,",
+            "    c(\"S\", \"M\", \"L\"))) |>",
+            "  slice_max(as.integer(size),",
+            "    by = who)"
+          ],
+          "say": "With the number of the level you get the whole row.",
+          "cols": [
+            "who",
+            "size"
+          ],
+          "rows": [
+            [
+              "Ann",
+              "M"
+            ],
+            [
+              "Ben",
+              "L"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the biggest size of each person",
+        "why": "With ordered = TRUE max() goes by the levels.",
+        "first": [
+          "orders |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "who",
+            "top"
+          ],
+          "rows": [
+            [
+              "Ann",
+              "M"
+            ],
+            [
+              "Ben",
+              "L"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(size = factor(size,",
+              "  c(\"S\", \"M\", \"L\"),",
+              "  ordered = TRUE))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "summarise(top = max(size),",
+              "  .by = who)"
+            ],
+            "why": "size is still a text."
+          },
+          {
+            "code": [
+              "mutate(size = fct_rev(size))"
+            ],
+            "why": "This turns the alphabet round and is not ordered, so max() stops."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "who",
+              "size"
+            ],
+            "rows": [
+              [
+                "Ann",
+                "M"
+              ],
+              [
+                "Ben",
+                "S"
+              ],
+              [
+                "Ben",
+                "L"
+              ],
+              [
+                "Ben",
+                "M"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "who",
+              "top"
+            ],
+            "rows": [
+              [
+                "Ann",
+                "M"
+              ],
+              [
+                "Ben",
+                "L"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "who",
+              "size"
+            ],
+            "rows": [
+              [
+                "Ann",
+                "M"
+              ],
+              [
+                "Ben",
+                "S"
+              ],
+              [
+                "Ben",
+                "L"
+              ],
+              [
+                "Ben",
+                "M"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "who",
+              "top"
+            ],
+            "rows": [
+              [
+                "Ann",
+                "M"
+              ],
+              [
+                "Ben",
+                "S"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "who",
+              "size"
+            ],
+            "rows": [
+              [
+                "Ann",
+                "M"
+              ],
+              [
+                "Ben",
+                "S"
+              ],
+              [
+                "Ben",
+                "L"
+              ],
+              [
+                "Ben",
+                "M"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fct-015",
+      "topic": "cut() and the edge",
+      "title": "Eighteen, and still a child",
+      "data": [
+        {
+          "name": "people",
+          "cols": [
+            "name",
+            "age"
+          ],
+          "rows": [
+            [
+              "Ann",
+              "17"
+            ],
+            [
+              "Ben",
+              "18"
+            ],
+            [
+              "Eva",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "people |>",
+        "  mutate(group = cut(age,",
+        "    c(0, 18, 120),",
+        "    labels = c(\"child\", \"adult\")))"
+      ],
+      "ask": "Ben is 18. In which group is he?",
+      "right": "child",
+      "why": "cut() counts the upper edge in: (0, 18]. For “from 18 on” write right = FALSE. Test your breaks with a value that lies exactly on the edge.",
+      "wrong": [
+        {
+          "text": "adult",
+          "code": [
+            "people |>",
+            "  mutate(group = cut(age,",
+            "    c(0, 18, 120), right = FALSE,",
+            "    labels = c(\"child\", \"adult\")))"
+          ],
+          "why": "adult needs right = FALSE.",
+          "cols": [
+            "name",
+            "age",
+            "group"
+          ],
+          "rows": [
+            [
+              "Ann",
+              "17",
+              "child"
+            ],
+            [
+              "Ben",
+              "18",
+              "adult"
+            ],
+            [
+              "Eva",
+              "40",
+              "adult"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "NA",
+          "code": [
+            "people |>",
+            "  mutate(group = cut(age,",
+            "    c(18, 120),",
+            "    labels = \"adult\"))"
+          ],
+          "why": "NA would be the answer if 18 were the lowest edge: it is not counted in.",
+          "cols": [
+            "name",
+            "age",
+            "group"
+          ],
+          "rows": [
+            [
+              "Ann",
+              "17",
+              "NA"
+            ],
+            [
+              "Ben",
+              "18",
+              "NA"
+            ],
+            [
+              "Eva",
+              "40",
+              "adult"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "name",
+            "age"
+          ],
+          "rows": [
+            [
+              "Ann",
+              "17"
+            ],
+            [
+              "Ben",
+              "18"
+            ],
+            [
+              "Eva",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The first group is “over 0, up to 18”.",
+          "cols": [
+            "name",
+            "age",
+            "group"
+          ],
+          "rows": [
+            [
+              "Ann",
+              "17",
+              "child"
+            ],
+            [
+              "Ben",
+              "18",
+              "child"
+            ],
+            [
+              "Eva",
+              "40",
+              "adult"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without labels",
+          "code": [
+            "people |>",
+            "  mutate(group = cut(age,",
+            "    c(0, 18, 120), right = FALSE))"
+          ],
+          "say": "The brackets tell it: [ counts in, ) does not.",
+          "cols": [
+            "name",
+            "age",
+            "group"
+          ],
+          "rows": [
+            [
+              "Ann",
+              "17",
+              "[0,18)"
+            ],
+            [
+              "Ben",
+              "18",
+              "[18,120)"
+            ],
+            [
+              "Eva",
+              "40",
+              "[18,120)"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "case_when()",
+          "code": [
+            "people |>",
+            "  mutate(group = case_when(",
+            "    age < 18 ~ \"child\",",
+            "    .default = \"adult\"))"
+          ],
+          "say": "Two groups are easier to read this way. But the result is a text.",
+          "cols": [
+            "name",
+            "age",
+            "group"
+          ],
+          "rows": [
+            [
+              "Ann",
+              "17",
+              "child"
+            ],
+            [
+              "Ben",
+              "18",
+              "adult"
+            ],
+            [
+              "Eva",
+              "40",
+              "adult"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "each person, adult from 18 on",
+        "why": "right = FALSE gives the edge to the upper group.",
+        "first": [
+          "people |>",
+          "  mutate(group = cut(age,",
+          "    c(0, 18, 120),"
+        ],
+        "last": [
+          "    labels = c(\"child\", \"adult\")",
+          "  ))"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": ",",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "name",
+            "age",
+            "group"
+          ],
+          "rows": [
+            [
+              "Ann",
+              "17",
+              "child"
+            ],
+            [
+              "Ben",
+              "18",
+              "adult"
+            ],
+            [
+              "Eva",
+              "40",
+              "adult"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "right = FALSE"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "right = TRUE,"
+            ],
+            "why": "18 counts for the lower group."
+          },
+          {
+            "code": [
+              "include.lowest = TRUE,"
+            ],
+            "why": "This is about the first edge, 0."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "name",
+              "age",
+              "group"
+            ],
+            "rows": [
+              [
+                "Ann",
+                "17",
+                "child"
+              ],
+              [
+                "Ben",
+                "18",
+                "adult"
+              ],
+              [
+                "Eva",
+                "40",
+                "adult"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "age",
+              "group"
+            ],
+            "rows": [
+              [
+                "Ann",
+                "17",
+                "child"
+              ],
+              [
+                "Ben",
+                "18",
+                "child"
+              ],
+              [
+                "Eva",
+                "40",
+                "adult"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "age",
+              "group"
+            ],
+            "rows": [
+              [
+                "Ann",
+                "17",
+                "child"
+              ],
+              [
+                "Ben",
+                "18",
+                "child"
+              ],
+              [
+                "Eva",
+                "40",
+                "adult"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fct-016",
+      "topic": "a level with a typo",
+      "title": "Nobody bought XLL",
+      "data": [
+        {
+          "name": "shirts",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "XL",
+              "3"
+            ],
+            [
+              "XL",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "shirts |>",
+        "  filter(size == \"XLL\") |>",
+        "  summarise(total = sum(sold))"
+      ],
+      "ask": "There is a typo in the code. What does it give?",
+      "right": "0",
+      "why": "A comparison with a level that does not exist is simply FALSE. So a typo looks like “nothing sold”. fct_match() knows the levels and stops when one is not there.",
+      "wrong": [
+        {
+          "text": "5",
+          "code": [
+            "shirts |>",
+            "  filter(size == \"XL\") |>",
+            "  summarise(total = sum(sold))"
+          ],
+          "why": "5 needs the right name.",
+          "cols": [
+            "total"
+          ],
+          "rows": [
+            [
+              "5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "NaN",
+          "code": [
+            "shirts |>",
+            "  filter(size == \"XLL\") |>",
+            "  summarise(total = mean(sold))"
+          ],
+          "why": "NaN is the mean of nothing. That would have shown the mistake.",
+          "cols": [
+            "total"
+          ],
+          "rows": [
+            [
+              "NaN"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "XL",
+              "3"
+            ],
+            [
+              "XL",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "No row has this level. That is no mistake for R.",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The sum of nothing is 0.",
+          "cols": [
+            "total"
+          ],
+          "rows": [
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "fct_match()",
+          "code": [
+            "shirts |>",
+            "  filter(fct_match(size, \"XLL\"))"
+          ],
+          "say": "It stops and names the level that is not there.",
+          "stop": "all `lvls` must be present in `f`"
+        },
+        {
+          "label": "which levels are there?",
+          "code": [
+            "shirts |>",
+            "  count(size, wt = sold)"
+          ],
+          "say": "One look before you filter.",
+          "cols": [
+            "size",
+            "n"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "XL",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fct-017",
+      "topic": "pivot_wider() and the levels",
+      "title": "Where is March?",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "m",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "Feb",
+              "8"
+            ],
+            [
+              "A",
+              "Jan",
+              "5"
+            ],
+            [
+              "B",
+              "Jan",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  pivot_wider(names_from = m,",
+        "    values_from = eur)"
+      ],
+      "ask": "The levels are Jan, Feb, Mar. Which columns come after shop, in which order?",
+      "right": "Feb, Jan",
+      "why": "pivot_wider() takes the names as they come in the rows. names_sort = TRUE takes the order of the levels, and names_expand = TRUE also makes the columns of empty levels.",
+      "wrong": [
+        {
+          "text": "Jan, Feb",
+          "code": [
+            "sales |>",
+            "  pivot_wider(names_from = m,",
+            "    values_from = eur,",
+            "    names_sort = TRUE)"
+          ],
+          "why": "Jan, Feb needs names_sort = TRUE.",
+          "cols": [
+            "shop",
+            "Jan",
+            "Feb"
+          ],
+          "rows": [
+            [
+              "A",
+              "5",
+              "8"
+            ],
+            [
+              "B",
+              "6",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "Jan, Feb, Mar",
+          "code": [
+            "sales |>",
+            "  pivot_wider(names_from = m,",
+            "    values_from = eur,",
+            "    names_expand = TRUE)"
+          ],
+          "why": "Jan, Feb, Mar needs names_expand = TRUE.",
+          "cols": [
+            "shop",
+            "Jan",
+            "Feb",
+            "Mar"
+          ],
+          "rows": [
+            [
+              "A",
+              "5",
+              "8",
+              "NA"
+            ],
+            [
+              "B",
+              "6",
+              "NA",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "shop",
+            "m",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "Feb",
+              "8"
+            ],
+            [
+              "A",
+              "Jan",
+              "5"
+            ],
+            [
+              "B",
+              "Jan",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The columns come in the order in which the names are met, and only those that are met.",
+          "cols": [
+            "shop",
+            "Feb",
+            "Jan"
+          ],
+          "rows": [
+            [
+              "A",
+              "8",
+              "5"
+            ],
+            [
+              "B",
+              "NA",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "gaps as 0",
+          "code": [
+            "sales |>",
+            "  pivot_wider(names_from = m,",
+            "    values_from = eur,",
+            "    names_expand = TRUE,",
+            "    values_fill = 0)"
+          ],
+          "say": "A report with the same columns every month, also when a month is empty.",
+          "cols": [
+            "shop",
+            "Jan",
+            "Feb",
+            "Mar"
+          ],
+          "rows": [
+            [
+              "A",
+              "5",
+              "8",
+              "0"
+            ],
+            [
+              "B",
+              "6",
+              "0",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "a row for each shop, all three months",
+        "why": "names_expand = TRUE makes a column for every level, in their order.",
+        "first": [
+          "sales |>",
+          "  pivot_wider(",
+          "    names_from = m,",
+          "    values_from = eur,"
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "shop",
+            "Jan",
+            "Feb",
+            "Mar"
+          ],
+          "rows": [
+            [
+              "A",
+              "5",
+              "8",
+              "NA"
+            ],
+            [
+              "B",
+              "6",
+              "NA",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "names_expand = TRUE"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "names_sort = TRUE"
+            ],
+            "why": "The order is right, but March is missing."
+          },
+          {
+            "code": [
+              "id_expand = TRUE"
+            ],
+            "why": "This is for the rows, not for the columns."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "Jan",
+              "Feb",
+              "Mar"
+            ],
+            "rows": [
+              [
+                "A",
+                "5",
+                "8",
+                "NA"
+              ],
+              [
+                "B",
+                "6",
+                "NA",
+                "NA"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "Jan",
+              "Feb"
+            ],
+            "rows": [
+              [
+                "A",
+                "5",
+                "8"
+              ],
+              [
+                "B",
+                "6",
+                "NA"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "Feb",
+              "Jan"
+            ],
+            "rows": [
+              [
+                "A",
+                "8",
+                "5"
+              ],
+              [
+                "B",
+                "NA",
+                "6"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fct-018",
+      "topic": "group_by(.drop = FALSE)",
+      "title": "The mean of nobody",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "size",
+            "eur"
+          ],
+          "rows": [
+            [
+              "S",
+              "4"
+            ],
+            [
+              "S",
+              "6"
+            ],
+            [
+              "L",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  group_by(size, .drop = FALSE) |>",
+        "  summarise(avg = mean(eur),",
+        "    n = n())"
+      ],
+      "ask": "What does avg say for M?",
+      "right": "NaN",
+      "why": ".drop = FALSE keeps empty levels, which is good for a report. But a mean of no values is NaN, a max is -Inf with a warning, and a sum is 0. Decide what an empty group should say.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "sales |>",
+            "  complete(size,",
+            "    fill = list(eur = 0)) |>",
+            "  group_by(size) |>",
+            "  summarise(avg = mean(eur))"
+          ],
+          "why": "0 is what you get when you fill the gap before the mean. That says: sold for nothing.",
+          "cols": [
+            "size",
+            "avg"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "M",
+              "0"
+            ],
+            [
+              "L",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "NA",
+          "code": [
+            "sales |>",
+            "  complete(size) |>",
+            "  group_by(size) |>",
+            "  summarise(avg = mean(eur))"
+          ],
+          "why": "NA is the mean of one missing value, after complete().",
+          "cols": [
+            "size",
+            "avg"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "M",
+              "NA"
+            ],
+            [
+              "L",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "size",
+            "eur"
+          ],
+          "rows": [
+            [
+              "S",
+              "4"
+            ],
+            [
+              "S",
+              "6"
+            ],
+            [
+              "L",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "M is a group too, with no rows.",
+          "cols": [
+            "size",
+            "eur"
+          ],
+          "rows": [
+            [
+              "S",
+              "4"
+            ],
+            [
+              "S",
+              "6"
+            ],
+            [
+              "L",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": [
+            "size"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "The mean of nothing is not a number.",
+          "cols": [
+            "size",
+            "avg",
+            "n"
+          ],
+          "rows": [
+            [
+              "S",
+              "5",
+              "2"
+            ],
+            [
+              "M",
+              "NaN",
+              "0"
+            ],
+            [
+              "L",
+              "9",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a sum",
+          "code": [
+            "sales |>",
+            "  group_by(size, .drop = FALSE) |>",
+            "  summarise(total = sum(eur),",
+            "    n = n())"
+          ],
+          "say": "For a sum 0 is right: nothing was sold.",
+          "cols": [
+            "size",
+            "total",
+            "n"
+          ],
+          "rows": [
+            [
+              "S",
+              "10",
+              "2"
+            ],
+            [
+              "M",
+              "0",
+              "0"
+            ],
+            [
+              "L",
+              "9",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": ".by",
+          "code": [
+            "sales |>",
+            "  summarise(avg = mean(eur),",
+            "    .by = size)"
+          ],
+          "say": ".by knows only the levels that have rows.",
+          "cols": [
+            "size",
+            "avg"
+          ],
+          "rows": [
+            [
+              "S",
+              "5"
+            ],
+            [
+              "L",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "how many of each size, M too",
+        "why": ".drop = FALSE keeps the empty level.",
+        "first": [
+          "sales |>",
+          "  count(",
+          "    size,"
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "size",
+            "n"
+          ],
+          "rows": [
+            [
+              "S",
+              "2"
+            ],
+            [
+              "M",
+              "0"
+            ],
+            [
+              "L",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              ".drop = FALSE"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "sort = TRUE"
+            ],
+            "why": "M is not there."
+          },
+          {
+            "code": [
+              "wt = eur"
+            ],
+            "why": "These are the euros, and M is not there."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "2"
+              ],
+              [
+                "M",
+                "0"
+              ],
+              [
+                "L",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "2"
+              ],
+              [
+                "L",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "n"
+            ],
+            "rows": [
+              [
+                "S",
+                "10"
+              ],
+              [
+                "L",
+                "9"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fct-019",
+      "topic": "the 80 % that count",
+      "title": "One product too few",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "50"
+            ],
+            [
+              "rice",
+              "25"
+            ],
+            [
+              "milk",
+              "15"
+            ],
+            [
+              "salt",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(cum = cumsum(eur) /",
+        "    sum(eur)) |>",
+        "  filter(cum <= 0.8)"
+      ],
+      "ask": "You want the products that together make at least 80 %. How many do you get?",
+      "right": "2",
+      "why": "cum <= 0.8 stops before the line is crossed: tea and rice are 75 %. The product that crosses the line belongs to it, so ask what was there before: lag(cum, default = 0) < 0.8.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "sales |>",
+            "  mutate(cum = cumsum(eur) /",
+            "    sum(eur)) |>",
+            "  filter(lag(cum, default = 0)",
+            "    < 0.8)"
+          ],
+          "why": "3 needs the share before the row: lag(cum, default = 0) < 0.8.",
+          "cols": [
+            "item",
+            "eur",
+            "cum"
+          ],
+          "rows": [
+            [
+              "tea",
+              "50",
+              "0.5"
+            ],
+            [
+              "rice",
+              "25",
+              "0.75"
+            ],
+            [
+              "milk",
+              "15",
+              "0.9"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "sales |>",
+            "  filter(eur / sum(eur) > 0.8)"
+          ],
+          "why": "0 looks for one product that makes 80 % alone.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "50"
+            ],
+            [
+              "rice",
+              "25"
+            ],
+            [
+              "milk",
+              "15"
+            ],
+            [
+              "salt",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Sorted by euros, the share up to and with this row.",
+          "cols": [
+            "item",
+            "eur",
+            "cum"
+          ],
+          "rows": [
+            [
+              "tea",
+              "50",
+              "0.5"
+            ],
+            [
+              "rice",
+              "25",
+              "0.75"
+            ],
+            [
+              "milk",
+              "15",
+              "0.9"
+            ],
+            [
+              "salt",
+              "10",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Milk takes the share from 75 % to 90 %, so it is out.",
+          "cols": [
+            "item",
+            "eur",
+            "cum"
+          ],
+          "rows": [
+            [
+              "tea",
+              "50",
+              "0.5"
+            ],
+            [
+              "rice",
+              "25",
+              "0.75"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the others in one bar",
+          "code": [
+            "sales |>",
+            "  mutate(item = fct_lump_n(item,",
+            "    2, w = eur)) |>",
+            "  count(item, wt = eur)"
+          ],
+          "say": "For a chart: the first ones by name, the rest as Other.",
+          "cols": [
+            "item",
+            "n"
+          ],
+          "rows": [
+            [
+              "rice",
+              "25"
+            ],
+            [
+              "tea",
+              "50"
+            ],
+            [
+              "Other",
+              "25"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "not sorted",
+          "code": [
+            "sales |>",
+            "  arrange(eur) |>",
+            "  mutate(cum = cumsum(eur) /",
+            "    sum(eur))"
+          ],
+          "say": "cumsum() goes by the rows. Sort by the biggest first, or the share means nothing.",
+          "cols": [
+            "item",
+            "eur",
+            "cum"
+          ],
+          "rows": [
+            [
+              "salt",
+              "10",
+              "0.1"
+            ],
+            [
+              "milk",
+              "15",
+              "0.25"
+            ],
+            [
+              "rice",
+              "25",
+              "0.5"
+            ],
+            [
+              "tea",
+              "50",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the products that make at least 80 %",
+        "why": "The one that crosses the line is still in.",
+        "first": [
+          "sales |>",
+          "  mutate(",
+          "    cum = cumsum(eur) / sum(eur)",
+          "  ) |>",
+          "  filter("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "item",
+            "eur",
+            "cum"
+          ],
+          "rows": [
+            [
+              "tea",
+              "50",
+              "0.5"
+            ],
+            [
+              "rice",
+              "25",
+              "0.75"
+            ],
+            [
+              "milk",
+              "15",
+              "0.9"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "lag(cum, default = 0) < 0.8"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "cum <= 0.8"
+            ],
+            "why": "This stops before the line is crossed."
+          },
+          {
+            "code": [
+              "cum >= 0.8"
+            ],
+            "why": "These are the products after the line."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "item",
+              "eur",
+              "cum"
+            ],
+            "rows": [
+              [
+                "tea",
+                "50",
+                "0.5"
+              ],
+              [
+                "rice",
+                "25",
+                "0.75"
+              ],
+              [
+                "milk",
+                "15",
+                "0.9"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "eur",
+              "cum"
+            ],
+            "rows": [
+              [
+                "tea",
+                "50",
+                "0.5"
+              ],
+              [
+                "rice",
+                "25",
+                "0.75"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "eur",
+              "cum"
+            ],
+            "rows": [
+              [
+                "milk",
+                "15",
+                "0.9"
+              ],
+              [
+                "salt",
+                "10",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    }
+  ]
+}

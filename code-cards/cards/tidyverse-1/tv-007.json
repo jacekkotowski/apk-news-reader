@@ -1,0 +1,81 @@
+{
+  "id": "tv-007",
+  "topic": "slice_max",
+  "title": "The top one, or is it?",
+  "setup": [
+    "sales <- tibble(store = c(\"A\", \"A\", \"A\", \"B\", \"B\"), amount = c(30, 30, 30, 20, 10))"
+  ],
+  "code": [
+    "sales |>",
+    "  group_by(store) |>",
+    "  slice_max(amount, n = 1)"
+  ],
+  "ask": "You ask for 1 row per store. How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "slice_max() keeps ties. Store A has three rows at 30, all first, so it gives three. Store B gives one.",
+  "notes": {
+    "1": "Store A has the same amount three times.",
+    "2": "Two groups.",
+    "3": "Three tied rows for A, one for B."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  group_by(store) |>",
+        "  slice_max(amount, n = 1,",
+        "            with_ties = FALSE)"
+      ],
+      "why": "Two rows is what you get with with_ties = FALSE. The default is to keep ties."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  slice_max(amount, n = 1)"
+      ],
+      "why": "Three rows is the answer without group_by(): the biggest amount in the whole table, with its ties."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "exactly one each",
+      "code": [
+        "sales |>",
+        "  group_by(store) |>",
+        "  slice_max(amount, n = 1,",
+        "            with_ties = FALSE)"
+      ],
+      "say": "Exactly one row per store. With ties it takes the first one in the table."
+    },
+    {
+      "label": "the smallest",
+      "code": [
+        "sales |>",
+        "  group_by(store) |>",
+        "  slice_min(amount, n = 1)"
+      ],
+      "say": "slice_min() keeps ties as well."
+    }
+  ],
+  "write": {
+    "goal": "the biggest sale of each store, one row each",
+    "why": "with_ties = FALSE keeps one row of each store, even when several are equally big.",
+    "code": [
+      "sales |>",
+      "  group_by(store) |>",
+      "  slice_max(amount, n = 1,",
+      "            with_ties = FALSE)"
+    ],
+    "early": {
+      "4": "Without group_by() first, you get the biggest sale of the whole table."
+    },
+    "wrong": [
+      {
+        "code": [
+          "slice_max(amount, n = 1)"
+        ],
+        "why": "slice_max() keeps ties, and store A has three rows at 30."
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "chk-006",
+  "topic": "warn_on_fail()",
+  "title": "A guard in the middle of a pipeline",
+  "setup": [
+    "sales <- tibble(id = 1:3, eur = c(5, -1, 8))"
+  ],
+  "code": [
+    "sales |>",
+    "  col_vals_gt(eur, 0,",
+    "    actions = warn_on_fail()) |>",
+    "  summarise(eur = sum(eur))"
+  ],
+  "notes": {
+    "3": "Without an agent the check stands in the pipeline and hands the table on.",
+    "4": "And the pipeline goes on."
+  },
+  "ask": "Row 2 fails the check. What is the sum?",
+  "answer": "out$eur",
+  "why": "A check takes nothing away. With warn_on_fail() it warns, and the bad row is still in the sum. Without actions one bad row is enough to stop it, and that is what you want in a report that runs at night: better none than a wrong one.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  filter(eur > 0) |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  summarise(eur = sum(eur))"
+      ],
+      "why": "That needs a filter(). A check is not one."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  slice_max(eur) |>",
+        "  summarise(eur = sum(eur))"
+      ],
+      "why": "That is the best row alone."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without actions",
+      "code": [
+        "sales |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  summarise(eur = sum(eur))"
+      ],
+      "stops": true,
+      "say": "It stops, and tells the column and the number of bad rows."
+    }
+  ]
+}

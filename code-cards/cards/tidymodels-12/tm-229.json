@@ -1,0 +1,74 @@
+{
+  "id": "tm-229",
+  "topic": "select_by_pct_loss()",
+  "title": "A little worse, twenty times faster",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "rand_forest(\"regression\",",
+    "    trees = tune()) |>",
+    "  tune_grid(mpg ~ .,",
+    "    vfold_cv(mtcars, 5),",
+    "    grid = tibble(trees =",
+    "      c(5, 20, 100, 500, 2000)),",
+    "    metrics = metric_set(rmse)) |>",
+    "  select_by_pct_loss(trees,",
+    "    metric = \"rmse\", limit = 5) |>",
+    "  select(trees)"
+  ],
+  "look": {
+    "2": "tibble(engine = out$engine, mode = out$mode)",
+    "7": "out |> collect_metrics() |> select(trees, mean, std_err)",
+    "9": "select(out, trees)"
+  },
+  "notes": {
+    "7": "Above a hundred trees not much happens any more.",
+    "9": "limit = 5: at most 5 % worse than the best. trees: of those take the smallest number."
+  },
+  "ask": "At most 5 % worse than the best. How many trees are enough?",
+  "answer": "out$trees",
+  "why": "You choose the price in percent, and get the cheapest model within it. The std. error rule asks what the folds can tell apart, this one asks what you are willing to lose. Name the column in the direction of “simple”: trees, but desc(penalty).",
+  "wrong": [
+    {
+      "code": [
+        "rand_forest(\"regression\",",
+        "    trees = tune()) |>",
+        "  tune_grid(mpg ~ .,",
+        "    vfold_cv(mtcars, 5),",
+        "    grid = tibble(trees =",
+        "      c(5, 20, 100, 500, 2000)),",
+        "    metrics = metric_set(rmse)) |>",
+        "  select_best(metric = \"rmse\") |>",
+        "  select(trees)"
+      ],
+      "answer": "out$trees",
+      "why": "2000 has the best mean: twenty times the work for 0.03 less rmse."
+    },
+    {
+      "code": [
+        "tibble(trees = 5)"
+      ],
+      "answer": "out$trees",
+      "why": "5 is the cheapest, but more than 5 % worse than the best."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "limit = 1",
+      "code": [
+        "rand_forest(\"regression\",",
+        "    trees = tune()) |>",
+        "  tune_grid(mpg ~ .,",
+        "    vfold_cv(mtcars, 5),",
+        "    grid = tibble(trees =",
+        "      c(5, 20, 100, 500, 2000)),",
+        "    metrics = metric_set(rmse)) |>",
+        "  select_by_pct_loss(trees,",
+        "    metric = \"rmse\", limit = 1) |>",
+        "  select(trees)"
+      ],
+      "say": "Now only the best one is left. How much you are willing to lose decides."
+    }
+  ]
+}

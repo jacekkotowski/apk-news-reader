@@ -1,0 +1,81 @@
+{
+  "id": "lf-007",
+  "topic": "baseGroups",
+  "title": "Which background comes first?",
+  "setup": [
+    "shops <- tribble(~city, ~lat, ~lng, ~eur,",
+    "  \"Rome\", 41.9, 12.5, 10,",
+    "  \"Bern\", 46.9, 7.4, 40,",
+    "  \"Oslo\", 59.9, 10.8, 90)"
+  ],
+  "code": [
+    "leaflet(shops) |>",
+    "  addTiles(group = \"Streets\") |>",
+    "  addProviderTiles(",
+    "    \"CartoDB.DarkMatter\",",
+    "    group = \"Dark\") |>",
+    "  addLayersControl(",
+    "    baseGroups =",
+    "      c(\"Dark\", \"Streets\"))"
+  ],
+  "touch": [
+    {
+      "open": 1
+    }
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "2": "The first background.",
+    "5": "The second one lies on top of it.",
+    "8": "Of a base group only one is shown at a time: the first name in the control."
+  },
+  "ask": "Which background does the map open with?",
+  "answer": "Filter(\\(b) b$on, facts(out)$boxes)[[1]]$name",
+  "why": "baseGroups makes round buttons, one choice only. The first name in the control is chosen, whatever was added first or last.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles(group = \"Streets\") |>",
+        "  addProviderTiles(",
+        "    \"CartoDB.DarkMatter\",",
+        "    group = \"Dark\") |>",
+        "  addLayersControl(",
+        "    baseGroups =",
+        "      c(\"Streets\", \"Dark\"))"
+      ],
+      "why": "Streets needs to stand first in baseGroups."
+    },
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles(group = \"Streets\") |>",
+        "  addProviderTiles(",
+        "    \"CartoDB.DarkMatter\",",
+        "    group = \"Dark\") |>",
+        "  addLayersControl(",
+        "    overlayGroups =",
+        "      c(\"Dark\", \"Streets\"))"
+      ],
+      "answer": "paste(vapply(Filter(\\(b) b$on, facts(out)$boxes), `[[`, \"\", \"name\"), collapse = \" and \")",
+      "why": "Both are drawn when they are overlayGroups: square boxes, and each can be on."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "before the tap",
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles(group = \"Streets\") |>",
+        "  addProviderTiles(",
+        "    \"CartoDB.DarkMatter\",",
+        "    group = \"Dark\") |>",
+        "  addLayersControl(",
+        "    baseGroups =",
+        "      c(\"Dark\", \"Streets\"))"
+      ],
+      "touch": [],
+      "say": "The control is one small button until it is tapped. layersControlOptions(collapsed = FALSE) keeps it open."
+    }
+  ]
+}

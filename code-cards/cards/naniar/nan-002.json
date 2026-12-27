@@ -1,0 +1,58 @@
+{
+  "id": "nan-002",
+  "topic": "common_na_numbers",
+  "title": "Nobody is 66",
+  "setup": [
+    "clients <- tibble(id = 1:6, age = c(34, 66, -99, 51, 77, 88))"
+  ],
+  "code": [
+    "clients |>",
+    "  replace_with_na_all(",
+    "    ~ .x %in%",
+    "      common_na_numbers) |>",
+    "  summarise(n = n_complete(age))"
+  ],
+  "notes": {
+    "4": "naniar brings a list of numbers that often stand for “missing”."
+  },
+  "ask": "One client has the age -99. How many ages are left?",
+  "answer": "out$n",
+  "why": "The list has -9, -99, -999, -9999 and 9999, but also 66, 77 and 88, which questionnaires use. For an age those are real people. So never apply it to all columns: name the column and the number.",
+  "wrong": [
+    {
+      "code": [
+        "clients |>",
+        "  replace_with_na(",
+        "    list(age = -99)) |>",
+        "  summarise(n = n_complete(age))"
+      ],
+      "why": "That is with the one number that means “missing” here."
+    },
+    {
+      "code": [
+        "clients |>",
+        "  summarise(n = n_complete(age))"
+      ],
+      "why": "For R, -99 is an age."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "what is in the list?",
+      "code": [
+        "tibble(",
+        "  number = common_na_numbers)"
+      ],
+      "say": "Eight numbers. common_na_strings is the same for texts."
+    },
+    {
+      "label": "only -99, only in age",
+      "code": [
+        "clients |>",
+        "  replace_with_na(",
+        "    list(age = -99))"
+      ],
+      "say": "One NA, and everybody else keeps the age."
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "st-037",
+  "topic": "isSingular()",
+  "title": "The shops differ, the model says no",
+  "setup": [
+    "set.seed(3)",
+    "days <- tibble(shop = rep(1:4, each = 5), eur = round(100 + rnorm(20, 0, 10)))"
+  ],
+  "long": {
+    "days": "5 days of 4 shops"
+  },
+  "code": [
+    "lmer(eur ~ 1 + (1 | shop),",
+    "    data = days) |>",
+    "  tidy(effects = \"ran_pars\") |>",
+    "  select(group, sd = estimate)"
+  ],
+  "look": {
+    "2": "summarise(days, eur = mean(eur), .by = shop)",
+    "3": "select(out, group, term, estimate)"
+  },
+  "notes": {
+    "2": "The means of the four shops. lmer() says: boundary (singular) fit."
+  },
+  "ask": "The means of the shops go from 96 to 103. By how much do the shops differ, says the model?",
+  "answer": "out$sd[1]",
+  "why": "Means of five days scatter by themselves, and these scatter no more than that. So the model finds no difference between shops. A singular fit is no error. It says that the data are too few for this term, or that it is not needed.",
+  "wrong": [
+    {
+      "code": [
+        "days |>",
+        "  summarise(eur = mean(eur),",
+        "    .by = shop) |>",
+        "  summarise(sd = sd(eur))"
+      ],
+      "answer": "round(out$sd, 1)",
+      "why": "That is the scatter of the four means. Most of it is luck of the days."
+    },
+    {
+      "code": [
+        "days |>",
+        "  summarise(sd = sd(eur))"
+      ],
+      "answer": "round(out$sd, 1)",
+      "why": "That is the scatter of all 20 days."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "then all shops are alike",
+      "code": [
+        "lmer(eur ~ 1 + (1 | shop),",
+        "    data = days) |>",
+        "  coef() |>",
+        "  pluck(\"shop\") |>",
+        "  rownames_to_column(\"shop\")"
+      ],
+      "say": "Each shop gets the mean of all. With (price | shop) a singular fit often means: too much asked. Try (1 | shop) first."
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "id": "jsn-010",
+  "topic": "JSON lines",
+  "title": "A log with one object a line",
+  "setup": [],
+  "texts": {
+    "visits.jsonl": [
+      "{\"id\": 1, \"page\": \"home\"}",
+      "{\"id\": 2, \"page\": \"shop\", \"eur\": 9}",
+      "{\"id\": 3, \"page\": \"home\"}"
+    ]
+  },
+  "code": [
+    "\"visits.jsonl\" |>",
+    "  readLines() |>",
+    "  map(fromJSON) |>",
+    "  bind_rows() |>",
+    "  summarise(n = n(),",
+    "    .by = c(page, eur))"
+  ],
+  "look": {
+    "1": "tibble(file = out)",
+    "2": "tibble(line = out)",
+    "3": "tibble(keys = map(out, names))"
+  },
+  "notes": {
+    "1": "A file from a server.",
+    "3": "Each line is a whole JSON of its own.",
+    "4": "eur is only in the second line, the others get NA."
+  },
+  "ask": "How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "Logs and exports often come as JSON lines (.jsonl, .ndjson): no brackets around it, no commas between the lines, so a program can add a line at any time. The file as a whole is no valid JSON. Read the lines first, then each one.",
+  "wrong": [
+    {
+      "code": [
+        "\"visits.jsonl\" |>",
+        "  readLines() |>",
+        "  map(fromJSON) |>",
+        "  bind_rows()"
+      ],
+      "why": "3 are the lines of the file. home comes twice."
+    },
+    {
+      "code": [
+        "tibble(n = 3)"
+      ],
+      "why": "page and eur together make two different groups."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "all at once",
+      "code": [
+        "\"visits.jsonl\" |>",
+        "  readLines() |>",
+        "  str_flatten() |>",
+        "  fromJSON()"
+      ],
+      "stops": true,
+      "say": "After the first object it expects the end."
+    },
+    {
+      "label": "for a large file",
+      "code": [
+        "\"visits.jsonl\" |>",
+        "  file() |>",
+        "  stream_in(verbose = FALSE)"
+      ],
+      "say": "stream_in() of jsonlite reads such files piece by piece. duckplyr has read_json_duckdb()."
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+ "id": "dax-025",
+ "topic": "SAMEPERIODLASTYEAR",
+ "title": "Eight days against a whole month",
+ "setup": [
+  "Sales <- tibble(Day = as.Date(c(\"2025-01-20\", \"2025-03-05\", \"2025-03-25\", \"2026-01-15\", \"2026-03-08\")), Eur = c(30, 40, 60, 20, 50))",
+  "Dates <- tibble(Day = seq(as.Date(\"2025-01-01\"), as.Date(\"2026-12-31\"), \"day\"), Year = as.integer(format(Day, \"%Y\")), Month = format(Day, \"%Y-%m\"))"
+ ],
+ "relations": [
+  {
+   "from": "Dates[Day]",
+   "to": "Sales[Day]"
+  }
+ ],
+ "measures": [
+  "Sold = SUM(Sales[Eur])"
+ ],
+ "visual": {
+  "by": [
+   "Dates[Month]"
+  ],
+  "show": [
+   "Sold"
+  ],
+  "slicer": [
+   "TREATAS({2026}, Dates[Year])"
+  ]
+ },
+ "code": [
+  "LY = CALCULATE(",
+  "  [Sold],",
+  "  SAMEPERIODLASTYEAR(Dates[Day])",
+  ")"
+ ],
+ "ask": "The last sale was on 8 March 2026. In a table by Month for 2026, what is LY for 2026-03?",
+ "answer": "out$LY[out$Month == \"2026-03\"]",
+ "why": "The row stands for all 31 days of March, so LY is the whole March of last year. Eight days are compared with 31.",
+ "steps": [
+  {
+   "lines": [
+    3,
+    3
+   ],
+   "run": [
+    "EVALUATE",
+    "CALCULATETABLE(",
+    "  VAR d = SAMEPERIODLASTYEAR(Dates[Day])",
+    "  RETURN ROW(\"First\", MINX(d, Dates[Day]), \"Last\", MAXX(d, Dates[Day]), \"Days\", COUNTROWS(d)),",
+    "  Dates[Month] = \"2026-03\")"
+   ],
+   "note": "For 2026-03: every day of the row, one year back."
+  },
+  {
+   "lines": [
+    2,
+    2
+   ],
+   "note": "Sold on those days. The total compares a year that has just begun with all of 2025."
+  }
+ ],
+ "wrong": [
+  {
+   "code": [
+    "LY =",
+    "VAR last = CALCULATE(",
+    "  MAX(Sales[Day]), ALL(Sales))",
+    "RETURN CALCULATE([Sold],",
+    "  SAMEPERIODLASTYEAR(FILTER(",
+    "    VALUES(Dates[Day]),",
+    "    Dates[Day] <= last)))"
+   ],
+   "why": "40 was sold up to 8 March 2025. For that the days after the last sale have to go first."
+  },
+  {
+   "code": [
+    "LY = CALCULATE(",
+    "  [Sold],",
+    "  PARALLELPERIOD(Dates[Day],",
+    "    -1, YEAR)",
+    ")"
+   ],
+   "why": "130 is the whole of 2025. PARALLELPERIOD gives full years, whatever the row is.",
+   "visual": {
+    "by": [
+     "Dates[Month]"
+    ],
+    "show": [
+     "Sold"
+    ],
+    "slicer": [
+     "TREATAS({\"2026-01\", \"2026-02\", \"2026-03\"}, Dates[Month])"
+    ]
+   }
+  }
+ ],
+ "whatif": [
+  {
+   "label": "up to the same day",
+   "code": [
+    "LY =",
+    "VAR last = CALCULATE(",
+    "  MAX(Sales[Day]), ALL(Sales))",
+    "RETURN CALCULATE([Sold],",
+    "  SAMEPERIODLASTYEAR(FILTER(",
+    "    VALUES(Dates[Day]),",
+    "    Dates[Day] <= last)))"
+   ],
+   "say": "Now March has eight days in both years, and the total is fair too."
+  }
+ ],
+ "write": {
+  "goal": "last year, only up to the same day",
+  "why": "The days after the last sale are taken away before the year is moved back.",
+  "code": [
+   "LY =",
+   "VAR last = CALCULATE(",
+   "  MAX(Sales[Day]), ALL(Sales))",
+   "RETURN CALCULATE([Sold],",
+   "  SAMEPERIODLASTYEAR(FILTER(",
+   "    VALUES(Dates[Day]),",
+   "    Dates[Day] <= last",
+   "  )))"
+  ],
+  "lines": [
+   7,
+   7
+  ],
+  "wrong": [
+   {
+    "code": [
+     "Dates[Day] <= MAX(Sales[Day])"
+    ],
+    "why": "Here the last sale is asked month by month. In January it is the 15th, so 20 January 2025 is lost."
+   },
+   {
+    "code": [
+     "Dates[Day] = last"
+    ],
+    "why": "This is one single day."
+   },
+   {
+    "code": [
+     "Dates[Day] > last"
+    ],
+    "why": "These are the days that have not come yet."
+   }
+  ]
+ }
+}

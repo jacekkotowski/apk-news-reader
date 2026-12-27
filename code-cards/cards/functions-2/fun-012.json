@@ -1,0 +1,67 @@
+{
+  "id": "fun-012",
+  "topic": "expect_error(class = )",
+  "title": "The wrong error is also an error",
+  "setup": [],
+  "code": [
+    "test_that(\"no negative price\", {",
+    "  net <- function(x) x / 1.2",
+    "  expect_error(nett(-5))",
+    "})"
+  ],
+  "notes": {
+    "4": "net() should refuse a negative price. It does not, nobody has written that yet."
+  },
+  "ask": "What does the test say?",
+  "answer": "out$result[1]",
+  "why": "nett() does not exist, and that is an error too. So the test is content for the wrong reason, and stays so for years. Give a word of the message that you expect, or better a class: then only your own error counts.",
+  "wrong": [
+    {
+      "code": [
+        "test_that(\"no negative price\", {",
+        "  net <- function(x) x / 1.2",
+        "  expect_error(net(-5))",
+        "})"
+      ],
+      "why": "That is what the right name gives: net(-5) runs through."
+    },
+    {
+      "code": [
+        "test_that(\"no negative price\", {",
+        "  net <- function(x) x / 1.2",
+        "  expect_equal(nett(-5), NA)",
+        "})"
+      ],
+      "why": "Only an error outside expect_error() stops a test."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with a word of the message",
+      "code": [
+        "test_that(\"no negative price\", {",
+        "  net <- function(x) x / 1.2",
+        "  expect_error(nett(-5),",
+        "    \"negative\")",
+        "})"
+      ],
+      "say": "The message says “could not find function”, so the slip is found."
+    },
+    {
+      "label": "done well",
+      "code": [
+        "test_that(\"no negative price\", {",
+        "  net <- function(x) {",
+        "    if (any(x < 0))",
+        "      cli::cli_abort(\"negative\",",
+        "        class = \"bad_price\")",
+        "    x / 1.2",
+        "  }",
+        "  expect_error(net(-5),",
+        "    class = \"bad_price\")",
+        "})"
+      ],
+      "say": "You may change the words of the message later, and the test still holds."
+    }
+  ]
+}

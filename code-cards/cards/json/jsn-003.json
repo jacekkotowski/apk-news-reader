@@ -1,0 +1,64 @@
+{
+  "id": "jsn-003",
+  "topic": "fromJSON(x)$eur %||% NA",
+  "title": "null, or not there at all",
+  "setup": [
+    "answers <- tibble(body = c('{\"id\": 1, \"eur\": 5}', '{\"id\": 2, \"eur\": null}', '{\"id\": 3}'))"
+  ],
+  "code": [
+    "answers |>",
+    "  mutate(eur = map_dbl(body,",
+    "    \\(x) fromJSON(x)$eur %||%",
+    "      NA)) |>",
+    "  summarise(missing =",
+    "    sum(is.na(eur)))"
+  ],
+  "notes": {
+    "1": "One answer for each question: null in the second, nothing in the third.",
+    "4": "%||% means: if the left side is NULL, take the right side."
+  },
+  "ask": "In how many rows is eur missing?",
+  "answer": "out$missing",
+  "why": "JSON has two ways to say “I do not know”: null, and leaving the key out. In R both become NULL, and NULL is no value that fits into a column. %||% NA turns both into NA. For three answers it does not matter, for ten thousand one of them will stop your night run.",
+  "wrong": [
+    {
+      "code": [
+        "answers |>",
+        "  summarise(missing =",
+        "    sum(str_detect(body, \"null\")))"
+      ],
+      "why": "That is only the null. A key that is not there counts too."
+    },
+    {
+      "code": [
+        "answers |>",
+        "  summarise(missing = 0L)"
+      ],
+      "why": "0 would be: every answer has a price."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without %||%",
+      "code": [
+        "answers |>",
+        "  mutate(eur = map_dbl(body,",
+        "    \\(x) fromJSON(x)$eur))"
+      ],
+      "stops": true,
+      "say": "It works in the test with a good answer, and stops at the first bad one."
+    },
+    {
+      "label": "the same with hoist()",
+      "code": [
+        "answers |>",
+        "  mutate(body = map(body,",
+        "    fromJSON)) |>",
+        "  hoist(body, id = \"id\",",
+        "    eur = \"eur\") |>",
+        "  select(id, eur)"
+      ],
+      "say": "hoist() takes named parts out of a list and puts NA where there is none."
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "id": "tv-014",
+  "topic": "lag in groups",
+  "title": "The first day in Rome",
+  "setup": [
+    "temps <- tibble(city = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\"), day = c(1, 2, 1, 2), temp = c(10, 12, 20, 21))"
+  ],
+  "code": [
+    "temps |>",
+    "  group_by(city) |>",
+    "  mutate(diff = temp - lag(temp))"
+  ],
+  "ask": "What is diff in the third row (Rome, day 1)?",
+  "answer": "out$diff[3]",
+  "why": "lag() does not look outside its group. Rome's first row has no earlier row in Rome, so the result is NA.",
+  "notes": {
+    "1": "Two cities below each other in one table.",
+    "2": "Now each city is its own window.",
+    "3": "Each city's first row is NA."
+  },
+  "wrong": [
+    {
+      "code": [
+        "temps |>",
+        "  mutate(diff = temp - lag(temp))"
+      ],
+      "why": "8 is the answer without group_by(): Rome on day 1 minus Oslo on day 2. It looks like a real number, but it compares two cities."
+    },
+    {
+      "code": [
+        "temps |>",
+        "  group_by(city) |>",
+        "  mutate(",
+        "    diff = temp -",
+        "      lag(temp,",
+        "          default = first(temp))",
+        "  )"
+      ],
+      "why": "0 needs a default: here the first row is compared with itself. Without default, lag() gives NA."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "no group_by",
+      "code": [
+        "temps |>",
+        "  mutate(diff = temp - lag(temp))"
+      ],
+      "say": "Only one NA is left, and the 8 in row 3 is a mistake that nothing warns about."
+    },
+    {
+      "label": "look ahead with lead",
+      "code": [
+        "temps |>",
+        "  group_by(city) |>",
+        "  mutate(ahead = lead(temp))"
+      ],
+      "say": "lead() looks at the next row, so now the last row of each city is NA."
+    }
+  ],
+  "write": {
+    "goal": "the change since the day before, in each city",
+    "why": "lag() does not look outside its city, so the first day of each city has nothing before it: NA.",
+    "early": {
+      "3": "Without group_by() first, Rome on day 1 is compared with Oslo on day 2."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(diff = lead(temp) - temp)"
+        ],
+        "why": "lead() takes the next day, so every change stands one row too early."
+      }
+    ]
+  }
+}

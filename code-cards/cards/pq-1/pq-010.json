@@ -1,0 +1,89 @@
+{
+  "id": "pq-010",
+  "topic": "& and null",
+  "title": "A name that disappears",
+  "setup": [
+    "team <- tibble(first = c(\"Ada\", \"Ben\"), last = c(\"Berg\", NA))"
+  ],
+  "code": [
+    "let",
+    "  Named = Table.AddColumn(team,",
+    "    \"name\", each",
+    "      [first] & \"-\" & [last])",
+    "in Named"
+  ],
+  "notes": {
+    "4": "One null in the chain, and all of it is null."
+  },
+  "ask": "Ben has no last name in the table. What is his name?",
+  "answer": "if (is.na(out$name[2])) \"null\" else out$name[2]",
+  "why": "A text & null is null. There is no error, and the first name that was known is lost too.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Named = Table.AddColumn(team,",
+        "    \"name\", each Text.Combine(",
+        "      {[first], [last]}, \"-\"))",
+        "in Named"
+      ],
+      "why": "Ben needs Text.Combine(): it passes over null, and its sign too."
+    },
+    {
+      "code": [
+        "let",
+        "  Named = Table.AddColumn(team,",
+        "    \"name\", each",
+        "      [first] & \"-\"",
+        "        & ([last] ?? \"\"))",
+        "in Named"
+      ],
+      "why": "Ben- comes from ?? \"\": the gap is filled, but the sign before it stays."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a number in the chain",
+      "code": [
+        "let",
+        "  Named = Table.AddColumn(team,",
+        "    \"name\", each [first] & 1)",
+        "in Named"
+      ],
+      "say": "& takes only texts. A number needs Text.From() first."
+    }
+  ],
+  "write": {
+    "goal": "first and last name, or only the first",
+    "why": "Text.Combine() passes over null.",
+    "code": [
+      "let",
+      "  Named = Table.AddColumn(team,",
+      "    \"name\", each Text.Combine(",
+      "      {[first], [last]}, \"-\"))",
+      "in Named"
+    ],
+    "lines": [
+      2,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Named = Table.AddColumn(team,",
+          "  \"name\", each",
+          "    [first] & \"-\" & [last])"
+        ],
+        "why": "null in the chain makes null of all."
+      },
+      {
+        "code": [
+          "Named = Table.AddColumn(team,",
+          "  \"name\", each",
+          "    [first] & \"-\" & ([last] ?? \"\"))"
+        ],
+        "why": "The sign stays at the end of Ben."
+      }
+    ]
+  }
+}

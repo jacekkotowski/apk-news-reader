@@ -1,0 +1,55 @@
+{
+  "id": "chk-002",
+  "topic": "rows_distinct(id)",
+  "title": "The same order twice, but not quite",
+  "setup": [
+    "orders <- tibble(id = c(1, 2, 2, 3), eur = c(5, 7, 9, 4))"
+  ],
+  "code": [
+    "orders |>",
+    "  create_agent() |>",
+    "  rows_distinct() |>",
+    "  interrogate()"
+  ],
+  "notes": {
+    "1": "Order 2 came twice, the second time with another price.",
+    "4": "Checked over all columns together."
+  },
+  "ask": "Order 2 is there twice. How many rows pass?",
+  "answer": "out$validation_set$n_passed[1]",
+  "why": "Without a column rows_distinct() asks whether whole rows are equal, and 7 is not 9. The dangerous doubles are those with the same key and other values, because a join multiplies them. So name the key.",
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  create_agent() |>",
+        "  rows_distinct(id) |>",
+        "  interrogate()"
+      ],
+      "why": "That is rows_distinct(id): both rows of order 2 fail."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  distinct(id) |>",
+        "  create_agent() |>",
+        "  rows_distinct() |>",
+        "  interrogate()"
+      ],
+      "why": "That is after distinct(id), which has already taken one out."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "which rows?",
+      "code": [
+        "orders |>",
+        "  create_agent() |>",
+        "  rows_distinct(id) |>",
+        "  interrogate() |>",
+        "  get_data_extracts(i = 1)"
+      ],
+      "say": "Both of them, so you can see what is different."
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "id": "tm-047",
+  "topic": "prep() on all rows",
+  "title": "The mean knows the test",
+  "setup": [
+    "all <- tibble(kg = c(2, NA, 4, 30), part = c(\"train\", \"train\", \"train\", \"test\"))"
+  ],
+  "code": [
+    "recipe(~ kg, data = all) |>",
+    "  step_impute_mean(kg) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL)"
+  ],
+  "notes": {
+    "3": "prep() has no rows of its own, so it takes those of recipe(): all four.",
+    "4": "(2 + 4 + 30) / 3."
+  },
+  "ask": "What stands in the gap?",
+  "answer": "out$kg[2]",
+  "why": "Means, standard deviations and levels are learned in prep(). When it sees the test rows, the test is no longer unknown and the score looks too good. Split first.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ kg, data = all) |>",
+        "  step_impute_mean(kg) |>",
+        "  prep(training = filter(all,",
+        "    part == \"train\")) |>",
+        "  bake(new_data = all)"
+      ],
+      "why": "3 needs the training rows alone: prep(training = …)."
+    },
+    {
+      "code": [
+        "recipe(~ kg, data = all) |>",
+        "  step_impute_median(kg) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "4 is the median of all rows."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "training =",
+      "code": [
+        "recipe(~ kg, data = all) |>",
+        "  step_impute_mean(kg) |>",
+        "  prep(training = filter(all,",
+        "    part == \"train\")) |>",
+        "  bake(new_data = all)"
+      ],
+      "say": "The mean of 2 and 4. The heavy test row has no part in it."
+    }
+  ],
+  "write": {
+    "goal": "the gap filled from train only",
+    "why": "recipe() needs the names of the columns, prep() the rows to learn from.",
+    "code": [
+      "recipe(~ kg, data = all) |>",
+      "  step_impute_mean(kg) |>",
+      "  prep(training = head(all, 3)) |>",
+      "  bake(new_data = all)"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "prep()"
+        ],
+        "why": "This learns from the test row too."
+      },
+      {
+        "code": [
+          "prep(training = tail(all, 3))"
+        ],
+        "why": "These are the last rows, and the test is one of them."
+      }
+    ]
+  }
+}

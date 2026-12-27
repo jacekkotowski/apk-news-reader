@@ -1,0 +1,66 @@
+{
+  "id": "st-033",
+  "topic": "the same clients twice",
+  "title": "A small effect that lm() cannot see",
+  "setup": [
+    "set.seed(12)",
+    "clients <- tibble(client = rep(1:15, 2), after = rep(0:1, each = 15), eur = round(rep(rnorm(15, 100, 40), 2) + 8 * after + rnorm(30, 0, 8)))"
+  ],
+  "long": {
+    "clients": "15 clients, before and after a campaign"
+  },
+  "code": [
+    "lmer(eur ~ after + (1 | client),",
+    "    data = clients) |>",
+    "  tidy(effects = \"fixed\") |>",
+    "  filter(term == \"after\") |>",
+    "  select(estimate, std.error)"
+  ],
+  "look": {
+    "2": "ggplot(clients, aes(after, eur, group = client)) + geom_line() + geom_point() + scale_x_continuous(breaks = 0:1)",
+    "3": "select(out, any_of(c(\"term\", \"estimate\", \"std.error\")))",
+    "4": "select(out, term, estimate, std.error)"
+  },
+  "notes": {
+    "2": "Each line is a client. They differ a lot, and most lines go up a little."
+  },
+  "ask": "The clients spend 5 € more after the campaign. What is the standard error?",
+  "answer": "round(out$std.error, 1)",
+  "why": "Each client is compared with the same client before, so it does not matter how much the clients differ. lm() does not know who is who and sees only noise. In the card on the new layout lm() was too sure, here it is too careful.",
+  "wrong": [
+    {
+      "code": [
+        "lm(eur ~ after,",
+        "    data = clients) |>",
+        "  tidy() |>",
+        "  filter(term == \"after\") |>",
+        "  select(estimate, std.error)"
+      ],
+      "why": "13.5 is what lm() says. The effect of 5 € would drown in it."
+    },
+    {
+      "code": [
+        "clients |>",
+        "  summarise(std.error = sd(eur) /",
+        "    sqrt(n()))"
+      ],
+      "why": "That is the standard error of the mean of all 30 rows."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the differences by hand",
+      "code": [
+        "clients |>",
+        "  pivot_wider(names_from = after,",
+        "    values_from = eur) |>",
+        "  mutate(more = .data[[\"1\"]] -",
+        "    .data[[\"0\"]]) |>",
+        "  summarise(estimate = mean(more),",
+        "    std.error = sd(more) /",
+        "      sqrt(n()))"
+      ],
+      "say": "The same numbers. But this loses each client who has only one of the two rows, lmer() keeps them."
+    }
+  ]
+}

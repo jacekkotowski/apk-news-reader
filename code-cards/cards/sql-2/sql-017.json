@@ -1,0 +1,118 @@
+{
+  "id": "sql-017",
+  "topic": "IGNORE NULLS",
+  "title": "The last value that is known",
+  "setup": [
+    "runs <- tibble(day = c(1L, 2L, 3L, 4L), km = c(5, 9, NA, 7))"
+  ],
+  "order": [
+    "day"
+  ],
+  "code": [
+    "SELECT day, km,",
+    "  lag(km IGNORE NULLS) OVER (",
+    "    ORDER BY day",
+    "  ) AS before",
+    "FROM runs"
+  ],
+  "ask": "What is before on day 4?",
+  "answer": "out$before[out$day == 4]",
+  "why": "IGNORE NULLS stands inside the brackets in DuckDB. lag() then goes back to the last row that has a value, day 2.",
+  "steps": [
+    {
+      "lines": [
+        5,
+        5
+      ],
+      "run": [
+        "FROM runs"
+      ],
+      "note": "Day 3 is not known."
+    },
+    {
+      "lines": [
+        1,
+        4
+      ],
+      "note": "It goes back until it finds a value. Day 4 passes over day 3."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT day, km,",
+        "  lag(km) OVER (",
+        "    ORDER BY day",
+        "  ) AS before",
+        "FROM runs"
+      ],
+      "why": "NULL is lag() without IGNORE NULLS: the row before is day 3."
+    },
+    {
+      "code": [
+        "SELECT day, km,",
+        "  lag(km, 3) OVER (",
+        "    ORDER BY day",
+        "  ) AS before",
+        "FROM runs"
+      ],
+      "why": "5 is three rows back."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "last_value()",
+      "code": [
+        "SELECT day, km,",
+        "  last_value(km IGNORE NULLS)",
+        "    OVER (ORDER BY day) AS known",
+        "FROM runs"
+      ],
+      "say": "This one includes the row itself, so it fills the gap: day 3 gets 9."
+    },
+    {
+      "label": "fill()",
+      "code": [
+        "SELECT day, km,",
+        "  fill(km) OVER (",
+        "    ORDER BY day) AS known",
+        "FROM runs"
+      ],
+      "say": "fill() is of DuckDB alone. It draws a line between the neighbours: 8, halfway from 9 to 7."
+    }
+  ],
+  "write": {
+    "goal": "day 3 filled with the last known km",
+    "why": "last_value() sees the rows up to this one, and passes over the gaps.",
+    "code": [
+      "SELECT day,",
+      "  last_value(km IGNORE NULLS)",
+      "    OVER (ORDER BY day) AS known",
+      "FROM runs"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "last_value(km)"
+        ],
+        "why": "The last row of the window is the row itself, and day 3 has NULL."
+      },
+      {
+        "code": [
+          "lag(km IGNORE NULLS)"
+        ],
+        "why": "This never takes the row itself, so every day gets an older value."
+      },
+      {
+        "code": [
+          "first_value(km)"
+        ],
+        "why": "This is day 1 in every row."
+      }
+    ]
+  }
+}

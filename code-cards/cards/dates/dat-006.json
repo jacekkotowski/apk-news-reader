@@ -1,0 +1,58 @@
+{
+  "id": "dat-006",
+  "topic": "month() over two years",
+  "title": "Two Januaries, one row",
+  "setup": [
+    "sales <- tibble(day = as.Date(c(\"2025-01-10\", \"2025-02-10\", \"2026-01-10\")), eur = c(5, 8, 7))"
+  ],
+  "code": [
+    "sales |>",
+    "  count(month = month(day),",
+    "    wt = eur)"
+  ],
+  "notes": {
+    "3": "January 2025 and January 2026 are the same number, 1."
+  },
+  "ask": "Three months with sales. How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "month() is only the number from 1 to 12. For a line over time take floor_date(day, \"month\"), which keeps the year.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  count(month = floor_date(day,",
+        "    \"month\"), wt = eur)"
+      ],
+      "why": "3 needs floor_date(day, \"month\")."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  count(year = year(day),",
+        "    wt = eur) |>",
+        "  filter(year == 2026)"
+      ],
+      "why": "1 is one year only."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a season on purpose",
+      "code": [
+        "sales |>",
+        "  group_by(month = month(day)) |>",
+        "  summarise(eur = mean(eur))"
+      ],
+      "say": "To compare January with February over all years, month() is right."
+    },
+    {
+      "label": "floor_date()",
+      "code": [
+        "sales |>",
+        "  count(month = floor_date(day,",
+        "    \"month\"), wt = eur)"
+      ],
+      "say": "The first day stands for its month, and a chart gets a real axis of dates."
+    }
+  ]
+}

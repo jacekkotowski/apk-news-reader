@@ -1,0 +1,62 @@
+{
+  "id": "tm-206",
+  "topic": "step_collapse_stringdist()",
+  "title": "Oslo is a typing error",
+  "setup": [
+    "visits <- tibble(town = c(\"Oslo\", \"Oslo\", \"Oslo\", \"Olso\", \"Bern\", \"Born\"))"
+  ],
+  "code": [
+    "recipe(~ town, visits) |>",
+    "  step_collapse_stringdist(town,",
+    "    distance = 1) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL) |>",
+    "  count(town)"
+  ],
+  "look": {
+    "1": "select(summary(out), variable, role)",
+    "3": "tibble(steps = length(out$steps))",
+    "4": "select(tidy(out, 1), from, to)",
+    "5": "out"
+  },
+  "notes": {
+    "3": "It joins names that are one letter apart, or two letters swapped.",
+    "4": "Bern and Born are two towns. The step cannot know that."
+  },
+  "ask": "Three times Oslo, once Olso. Which name stays?",
+  "answer": "as.character(out$town[out$n == 4])",
+  "why": "The step keeps the first name in the alphabet, not the most frequent one. For a model that does not matter, on a chart it does. Look at tidy() before you use it: short names are one letter apart by chance.",
+  "wrong": [
+    {
+      "code": [
+        "visits |>",
+        "  count(town, sort = TRUE) |>",
+        "  slice_max(n)"
+      ],
+      "answer": "out$town",
+      "why": "Oslo is the most frequent. The step does not count."
+    },
+    {
+      "code": [
+        "visits |>",
+        "  filter(town == \"Born\")"
+      ],
+      "answer": "out$town",
+      "why": "Born is another group."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a new typing error",
+      "code": [
+        "recipe(~ town, visits) |>",
+        "  step_collapse_stringdist(town,",
+        "    distance = 1) |>",
+        "  prep() |>",
+        "  bake(tibble(town = c(\"Oslo\",",
+        "    \"Osslo\")))"
+      ],
+      "say": "New rows are only looked up in the list. A new error is a gap."
+    }
+  ]
+}

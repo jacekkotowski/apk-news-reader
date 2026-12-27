@@ -1,0 +1,81 @@
+{
+  "id": "tm-023",
+  "topic": "step_corr()",
+  "title": "It drops one without asking the outcome",
+  "setup": [
+    "sales <- tibble(kg = c(1, 2, 3, 4), gram = c(1000, 2000, 3000, 4500), eur = c(10, 20, 30, 40))"
+  ],
+  "code": [
+    "recipe(eur ~ ., data = sales) |>",
+    "  step_corr(all_predictors()) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL)"
+  ],
+  "notes": {
+    "1": "kg and gram say nearly the same.",
+    "2": "By default the limit is a correlation of 0.9.",
+    "3": "One of the two was dropped.",
+    "4": "The column that fits eur exactly is the one that is gone."
+  },
+  "ask": "eur is exactly 10 times kg. Which column is left to predict with?",
+  "answer": "paste(setdiff(names(out), \"eur\"), collapse = \" and \")",
+  "why": "step_corr() compares only the predictors with each other. It never looks at eur, so it cannot know which of the two is the better one.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(eur ~ ., data = sales) |>",
+        "  step_rm(gram) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "kg is left when you choose yourself: step_rm(gram)."
+    },
+    {
+      "code": [
+        "recipe(eur ~ ., data = sales) |>",
+        "  step_corr(all_predictors(),",
+        "    threshold = 0.999) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "Both stay when the limit is higher than their correlation."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_pca()",
+      "code": [
+        "recipe(eur ~ ., data = sales) |>",
+        "  step_normalize(",
+        "    all_predictors()) |>",
+        "  step_pca(all_predictors(),",
+        "    num_comp = 1) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "say": "Another way: one new column out of the two, nothing is thrown away by chance."
+    }
+  ],
+  "write": {
+    "goal": "only kg and eur, chosen by you",
+    "why": "step_rm() takes out the column that you name.",
+    "code": [
+      "recipe(eur ~ ., data = sales) |>",
+      "  step_rm(gram) |>",
+      "  prep() |>",
+      "  bake(new_data = NULL)"
+    ],
+    "early": {
+      "3": "prep() trains the steps that are there, and there is none yet.",
+      "4": "Nothing has been learned yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "step_corr(all_predictors())"
+        ],
+        "why": "This drops kg and keeps gram."
+      }
+    ]
+  }
+}

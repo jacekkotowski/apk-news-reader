@@ -1,0 +1,104 @@
+{
+  "id": "sql-020",
+  "topic": "DISTINCT + row_number()",
+  "title": "Every row is different now",
+  "setup": [
+    "visits <- tibble(shop = c(\"Rome\", \"Oslo\", \"Oslo\"))"
+  ],
+  "order": [
+    "n"
+  ],
+  "code": [
+    "SELECT DISTINCT shop,",
+    "  row_number() OVER (",
+    "    ORDER BY shop",
+    "  ) AS n",
+    "FROM visits"
+  ],
+  "ask": "There are two shops. How many rows does this give?",
+  "answer": "nrow(out)",
+  "why": "Window functions come before DISTINCT. The numbers 1, 2, 3 make all rows different, so DISTINCT finds nothing to remove.",
+  "steps": [
+    {
+      "lines": [
+        5,
+        5
+      ],
+      "run": [
+        "FROM visits"
+      ],
+      "note": "Three visits in two shops."
+    },
+    {
+      "lines": [
+        1,
+        4
+      ],
+      "note": "First the rows get their numbers, then DISTINCT looks for equal rows. There are none."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT DISTINCT shop,",
+        "  dense_rank() OVER (",
+        "    ORDER BY shop",
+        "  ) AS n",
+        "FROM visits"
+      ],
+      "why": "2 is dense_rank(): equal shops get equal numbers, and then the rows are equal."
+    },
+    {
+      "code": [
+        "SELECT DISTINCT",
+        "  count(*) OVER () AS n",
+        "FROM visits"
+      ],
+      "why": "1 is what a window over the whole table gives: the same number everywhere."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "GROUP BY",
+      "code": [
+        "SELECT shop,",
+        "  row_number() OVER (",
+        "    ORDER BY shop",
+        "  ) AS n",
+        "FROM visits",
+        "GROUP BY shop"
+      ],
+      "say": "GROUP BY comes before the window functions, so here only two rows get numbers."
+    }
+  ],
+  "write": {
+    "goal": "each shop once, with a number",
+    "why": "GROUP BY works first, and then the two rows are numbered.",
+    "code": [
+      "SELECT shop,",
+      "  row_number() OVER (",
+      "    ORDER BY shop",
+      "  ) AS n",
+      "FROM visits",
+      "GROUP BY shop"
+    ],
+    "lines": [
+      6,
+      6
+    ],
+    "wrong": [
+      {
+        "code": [
+          "ORDER BY shop"
+        ],
+        "why": "This only sorts, and three rows stay."
+      },
+      {
+        "code": [
+          "QUALIFY n = 1"
+        ],
+        "why": "This keeps the first row of all, not of each shop."
+      }
+    ]
+  }
+}

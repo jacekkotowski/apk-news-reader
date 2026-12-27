@@ -1,0 +1,61 @@
+{
+  "id": "chk-004",
+  "topic": "segments = vars(shop)",
+  "title": "Ninety percent are fine",
+  "setup": [
+    "sales <- tibble(shop = rep(c(\"A\", \"B\", \"C\"), each = 100), eur = c(rep(5, 270), rep(0, 30)))"
+  ],
+  "long": {
+    "sales": "a hundred from each shop"
+  },
+  "code": [
+    "sales |>",
+    "  create_agent() |>",
+    "  col_vals_gt(eur, 0,",
+    "    segments = vars(shop)) |>",
+    "  interrogate()"
+  ],
+  "look": {
+    "1": "count(out, eur)"
+  },
+  "notes": {
+    "1": "30 of 300 rows are bad, 10 %.",
+    "4": "One line, but three checks."
+  },
+  "ask": "10 % of the rows are bad. What percent of the rows pass in the worst shop?",
+  "answer": "100 * min(out$validation_set$f_passed)",
+  "why": "All bad rows come from shop C, and there it is nearly every third one. A limit of 10 % for the whole table would have let that pass. Check by source: a till, a country, a day.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  interrogate()"
+      ],
+      "why": "That is all shops together."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  filter(shop == \"A\") |>",
+        "  create_agent() |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  interrogate()"
+      ],
+      "why": "That is the best shop."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "all shops together",
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  interrogate()"
+      ],
+      "say": "One check, and the answer is a mean over good and bad shops."
+    }
+  ]
+}

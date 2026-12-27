@@ -1,0 +1,79 @@
+{
+  "id": "nan-005",
+  "topic": "nabular() before impute_mean()",
+  "title": "The gap that never was",
+  "setup": [
+    "sales <- tibble(day = 1:5, eur = c(10, NA, 14, NA, 12))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(eur =",
+    "    impute_mean(eur)) |>",
+    "  nabular() |>",
+    "  count(eur_NA)"
+  ],
+  "notes": {
+    "3": "Two days get the mean of the others.",
+    "4": "Now the shadow is made: which values are missing?"
+  },
+  "ask": "On how many days does the shadow say that eur was missing?",
+  "answer": "sum(out$n[out$eur_NA == \"NA\"])",
+  "why": "After the filling nothing is missing any more, and nobody can see which values are invented. Make the shadow first. Then every chart and every model can tell the measured from the filled.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  nabular() |>",
+        "  mutate(eur =",
+        "    impute_mean(eur)) |>",
+        "  count(eur_NA)"
+      ],
+      "why": "That is with the shadow made first."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  nabular() |>",
+        "  drop_na(eur) |>",
+        "  count(eur_NA)"
+      ],
+      "answer": "sum(out$n)",
+      "why": "Three days were measured."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the shadow first",
+      "code": [
+        "sales |>",
+        "  nabular() |>",
+        "  mutate(eur =",
+        "    impute_mean(eur))"
+      ],
+      "say": "Each filled value has its “NA” beside it."
+    }
+  ],
+  "write": {
+    "goal": "filled, and marked where",
+    "why": "First the shadow, then the filling.",
+    "code": [
+      "sales |>",
+      "  nabular() |>",
+      "  mutate(eur =",
+      "    impute_mean(eur)) |>",
+      "  arrange(eur_NA)"
+    ],
+    "early": {
+      "4": "Then the shadow would find no gap.",
+      "5": "There is no column eur_NA yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "drop_na(eur)"
+        ],
+        "why": "The days without a value would be gone."
+      }
+    ]
+  }
+}

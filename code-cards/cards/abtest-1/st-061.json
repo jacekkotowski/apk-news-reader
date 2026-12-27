@@ -1,0 +1,71 @@
+{
+  "id": "st-061",
+  "topic": "lm(eur ~ group + before)",
+  "title": "The same test with less than half of the noise",
+  "setup": [
+    "set.seed(2)",
+    "clients <- tibble(group = rep(c(\"A\", \"B\"), 200), before = round(rgamma(400, 4, 0.05)), eur = round(before * 0.9 + rnorm(400, 5, 15) + if_else(group == \"B\", 4, 0)))"
+  ],
+  "long": {
+    "clients": "before is what a client spent in the month before the test, eur in the month of the test"
+  },
+  "code": [
+    "clients |>",
+    "  lm(eur ~ group + before,",
+    "    data = _) |>",
+    "  tidy() |>",
+    "  filter(term == \"groupB\") |>",
+    "  select(estimate, std.error,",
+    "    p.value)"
+  ],
+  "look": {
+    "1": "summarise(out, sd = sd(eur), before = mean(before), eur = mean(eur), .by = group)",
+    "4": "select(out, term, std.error)",
+    "5": "select(out, term, std.error)"
+  },
+  "notes": {
+    "1": "The clients differ by 40 €, and the lift is 4 €.",
+    "3": "before explains most of these differences."
+  },
+  "ask": "What is the standard error of the lift?",
+  "answer": "round(out$std.error, 1)",
+  "why": "Without before it is 4.0, and the lift drowns in it. Now it is 1.5, as if you had seven times as many clients, for free. Only take what was known before the start: a column that the page itself can change, such as visits during the test, spoils the comparison. The trick is known as CUPED.",
+  "wrong": [
+    {
+      "code": [
+        "clients |>",
+        "  lm(eur ~ group, data = _) |>",
+        "  tidy() |>",
+        "  filter(term == \"groupB\") |>",
+        "  select(estimate, std.error)"
+      ],
+      "why": "That is without before."
+    },
+    {
+      "code": [
+        "clients |>",
+        "  slice_head(n = 100) |>",
+        "  lm(eur ~ group + before,",
+        "    data = _) |>",
+        "  tidy() |>",
+        "  filter(term == \"groupB\") |>",
+        "  select(estimate, std.error)"
+      ],
+      "why": "That is with before, but only a hundred clients."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without before",
+      "code": [
+        "clients |>",
+        "  lm(eur ~ group, data = _) |>",
+        "  tidy() |>",
+        "  filter(term == \"groupB\") |>",
+        "  select(estimate, std.error,",
+        "    p.value)"
+      ],
+      "say": "p is 0.25: the same data, and nothing found."
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "tm-043",
+  "topic": "step_dummy() and a gap",
+  "title": "Nobody knows the shop",
+  "setup": [
+    "sales <- tibble(shop = c(\"A\", NA, \"B\", \"B\"))"
+  ],
+  "code": [
+    "recipe(~ shop, data = sales) |>",
+    "  step_dummy(shop) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL)"
+  ],
+  "notes": {
+    "4": "The dummy of an unknown shop is unknown too. The warning is easy to miss in a long log."
+  },
+  "ask": "What does shop_B say in the second row?",
+  "answer": "out$shop_B[2]",
+  "why": "A missing category makes a missing dummy. Then the model drops the row in training and answers NA in prediction. step_unknown() makes a category of its own of it.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ shop, data = sales) |>",
+        "  step_unknown(shop) |>",
+        "  step_dummy(shop) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "0 needs step_unknown() before it."
+    },
+    {
+      "code": [
+        "recipe(~ shop, data = sales) |>",
+        "  step_impute_mode(shop) |>",
+        "  step_dummy(shop) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "1 is what you get when the gap is filled with the most frequent shop."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_unknown()",
+      "code": [
+        "recipe(~ shop, data = sales) |>",
+        "  step_unknown(shop) |>",
+        "  step_dummy(shop) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "say": "A column more. The model can learn what is special about the rows without a shop."
+    }
+  ],
+  "write": {
+    "goal": "dummies with a column for “unknown”",
+    "why": "The gap becomes a level before the levels become columns.",
+    "code": [
+      "recipe(~ shop, data = sales) |>",
+      "  step_unknown(shop) |>",
+      "  step_dummy(shop) |>",
+      "  prep() |>",
+      "  bake(new_data = NULL)"
+    ],
+    "lines": [
+      2,
+      3
+    ],
+    "early": {
+      "3": "The gap is still a gap, so its dummies are NA."
+    },
+    "wrong": [
+      {
+        "code": [
+          "step_impute_mode(shop)"
+        ],
+        "why": "This hides the gap behind the most frequent shop."
+      },
+      {
+        "code": [
+          "step_novel(shop)"
+        ],
+        "why": "This is for shops that come later, not for gaps."
+      }
+    ]
+  }
+}

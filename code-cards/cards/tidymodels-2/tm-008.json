@@ -1,0 +1,105 @@
+{
+  "id": "tm-008",
+  "topic": "extract_fit_parsnip()",
+  "title": "The model alone forgets the recipe",
+  "setup": [
+    "train <- tibble(kg = c(2, 4, 6), eur = c(10, 20, 30))",
+    "new <- tibble(kg = 4)"
+  ],
+  "code": [
+    "recipe(eur ~ kg, data = train) |>",
+    "  step_normalize(kg) |>",
+    "  workflow(linear_reg()) |>",
+    "  fit(train) |>",
+    "  extract_fit_parsnip() |>",
+    "  predict(new)"
+  ],
+  "look": {
+    "5": "select(tidy(out), term, estimate)"
+  },
+  "notes": {
+    "1": "eur is the outcome.",
+    "2": "One step in the plan.",
+    "3": "The recipe and the model together.",
+    "4": "kg was normalized to -1, 0 and 1, then the model was fitted.",
+    "5": "The model alone: 20 for the mean weight, 10 more for each standard deviation.",
+    "6": "It takes the 4 as it is, without an error and without a warning."
+  },
+  "ask": "What is predicted for 4 kg?",
+  "answer": "out$.pred",
+  "why": "The model was fitted to normalized kg. Outside its workflow nobody normalizes the new row, so it counts 4 standard deviations: 20 + 4 x 10.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_normalize(kg) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  predict(new)"
+      ],
+      "why": "20 is the right prediction. The workflow gives it, because it runs the recipe on the new row first."
+    },
+    {
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_center(kg) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  extract_fit_parsnip() |>",
+        "  predict(new)"
+      ],
+      "why": "40 would come after step_center(): 20 + 4 x 5. That is wrong too, only by less."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the workflow itself",
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_normalize(kg) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  predict(new)"
+      ],
+      "say": "First the recipe, then the model. Take the model out only to look at it, with tidy() for example."
+    },
+    {
+      "label": "augment()",
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_normalize(kg) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  augment(new)"
+      ],
+      "say": "augment() runs the recipe too and keeps the columns of the new rows beside .pred."
+    }
+  ],
+  "write": {
+    "goal": "the right prediction for 4 kg",
+    "why": "predict() on the workflow runs the recipe on the new row, then the model.",
+    "code": [
+      "recipe(eur ~ kg, data = train) |>",
+      "  step_normalize(kg) |>",
+      "  workflow(linear_reg()) |>",
+      "  fit(train) |>",
+      "  predict(new)"
+    ],
+    "lines": [
+      3,
+      5
+    ],
+    "early": {
+      "4": "A recipe has no model that could be fitted.",
+      "5": "Nothing is fitted yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "extract_fit_parsnip()"
+        ],
+        "why": "The model alone does not know that kg was normalized."
+      }
+    ]
+  }
+}

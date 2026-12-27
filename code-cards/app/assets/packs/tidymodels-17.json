@@ -1,0 +1,2240 @@
+{
+  "format": 2,
+  "id": "tidymodels-17",
+  "lang": "tidymodels",
+  "title": "17 · Groups without labels: tidyclust",
+  "subject": "Tidymodels",
+  "about": "k-means and trees of clusters: units, starts, how many groups, and whether there are any.",
+  "rules": [
+    "Normalize first. The column with the largest numbers decides alone.",
+    "One start can go wrong: set_engine(\"stats\", nstart = 20).",
+    "The sse always wants more clusters. The silhouette can say “fewer”.",
+    "k-means finds clusters in pure chance too. Compare with random numbers.",
+    "Cluster_1 is where the first row is. Name clusters by what is in them.",
+    "predict() always gives a cluster, however far away the new row is."
+  ],
+  "cards": [
+    {
+      "id": "tm-191",
+      "topic": "k_means() and units",
+      "title": "The euros decide alone",
+      "data": [
+        {
+          "name": "people",
+          "cols": [
+            "age",
+            "eur"
+          ],
+          "rows": [
+            [
+              "20",
+              "2000"
+            ],
+            [
+              "22",
+              "2400"
+            ],
+            [
+              "60",
+              "2200"
+            ],
+            [
+              "62",
+              "2600"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "k_means(num_clusters = 2) |>",
+        "  fit(~ ., people) |>",
+        "  augment(people)"
+      ],
+      "ask": "Two people are about 20, two about 60. How old is the one who is in a cluster with the person of 20?",
+      "right": "60",
+      "why": "k-means measures distances, and 200 euros are far more than 40 years. The column with the large numbers decides alone. Bring all columns to the same unit first: step_normalize() in a workflow.",
+      "wrong": [
+        {
+          "text": "22",
+          "code": [
+            "recipe(~ ., data = people) |>",
+            "  step_normalize(age, eur) |>",
+            "  workflow(",
+            "    k_means(num_clusters = 2)) |>",
+            "  fit(people) |>",
+            "  augment(people)"
+          ],
+          "why": "22 needs step_normalize().",
+          "cols": [
+            ".pred_cluster",
+            "age",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "20",
+              "2000"
+            ],
+            [
+              "Cluster_1",
+              "22",
+              "2400"
+            ],
+            [
+              "Cluster_2",
+              "60",
+              "2200"
+            ],
+            [
+              "Cluster_2",
+              "62",
+              "2600"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "62",
+          "code": [
+            "people |>",
+            "  slice_max(age)"
+          ],
+          "why": "62 has the most euros, and the 20 the fewest.",
+          "cols": [
+            "age",
+            "eur"
+          ],
+          "rows": [
+            [
+              "62",
+              "2600"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "From the package tidyclust. It works like a model of parsnip, but without an outcome.",
+          "cols": [
+            "model",
+            "clusters"
+          ],
+          "rows": [
+            [
+              "k_means",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "clusters"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The groups are few euros and many euros.",
+          "cols": [
+            "age",
+            "eur",
+            ".pred_cluster"
+          ],
+          "rows": [
+            [
+              "20",
+              "2000",
+              "Cluster_1"
+            ],
+            [
+              "22",
+              "2400",
+              "Cluster_2"
+            ],
+            [
+              "60",
+              "2200",
+              "Cluster_1"
+            ],
+            [
+              "62",
+              "2600",
+              "Cluster_2"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "step_normalize()",
+          "code": [
+            "recipe(~ ., data = people) |>",
+            "  step_normalize(age, eur) |>",
+            "  workflow(",
+            "    k_means(num_clusters = 2)) |>",
+            "  fit(people) |>",
+            "  augment(people)"
+          ],
+          "say": "Now the ages make the groups, and the euros only help.",
+          "cols": [
+            ".pred_cluster",
+            "age",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "20",
+              "2000"
+            ],
+            [
+              "Cluster_1",
+              "22",
+              "2400"
+            ],
+            [
+              "Cluster_2",
+              "60",
+              "2200"
+            ],
+            [
+              "Cluster_2",
+              "62",
+              "2600"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-193",
+      "topic": "one start or twenty",
+      "title": "One run in five goes wrong",
+      "data": [
+        {
+          "name": "shops",
+          "cols": [
+            "x"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "21"
+            ],
+            [
+              "22"
+            ],
+            [
+              "41"
+            ],
+            [
+              "42"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "tibble(run = 1:50) |>",
+        "  mutate(sse = map_dbl(run, \\(i)",
+        "    k_means(num_clusters = 3) |>",
+        "      fit(~ x, shops) |>",
+        "      sse_within_total_vec())) |>",
+        "  count(sse = round(sse, 1))"
+      ],
+      "ask": "Three clear pairs, three clusters, 50 runs. How often does k_means() miss them?",
+      "right": "9",
+      "why": "It starts from three random rows and walks only downhill. With a bad start it stops at a bad place, without a warning. Ask for many starts, and it keeps the best: set_engine(\"stats\", nstart = 20).",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "tibble(run = 1:50) |>",
+            "  mutate(sse = map_dbl(run, \\(i)",
+            "    k_means(num_clusters = 3) |>",
+            "      set_engine(\"stats\",",
+            "        nstart = 20) |>",
+            "      fit(~ x, shops) |>",
+            "      sse_within_total_vec())) |>",
+            "  count(sse = round(sse, 1))"
+          ],
+          "why": "0 needs nstart = 20.",
+          "cols": [
+            "sse",
+            "n"
+          ],
+          "rows": [
+            [
+              "1.5",
+              "50"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "50",
+          "code": [
+            "tibble(run = 1:50) |>",
+            "  count()"
+          ],
+          "why": "50 are all runs.",
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "50"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "runs"
+          ],
+          "rows": [
+            [
+              "50"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "sse is the sum of the squared distances to the centres: the smaller, the better.",
+          "cols": [
+            "run",
+            "sse"
+          ],
+          "rows": [
+            [
+              "1",
+              "1.5"
+            ],
+            [
+              "2",
+              "1.5"
+            ],
+            [
+              "3",
+              "1.5"
+            ],
+            [
+              "4",
+              "1.5"
+            ],
+            [
+              "5",
+              "1.5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "Three clear pairs give 1.5. With 401 two pairs share one cluster, and one pair is torn apart.",
+          "cols": [
+            "sse",
+            "n"
+          ],
+          "rows": [
+            [
+              "1.5",
+              "41"
+            ],
+            [
+              "401",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "nstart = 20",
+          "code": [
+            "tibble(run = 1:50) |>",
+            "  mutate(sse = map_dbl(run, \\(i)",
+            "    k_means(num_clusters = 3) |>",
+            "      set_engine(\"stats\",",
+            "        nstart = 20) |>",
+            "      fit(~ x, shops) |>",
+            "      sse_within_total_vec())) |>",
+            "  count(sse = round(sse, 1))"
+          ],
+          "say": "The three pairs in every run.",
+          "cols": [
+            "sse",
+            "n"
+          ],
+          "rows": [
+            [
+              "1.5",
+              "50"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-198",
+      "topic": "one giant in k_means()",
+      "title": "A cluster for a single shop",
+      "data": [
+        {
+          "name": "shops",
+          "cols": [
+            "eur"
+          ],
+          "rows": [
+            [
+              "10"
+            ],
+            [
+              "11"
+            ],
+            [
+              "12"
+            ],
+            [
+              "40"
+            ],
+            [
+              "41"
+            ],
+            [
+              "42"
+            ],
+            [
+              "500"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "k_means(num_clusters = 2) |>",
+        "  set_engine(\"stats\",",
+        "    nstart = 20) |>",
+        "  fit(~ eur, shops) |>",
+        "  augment(shops)"
+      ],
+      "ask": "Small shops, middle shops and one giant. How many shops are in the cluster of the 40?",
+      "right": "6",
+      "why": "Distances are squared, so one giant is worth a cluster of its own, and the others have to share the rest. Take the logarithm of money first, or look at the giants apart and leave them out of the fit.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "k_means(num_clusters = 2) |>",
+            "  set_engine(\"stats\",",
+            "    nstart = 20) |>",
+            "  fit(~ eur,",
+            "    filter(shops, eur < 100)) |>",
+            "  augment(",
+            "    filter(shops, eur < 100))"
+          ],
+          "why": "3 is without the giant.",
+          "cols": [
+            "eur",
+            ".pred_cluster"
+          ],
+          "rows": [
+            [
+              "10",
+              "Cluster_1"
+            ],
+            [
+              "11",
+              "Cluster_1"
+            ],
+            [
+              "12",
+              "Cluster_1"
+            ],
+            [
+              "40",
+              "Cluster_2"
+            ],
+            [
+              "41",
+              "Cluster_2"
+            ],
+            [
+              "42",
+              "Cluster_2"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "recipe(~ eur, data = shops) |>",
+            "  step_log(eur) |>",
+            "  workflow(",
+            "    k_means(num_clusters = 2)) |>",
+            "  fit(shops) |>",
+            "  augment(shops)"
+          ],
+          "why": "4 needs a logarithm: the giant is with the middle shops then.",
+          "cols": [
+            ".pred_cluster",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "10"
+            ],
+            [
+              "Cluster_1",
+              "11"
+            ],
+            [
+              "Cluster_1",
+              "12"
+            ],
+            [
+              "Cluster_2",
+              "40"
+            ],
+            [
+              "Cluster_2",
+              "41"
+            ],
+            [
+              "Cluster_2",
+              "42"
+            ],
+            [
+              "Cluster_2",
+              "500"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "model",
+            "clusters"
+          ],
+          "rows": [
+            [
+              "k_means",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "engine",
+            "nstart"
+          ],
+          "rows": [
+            [
+              "stats",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            ".cluster",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "26"
+            ],
+            [
+              "Cluster_2",
+              "500"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "The two groups that you see are one cluster now.",
+          "cols": [
+            "eur",
+            ".pred_cluster"
+          ],
+          "rows": [
+            [
+              "10",
+              "Cluster_1"
+            ],
+            [
+              "11",
+              "Cluster_1"
+            ],
+            [
+              "12",
+              "Cluster_1"
+            ],
+            [
+              "40",
+              "Cluster_1"
+            ],
+            [
+              "41",
+              "Cluster_1"
+            ],
+            [
+              "42",
+              "Cluster_1"
+            ],
+            [
+              "500",
+              "Cluster_2"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "step_log()",
+          "code": [
+            "recipe(~ eur, data = shops) |>",
+            "  step_log(eur) |>",
+            "  workflow(",
+            "    k_means(num_clusters = 2)) |>",
+            "  fit(shops) |>",
+            "  augment(shops)"
+          ],
+          "say": "Small shops on one side, the others on the other.",
+          "cols": [
+            ".pred_cluster",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "10"
+            ],
+            [
+              "Cluster_1",
+              "11"
+            ],
+            [
+              "Cluster_1",
+              "12"
+            ],
+            [
+              "Cluster_2",
+              "40"
+            ],
+            [
+              "Cluster_2",
+              "41"
+            ],
+            [
+              "Cluster_2",
+              "42"
+            ],
+            [
+              "Cluster_2",
+              "500"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-194",
+      "topic": "choosing k with the sse",
+      "title": "More is always better",
+      "data": [],
+      "code": [
+        "tibble(k = 2:6) |>",
+        "  mutate(sse = map_dbl(k, \\(k)",
+        "    k_means(num_clusters = k) |>",
+        "      set_engine(\"stats\",",
+        "        nstart = 20) |>",
+        "      fit(~ waiting, faithful) |>",
+        "      sse_within_total_vec())) |>",
+        "  slice_min(sse)"
+      ],
+      "ask": "The waits come in two groups. Which k has the smallest sse?",
+      "right": "6",
+      "why": "With each new cluster the rows are nearer to a centre, so the sse falls until every row is alone. It cannot choose k. Look for the bend, where it stops falling fast, or take the silhouette, which also asks how far the next cluster is.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "tibble(k = 2:6) |>",
+            "  mutate(silhouette =",
+            "    map_dbl(k, \\(k)",
+            "    k_means(num_clusters = k) |>",
+            "      set_engine(\"stats\",",
+            "        nstart = 20) |>",
+            "      fit(~ waiting, faithful) |>",
+            "      silhouette_avg_vec(",
+            "        faithful[\"waiting\"]))) |>",
+            "  slice_max(silhouette)"
+          ],
+          "why": "2 is what the silhouette says.",
+          "cols": [
+            "k",
+            "silhouette"
+          ],
+          "rows": [
+            [
+              "2",
+              "0.72"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "tibble(k = 1)"
+          ],
+          "why": "1 has the largest sse of all.",
+          "cols": [
+            "k"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "k"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "3"
+            ],
+            [
+              "4"
+            ],
+            [
+              "5"
+            ],
+            [
+              "6"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "faithful: the minutes between two eruptions of a geyser. There are short waits and long waits.",
+          "cols": [
+            "k",
+            "sse"
+          ],
+          "rows": [
+            [
+              "2",
+              "8855.79"
+            ],
+            [
+              "3",
+              "5133.07"
+            ],
+            [
+              "4",
+              "2897.59"
+            ],
+            [
+              "5",
+              "1985.53"
+            ],
+            [
+              "6",
+              "1429.93"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            "k",
+            "sse"
+          ],
+          "rows": [
+            [
+              "6",
+              "1429.93"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the silhouette",
+          "code": [
+            "tibble(k = 2:6) |>",
+            "  mutate(silhouette =",
+            "    map_dbl(k, \\(k)",
+            "    k_means(num_clusters = k) |>",
+            "      set_engine(\"stats\",",
+            "        nstart = 20) |>",
+            "      fit(~ waiting, faithful) |>",
+            "      silhouette_avg_vec(",
+            "        faithful[\"waiting\"])))"
+          ],
+          "say": "From -1 to 1, and the largest is the best: two groups.",
+          "cols": [
+            "k",
+            "silhouette"
+          ],
+          "rows": [
+            [
+              "2",
+              "0.72"
+            ],
+            [
+              "3",
+              "0.59"
+            ],
+            [
+              "4",
+              "0.56"
+            ],
+            [
+              "5",
+              "0.56"
+            ],
+            [
+              "6",
+              "0.55"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-195",
+      "topic": "tune_cluster()",
+      "title": "Which metric chooses?",
+      "data": [],
+      "code": [
+        "workflow(~ waiting,",
+        "    k_means(",
+        "      num_clusters = tune())) |>",
+        "  tune_cluster(",
+        "    vfold_cv(faithful, 5),",
+        "    grid = tibble(",
+        "      num_clusters = 2:6),",
+        "    metrics = cluster_metric_set(",
+        "      silhouette_avg,",
+        "      sse_within_total)) |>",
+        "  select_best(",
+        "    metric = \"silhouette_avg\")"
+      ],
+      "ask": "Five numbers of clusters are tried on five folds. How many clusters win?",
+      "right": "2",
+      "why": "With metric = \"sse_within_total\" six would win, the most that you allow. The silhouette can also say “fewer”. The folds show another thing: whether rows that were not seen fit into the clusters as well.",
+      "wrong": [
+        {
+          "text": "6",
+          "code": [
+            "workflow(~ waiting,",
+            "    k_means(",
+            "      num_clusters = tune())) |>",
+            "  tune_cluster(",
+            "    vfold_cv(faithful, 5),",
+            "    grid = tibble(",
+            "      num_clusters = 2:6),",
+            "    metrics = cluster_metric_set(",
+            "      sse_within_total)) |>",
+            "  select_best(",
+            "    metric = \"sse_within_total\")"
+          ],
+          "why": "6 is what the sse chooses: always the most.",
+          "cols": [
+            "num_clusters",
+            ".config"
+          ],
+          "rows": [
+            [
+              "6",
+              "pre0_mod5_post0"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "5",
+          "code": [
+            "tibble(num_clusters = 5)"
+          ],
+          "why": "5 is how many numbers are tried.",
+          "cols": [
+            "num_clusters"
+          ],
+          "rows": [
+            [
+              "5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "fitted"
+          ],
+          "rows": [
+            [
+              "FALSE"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "Like tune_grid(), but the metrics need no outcome.",
+          "cols": [
+            "clusters",
+            "silhouette",
+            "sse"
+          ],
+          "rows": [
+            [
+              "2",
+              "0.72",
+              "1795.73"
+            ],
+            [
+              "3",
+              "0.59",
+              "1083.33"
+            ],
+            [
+              "4",
+              "0.53",
+              "702.85"
+            ],
+            [
+              "5",
+              "0.52",
+              "479.63"
+            ],
+            [
+              "6",
+              "0.54",
+              "341.61"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "",
+          "cols": [
+            "num_clusters",
+            ".config"
+          ],
+          "rows": [
+            [
+              "2",
+              "pre0_mod1_post0"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "by the sse",
+          "code": [
+            "workflow(~ waiting,",
+            "    k_means(",
+            "      num_clusters = tune())) |>",
+            "  tune_cluster(",
+            "    vfold_cv(faithful, 5),",
+            "    grid = tibble(",
+            "      num_clusters = 2:6),",
+            "    metrics = cluster_metric_set(",
+            "      sse_within_total)) |>",
+            "  collect_metrics() |>",
+            "  select(num_clusters, mean)"
+          ],
+          "say": "It falls and falls, on new rows too.",
+          "cols": [
+            "num_clusters",
+            "mean"
+          ],
+          "rows": [
+            [
+              "2",
+              "1795.73"
+            ],
+            [
+              "3",
+              "1083.33"
+            ],
+            [
+              "4",
+              "702.85"
+            ],
+            [
+              "5",
+              "479.63"
+            ],
+            [
+              "6",
+              "341.61"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-196",
+      "topic": "clusters in pure chance",
+      "title": "It always finds what you ask for",
+      "data": [],
+      "code": [
+        "tibble(x = runif(200),",
+        "    y = runif(200)) |>",
+        "  (\\(d) k_means(",
+        "      num_clusters = 3) |>",
+        "    fit(~ ., d) |>",
+        "    silhouette_avg(d))()"
+      ],
+      "ask": "The two real groups of the geyser have a silhouette of 0.72. Which one do these three have?",
+      "right": "0.44",
+      "why": "k-means cuts any cloud into pieces, and the pieces look tidy. So 0.4 is no proof of groups. Do the same with random numbers of the same size, and compare. And ask whether the clusters come back on other rows.",
+      "wrong": [
+        {
+          "text": "0.72",
+          "code": [
+            "k_means(num_clusters = 2) |>",
+            "  fit(~ waiting, faithful) |>",
+            "  silhouette_avg(",
+            "    faithful[\"waiting\"])"
+          ],
+          "why": "0.72 are the real groups.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "silhouette_avg",
+              "standard",
+              "0.72"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "tibble(.estimate = 0)"
+          ],
+          "why": "0 would be a row between two clusters, as near to the one as to the other.",
+          "cols": [
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "200 points anywhere in a square. There are no groups.",
+          "cols": [
+            "rows",
+            "x_mean",
+            "y_mean"
+          ],
+          "rows": [
+            [
+              "200",
+              "0.52",
+              "0.47"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "silhouette_avg",
+              "standard",
+              "0.44"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "tidy pieces",
+          "code": [
+            "tibble(x = runif(200),",
+            "    y = runif(200)) |>",
+            "  (\\(d) k_means(",
+            "      num_clusters = 3) |>",
+            "    fit(~ ., d) |>",
+            "    augment(d))() |>",
+            "  count(.pred_cluster)"
+          ],
+          "say": "Three clusters of a similar size. They look like a finding.",
+          "cols": [
+            ".pred_cluster",
+            "n"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "76"
+            ],
+            [
+              "Cluster_2",
+              "66"
+            ],
+            [
+              "Cluster_3",
+              "58"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-192",
+      "topic": "the numbers of the clusters",
+      "title": "Cluster 1 is only a name",
+      "data": [
+        {
+          "name": "shops",
+          "cols": [
+            "eur"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "9"
+            ],
+            [
+              "10"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "k_means(num_clusters = 2) |>",
+        "  fit(~ eur,",
+        "    arrange(shops, desc(eur))) |>",
+        "  extract_centroids()"
+      ],
+      "ask": "With the rows as they stand Cluster_1 has the centre 1.5. Which centre has Cluster_1 here?",
+      "right": "9.5",
+      "why": "The numbers follow the order of the rows: the first row is always in Cluster_1. So “Cluster_1 grew this month” means nothing after a new fit. Name the clusters by what is in them, or keep one model and use predict().",
+      "wrong": [
+        {
+          "text": "1.5",
+          "code": [
+            "k_means(num_clusters = 2) |>",
+            "  fit(~ eur, shops) |>",
+            "  extract_centroids()"
+          ],
+          "why": "1.5 is without arrange().",
+          "cols": [
+            ".cluster",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "1.5"
+            ],
+            [
+              "Cluster_2",
+              "9.5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "5.5",
+          "code": [
+            "shops |>",
+            "  summarise(eur = mean(eur))"
+          ],
+          "why": "5.5 is the mean of all shops.",
+          "cols": [
+            "eur"
+          ],
+          "rows": [
+            [
+              "5.5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "model",
+            "clusters"
+          ],
+          "rows": [
+            [
+              "k_means",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The same four shops, but the largest first.",
+          "cols": [
+            "clusters"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            ".cluster",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "9.5"
+            ],
+            [
+              "Cluster_2",
+              "1.5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a name that stays",
+          "code": [
+            "k_means(num_clusters = 2) |>",
+            "  fit(~ eur,",
+            "    arrange(shops, desc(eur))) |>",
+            "  extract_centroids() |>",
+            "  arrange(eur) |>",
+            "  mutate(name = c(\"small\",",
+            "    \"large\"))"
+          ],
+          "say": "Sort the centres, then give them names. This holds for every order of the rows.",
+          "cols": [
+            ".cluster",
+            "eur",
+            "name"
+          ],
+          "rows": [
+            [
+              "Cluster_2",
+              "1.5",
+              "small"
+            ],
+            [
+              "Cluster_1",
+              "9.5",
+              "large"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-199",
+      "topic": "centres after step_normalize()",
+      "title": "An age of minus 0.86",
+      "data": [
+        {
+          "name": "people",
+          "cols": [
+            "age",
+            "eur"
+          ],
+          "rows": [
+            [
+              "20",
+              "2000"
+            ],
+            [
+              "22",
+              "2400"
+            ],
+            [
+              "60",
+              "2200"
+            ],
+            [
+              "62",
+              "2600"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ ., data = people) |>",
+        "  step_normalize(age, eur) |>",
+        "  workflow(",
+        "    k_means(num_clusters = 2)) |>",
+        "  fit(people) |>",
+        "  extract_centroids()"
+      ],
+      "ask": "The young cluster is 21 years old on average. Which age does it have here?",
+      "right": "-0.86",
+      "why": "The model has only seen normalized columns, so its centres are in that unit. For a report take the rows themselves: augment(), then the mean of each cluster. There you can also add columns that the model did not use.",
+      "wrong": [
+        {
+          "text": "21",
+          "code": [
+            "recipe(~ ., data = people) |>",
+            "  step_normalize(age, eur) |>",
+            "  workflow(",
+            "    k_means(num_clusters = 2)) |>",
+            "  fit(people) |>",
+            "  augment(people) |>",
+            "  summarise(age = mean(age),",
+            "    .by = .pred_cluster)"
+          ],
+          "why": "21 needs augment() and a mean of the rows.",
+          "cols": [
+            ".pred_cluster",
+            "age"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "21"
+            ],
+            [
+              "Cluster_2",
+              "61"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "41",
+          "code": [
+            "people |>",
+            "  summarise(age = mean(age))"
+          ],
+          "why": "41 is the mean of all people.",
+          "cols": [
+            "age"
+          ],
+          "rows": [
+            [
+              "41"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "variable",
+            "role"
+          ],
+          "rows": [
+            [
+              "age",
+              "predictor"
+            ],
+            [
+              "eur",
+              "predictor"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "fitted"
+          ],
+          "rows": [
+            [
+              "FALSE"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "clusters"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "Standard deviations from the mean, not years and euros.",
+          "cols": [
+            ".cluster",
+            "age",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "-0.86",
+              "-0.39"
+            ],
+            [
+              "Cluster_2",
+              "0.86",
+              "0.39"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "in years and euros",
+          "code": [
+            "recipe(~ ., data = people) |>",
+            "  step_normalize(age, eur) |>",
+            "  workflow(",
+            "    k_means(num_clusters = 2)) |>",
+            "  fit(people) |>",
+            "  augment(people) |>",
+            "  summarise(n = n(),",
+            "    across(c(age, eur), mean),",
+            "    .by = .pred_cluster)"
+          ],
+          "say": "What a reader understands.",
+          "cols": [
+            ".pred_cluster",
+            "n",
+            "age",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "2",
+              "21",
+              "2200"
+            ],
+            [
+              "Cluster_2",
+              "2",
+              "61",
+              "2400"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-197",
+      "topic": "predict() far away",
+      "title": "Nobody belongs to none",
+      "data": [
+        {
+          "name": "shops",
+          "cols": [
+            "eur"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "9"
+            ],
+            [
+              "10"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "k_means(num_clusters = 2) |>",
+        "  fit(~ eur, shops) |>",
+        "  predict(tibble(eur = 1000))"
+      ],
+      "ask": "A new shop sells for 1000. Which cluster does it get?",
+      "right": "Cluster_2",
+      "why": "A new row gets the nearest centre, however far that is. There is no “something else” and no warning. Work out the distance to the centre too, and look at the rows that are far away.",
+      "wrong": [
+        {
+          "text": "NA",
+          "code": [
+            "tibble(.pred_cluster =",
+            "    NA_character_)"
+          ],
+          "why": "NA would be honest, but predict() always gives a cluster.",
+          "cols": [
+            ".pred_cluster"
+          ],
+          "rows": [
+            [
+              "NA"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "Cluster_3",
+          "code": [
+            "k_means(num_clusters = 3) |>",
+            "  fit(~ eur,",
+            "    add_row(shops, eur = 1000)) |>",
+            "  extract_centroids() |>",
+            "  slice_max(eur)"
+          ],
+          "why": "A third cluster needs a new fit with this shop in it.",
+          "cols": [
+            ".cluster",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_3",
+              "1000"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "model",
+            "clusters"
+          ],
+          "rows": [
+            [
+              "k_means",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "The small shops and the large shops.",
+          "cols": [
+            ".cluster",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "1.5"
+            ],
+            [
+              "Cluster_2",
+              "9.5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            ".pred_cluster"
+          ],
+          "rows": [
+            [
+              "Cluster_2"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "how far is it?",
+          "code": [
+            "k_means(num_clusters = 2) |>",
+            "  fit(~ eur, shops) |>",
+            "  extract_centroids() |>",
+            "  mutate(distance =",
+            "    abs(eur - 1000))"
+          ],
+          "say": "The nearest centre is 990 away. The shops of that cluster are 0.5 away.",
+          "cols": [
+            ".cluster",
+            "eur",
+            "distance"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "1.5",
+              "998.5"
+            ],
+            [
+              "Cluster_2",
+              "9.5",
+              "990.5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-200",
+      "topic": "hier_clust() and linkage",
+      "title": "A chain or a ball",
+      "data": [
+        {
+          "name": "shops",
+          "cols": [
+            "x"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "3"
+            ],
+            [
+              "4"
+            ],
+            [
+              "5"
+            ],
+            [
+              "6"
+            ],
+            [
+              "8"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "hier_clust(",
+        "    num_clusters = 2) |>",
+        "  fit(~ x, shops) |>",
+        "  extract_cluster_assignment() |>",
+        "  bind_cols(shops)"
+      ],
+      "ask": "Six shops stand in a row, one a little apart, at 8. How many shops are in the cluster of the 8?",
+      "right": "3",
+      "why": "The default is linkage_method = \"complete\": the distance of two groups is that of their farthest members, so it likes round groups of a similar size. \"single\" takes the nearest members and follows a chain. Say which one you mean.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "hier_clust(num_clusters = 2,",
+            "    linkage_method = \"single\") |>",
+            "  fit(~ x, shops) |>",
+            "  extract_cluster_assignment() |>",
+            "  bind_cols(shops)"
+          ],
+          "why": "1 needs linkage_method = \"single\": the chain from 1 to 6, and the 8 alone.",
+          "cols": [
+            ".cluster",
+            "x"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "1"
+            ],
+            [
+              "Cluster_1",
+              "2"
+            ],
+            [
+              "Cluster_1",
+              "3"
+            ],
+            [
+              "Cluster_1",
+              "4"
+            ],
+            [
+              "Cluster_1",
+              "5"
+            ],
+            [
+              "Cluster_1",
+              "6"
+            ],
+            [
+              "Cluster_2",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "7",
+          "code": [
+            "shops"
+          ],
+          "why": "7 are all shops.",
+          "cols": [
+            "x"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "3"
+            ],
+            [
+              "4"
+            ],
+            [
+              "5"
+            ],
+            [
+              "6"
+            ],
+            [
+              "8"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "It joins the nearest rows first, then the nearest groups.",
+          "cols": [
+            "model",
+            "linkage"
+          ],
+          "rows": [
+            [
+              "hier_clust",
+              "complete"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "clusters"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            ".cluster",
+            "n"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "4"
+            ],
+            [
+              "Cluster_2",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            ".cluster",
+            "x"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "1"
+            ],
+            [
+              "Cluster_1",
+              "2"
+            ],
+            [
+              "Cluster_1",
+              "3"
+            ],
+            [
+              "Cluster_1",
+              "4"
+            ],
+            [
+              "Cluster_2",
+              "5"
+            ],
+            [
+              "Cluster_2",
+              "6"
+            ],
+            [
+              "Cluster_2",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "\"single\"",
+          "code": [
+            "hier_clust(num_clusters = 2,",
+            "    linkage_method = \"single\") |>",
+            "  fit(~ x, shops) |>",
+            "  extract_cluster_assignment() |>",
+            "  bind_cols(shops)"
+          ],
+          "say": "One gap decides everything.",
+          "cols": [
+            ".cluster",
+            "x"
+          ],
+          "rows": [
+            [
+              "Cluster_1",
+              "1"
+            ],
+            [
+              "Cluster_1",
+              "2"
+            ],
+            [
+              "Cluster_1",
+              "3"
+            ],
+            [
+              "Cluster_1",
+              "4"
+            ],
+            [
+              "Cluster_1",
+              "5"
+            ],
+            [
+              "Cluster_1",
+              "6"
+            ],
+            [
+              "Cluster_2",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

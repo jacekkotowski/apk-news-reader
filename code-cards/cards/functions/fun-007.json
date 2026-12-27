@@ -1,0 +1,62 @@
+{
+  "id": "fun-007",
+  "topic": "a default that waits",
+  "title": "A share of everything",
+  "setup": [
+    "sales <- tibble(id = 1:4, eur = c(2, 9, 4, 7))"
+  ],
+  "code": [
+    "big <- function(d, n = nrow(d)) {",
+    "  d <- d |> filter(eur > 5)",
+    "  tibble(share = nrow(d) / n)",
+    "}",
+    "sales |>",
+    "  big()"
+  ],
+  "notes": {
+    "5": "The function is known now. n has no value yet.",
+    "6": "n is worked out in the last line, when d has only two rows: 2 / 2."
+  },
+  "ask": "2 of the 4 sales are above 5. What is share?",
+  "answer": "out$share",
+  "why": "R works out an argument only when it is used for the first time. A default can see what the function has done until then. force(n) in the first line fixes it.",
+  "wrong": [
+    {
+      "code": [
+        "big <- function(d, n = nrow(d)) {",
+        "  force(n)",
+        "  d <- d |> filter(eur > 5)",
+        "  tibble(share = nrow(d) / n)",
+        "}",
+        "sales |>",
+        "  big()"
+      ],
+      "why": "0.5 needs force(n) before d is changed."
+    },
+    {
+      "code": [
+        "big <- function(d, n = nrow(d)) {",
+        "  d <- d |> filter(eur > 5)",
+        "  tibble(share = nrow(d) / n)",
+        "}",
+        "sales |>",
+        "  big(n = 1)"
+      ],
+      "why": "2 would be big(n = 1), the number of sales."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "another name",
+      "code": [
+        "big <- function(d, n = nrow(d)) {",
+        "  x <- d |> filter(eur > 5)",
+        "  tibble(share = nrow(x) / n)",
+        "}",
+        "sales |>",
+        "  big()"
+      ],
+      "say": "When d is never written over, it does not matter when n is worked out."
+    }
+  ]
+}

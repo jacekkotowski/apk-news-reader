@@ -1,0 +1,3122 @@
+{
+  "format": 1,
+  "id": "dates-2",
+  "lang": "R",
+  "title": "Dates: read them right",
+  "subject": "Tidyverse",
+  "about": "Text, Excel, milliseconds, weekdays, quarters, ends of months (lubridate).",
+  "rules": [
+    "Name the order of day and month: dmy(), mdy(), ymd(). as.Date() guesses.",
+    "Numbers near 46000 are days of Excel, 13 digits are milliseconds.",
+    "Text in the form 01.05.2026 sorts by the day of the month.",
+    "ifelse() makes a number of a date, if_else() and coalesce() do not.",
+    "wday() starts with Sunday = 1. For Monday = 1 write week_start = 1.",
+    "After every import look at the first and the last day."
+  ],
+  "cards": [
+    {
+      "id": "dat-012",
+      "topic": "as.Date() of 01/05/2026",
+      "title": "In the year 1",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "id",
+            "txt",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "01/05/2026",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(day = as.Date(txt),",
+        "    year = year(day))"
+      ],
+      "ask": "The text says 1 May 2026. Which year does the code read?",
+      "right": "1",
+      "why": "as.Date() without a format tries year/month/day, and 01/05/20 fits, so there is no error and no warning. Name the order with dmy(), and look at range(day) after every import.",
+      "wrong": [
+        {
+          "text": "2026",
+          "code": [
+            "sales |>",
+            "  mutate(day = dmy(txt),",
+            "    year = year(day))"
+          ],
+          "why": "2026 needs dmy(), or as.Date(txt, \"%d/%m/%Y\").",
+          "cols": [
+            "id",
+            "txt",
+            "eur",
+            "day",
+            "year"
+          ],
+          "rows": [
+            [
+              "1",
+              "01/05/2026",
+              "20",
+              "2026-05-01",
+              "2026"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2020",
+          "code": [
+            "sales |>",
+            "  mutate(day = as.Date(",
+            "    txt, \"%d/%m/%y\"),",
+            "    year = year(day))"
+          ],
+          "why": "2020 comes from %y, a year of two digits.",
+          "cols": [
+            "id",
+            "txt",
+            "eur",
+            "day",
+            "year"
+          ],
+          "rows": [
+            [
+              "1",
+              "01/05/2026",
+              "20",
+              "2020-05-01",
+              "2020"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "txt",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "01/05/2026",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "as.Date() has read 01 as the year, 05 as the month and 20 as the day.",
+          "cols": [
+            "id",
+            "txt",
+            "eur",
+            "day",
+            "year"
+          ],
+          "rows": [
+            [
+              "1",
+              "01/05/2026",
+              "20",
+              "1-05-20",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "find such days",
+          "code": [
+            "sales |>",
+            "  mutate(day = as.Date(txt)) |>",
+            "  filter(!between(year(day),",
+            "    2000, 2030))"
+          ],
+          "say": "A check that costs one line.",
+          "cols": [
+            "id",
+            "txt",
+            "eur",
+            "day"
+          ],
+          "rows": [
+            [
+              "1",
+              "01/05/2026",
+              "20",
+              "1-05-20"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the sale of 1 May 2026, with a real date",
+        "why": "dmy() says: day, month, year.",
+        "first": [
+          "sales |>",
+          "  mutate("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "txt",
+            "eur",
+            "day"
+          ],
+          "rows": [
+            [
+              "1",
+              "01/05/2026",
+              "20",
+              "2026-05-01"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "day = dmy(txt)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "day = as.Date(txt)"
+            ],
+            "why": "This is in the year 1."
+          },
+          {
+            "code": [
+              "day = mdy(txt)"
+            ],
+            "why": "This reads 5 January."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "txt",
+              "eur",
+              "day"
+            ],
+            "rows": [
+              [
+                "1",
+                "01/05/2026",
+                "20",
+                "2026-05-01"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "txt",
+              "eur",
+              "day"
+            ],
+            "rows": [
+              [
+                "1",
+                "01/05/2026",
+                "20",
+                "1-05-20"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "txt",
+              "eur",
+              "day"
+            ],
+            "rows": [
+              [
+                "1",
+                "01/05/2026",
+                "20",
+                "2026-01-05"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dat-013",
+      "topic": "days from Excel",
+      "title": "70 years too late",
+      "data": [
+        {
+          "name": "log",
+          "cols": [
+            "id",
+            "day"
+          ],
+          "rows": [
+            [
+              "1",
+              "46143"
+            ],
+            [
+              "2",
+              "46174"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "log |>",
+        "  mutate(day = as_date(day),",
+        "    year = year(day))"
+      ],
+      "ask": "In Excel 46143 is 1 May 2026. Which year does R see?",
+      "right": "2096",
+      "why": "Excel counts from the end of 1899, R from 1970. A column of dates that comes as numbers near 46000 is from Excel: as_date(day, origin = \"1899-12-30\").",
+      "wrong": [
+        {
+          "text": "2026",
+          "code": [
+            "log |>",
+            "  mutate(day = as_date(day,",
+            "    origin = \"1899-12-30\"),",
+            "    year = year(day))"
+          ],
+          "why": "2026 needs origin = \"1899-12-30\".",
+          "cols": [
+            "id",
+            "day",
+            "year"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026"
+            ],
+            [
+              "2",
+              "2026-06-01",
+              "2026"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1970",
+          "code": [
+            "log |>",
+            "  mutate(day = as_date(",
+            "    as_datetime(day)),",
+            "    year = year(day))"
+          ],
+          "why": "1970 is what you get when the number is taken as seconds.",
+          "cols": [
+            "id",
+            "day",
+            "year"
+          ],
+          "rows": [
+            [
+              "1",
+              "1970-01-01",
+              "1970"
+            ],
+            [
+              "2",
+              "1970-01-01",
+              "1970"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "day"
+          ],
+          "rows": [
+            [
+              "1",
+              "46143"
+            ],
+            [
+              "2",
+              "46174"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "R counts the days from 1970.",
+          "cols": [
+            "id",
+            "day",
+            "year"
+          ],
+          "rows": [
+            [
+              "1",
+              "2096-05-02",
+              "2096"
+            ],
+            [
+              "2",
+              "2096-06-02",
+              "2096"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with the time",
+          "code": [
+            "tibble(x = 46143.75) |>",
+            "  mutate(at = as_datetime(",
+            "    (x - 25569) * 86400))"
+          ],
+          "say": "The part after the dot is the time of the day. 25569 days lie between the two starts.",
+          "cols": [
+            "x",
+            "at"
+          ],
+          "rows": [
+            [
+              "46143.75",
+              "2026-05-01 18:00"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "both rows with the day as Excel shows it",
+        "why": "Excel’s day 0 is 30 December 1899.",
+        "first": [
+          "log |>",
+          "  mutate("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "day"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01"
+            ],
+            [
+              "2",
+              "2026-06-01"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "day = as_date(day,",
+              "  origin = \"1899-12-30\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "day = as_date(day)"
+            ],
+            "why": "This counts from 1970."
+          },
+          {
+            "code": [
+              "day = as_date(day,",
+              "  origin = \"1900-01-01\")"
+            ],
+            "why": "Two days too late: Excel starts at 1 and knows a 29 February 1900 that never was."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "day"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-05-01"
+              ],
+              [
+                "2",
+                "2026-06-01"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "day"
+            ],
+            "rows": [
+              [
+                "1",
+                "2096-05-02"
+              ],
+              [
+                "2",
+                "2096-06-02"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "day"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-05-03"
+              ],
+              [
+                "2",
+                "2026-06-03"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dat-014",
+      "topic": "milliseconds",
+      "title": "In the year 58300",
+      "data": [
+        {
+          "name": "hits",
+          "cols": [
+            "id",
+            "ts"
+          ],
+          "rows": [
+            [
+              "1",
+              "1777634400000"
+            ],
+            [
+              "2",
+              "1777638000000"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "hits |>",
+        "  mutate(at = as_datetime(ts),",
+        "    year = year(at),",
+        "    .keep = \"none\")"
+      ],
+      "ask": "The log of a website is from 2026. Which year does the code give?",
+      "right": "58300",
+      "why": "as_datetime() takes seconds since 1970. JavaScript, Java and many web services send milliseconds. 10 digits are seconds, 13 digits are milliseconds: divide by 1000.",
+      "wrong": [
+        {
+          "text": "2026",
+          "code": [
+            "hits |>",
+            "  mutate(",
+            "    at = as_datetime(ts / 1000),",
+            "    year = year(at)) |>",
+            "  select(id, year)"
+          ],
+          "why": "2026 needs ts / 1000.",
+          "cols": [
+            "id",
+            "year"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026"
+            ],
+            [
+              "2",
+              "2026"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1970",
+          "code": [
+            "hits |>",
+            "  mutate(",
+            "    at = as_datetime(ts / 1e6),",
+            "    year = year(at)) |>",
+            "  select(id, year)"
+          ],
+          "why": "1970 is the start of the count: here divided too much.",
+          "cols": [
+            "id",
+            "year"
+          ],
+          "rows": [
+            [
+              "1",
+              "1970"
+            ],
+            [
+              "2",
+              "1970"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "ts"
+          ],
+          "rows": [
+            [
+              "1",
+              "1777634400000"
+            ],
+            [
+              "2",
+              "1777638000000"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The number was read as seconds.",
+          "cols": [
+            "at",
+            "year"
+          ],
+          "rows": [
+            [
+              "58300-12-29 05:20",
+              "58300"
+            ],
+            [
+              "58301-02-08 21:20",
+              "58301"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the hour",
+          "code": [
+            "hits |>",
+            "  mutate(at = as_datetime(",
+            "    ts / 1000,",
+            "    tz = \"Europe/Warsaw\"),",
+            "    hour = hour(at)) |>",
+            "  select(id, hour)"
+          ],
+          "say": "The number is a moment and has no time zone. You choose the one in which you read it.",
+          "cols": [
+            "id",
+            "hour"
+          ],
+          "rows": [
+            [
+              "1",
+              "13"
+            ],
+            [
+              "2",
+              "14"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the hour of each hit, in UTC",
+        "why": "Milliseconds become seconds, then a time.",
+        "first": [
+          "hits |>",
+          "  mutate("
+        ],
+        "last": [
+          "    .keep = \"none\"",
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": ",",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "at",
+            "hour"
+          ],
+          "rows": [
+            [
+              "2026-05-01 11:20",
+              "11"
+            ],
+            [
+              "2026-05-01 12:20",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "at = as_datetime(ts / 1000)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "hour = hour(at)"
+            ],
+            "why": "at is not there yet."
+          },
+          {
+            "code": [
+              "at = as_datetime(ts),"
+            ],
+            "why": "That is 56000 years too late."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "at"
+            ],
+            "rows": [
+              [
+                "2026-05-01 11:20"
+              ],
+              [
+                "2026-05-01 12:20"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "at",
+              "hour"
+            ],
+            "rows": [
+              [
+                "2026-05-01 11:20",
+                "11"
+              ],
+              [
+                "2026-05-01 12:20",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "at"
+            ],
+            "rows": [
+              [
+                "58300-12-29 05:20"
+              ],
+              [
+                "58301-02-08 21:20"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column at"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "at"
+            ],
+            "rows": [
+              [
+                "58300-12-29 05:20"
+              ],
+              [
+                "58301-02-08 21:20"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dat-015",
+      "topic": "min() of a day in text",
+      "title": "The first day is not the first",
+      "data": [
+        {
+          "name": "log",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "03.01.2026",
+              "5"
+            ],
+            [
+              "12.12.2025",
+              "7"
+            ],
+            [
+              "02.01.2026",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "log |>",
+        "  summarise(first = min(day))"
+      ],
+      "ask": "Which day does the code call the first?",
+      "right": "02.01.2026",
+      "why": "As text the days are compared from the left, so the day of the month decides. Only the form year-month-day sorts right as a text. Make it a date as soon as you read it.",
+      "wrong": [
+        {
+          "text": "12.12.2025",
+          "code": [
+            "log |>",
+            "  summarise(first =",
+            "    format(min(dmy(day)),",
+            "      \"%d.%m.%Y\"))"
+          ],
+          "why": "12.12.2025 is the first day in the calendar. It needs dmy().",
+          "cols": [
+            "first"
+          ],
+          "rows": [
+            [
+              "12.12.2025"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "03.01.2026",
+          "code": [
+            "log |>",
+            "  summarise(first = first(day))"
+          ],
+          "why": "03.01.2026 is only the first row.",
+          "cols": [
+            "first"
+          ],
+          "rows": [
+            [
+              "03.01.2026"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "03.01.2026",
+              "5"
+            ],
+            [
+              "12.12.2025",
+              "7"
+            ],
+            [
+              "02.01.2026",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "The smallest text: 02 is smaller than 03 and 12.",
+          "cols": [
+            "first"
+          ],
+          "rows": [
+            [
+              "02.01.2026"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "filter() of a text",
+          "code": [
+            "log |>",
+            "  filter(day >= \"01.01.2026\")"
+          ],
+          "say": "All three rows, December 2025 too.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "03.01.2026",
+              "5"
+            ],
+            [
+              "12.12.2025",
+              "7"
+            ],
+            [
+              "02.01.2026",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "2026-9-1",
+          "code": [
+            "tibble(day = c(\"2026-9-1\",",
+            "    \"2026-10-1\")) |>",
+            "  arrange(day)"
+          ],
+          "say": "Even year-month-day fails without the zeros: October comes first.",
+          "cols": [
+            "day"
+          ],
+          "rows": [
+            [
+              "2026-10-1"
+            ],
+            [
+              "2026-9-1"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the sales, the oldest first",
+        "why": "dmy() makes days of the text, and days sort right.",
+        "first": [
+          "log |>",
+          "  arrange("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "12.12.2025",
+              "7"
+            ],
+            [
+              "02.01.2026",
+              "9"
+            ],
+            [
+              "03.01.2026",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "dmy(day)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "day"
+            ],
+            "why": "The text sorts by the day of the month."
+          },
+          {
+            "code": [
+              "desc(dmy(day))"
+            ],
+            "why": "The newest would be first."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "12.12.2025",
+                "7"
+              ],
+              [
+                "02.01.2026",
+                "9"
+              ],
+              [
+                "03.01.2026",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "02.01.2026",
+                "9"
+              ],
+              [
+                "03.01.2026",
+                "5"
+              ],
+              [
+                "12.12.2025",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "03.01.2026",
+                "5"
+              ],
+              [
+                "02.01.2026",
+                "9"
+              ],
+              [
+                "12.12.2025",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dat-016",
+      "topic": "ifelse() and a date",
+      "title": "A day becomes 20574",
+      "data": [
+        {
+          "name": "jobs",
+          "cols": [
+            "id",
+            "end",
+            "plan"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026-04-01"
+            ],
+            [
+              "2",
+              "NA",
+              "2026-06-01"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "jobs |>",
+        "  mutate(end = ifelse(",
+        "    is.na(end), plan, end))"
+      ],
+      "ask": "What stands in end for job 1?",
+      "right": "20574",
+      "why": "ifelse() keeps the values and forgets what they are: a date becomes a number, a factor too. if_else() and coalesce() keep the type.",
+      "wrong": [
+        {
+          "text": "2026-05-01",
+          "code": [
+            "jobs |>",
+            "  mutate(end = if_else(",
+            "    is.na(end), plan, end))"
+          ],
+          "why": "2026-05-01 needs if_else().",
+          "cols": [
+            "id",
+            "end",
+            "plan"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026-04-01"
+            ],
+            [
+              "2",
+              "2026-06-01",
+              "2026-06-01"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "2026-04-01",
+          "code": [
+            "jobs |>",
+            "  mutate(end = plan)"
+          ],
+          "why": "2026-04-01 is the plan, and it is only for jobs without an end.",
+          "cols": [
+            "id",
+            "end",
+            "plan"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-04-01",
+              "2026-04-01"
+            ],
+            [
+              "2",
+              "2026-06-01",
+              "2026-06-01"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "end",
+            "plan"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026-04-01"
+            ],
+            [
+              "2",
+              "NA",
+              "2026-06-01"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The days since 1970. The gap is filled, but nobody can read it.",
+          "cols": [
+            "id",
+            "end",
+            "plan"
+          ],
+          "rows": [
+            [
+              "1",
+              "20574",
+              "2026-04-01"
+            ],
+            [
+              "2",
+              "20605",
+              "2026-06-01"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "coalesce()",
+          "code": [
+            "jobs |>",
+            "  mutate(end =",
+            "    coalesce(end, plan))"
+          ],
+          "say": "The shortest way: the first of the two that is not missing.",
+          "cols": [
+            "id",
+            "end",
+            "plan"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026-04-01"
+            ],
+            [
+              "2",
+              "2026-06-01",
+              "2026-06-01"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "back to a day",
+          "code": [
+            "jobs |>",
+            "  mutate(end = as_date(ifelse(",
+            "    is.na(end), plan, end)))"
+          ],
+          "say": "The number is not lost, as_date() reads it again.",
+          "cols": [
+            "id",
+            "end",
+            "plan"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026-04-01"
+            ],
+            [
+              "2",
+              "2026-06-01",
+              "2026-06-01"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "each job with its end, or its plan",
+        "why": "coalesce() takes the first that is there, and it stays a date.",
+        "first": [
+          "jobs |>",
+          "  mutate("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "end",
+            "plan"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026-04-01"
+            ],
+            [
+              "2",
+              "2026-06-01",
+              "2026-06-01"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "end = coalesce(end, plan)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "end = coalesce(plan, end)"
+            ],
+            "why": "The plan would win every time."
+          },
+          {
+            "code": [
+              "end = ifelse(is.na(end),",
+              "  plan, end)"
+            ],
+            "why": "Numbers in place of dates."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "end",
+              "plan"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-05-01",
+                "2026-04-01"
+              ],
+              [
+                "2",
+                "2026-06-01",
+                "2026-06-01"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "end",
+              "plan"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-04-01",
+                "2026-04-01"
+              ],
+              [
+                "2",
+                "2026-06-01",
+                "2026-06-01"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "end",
+              "plan"
+            ],
+            "rows": [
+              [
+                "1",
+                "20574",
+                "2026-04-01"
+              ],
+              [
+                "2",
+                "20605",
+                "2026-06-01"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dat-017",
+      "topic": "wday()",
+      "title": "The weekend starts on Friday",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "wd",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-05-01",
+              "Fri",
+              "5"
+            ],
+            [
+              "2026-05-02",
+              "Sat",
+              "9"
+            ],
+            [
+              "2026-05-03",
+              "Sun",
+              "8"
+            ],
+            [
+              "2026-05-04",
+              "Mon",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  filter(wday(day) %in% 6:7) |>",
+        "  summarise(total = sum(eur))"
+      ],
+      "ask": "The code should add up the weekend, 9 and 8. What does it give?",
+      "right": "14",
+      "why": "wday() counts from Sunday, which is 1. With week_start = 1 Monday is 1 and the weekend 6 and 7. Look at the numbers beside the names once, before you filter by them.",
+      "wrong": [
+        {
+          "text": "17",
+          "code": [
+            "sales |>",
+            "  filter(wday(day,",
+            "    week_start = 1) %in% 6:7) |>",
+            "  summarise(total = sum(eur))"
+          ],
+          "why": "17 needs week_start = 1.",
+          "cols": [
+            "total"
+          ],
+          "rows": [
+            [
+              "17"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "8",
+          "code": [
+            "sales |>",
+            "  filter(wday(day) %in% 0:1) |>",
+            "  summarise(total = sum(eur))"
+          ],
+          "why": "8 is only Sunday: there is no day 0.",
+          "cols": [
+            "total"
+          ],
+          "rows": [
+            [
+              "8"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "day",
+            "wd",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-05-01",
+              "Fri",
+              "5"
+            ],
+            [
+              "2026-05-02",
+              "Sat",
+              "9"
+            ],
+            [
+              "2026-05-03",
+              "Sun",
+              "8"
+            ],
+            [
+              "2026-05-04",
+              "Mon",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "6 and 7 are Friday and Saturday.",
+          "cols": [
+            "day",
+            "wd",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-05-01",
+              "Fri",
+              "5"
+            ],
+            [
+              "2026-05-02",
+              "Sat",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "5 + 9.",
+          "cols": [
+            "total"
+          ],
+          "rows": [
+            [
+              "14"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with names",
+          "code": [
+            "sales |>",
+            "  mutate(n = wday(day), name =",
+            "    wday(day, label = TRUE),",
+            "    .keep = \"none\")"
+          ],
+          "say": "label = TRUE gives a factor in the order of the week, in the language of the machine.",
+          "cols": [
+            "n",
+            "name"
+          ],
+          "rows": [
+            [
+              "6",
+              "Fri"
+            ],
+            [
+              "7",
+              "Sat"
+            ],
+            [
+              "1",
+              "Sun"
+            ],
+            [
+              "2",
+              "Mon"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the sales of Saturday and Sunday",
+        "why": "With Monday as 1 the weekend is 6 and 7.",
+        "first": [
+          "sales |>",
+          "  filter("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "wd",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-05-02",
+              "Sat",
+              "9"
+            ],
+            [
+              "2026-05-03",
+              "Sun",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "wday(day, week_start = 1) > 5"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "wday(day) > 5"
+            ],
+            "why": "This is Friday and Saturday."
+          },
+          {
+            "code": [
+              "wday(day, week_start = 1) > 6"
+            ],
+            "why": "This is Sunday alone."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "wd",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2026-05-02",
+                "Sat",
+                "9"
+              ],
+              [
+                "2026-05-03",
+                "Sun",
+                "8"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "wd",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2026-05-01",
+                "Fri",
+                "5"
+              ],
+              [
+                "2026-05-02",
+                "Sat",
+                "9"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "wd",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2026-05-03",
+                "Sun",
+                "8"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dat-018",
+      "topic": "format(day, \"%b\")",
+      "title": "April before January",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-01-10",
+              "5"
+            ],
+            [
+              "2026-02-10",
+              "8"
+            ],
+            [
+              "2026-04-10",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  count(m = format(day, \"%b\"),",
+        "    wt = eur)"
+      ],
+      "ask": "Which month is in the first row?",
+      "right": "Apr",
+      "why": "format() gives text, and text sorts by its letters, in a table and on the axis of a chart. month(day, label = TRUE) gives a factor in the order of the year.",
+      "wrong": [
+        {
+          "text": "Jan",
+          "code": [
+            "sales |>",
+            "  count(m = month(day,",
+            "    label = TRUE), wt = eur)"
+          ],
+          "why": "Jan needs month(day, label = TRUE).",
+          "cols": [
+            "m",
+            "n"
+          ],
+          "rows": [
+            [
+              "Jan",
+              "5"
+            ],
+            [
+              "Feb",
+              "8"
+            ],
+            [
+              "Apr",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "Feb",
+          "code": [
+            "sales |>",
+            "  count(m = format(day, \"%b\"),",
+            "    wt = eur, sort = TRUE)"
+          ],
+          "why": "Feb is first when you sort by the euros.",
+          "cols": [
+            "m",
+            "n"
+          ],
+          "rows": [
+            [
+              "Feb",
+              "8"
+            ],
+            [
+              "Apr",
+              "6"
+            ],
+            [
+              "Jan",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-01-10",
+              "5"
+            ],
+            [
+              "2026-02-10",
+              "8"
+            ],
+            [
+              "2026-04-10",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "count() sorts the text: A before F and J.",
+          "cols": [
+            "m",
+            "n"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "6"
+            ],
+            [
+              "Feb",
+              "8"
+            ],
+            [
+              "Jan",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "two years",
+          "code": [
+            "tibble(day =",
+            "    ymd(251205, 260105)) |>",
+            "  count(m = month(day,",
+            "    label = TRUE))"
+          ],
+          "say": "Over the end of a year even the factor is wrong: December comes last. Sort by floor_date(day, \"month\").",
+          "cols": [
+            "m",
+            "n"
+          ],
+          "rows": [
+            [
+              "Jan",
+              "1"
+            ],
+            [
+              "Dec",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the total of each month, in their order",
+        "why": "The factor knows the order of the year.",
+        "first": [
+          "sales |>",
+          "  count("
+        ],
+        "last": [
+          "    wt = eur",
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": ",",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "m",
+            "n"
+          ],
+          "rows": [
+            [
+              "Jan",
+              "5"
+            ],
+            [
+              "Feb",
+              "8"
+            ],
+            [
+              "Apr",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "m = month(day, label = TRUE)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "m = format(day, \"%b\"),"
+            ],
+            "why": "April would come first."
+          },
+          {
+            "code": [
+              "m = months(day),"
+            ],
+            "why": "months() of a date is text as well."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "m",
+              "n"
+            ],
+            "rows": [
+              [
+                "Jan",
+                "5"
+              ],
+              [
+                "Feb",
+                "8"
+              ],
+              [
+                "Apr",
+                "6"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "m",
+              "n"
+            ],
+            "rows": [
+              [
+                "Apr",
+                "6"
+              ],
+              [
+                "Feb",
+                "8"
+              ],
+              [
+                "Jan",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "m",
+              "n"
+            ],
+            "rows": [
+              [
+                "April",
+                "6"
+              ],
+              [
+                "February",
+                "8"
+              ],
+              [
+                "January",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dat-019",
+      "topic": "quarter(fiscal_start)",
+      "title": "April 2026 is in 2027",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-01-15",
+              "5"
+            ],
+            [
+              "2026-03-31",
+              "8"
+            ],
+            [
+              "2026-04-01",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(q = quarter(day,",
+        "    type = \"year.quarter\",",
+        "    fiscal_start = 4))"
+      ],
+      "ask": "The business year starts in April. What does the code call 1 April 2026?",
+      "right": "2027.1",
+      "why": "April 2026 is the first quarter of the business year that ends in March 2027, and lubridate names it by its end. Your company may name it by its start, so ask before you compare.",
+      "wrong": [
+        {
+          "text": "2026.2",
+          "code": [
+            "sales |>",
+            "  mutate(q = quarter(day,",
+            "    type = \"year.quarter\"))"
+          ],
+          "why": "2026.2 is the quarter of the calendar.",
+          "cols": [
+            "day",
+            "eur",
+            "q"
+          ],
+          "rows": [
+            [
+              "2026-01-15",
+              "5",
+              "2026.1"
+            ],
+            [
+              "2026-03-31",
+              "8",
+              "2026.1"
+            ],
+            [
+              "2026-04-01",
+              "6",
+              "2026.2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2026.1",
+          "code": [
+            "sales |>",
+            "  mutate(q = quarter(day %m-%",
+            "    months(3),",
+            "    type = \"year.quarter\"))"
+          ],
+          "why": "2026.1 names the year by its start: go back 3 months first.",
+          "cols": [
+            "day",
+            "eur",
+            "q"
+          ],
+          "rows": [
+            [
+              "2026-01-15",
+              "5",
+              "2025.4"
+            ],
+            [
+              "2026-03-31",
+              "8",
+              "2025.4"
+            ],
+            [
+              "2026-04-01",
+              "6",
+              "2026.1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-01-15",
+              "5"
+            ],
+            [
+              "2026-03-31",
+              "8"
+            ],
+            [
+              "2026-04-01",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The year is the one in which the business year ends.",
+          "cols": [
+            "day",
+            "eur",
+            "q"
+          ],
+          "rows": [
+            [
+              "2026-01-15",
+              "5",
+              "2026.4"
+            ],
+            [
+              "2026-03-31",
+              "8",
+              "2026.4"
+            ],
+            [
+              "2026-04-01",
+              "6",
+              "2027.1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "quarter as a date",
+          "code": [
+            "sales |>",
+            "  count(q = floor_date(day,",
+            "    \"quarter\"), wt = eur)"
+          ],
+          "say": "For a chart a date is better than 2026.1, which looks like a number.",
+          "cols": [
+            "q",
+            "n"
+          ],
+          "rows": [
+            [
+              "2026-01-01",
+              "13"
+            ],
+            [
+              "2026-04-01",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "business year named by its start",
+        "why": "Three months back April is January.",
+        "first": [
+          "sales |>",
+          "  mutate("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "eur",
+            "q"
+          ],
+          "rows": [
+            [
+              "2026-01-15",
+              "5",
+              "2025.4"
+            ],
+            [
+              "2026-03-31",
+              "8",
+              "2025.4"
+            ],
+            [
+              "2026-04-01",
+              "6",
+              "2026.1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "q = quarter(day %m-% months(3),",
+              "  type = \"year.quarter\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "q = quarter(day,",
+              "  fiscal_start = 4,",
+              "  type = \"year.quarter\")"
+            ],
+            "why": "This names the year by its end."
+          },
+          {
+            "code": [
+              "q = quarter(day,",
+              "  type = \"year.quarter\")"
+            ],
+            "why": "This is the calendar."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "eur",
+              "q"
+            ],
+            "rows": [
+              [
+                "2026-01-15",
+                "5",
+                "2025.4"
+              ],
+              [
+                "2026-03-31",
+                "8",
+                "2025.4"
+              ],
+              [
+                "2026-04-01",
+                "6",
+                "2026.1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "q"
+            ],
+            "rows": [
+              [
+                "2026-01-15",
+                "5",
+                "2026.4"
+              ],
+              [
+                "2026-03-31",
+                "8",
+                "2026.4"
+              ],
+              [
+                "2026-04-01",
+                "6",
+                "2027.1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "q"
+            ],
+            "rows": [
+              [
+                "2026-01-15",
+                "5",
+                "2026.1"
+              ],
+              [
+                "2026-03-31",
+                "8",
+                "2026.1"
+              ],
+              [
+                "2026-04-01",
+                "6",
+                "2026.2"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dat-020",
+      "topic": "seq(by = \"month\")",
+      "title": "February falls into March",
+      "data": [
+        {
+          "name": "loan",
+          "cols": [
+            "id",
+            "start"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-31"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "loan |>",
+        "  reframe(due = seq(start,",
+        "    by = \"month\", length.out = 4))"
+      ],
+      "ask": "Four payments, one a month from 31 January. Which day is the second?",
+      "right": "2026-03-03",
+      "why": "Base R counts the days that do not exist into the next month. start %m+% months(0:3) stays at the end of each month. Start on the 1st, and both are the same.",
+      "wrong": [
+        {
+          "text": "2026-02-28",
+          "code": [
+            "loan |>",
+            "  reframe(due =",
+            "    start %m+% months(0:3))"
+          ],
+          "why": "2026-02-28 needs %m+% months(0:3).",
+          "cols": [
+            "due"
+          ],
+          "rows": [
+            [
+              "2026-01-31"
+            ],
+            [
+              "2026-02-28"
+            ],
+            [
+              "2026-03-31"
+            ],
+            [
+              "2026-04-30"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "2026-03-02",
+          "code": [
+            "loan |>",
+            "  reframe(due =",
+            "    start + days(30 * 0:3))"
+          ],
+          "why": "2026-03-02 is 30 days later.",
+          "cols": [
+            "due"
+          ],
+          "rows": [
+            [
+              "2026-01-31"
+            ],
+            [
+              "2026-03-02"
+            ],
+            [
+              "2026-04-01"
+            ],
+            [
+              "2026-05-01"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "start"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-31"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "31 February is counted on into March, so March has two payments and April none.",
+          "cols": [
+            "due"
+          ],
+          "rows": [
+            [
+              "2026-01-31"
+            ],
+            [
+              "2026-03-03"
+            ],
+            [
+              "2026-03-31"
+            ],
+            [
+              "2026-05-01"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "+ months()",
+          "code": [
+            "loan |>",
+            "  reframe(due =",
+            "    start + months(0:3))"
+          ],
+          "say": "The plus alone gives NA where the day does not exist.",
+          "cols": [
+            "due"
+          ],
+          "rows": [
+            [
+              "2026-01-31"
+            ],
+            [
+              "NA"
+            ],
+            [
+              "2026-03-31"
+            ],
+            [
+              "NA"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "a payment at the end of each month",
+        "why": "%m+% goes back to the last day when it has to.",
+        "first": [
+          "loan |>",
+          "  reframe("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "due"
+          ],
+          "rows": [
+            [
+              "2026-01-31"
+            ],
+            [
+              "2026-02-28"
+            ],
+            [
+              "2026-03-31"
+            ],
+            [
+              "2026-04-30"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "due = start %m+% months(0:3)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "due = seq(start, by = \"month\",",
+              "  length.out = 4)"
+            ],
+            "why": "This has 3 March in place of 28 February."
+          },
+          {
+            "code": [
+              "due = start + months(0:3)"
+            ],
+            "why": "This has NA for February and April."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "due"
+            ],
+            "rows": [
+              [
+                "2026-01-31"
+              ],
+              [
+                "2026-02-28"
+              ],
+              [
+                "2026-03-31"
+              ],
+              [
+                "2026-04-30"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "due"
+            ],
+            "rows": [
+              [
+                "2026-01-31"
+              ],
+              [
+                "2026-03-03"
+              ],
+              [
+                "2026-03-31"
+              ],
+              [
+                "2026-05-01"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "due"
+            ],
+            "rows": [
+              [
+                "2026-01-31"
+              ],
+              [
+                "NA"
+              ],
+              [
+                "2026-03-31"
+              ],
+              [
+                "NA"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    }
+  ]
+}

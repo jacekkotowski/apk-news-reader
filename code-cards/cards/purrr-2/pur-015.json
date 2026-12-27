@@ -1,0 +1,69 @@
+{
+  "id": "pur-015",
+  "topic": "compact()",
+  "title": "An empty table is not nothing",
+  "setup": [
+    "files <- tibble(name = c(\"a\", \"b\", \"c\"), data = list(tibble(eur = 5), tibble(eur = numeric()), NULL))"
+  ],
+  "code": [
+    "files$data |>",
+    "  compact() |>",
+    "  map_int(nrow) |>",
+    "  enframe(value = \"rows\")"
+  ],
+  "look": {
+    "1": "tibble(data = out)",
+    "2": "tibble(data = out)",
+    "3": "tibble(rows = out)"
+  },
+  "notes": {
+    "1": "One file with a row, one with no rows, one that could not be read.",
+    "2": "compact() has removed the NULL, and only that.",
+    "3": "The rows of each table."
+  },
+  "ask": "How many tables are left?",
+  "answer": "nrow(out)",
+  "why": "compact() removes what has length 0. The length of a table is the number of its columns, so a table without rows stays. Say what you mean: keep(\\(d) nrow(d) > 0).",
+  "wrong": [
+    {
+      "code": [
+        "files$data |>",
+        "  compact() |>",
+        "  keep(\\(d) nrow(d) > 0) |>",
+        "  map_int(nrow) |>",
+        "  enframe(value = \"rows\")"
+      ],
+      "why": "1 needs keep() with nrow(d) > 0."
+    },
+    {
+      "code": [
+        "files$data |>",
+        "  map_int(\\(d) sum(nrow(d))) |>",
+        "  enframe(value = \"rows\")"
+      ],
+      "why": "3 is what you get without compact()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "length() of a table",
+      "code": [
+        "files |>",
+        "  mutate(",
+        "    len = map_int(data, length),",
+        "    rows = map_int(data, \\(d)",
+        "      sum(nrow(d))))"
+      ],
+      "say": "File b has length 1: one column."
+    },
+    {
+      "label": "which are empty?",
+      "code": [
+        "files |>",
+        "  filter(map_lgl(data, \\(d)",
+        "    is.null(d) || nrow(d) == 0))"
+      ],
+      "say": "Before you drop a file, look which one it is."
+    }
+  ]
+}

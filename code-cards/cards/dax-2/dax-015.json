@@ -1,0 +1,143 @@
+{
+  "id": "dax-015",
+  "topic": "many-to-many by category",
+  "title": "Each item shows the plan of its kind",
+  "setup": [
+    "Sales <- tibble(Item = c(\"tea\", \"jam\", \"soap\"), Eur = c(30, 10, 5))",
+    "Product <- tibble(Item = c(\"tea\", \"jam\", \"soap\"), Kind = c(\"food\", \"food\", \"home\"))",
+    "Budget <- tibble(Kind = c(\"food\", \"home\", \"toys\"), Plan = c(80, 10, 5))"
+  ],
+  "relations": [
+    {
+      "from": "Product[Item]",
+      "to": "Sales[Item]"
+    },
+    {
+      "from": "Product[Kind]",
+      "to": "Budget[Kind]",
+      "many": true
+    }
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Product[Item]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "Planned =",
+    "SUM(Budget[Plan])"
+  ],
+  "ask": "In a table by Product[Item], what is Planned for jam?",
+  "answer": "out$Planned[out$Item == \"jam\"]",
+  "why": "The relationship goes by Kind, and jam is food. Budget knows nothing smaller than a kind, so jam and tea both show the whole plan of food.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "run": [
+        "EVALUATE",
+        "CALCULATETABLE(Budget, Product[Item] = \"jam\")"
+      ],
+      "note": "For jam: the filter goes through its kind to Budget. The row food is left."
+    },
+    {
+      "lines": [
+        1,
+        1
+      ],
+      "note": "jam and tea both show the plan of food. The total counts it once."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Planned = SUM(Budget[Plan]) *",
+        "  DIVIDE([Sold], CALCULATE(",
+        "    [Sold],",
+        "    ALL(Product),",
+        "    VALUES(Product[Kind])))"
+      ],
+      "why": "20 shares the plan by sales: 10 of 40. Nobody has planned that, so DAX does not do it by itself."
+    },
+    {
+      "code": [
+        "Planned = IF(",
+        "  NOT ISINSCOPE(Product[Item]),",
+        "  SUM(Budget[Plan])",
+        ")"
+      ],
+      "why": "blank would be honest, but it needs a test such as ISINSCOPE."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "by Product[Kind]",
+      "code": [
+        "Planned =",
+        "SUM(Budget[Plan])"
+      ],
+      "visual": {
+        "by": [
+          "Product[Kind]"
+        ],
+        "show": [
+          "Sold"
+        ]
+      },
+      "say": "This is the level at which the budget was made. Here every number is right."
+    },
+    {
+      "label": "shared by sales",
+      "code": [
+        "Planned = SUM(Budget[Plan]) *",
+        "  DIVIDE([Sold], CALCULATE(",
+        "    [Sold],",
+        "    ALL(Product),",
+        "    VALUES(Product[Kind])))"
+      ],
+      "say": "Each item gets a part of the plan of its kind, as large as its part of the sales."
+    }
+  ],
+  "write": {
+    "goal": "the plan, but not for single items",
+    "why": "ISINSCOPE asks whether the row is one item. Only the total shows the plan.",
+    "code": [
+      "Planned = IF(",
+      "  NOT ISINSCOPE(Product[Item]),",
+      "  SUM(Budget[Plan])",
+      ")"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "ISINSCOPE(Product[Item])"
+        ],
+        "why": "This shows the plan for the items and hides it in the total."
+      },
+      {
+        "code": [
+          "HASONEVALUE(Product[Kind])"
+        ],
+        "why": "An item has one kind, so this is true for the items and false in the total."
+      },
+      {
+        "code": [
+          "NOT ISBLANK([Sold])"
+        ],
+        "why": "Every row has sales, so the plan is shown everywhere."
+      }
+    ]
+  }
+}

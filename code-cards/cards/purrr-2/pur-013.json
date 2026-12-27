@@ -1,0 +1,80 @@
+{
+  "id": "pur-013",
+  "topic": "unnest_wider()",
+  "title": "Longer or wider?",
+  "setup": [
+    "users <- tibble(id = 1:2, reply = list(list(city = \"Rome\", age = 30), list(city = \"Bern\")))"
+  ],
+  "code": [
+    "users |>",
+    "  unnest_longer(reply,",
+    "    indices_to = \"what\",",
+    "    transform = as.character)"
+  ],
+  "notes": {
+    "1": "Each reply is a list with names.",
+    "4": "Each part of a reply has become a row."
+  },
+  "ask": "There are two users. How many rows does the result have?",
+  "answer": "nrow(out)",
+  "why": "unnest_longer() makes a row of each part, unnest_wider() a column of each name. A list with names is mostly one thing with its properties, so it wants to be wider.",
+  "wrong": [
+    {
+      "code": [
+        "users |>",
+        "  unnest_wider(reply)"
+      ],
+      "why": "2 needs unnest_wider(): one row for each user."
+    },
+    {
+      "code": [
+        "users |>",
+        "  unnest_wider(reply) |>",
+        "  drop_na()"
+      ],
+      "why": "1 is the only user with both parts."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "unnest_wider()",
+      "code": [
+        "users |>",
+        "  unnest_wider(reply)"
+      ],
+      "say": "A part that is missing becomes NA."
+    },
+    {
+      "label": "only one part",
+      "code": [
+        "users |>",
+        "  hoist(reply, city = \"city\") |>",
+        "  select(id, city)"
+      ],
+      "say": "hoist() takes out what you name and leaves the rest in the list."
+    }
+  ],
+  "write": {
+    "goal": "one row for each user, a column for each part",
+    "why": "Names become columns.",
+    "code": [
+      "users |>",
+      "  unnest_wider(reply)"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "unnest_longer(reply,",
+          "  transform = as.character)"
+        ],
+        "why": "This gives a row for each part."
+      },
+      {
+        "code": [
+          "hoist(reply, city = \"city\")"
+        ],
+        "why": "This takes out the city only. The age stays in the list."
+      }
+    ]
+  }
+}

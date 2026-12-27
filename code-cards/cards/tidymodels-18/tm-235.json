@@ -1,0 +1,93 @@
+{
+  "id": "tm-235",
+  "topic": "a weight for a column",
+  "title": "You decide what counts",
+  "setup": [
+    "set.seed(7)",
+    "clients <- tibble(visits = c(rnorm(50, 8, 1), rnorm(50, 12, 1)), eur = rnorm(100, 50, 10))"
+  ],
+  "long": {
+    "clients": "visits come in two groups, eur does not"
+  },
+  "code": [
+    "workflow(",
+    "    recipe(~ ., clients) |>",
+    "      step_normalize(",
+    "        all_predictors()) |>",
+    "      step_mutate(eur = eur * 2),",
+    "    k_means(num_clusters = 2) |>",
+    "      set_engine(\"stats\",",
+    "        nstart = 20)) |>",
+    "  fit(clients) |>",
+    "  augment(clients) |>",
+    "  summarise(eur = mean(eur),",
+    "    .by = .pred_cluster)"
+  ],
+  "look": {
+    "10": "slice(out, 1:4)"
+  },
+  "notes": {
+    "5": "After the normalizing: eur counts twice as much as visits."
+  },
+  "ask": "Without the weight the clusters are 1 € apart. How many € is it now?",
+  "answer": "round(diff(range(out$eur)))",
+  "why": "step_normalize() gives each column the same weight. That is a choice too, and rarely the one of your boss. If the campaign is about money, say so with a weight. There is no right number for it: you cannot tune it, because no metric knows what you want.",
+  "wrong": [
+    {
+      "code": [
+        "workflow(",
+        "    recipe(~ ., clients) |>",
+        "      step_normalize(",
+        "        all_predictors()),",
+        "    k_means(num_clusters = 2) |>",
+        "      set_engine(\"stats\",",
+        "        nstart = 20)) |>",
+        "  fit(clients) |>",
+        "  augment(clients) |>",
+        "  summarise(eur = mean(eur),",
+        "    .by = .pred_cluster)"
+      ],
+      "why": "That is without the weight: visits decide."
+    },
+    {
+      "code": [
+        "workflow(",
+        "    recipe(~ ., clients) |>",
+        "      step_mutate(",
+        "        eur = eur * 2) |>",
+        "      step_normalize(",
+        "        all_predictors()),",
+        "    k_means(num_clusters = 2) |>",
+        "      set_engine(\"stats\",",
+        "        nstart = 20)) |>",
+        "  fit(clients) |>",
+        "  augment(clients) |>",
+        "  summarise(eur = max(eur) - 40,",
+        "    .by = .pred_cluster)"
+      ],
+      "answer": "NA",
+      "why": "Weight first, then normalize: the normalizing takes the weight away again."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the weight before the normalizing",
+      "code": [
+        "workflow(",
+        "    recipe(~ ., clients) |>",
+        "      step_mutate(",
+        "        eur = eur * 2) |>",
+        "      step_normalize(",
+        "        all_predictors()),",
+        "    k_means(num_clusters = 2) |>",
+        "      set_engine(\"stats\",",
+        "        nstart = 20)) |>",
+        "  fit(clients) |>",
+        "  augment(clients) |>",
+        "  summarise(eur = mean(eur),",
+        "    .by = .pred_cluster)"
+      ],
+      "say": "step_normalize() takes the weight away again. The order of the steps matters."
+    }
+  ]
+}

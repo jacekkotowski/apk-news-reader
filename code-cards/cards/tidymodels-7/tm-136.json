@@ -1,0 +1,77 @@
+{
+  "id": "tm-136",
+  "topic": "future_frame()",
+  "title": "Saturday is a working day",
+  "setup": [
+    "sales <- tibble(day = as.Date(\"2026-03-09\") + 0:4, eur = c(10, 12, 11, 13, 15))"
+  ],
+  "code": [
+    "sales |>",
+    "  future_frame(day,",
+    "    .length_out = 3) |>",
+    "  mutate(d = format(day, \"%a\"))"
+  ],
+  "notes": {
+    "1": "Monday to Friday.",
+    "3": "The three days after the last one."
+  },
+  "ask": "The shop is open from Monday to Friday. On how many of the three days is it closed?",
+  "answer": "sum(out$d %in% c(\"Sat\", \"Sun\"))",
+  "why": "future_frame() sees one row a day and goes on day by day. It does not know your weekends, and the model will predict sales for a closed shop. Ask for more days and filter, or use tk_make_weekday_sequence().",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  future_frame(day,",
+        "    .length_out = 5) |>",
+        "  mutate(d = format(day, \"%a\")) |>",
+        "  filter(!d %in% c(\"Sat\", \"Sun\"))"
+      ],
+      "why": "0 needs a filter for the weekend."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  future_frame(day,",
+        "    .length_out = 1) |>",
+        "  mutate(d = format(day, \"%a\"))"
+      ],
+      "why": "1 is only the first day, the Saturday."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "tk_make_weekday_sequence()",
+      "code": [
+        "tibble(",
+        "  day = tk_make_weekday_sequence(",
+        "    \"2026-03-14\", \"2026-03-18\"))"
+      ],
+      "say": "The days from Monday to Friday between two dates."
+    }
+  ],
+  "write": {
+    "goal": "the next three working days",
+    "why": "Ask for the weekend too, then throw it away.",
+    "code": [
+      "sales |>",
+      "  future_frame(day,",
+      "    .length_out = 5) |>",
+      "  mutate(d = format(day, \"%a\")) |>",
+      "  filter(!d %in% c(\"Sat\", \"Sun\"))"
+    ],
+    "early": {
+      "4": "Which days come next? They have to be made first.",
+      "5": "There is no column d yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "future_frame(day,",
+          "  .length_out = 3)"
+        ],
+        "why": "Two of these three days are a weekend."
+      }
+    ]
+  }
+}

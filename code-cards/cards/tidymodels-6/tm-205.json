@@ -1,0 +1,71 @@
+{
+  "id": "tm-205",
+  "topic": "step_collapse_cart() and new values",
+  "title": "A new value has no group",
+  "setup": [],
+  "code": [
+    "mtcars |>",
+    "  mutate(carb = factor(carb)) |>",
+    "  recipe(mpg ~ carb, data = _) |>",
+    "  step_collapse_cart(carb,",
+    "    outcome = vars(mpg)) |>",
+    "  prep() |>",
+    "  bake(tibble(carb = c(\"6\", \"5\")))"
+  ],
+  "look": {
+    "1": "tibble(cars = nrow(out))",
+    "2": "summarise(out, cars = n(), mpg = round(mean(mpg), 1), .by = carb)",
+    "5": "tibble(steps = length(out$steps))",
+    "6": "select(tidy(out, 1), old, new)"
+  },
+  "notes": {
+    "2": "carb is the number of carburettors. No car in the table has 5.",
+    "5": "A small tree joins values with a similar outcome.",
+    "6": "The list of who belongs where. New rows are looked up here."
+  },
+  "ask": "No car with 5 carburettors was in the training. In which group does the 5 land?",
+  "answer": "as.character(out$carb[2])",
+  "why": "The step only knows the values it has seen, so a new one becomes a gap. The warning is about text instead of a factor, not about the 5. The gap travels on, and the model stops or predicts NA. step_lencode_mixed() has a number for new values, this step has nothing.",
+  "wrong": [
+    {
+      "code": [
+        "mtcars |>",
+        "  mutate(carb = factor(carb)) |>",
+        "  recipe(mpg ~ carb, data = _) |>",
+        "  step_collapse_cart(carb,",
+        "    outcome = vars(mpg)) |>",
+        "  prep() |>",
+        "  bake(tibble(carb = \"6\"))"
+      ],
+      "answer": "as.character(out$carb)",
+      "why": "This is the group of the 6. The step does not know that 5 is close to 6."
+    },
+    {
+      "code": [
+        "mtcars |>",
+        "  mutate(carb = factor(carb)) |>",
+        "  recipe(mpg ~ carb, data = _) |>",
+        "  step_novel(carb) |>",
+        "  prep() |>",
+        "  bake(tibble(carb = \"5\"))"
+      ],
+      "answer": "as.character(out$carb)",
+      "why": "new is what step_novel() says. This step does not."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_lencode_mixed()",
+      "code": [
+        "mtcars |>",
+        "  mutate(carb = factor(carb)) |>",
+        "  recipe(mpg ~ carb, data = _) |>",
+        "  step_lencode_mixed(carb,",
+        "    outcome = vars(mpg)) |>",
+        "  prep() |>",
+        "  bake(tibble(carb = c(\"6\", \"5\")))"
+      ],
+      "say": "The 5 gets a number: about the mean of all values."
+    }
+  ]
+}

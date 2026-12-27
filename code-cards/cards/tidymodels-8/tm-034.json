@@ -1,0 +1,66 @@
+{
+  "id": "tm-034",
+  "topic": "finalize(mtry())",
+  "title": "The outcome is counted too",
+  "setup": [
+    "cars <- tibble(age = 1:4, km = c(9, 20, 28, 45), doors = c(3, 5, 5, 3), eur = c(20, 18, 15, 14))"
+  ],
+  "code": [
+    "mtry() |>",
+    "  finalize(cars) |>",
+    "  grid_regular(levels = 9) |>",
+    "  summarise(most = max(mtry))"
+  ],
+  "look": {
+    "1": "tibble(from = out$range$lower, to = as.character(out$range$upper))",
+    "2": "tibble(from = out$range$lower, to = out$range$upper)"
+  },
+  "notes": {
+    "1": "How many columns may a tree look at? The upper end depends on the data.",
+    "2": "finalize() counts the columns of what you give it.",
+    "3": "Whole numbers only, so four values and not nine.",
+    "4": "One more than there are predictors."
+  },
+  "ask": "eur is the outcome, the other three columns are predictors. What is the highest mtry?",
+  "answer": "out$most",
+  "why": "finalize() does not know which column is the outcome. With 4 of 3 predictors the forest warns and takes all of them. Give it the predictors only.",
+  "wrong": [
+    {
+      "code": [
+        "mtry() |>",
+        "  finalize(select(cars, -eur)) |>",
+        "  grid_regular(levels = 9) |>",
+        "  summarise(most = max(mtry))"
+      ],
+      "why": "3 needs finalize(select(cars, -eur))."
+    },
+    {
+      "code": [
+        "mtry(range = c(1, 9)) |>",
+        "  finalize(cars) |>",
+        "  grid_regular(levels = 9) |>",
+        "  summarise(most = max(mtry))"
+      ],
+      "why": "9 are the levels: as many values as there may be, not the greatest."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without finalize()",
+      "code": [
+        "mtry() |>",
+        "  grid_regular(levels = 9)"
+      ],
+      "stops": true,
+      "say": "The upper end is unknown."
+    },
+    {
+      "label": "mtry_prop()",
+      "code": [
+        "mtry_prop() |>",
+        "  grid_regular(levels = 3)"
+      ],
+      "say": "A share of the columns needs no data. Boosted trees can take it, with counts = FALSE."
+    }
+  ]
+}

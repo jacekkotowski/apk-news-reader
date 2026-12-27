@@ -1,0 +1,81 @@
+{
+  "id": "ply-002",
+  "topic": "color = ~ and a number",
+  "title": "The year 2025.5",
+  "setup": [
+    "sales <- tibble(kg = c(1, 2, 3, 4), eur = c(2, 5, 4, 6), year = c(2025, 2025, 2026, 2026))"
+  ],
+  "code": [
+    "plot_ly(sales,",
+    "    x = ~kg, y = ~eur) |>",
+    "  add_markers(color = ~year)"
+  ],
+  "notes": {
+    "2": "Four points.",
+    "3": "year is a number, so its colours run from dark to light, with 2025.5 in the middle."
+  },
+  "ask": "What stands beside the points?",
+  "answer": "if (facts(out)$colourbar) \"a scale of colours\" else if (length(facts(out)$legend)) \"a legend with two years\" else \"nothing\"",
+  "why": "A number gets a scale without steps, also when it is only a name for a group. You cannot tap one year away in it either.",
+  "wrong": [
+    {
+      "code": [
+        "plot_ly(sales,",
+        "    x = ~kg, y = ~eur) |>",
+        "  add_markers(",
+        "    color = ~factor(year))"
+      ],
+      "why": "a legend needs groups: factor(year) or as.character(year). Then each year is a trace of its own, and a tap in the legend hides it."
+    },
+    {
+      "code": [
+        "plot_ly(sales,",
+        "    x = ~kg, y = ~eur) |>",
+        "  add_markers(symbol = ~year,",
+        "    showlegend = FALSE)"
+      ],
+      "why": "nothing is there only when you ask for it: showlegend = FALSE."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "factor(year)",
+      "code": [
+        "plot_ly(sales,",
+        "    x = ~kg, y = ~eur) |>",
+        "  add_markers(",
+        "    color = ~factor(year))"
+      ],
+      "say": "Two traces, one for each year. Now the legend can be tapped."
+    }
+  ],
+  "write": {
+    "goal": "the two years as two groups with a legend",
+    "why": "factor() turns the number into a group, and each group is a trace with its key.",
+    "code": [
+      "plot_ly(sales,",
+      "    x = ~kg, y = ~eur) |>",
+      "  add_markers(",
+      "    color = ~factor(year)",
+      "  )"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "color = ~year"
+        ],
+        "why": "year is a number, and a number gets a scale of colours."
+      },
+      {
+        "code": [
+          "color = factor(year)"
+        ],
+        "why": "Without ~ R looks for year outside the table."
+      }
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "tm-148",
+  "topic": "step_smote()",
+  "title": "A patient who cannot exist",
+  "setup": [
+    "set.seed(1)",
+    "people <- tibble(age = c(30, 50, 70, 20, 25, 40, 45), kids = c(0, 2, 3, 0, 1, 2, 1), ill = factor(c(\"yes\", \"yes\", \"yes\", \"no\", \"no\", \"no\", \"no\"), c(\"yes\", \"no\")))"
+  ],
+  "code": [
+    "recipe(ill ~ ., data = people) |>",
+    "  step_smote(ill,",
+    "    neighbors = 2) |>",
+    "  prep() |> bake(NULL) |>",
+    "  slice_tail(n = 1)"
+  ],
+  "look": {
+    "3": "tibble(steps = length(out$steps))",
+    "4": "filter(out, ill == \"yes\")"
+  },
+  "notes": {
+    "3": "A new ill person is put on the line between two real ones that are near.",
+    "4": "Three real people and an invented one."
+  },
+  "ask": "How many children does the invented patient have?",
+  "answer": "round(out$kids, 1)",
+  "why": "SMOTE mixes neighbours, so counts and codes become numbers that cannot exist. Texts are refused: there is step_smotenc() for them. It needs more real rows than neighbors, 5 by default, and euros or grams should be normalized before.",
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  filter(ill == \"yes\") |>",
+        "  slice_tail(n = 1)"
+      ],
+      "why": "3 is a real person, as step_upsample() would copy."
+    },
+    {
+      "code": [
+        "people |>",
+        "  filter(ill == \"yes\") |>",
+        "  slice_head(n = 1)"
+      ],
+      "why": "0 is a real person too."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_upsample()",
+      "code": [
+        "recipe(ill ~ ., data = people) |>",
+        "  step_upsample(ill) |>",
+        "  prep() |> bake(NULL) |>",
+        "  filter(ill == \"yes\")"
+      ],
+      "say": "A copy of a real person: possible, but nothing new."
+    },
+    {
+      "label": "five neighbours",
+      "code": [
+        "recipe(ill ~ ., data = people) |>",
+        "  step_smote(ill) |>",
+        "  prep()"
+      ],
+      "stops": true,
+      "say": "The default needs six real people in the small group."
+    }
+  ]
+}

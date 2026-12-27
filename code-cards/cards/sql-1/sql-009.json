@@ -1,0 +1,118 @@
+{
+  "id": "sql-009",
+  "topic": "count() + FILTER",
+  "title": "false is counted too",
+  "setup": [
+    "trains <- tibble(day = 1:5, late = c(FALSE, TRUE, TRUE, FALSE, TRUE))"
+  ],
+  "order": [
+    "day"
+  ],
+  "code": [
+    "SELECT day, late,",
+    "  count(late) OVER (",
+    "    ORDER BY day",
+    "  ) AS n",
+    "FROM trains"
+  ],
+  "ask": "What is n on day 5?",
+  "answer": "out$n[out$day == 5]",
+  "why": "count(late) counts the rows where late is not NULL. false is a value, so all five days count.",
+  "steps": [
+    {
+      "lines": [
+        5,
+        5
+      ],
+      "run": [
+        "FROM trains"
+      ],
+      "note": "Three of the five trains were late."
+    },
+    {
+      "lines": [
+        1,
+        4
+      ],
+      "note": "n goes up on every day, late or not."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT day, late,",
+        "  count(*) FILTER (WHERE late)",
+        "    OVER (ORDER BY day) AS n",
+        "FROM trains"
+      ],
+      "why": "3 is the number of late trains. Only FILTER (WHERE late) leaves the others out."
+    },
+    {
+      "code": [
+        "SELECT day, late,",
+        "  count(DISTINCT late) OVER (",
+        "    ORDER BY day",
+        "  ) AS n",
+        "FROM trains"
+      ],
+      "why": "2 is the number of different values, true and false: count(DISTINCT late)."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "only the late ones",
+      "code": [
+        "SELECT day, late,",
+        "  count(*) FILTER (WHERE late)",
+        "    OVER (ORDER BY day) AS n",
+        "FROM trains"
+      ],
+      "say": "FILTER stands between the function and OVER. Every row stays in the table."
+    },
+    {
+      "label": "1 and 0",
+      "code": [
+        "SELECT day, late,",
+        "  count(CASE WHEN late",
+        "    THEN 1 ELSE 0 END)",
+        "    OVER (ORDER BY day) AS n",
+        "FROM trains"
+      ],
+      "say": "The same mistake in other words: 0 is a value and is counted. Without ELSE 0 it would be right."
+    }
+  ],
+  "write": {
+    "goal": "how many late trains there were so far",
+    "why": "FILTER lets only late trains into the count and keeps all rows.",
+    "code": [
+      "SELECT day, late,",
+      "  count(*) FILTER (WHERE late)",
+      "  OVER (ORDER BY day) AS n",
+      "FROM trains"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "count(late)"
+        ],
+        "why": "false is a value too, so every train is counted."
+      },
+      {
+        "code": [
+          "count(DISTINCT late)"
+        ],
+        "why": "This counts the different values, true and false."
+      },
+      {
+        "code": [
+          "max(late)"
+        ],
+        "why": "This only says whether there was a late train at all."
+      }
+    ]
+  }
+}

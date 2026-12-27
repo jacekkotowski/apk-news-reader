@@ -1,0 +1,85 @@
+{
+  "id": "txt-005",
+  "topic": "coalesce() and \"\"",
+  "title": "Empty is not missing",
+  "setup": [
+    "people <- tibble(id = 1:4, city = c(\"Rome\", \"\", NA, \"Oslo\"))"
+  ],
+  "code": [
+    "people |>",
+    "  mutate(city =",
+    "    coalesce(city, \"unknown\"))"
+  ],
+  "notes": {
+    "1": "One city is empty and one is missing.",
+    "3": "Only the missing one is filled."
+  },
+  "ask": "How many people have the city “unknown” now?",
+  "answer": "sum(out$city %in% \"unknown\")",
+  "why": "An empty text is a value of length 0. For is.na(), coalesce() and drop_na() it is there. Files from Excel and from forms are full of them, so turn them into NA first with na_if().",
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  mutate(city = na_if(city, \"\"),",
+        "    city = coalesce(city,",
+        "      \"unknown\"))"
+      ],
+      "why": "2 needs na_if(city, \"\") first."
+    },
+    {
+      "code": [
+        "people |>",
+        "  mutate(city =",
+        "    replace_na(city, \"\"))"
+      ],
+      "why": "0 is what you get when NA becomes an empty text too."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "drop_na()",
+      "code": [
+        "people |>",
+        "  drop_na(city)"
+      ],
+      "say": "The person with the empty city stays."
+    },
+    {
+      "label": "how many are missing?",
+      "code": [
+        "people |>",
+        "  summarise(na = sum(is.na(city)),",
+        "    empty = sum(city == \"\",",
+        "      na.rm = TRUE))"
+      ],
+      "say": "Count both when you meet new data."
+    }
+  ],
+  "write": {
+    "goal": "every person, known city or “unknown”",
+    "why": "na_if() makes NA of the empty text, and coalesce() fills it.",
+    "code": [
+      "people |>",
+      "  mutate(",
+      "    city = na_if(city, \"\"),",
+      "    city = coalesce(city, \"unknown\")",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "early": {
+      "4": "The empty city is not NA yet, so it is not filled."
+    },
+    "wrong": [
+      {
+        "code": [
+          "city = replace_na(city, \"\"),"
+        ],
+        "why": "This makes an empty text of NA, the wrong way round."
+      }
+    ]
+  }
+}

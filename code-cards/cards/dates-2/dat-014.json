@@ -1,0 +1,83 @@
+{
+  "id": "dat-014",
+  "topic": "milliseconds",
+  "title": "In the year 58300",
+  "setup": [
+    "hits <- tibble(id = 1:2, ts = c(1777634400000, 1777638000000))"
+  ],
+  "code": [
+    "hits |>",
+    "  mutate(at = as_datetime(ts),",
+    "    year = year(at),",
+    "    .keep = \"none\")"
+  ],
+  "notes": {
+    "4": "The number was read as seconds."
+  },
+  "ask": "The log of a website is from 2026. Which year does the code give?",
+  "answer": "out$year[1]",
+  "why": "as_datetime() takes seconds since 1970. JavaScript, Java and many web services send milliseconds. 10 digits are seconds, 13 digits are milliseconds: divide by 1000.",
+  "wrong": [
+    {
+      "code": [
+        "hits |>",
+        "  mutate(",
+        "    at = as_datetime(ts / 1000),",
+        "    year = year(at)) |>",
+        "  select(id, year)"
+      ],
+      "why": "2026 needs ts / 1000."
+    },
+    {
+      "code": [
+        "hits |>",
+        "  mutate(",
+        "    at = as_datetime(ts / 1e6),",
+        "    year = year(at)) |>",
+        "  select(id, year)"
+      ],
+      "why": "1970 is the start of the count: here divided too much."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the hour",
+      "code": [
+        "hits |>",
+        "  mutate(at = as_datetime(",
+        "    ts / 1000,",
+        "    tz = \"Europe/Warsaw\"),",
+        "    hour = hour(at)) |>",
+        "  select(id, hour)"
+      ],
+      "say": "The number is a moment and has no time zone. You choose the one in which you read it."
+    }
+  ],
+  "write": {
+    "goal": "the hour of each hit, in UTC",
+    "why": "Milliseconds become seconds, then a time.",
+    "code": [
+      "hits |>",
+      "  mutate(",
+      "    at = as_datetime(ts / 1000),",
+      "    hour = hour(at),",
+      "    .keep = \"none\"",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "early": {
+      "4": "at is not there yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "at = as_datetime(ts),"
+        ],
+        "why": "That is 56000 years too late."
+      }
+    ]
+  }
+}

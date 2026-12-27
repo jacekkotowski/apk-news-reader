@@ -1,0 +1,79 @@
+{
+  "id": "tm-237",
+  "topic": "tuning linkage_method",
+  "title": "Two roads",
+  "setup": [
+    "set.seed(5)",
+    "stops <- tibble(km = runif(120, 0, 10), side = rep(c(0, 2), 60) + rnorm(120, 0, 0.08))"
+  ],
+  "long": {
+    "stops": "the stops of a van along two roads, 2 km apart"
+  },
+  "code": [
+    "tibble(linkage = c(\"single\",",
+    "    \"complete\", \"average\")) |>",
+    "  mutate(fit = map(linkage, \\(l)",
+    "    hier_clust(num_clusters = 2,",
+    "      linkage_method = l) |>",
+    "      fit(~ km + side, stops))) |>",
+    "  mutate(width = map_dbl(fit, \\(m)",
+    "    silhouette_avg_vec(m, stops)),",
+    "    fit = NULL) |>",
+    "  slice_max(width)"
+  ],
+  "look": {
+    "2": "ggplot(stops, aes(km, side)) + geom_point()",
+    "6": "tibble(linkage = out$linkage, fit = \"clusters\")"
+  },
+  "notes": {
+    "2": "The stops.",
+    "9": "The mean silhouette of the two clusters."
+  },
+  "ask": "You would like one cluster for each road. Which linkage has the best silhouette?",
+  "answer": "out$linkage",
+  "why": "The silhouette loves round clusters, so it wins with a cut across both roads. “single” goes from neighbour to neighbour and finds the roads, and gets a poor 0.18. So choose the shape first, by what you need, and only then tune with a metric.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(linkage = \"single\")"
+      ],
+      "why": "single finds the two roads. The silhouette does not like them."
+    },
+    {
+      "code": [
+        "tibble(linkage = \"complete\")"
+      ],
+      "why": "complete is second, and it cuts across the roads too."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the winner, drawn",
+      "code": [
+        "hier_clust(num_clusters = 2,",
+        "  linkage_method = \"average\") |>",
+        "  fit(~ km + side, stops) |>",
+        "  extract_cluster_assignment() |>",
+        "  bind_cols(stops) |>",
+        "  ggplot(aes(km, side,",
+        "    colour = .cluster)) +",
+        "  geom_point()"
+      ],
+      "say": "West and east: each driver has to serve both roads."
+    },
+    {
+      "label": "single, drawn",
+      "code": [
+        "hier_clust(num_clusters = 2,",
+        "  linkage_method = \"single\") |>",
+        "  fit(~ km + side, stops) |>",
+        "  extract_cluster_assignment() |>",
+        "  bind_cols(stops) |>",
+        "  ggplot(aes(km, side,",
+        "    colour = .cluster)) +",
+        "  geom_point()"
+      ],
+      "say": "One road for each driver."
+    }
+  ]
+}

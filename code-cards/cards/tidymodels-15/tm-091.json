@@ -1,0 +1,74 @@
+{
+  "id": "tm-091",
+  "topic": "a perfect predictor",
+  "title": "It explains all, says p = 1",
+  "setup": [
+    "people <- tibble(dose = 1:6, ill = factor(c(\"no\", \"no\", \"no\", \"yes\", \"yes\", \"yes\"), c(\"no\", \"yes\")))"
+  ],
+  "code": [
+    "logistic_reg() |>",
+    "  fit(ill ~ dose, people) |>",
+    "  tidy() |>",
+    "  select(term, estimate, p.value)"
+  ],
+  "look": {
+    "1": "tibble(model = class(out)[1])",
+    "2": "tibble(rows = nobs(extract_fit_engine(out)))",
+    "3": "tibble(column = names(out))"
+  },
+  "notes": {
+    "1": "All with a dose of 4 or more are ill, and nobody else.",
+    "3": "The curve wants to be a step, so the estimate grows without end, and its standard error even more."
+  },
+  "ask": "dose tells ill and healthy apart without a mistake. What is its p-value?",
+  "answer": "round(out$p.value[2], 2)",
+  "why": "When a predictor separates the classes completely, there is no best estimate. The p-value of 1 does not mean “no effect”. Look for the warning, ask for more data, or use a penalty.",
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  mutate(",
+        "    ill = replace(ill, 3:4,",
+        "      c(\"yes\", \"no\"))) |>",
+        "  fit(logistic_reg(), ill ~ dose,",
+        "    data = _) |>",
+        "  tidy() |>",
+        "  select(term, p.value)"
+      ],
+      "why": "0.18 is what you get when one of them is an exception."
+    },
+    {
+      "code": [
+        "t.test(dose ~ ill, people) |>",
+        "  tidy() |>",
+        "  select(statistic, p.value)"
+      ],
+      "answer": "round(out$p.value, 2)",
+      "why": "0.02 is a t-test. It asks if the mean doses differ, and that has an answer."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "one exception",
+      "code": [
+        "people |>",
+        "  mutate(ill = replace(ill, 3:4,",
+        "      c(\"yes\", \"no\"))) |>",
+        "  fit(logistic_reg(), ill ~ dose,",
+        "    data = _) |>",
+        "  tidy() |>",
+        "  select(term, estimate, p.value)"
+      ],
+      "say": "Now there is a best estimate. With six people it proves little."
+    },
+    {
+      "label": "the predictions",
+      "code": [
+        "logistic_reg() |>",
+        "  fit(ill ~ dose, people) |>",
+        "  predict(people, \"prob\")"
+      ],
+      "say": "0 and 1, with nothing between. But the step could stand anywhere from 3 to 4."
+    }
+  ]
+}

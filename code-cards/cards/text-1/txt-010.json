@@ -1,0 +1,83 @@
+{
+  "id": "txt-010",
+  "topic": "str_flatten()",
+  "title": "One missing item hides the list",
+  "setup": [
+    "items <- tibble(id = c(1, 1, 2), item = c(\"tea\", NA, \"rice\"))"
+  ],
+  "code": [
+    "items |>",
+    "  summarise(",
+    "    all = str_flatten(item, \", \"),",
+    "    .by = id)"
+  ],
+  "notes": {
+    "4": "One text for each order, and order 1 has none."
+  },
+  "ask": "What does the list of order 1 say?",
+  "answer": "out$all[1]",
+  "why": "One missing part makes the whole text missing, as in sum(). Say na.rm = TRUE. paste() does something else again: it writes the letters NA into the text.",
+  "wrong": [
+    {
+      "code": [
+        "items |>",
+        "  summarise(",
+        "    all = str_flatten(item, \", \",",
+        "      na.rm = TRUE),",
+        "    .by = id)"
+      ],
+      "why": "tea needs na.rm = TRUE."
+    },
+    {
+      "code": [
+        "items |>",
+        "  summarise(",
+        "    all = paste(item,",
+        "      collapse = \", \"),",
+        "    .by = id)"
+      ],
+      "why": "“tea, NA” is what paste() writes."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "str_c()",
+      "code": [
+        "items |>",
+        "  mutate(all = str_c(item, id))"
+      ],
+      "say": "str_c() glues the columns of a row, str_flatten() the rows of a column."
+    }
+  ],
+  "write": {
+    "goal": "one line for each order: its known items",
+    "why": "na.rm = TRUE leaves the missing one out.",
+    "code": [
+      "items |>",
+      "  summarise(",
+      "    all = str_flatten(item, \", \",",
+      "      na.rm = TRUE),",
+      "    .by = id",
+      "  )"
+    ],
+    "lines": [
+      3,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "all = str_flatten(item, \", \"),"
+        ],
+        "why": "Order 1 would be NA."
+      },
+      {
+        "code": [
+          "all = paste(item,",
+          "  collapse = \", \"),"
+        ],
+        "why": "Order 1 would say “tea, NA”."
+      }
+    ]
+  }
+}

@@ -1,0 +1,965 @@
+{
+  "format": 1,
+  "id": "functions-2",
+  "lang": "R",
+  "title": "Checking your functions",
+  "subject": "Tidyverse",
+  "about": "Small tests with testthat, and why a green test may say nothing.",
+  "rules": [
+    "expect_equal() forgives 1.5e-8 of the value.",
+    "expect_error() with a class, never alone.",
+    "Check that there are rows before all().",
+    "Test data: groups of different size, an NA, a zero.",
+    "expect_setequal() does not see duplicates.",
+    "arrange() before you compare tables."
+  ],
+  "cards": [
+    {
+      "id": "fun-011",
+      "topic": "expect_equal(tolerance = )",
+      "title": "Ten euros are missing",
+      "data": [],
+      "code": [
+        "test_that(\"the total is right\", {",
+        "  total <- function(x) sum(x) - 10",
+        "  expect_equal(",
+        "    total(c(6e8, 4e8)), 1e9)",
+        "})"
+      ],
+      "ask": "What does the test say?",
+      "right": "passed",
+      "why": "expect_equal() lets a difference of 0.0000015 % pass, because numbers with a point are never quite exact. For a billion that is 15 €. When every euro counts, compare whole cents with expect_identical(), or test with small numbers.",
+      "wrong": [
+        {
+          "text": "failed",
+          "code": [
+            "test_that(\"the total is right\", {",
+            "  total <- function(x) sum(x) - 10",
+            "  expect_equal(",
+            "    total(c(6, 4)), 10)",
+            "})"
+          ],
+          "why": "That is with small numbers: 0 is not 10.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "3",
+              "expect_equal",
+              "failed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "stopped",
+          "code": [
+            "test_that(\"the total is right\", {",
+            "  total <- function(x) sum(x) - 10",
+            "  expect_equal(",
+            "    totl(c(6e8, 4e8)), 1e9)",
+            "})"
+          ],
+          "why": "That is with a slip of the pen: totl() does not exist.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "3",
+              "expect_equal",
+              "stopped"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "note": "A test: a name, and what you expect. The function forgets 10 €.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "3",
+              "expect_equal",
+              "passed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "tolerance = 0",
+          "code": [
+            "test_that(\"the total is right\", {",
+            "  total <- function(x) sum(x) - 10",
+            "  expect_equal(",
+            "    total(c(6e8, 4e8)), 1e9,",
+            "    tolerance = 0)",
+            "})"
+          ],
+          "say": "Now every difference counts. With sums of cents like 0.1 + 0.2 that is too strict.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "3",
+              "expect_equal",
+              "failed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fun-012",
+      "topic": "expect_error(class = )",
+      "title": "The wrong error is also an error",
+      "data": [],
+      "code": [
+        "test_that(\"no negative price\", {",
+        "  net <- function(x) x / 1.2",
+        "  expect_error(nett(-5))",
+        "})"
+      ],
+      "ask": "What does the test say?",
+      "right": "passed",
+      "why": "nett() does not exist, and that is an error too. So the test is content for the wrong reason, and stays so for years. Give a word of the message that you expect, or better a class: then only your own error counts.",
+      "wrong": [
+        {
+          "text": "failed",
+          "code": [
+            "test_that(\"no negative price\", {",
+            "  net <- function(x) x / 1.2",
+            "  expect_error(net(-5))",
+            "})"
+          ],
+          "why": "That is what the right name gives: net(-5) runs through.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "3",
+              "expect_error",
+              "failed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "stopped",
+          "code": [
+            "test_that(\"no negative price\", {",
+            "  net <- function(x) x / 1.2",
+            "  expect_equal(nett(-5), NA)",
+            "})"
+          ],
+          "why": "Only an error outside expect_error() stops a test.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "3",
+              "expect_equal",
+              "stopped"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "net() should refuse a negative price. It does not, nobody has written that yet.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "3",
+              "expect_error",
+              "passed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with a word of the message",
+          "code": [
+            "test_that(\"no negative price\", {",
+            "  net <- function(x) x / 1.2",
+            "  expect_error(nett(-5),",
+            "    \"negative\")",
+            "})"
+          ],
+          "say": "The message says “could not find function”, so the slip is found.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "3",
+              "expect_error",
+              "failed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "done well",
+          "code": [
+            "test_that(\"no negative price\", {",
+            "  net <- function(x) {",
+            "    if (any(x < 0))",
+            "      cli::cli_abort(\"negative\",",
+            "        class = \"bad_price\")",
+            "    x / 1.2",
+            "  }",
+            "  expect_error(net(-5),",
+            "    class = \"bad_price\")",
+            "})"
+          ],
+          "say": "You may change the words of the message later, and the test still holds.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "8",
+              "expect_error",
+              "passed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fun-013",
+      "topic": "expect_true(all())",
+      "title": "All of nothing",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "id",
+            "state",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "Paid",
+              "5"
+            ],
+            [
+              "2",
+              "Paid",
+              "-2"
+            ],
+            [
+              "3",
+              "Open",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "test_that(\"paid is above 0\", {",
+        "  paid <- orders |>",
+        "    filter(state == \"paid\")",
+        "  expect_true(all(paid$eur > 0))",
+        "})"
+      ],
+      "ask": "What does the test say?",
+      "right": "passed",
+      "why": "“Paid” has a capital letter, so the filter finds nothing, and all() of nothing is TRUE. Every check with all(), and every loop over the rows, passes on an empty table. So check first that there are rows.",
+      "wrong": [
+        {
+          "text": "failed",
+          "code": [
+            "test_that(\"paid is above 0\", {",
+            "  paid <- orders |>",
+            "    filter(state == \"Paid\")",
+            "  expect_true(all(paid$eur > 0))",
+            "})"
+          ],
+          "why": "That is with \"Paid\".",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "4",
+              "expect_true",
+              "failed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "stopped",
+          "code": [
+            "test_that(\"paid is above 0\", {",
+            "  paid <- orders |>",
+            "    filter(stat == \"paid\")",
+            "  expect_true(all(paid$eur > 0))",
+            "})"
+          ],
+          "why": "It would stop if the column did not exist. A value that does not exist is no error.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "4",
+              "expect_true",
+              "stopped"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "note": "Order 2 is paid and has -2 €.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "4",
+              "expect_true",
+              "passed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "rows first",
+          "code": [
+            "test_that(\"paid is above 0\", {",
+            "  paid <- orders |>",
+            "    filter(state == \"paid\")",
+            "  expect_gt(nrow(paid), 0)",
+            "  expect_true(all(paid$eur > 0))",
+            "})"
+          ],
+          "say": "The first check fails and tells you why the second one is worth nothing.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "4",
+              "expect_gt",
+              "failed"
+            ],
+            [
+              "5",
+              "expect_true",
+              "passed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fun-014",
+      "topic": "a test with equal groups",
+      "title": "The test that cannot fail",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "2"
+            ],
+            [
+              "A",
+              "4"
+            ],
+            [
+              "B",
+              "6"
+            ],
+            [
+              "B",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "test_that(\"mean of all sales\", {",
+        "  mean_all <- function(d) d |>",
+        "    summarise(m = mean(eur),",
+        "      .by = shop) |>",
+        "    with(mean(m))",
+        "  expect_equal(",
+        "    mean_all(sales), 5)",
+        "})"
+      ],
+      "ask": "The function is wrong. What does the test say?",
+      "right": "passed",
+      "why": "Both shops have two sales, and then the two ways give the same. Invented test data are nearly always too tidy. Give the groups different sizes, put in an NA, a zero and a name that comes twice: that is where functions break.",
+      "wrong": [
+        {
+          "text": "failed",
+          "code": [
+            "test_that(\"mean of all sales\", {",
+            "  mean_all <- function(d) d |>",
+            "    summarise(m = mean(eur),",
+            "      .by = shop) |>",
+            "    with(mean(m))",
+            "  expect_equal(",
+            "    mean_all(sales[-1, ]), 6)",
+            "})"
+          ],
+          "why": "That is with one sale of A and two of B: 5.5 instead of 6.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "6",
+              "expect_equal",
+              "failed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "stopped",
+          "code": [
+            "test_that(\"mean of all sales\", {",
+            "  mean_all <- function(d) d |>",
+            "    summarise(m = mean(eur),",
+            "      .by = shop) |>",
+            "    pull(mm)",
+            "  expect_equal(",
+            "    mean_all(sales), 5)",
+            "})"
+          ],
+          "why": "Nothing in it stops. It only calculates something else.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "6",
+              "expect_equal",
+              "stopped"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 8,
+          "note": "mean_all() takes the mean of the shops’ means. The mean of all sales is something else.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "6",
+              "expect_equal",
+              "passed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "one sale less",
+          "code": [
+            "test_that(\"mean of all sales\", {",
+            "  mean_all <- function(d) d |>",
+            "    summarise(m = mean(eur),",
+            "      .by = shop) |>",
+            "    with(mean(m))",
+            "  expect_equal(",
+            "    mean_all(sales[-1, ]), 6)",
+            "})"
+          ],
+          "say": "Groups of different size, and the mistake is found.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "6",
+              "expect_equal",
+              "failed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fun-015",
+      "topic": "expect_setequal()",
+      "title": "Paid twice, and nobody noticed",
+      "data": [],
+      "code": [
+        "test_that(\"each order once\", {",
+        "  ids <- c(1, 2, 2, 3)",
+        "  expect_setequal(ids, 1:3)",
+        "  expect_length(ids, 3)",
+        "})"
+      ],
+      "ask": "What does the first check say, expect_setequal()?",
+      "right": "passed",
+      "why": "A set knows only whether something is there, not how often. expect_setequal() is right when the order of the rows does not matter, and blind for duplicates. Add expect_length(), or compare sort(ids). And a check that fails does not stop the test: the others are still made.",
+      "wrong": [
+        {
+          "text": "failed",
+          "code": [
+            "test_that(\"each order once\", {",
+            "  ids <- c(1, 2, 2, 3)",
+            "  expect_equal(sort(ids), 1:3)",
+            "  expect_length(ids, 3)",
+            "})"
+          ],
+          "why": "That is expect_equal(sort(ids), 1:3).",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "3",
+              "expect_equal",
+              "failed"
+            ],
+            [
+              "4",
+              "expect_length",
+              "failed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "stopped",
+          "code": [
+            "test_that(\"each order once\", {",
+            "  ids <- c(1, 2, 2, 3)",
+            "  expect_setequal(id, 1:3)",
+            "})"
+          ],
+          "why": "It would stop at a name that does not exist.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "3",
+              "expect_setequal",
+              "stopped"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "note": "Two checks on the same ids. Order 2 is there twice.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "3",
+              "expect_setequal",
+              "passed"
+            ],
+            [
+              "4",
+              "expect_length",
+              "failed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "sort() and expect_equal()",
+          "code": [
+            "test_that(\"each order once\", {",
+            "  ids <- c(1, 2, 2, 3)",
+            "  expect_equal(sort(ids), 1:3)",
+            "})"
+          ],
+          "say": "One check for both. 1:3 are whole numbers and ids are not, and expect_equal() does not mind.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "3",
+              "expect_equal",
+              "failed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fun-016",
+      "topic": "expect_equal(got)",
+      "title": "Same rows, other order",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "B",
+              "3"
+            ],
+            [
+              "A",
+              "5"
+            ],
+            [
+              "B",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "test_that(\"euros by shop\", {",
+        "  got <- sales |>",
+        "    summarise(eur = sum(eur),",
+        "      .by = shop)",
+        "  expect_equal(got, tibble(",
+        "    shop = c(\"A\", \"B\"),",
+        "    eur = c(5, 7)))",
+        "})"
+      ],
+      "ask": "What does the test say?",
+      "right": "failed",
+      "why": ".by keeps the order of the first rows: B, A. group_by() sorts: A, B. So a test turns red although every number is right, because somebody changed group_by() to .by. End got with arrange().",
+      "wrong": [
+        {
+          "text": "passed",
+          "code": [
+            "test_that(\"euros by shop\", {",
+            "  got <- sales |>",
+            "    group_by(shop) |>",
+            "    summarise(eur = sum(eur))",
+            "  expect_equal(got, tibble(",
+            "    shop = c(\"A\", \"B\"),",
+            "    eur = c(5, 7)))",
+            "})"
+          ],
+          "why": "That is with group_by(), which sorts the groups.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "5",
+              "expect_equal",
+              "passed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "stopped",
+          "code": [
+            "test_that(\"euros by shop\", {",
+            "  got <- sales |>",
+            "    summarise(eur = sum(eu),",
+            "      .by = shop)",
+            "  expect_equal(got, tibble(",
+            "    shop = c(\"A\", \"B\"),",
+            "    eur = c(5, 7)))",
+            "})"
+          ],
+          "why": "It can compare them. They are only not the same.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "5",
+              "expect_equal",
+              "stopped"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 8,
+          "note": "You write down the table you expect, and the numbers in it are right.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "5",
+              "expect_equal",
+              "failed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with arrange()",
+          "code": [
+            "test_that(\"euros by shop\", {",
+            "  got <- sales |>",
+            "    summarise(eur = sum(eur),",
+            "      .by = shop) |>",
+            "    arrange(shop)",
+            "  expect_equal(got, tibble(",
+            "    shop = c(\"A\", \"B\"),",
+            "    eur = c(5, 7)))",
+            "})"
+          ],
+          "say": "The order is fixed, and only the numbers can turn it red.",
+          "cols": [
+            "line",
+            "check",
+            "result"
+          ],
+          "rows": [
+            [
+              "6",
+              "expect_equal",
+              "passed"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

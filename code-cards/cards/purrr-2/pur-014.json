@@ -1,0 +1,86 @@
+{
+  "id": "pur-014",
+  "topic": "reduce(left_join)",
+  "title": "Only those of the first table",
+  "setup": [
+    "jan <- tibble(shop = c(\"A\", \"B\"), jan = c(5, 3))",
+    "feb <- tibble(shop = c(\"A\", \"C\"), feb = c(6, 4))",
+    "mar <- tibble(shop = c(\"B\", \"C\"), mar = c(7, 2))"
+  ],
+  "code": [
+    "list(jan, feb, mar) |>",
+    "  reduce(left_join, by = \"shop\")"
+  ],
+  "look": {
+    "1": "tibble(table = out)"
+  },
+  "notes": {
+    "1": "Three tables in a list.",
+    "2": "jan with feb, and the result with mar."
+  },
+  "ask": "There are three shops in all. How many rows does the result have?",
+  "answer": "nrow(out)",
+  "why": "reduce() joins the first two and then the result with the next. With left_join() only the shops of the first table can stay: shop C opened in February and is lost.",
+  "wrong": [
+    {
+      "code": [
+        "list(jan, feb, mar) |>",
+        "  reduce(full_join, by = \"shop\")"
+      ],
+      "why": "3 needs full_join()."
+    },
+    {
+      "code": [
+        "list(jan, feb, mar) |>",
+        "  reduce(inner_join, by = \"shop\")"
+      ],
+      "why": "0 is inner_join(): no shop is in all three."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "long in place of wide",
+      "code": [
+        "list(jan, feb, mar) |>",
+        "  map(\\(d) pivot_longer(d, -shop,",
+        "    names_to = \"month\",",
+        "    values_to = \"eur\")) |>",
+        "  list_rbind()"
+      ],
+      "say": "For one more month each time a long table is easier: only rows are added."
+    },
+    {
+      "label": "the steps of it",
+      "code": [
+        "list(jan, feb, mar) |>",
+        "  accumulate(full_join,",
+        "    by = \"shop\") |>",
+        "  map_int(nrow) |>",
+        "  enframe(value = \"rows\")"
+      ],
+      "say": "accumulate() keeps the result after each join, so you see where rows come or go."
+    }
+  ],
+  "write": {
+    "goal": "all shops, a column for each month",
+    "why": "full_join() keeps the shops of both sides each time.",
+    "code": [
+      "list(jan, feb, mar) |>",
+      "  reduce(full_join, by = \"shop\")"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "reduce(left_join, by = \"shop\")"
+        ],
+        "why": "Shop C is not in January and is lost."
+      },
+      {
+        "code": [
+          "list_rbind()"
+        ],
+        "why": "This puts them under each other, with gaps."
+      }
+    ]
+  }
+}

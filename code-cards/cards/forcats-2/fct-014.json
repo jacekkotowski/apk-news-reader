@@ -1,0 +1,86 @@
+{
+  "id": "fct-014",
+  "topic": "max() of a text",
+  "title": "S is the biggest shirt",
+  "setup": [
+    "orders <- tibble(who = c(\"Ann\", \"Ben\", \"Ben\", \"Ben\"), size = c(\"M\", \"S\", \"L\", \"M\"))"
+  ],
+  "code": [
+    "orders |>",
+    "  summarise(top = max(size),",
+    "    .by = who)"
+  ],
+  "notes": {
+    "3": "The last one in the alphabet wins, and S comes after L and M."
+  },
+  "ask": "What is the biggest size that Ben bought, says the code?",
+  "answer": "as.character(out$top[2])",
+  "why": "max() of a text is the last one in the alphabet. For sizes, grades and levels make an ordered factor: then max(), min() and > know what is more.",
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  mutate(size = factor(size,",
+        "    c(\"S\", \"M\", \"L\"),",
+        "    ordered = TRUE)) |>",
+        "  summarise(top = max(size),",
+        "    .by = who)"
+      ],
+      "why": "L needs an ordered factor."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  summarise(top = last(size),",
+        "    .by = who)"
+      ],
+      "why": "M is only the last row."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a plain factor",
+      "code": [
+        "orders |>",
+        "  mutate(size = factor(size)) |>",
+        "  summarise(top = max(size))"
+      ],
+      "stops": true,
+      "say": "It stops: a plain factor has no more and less. Better than a wrong answer."
+    },
+    {
+      "label": "slice_max()",
+      "code": [
+        "orders |>",
+        "  mutate(size = factor(size,",
+        "    c(\"S\", \"M\", \"L\"))) |>",
+        "  slice_max(as.integer(size),",
+        "    by = who)"
+      ],
+      "say": "With the number of the level you get the whole row."
+    }
+  ],
+  "write": {
+    "goal": "the biggest size of each person",
+    "why": "With ordered = TRUE max() goes by the levels.",
+    "code": [
+      "orders |>",
+      "  mutate(size = factor(size,",
+      "    c(\"S\", \"M\", \"L\"),",
+      "    ordered = TRUE)) |>",
+      "  summarise(top = max(size),",
+      "    .by = who)"
+    ],
+    "early": {
+      "6": "size is still a text."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(size = fct_rev(size))"
+        ],
+        "why": "This turns the alphabet round and is not ordered, so max() stops."
+      }
+    ]
+  }
+}

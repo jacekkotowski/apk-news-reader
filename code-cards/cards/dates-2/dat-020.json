@@ -1,0 +1,77 @@
+{
+  "id": "dat-020",
+  "topic": "seq(by = \"month\")",
+  "title": "February falls into March",
+  "setup": [
+    "loan <- tibble(id = 1, start = as.Date(\"2026-01-31\"))"
+  ],
+  "code": [
+    "loan |>",
+    "  reframe(due = seq(start,",
+    "    by = \"month\", length.out = 4))"
+  ],
+  "notes": {
+    "3": "31 February is counted on into March, so March has two payments and April none."
+  },
+  "ask": "Four payments, one a month from 31 January. Which day is the second?",
+  "answer": "as.character(out$due[2])",
+  "why": "Base R counts the days that do not exist into the next month. start %m+% months(0:3) stays at the end of each month. Start on the 1st, and both are the same.",
+  "wrong": [
+    {
+      "code": [
+        "loan |>",
+        "  reframe(due =",
+        "    start %m+% months(0:3))"
+      ],
+      "why": "2026-02-28 needs %m+% months(0:3)."
+    },
+    {
+      "code": [
+        "loan |>",
+        "  reframe(due =",
+        "    start + days(30 * 0:3))"
+      ],
+      "why": "2026-03-02 is 30 days later."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "+ months()",
+      "code": [
+        "loan |>",
+        "  reframe(due =",
+        "    start + months(0:3))"
+      ],
+      "say": "The plus alone gives NA where the day does not exist."
+    }
+  ],
+  "write": {
+    "goal": "a payment at the end of each month",
+    "why": "%m+% goes back to the last day when it has to.",
+    "code": [
+      "loan |>",
+      "  reframe(",
+      "    due = start %m+% months(0:3)",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "due = seq(start, by = \"month\",",
+          "  length.out = 4)"
+        ],
+        "why": "This has 3 March in place of 28 February."
+      },
+      {
+        "code": [
+          "due = start + months(0:3)"
+        ],
+        "why": "This has NA for February and April."
+      }
+    ]
+  }
+}

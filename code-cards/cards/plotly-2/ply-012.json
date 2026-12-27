@@ -1,0 +1,79 @@
+{
+  "id": "ply-012",
+  "topic": "add_histogram(nbinsx)",
+  "title": "At most six bars",
+  "setup": [
+    "visits <- tibble(min = c(1, 5, 8, 12, 14, 19, 23))"
+  ],
+  "code": [
+    "plot_ly(visits, x = ~min) |>",
+    "  add_histogram(nbinsx = 6)"
+  ],
+  "notes": {
+    "1": "Only x is given, so plotly guesses a histogram.",
+    "2": "plotly takes round widths, here 5 minutes, and that makes fewer bars."
+  },
+  "ask": "nbinsx is 6. How many bars are drawn?",
+  "answer": "trace(out)$bars",
+  "why": "nbinsx is the most that there may be, not how many there are. plotly chooses a round width that stays under it.",
+  "wrong": [
+    {
+      "code": [
+        "plot_ly(visits, x = ~min) |>",
+        "  add_histogram(xbins = list(",
+        "    start = 0, end = 24,",
+        "    size = 4))"
+      ],
+      "why": "6 needs xbins: where the bars start, where they end and how wide each one is."
+    },
+    {
+      "code": [
+        "plot_ly(visits, x = ~min) |>",
+        "  add_histogram()"
+      ],
+      "why": "3 is what plotly takes by itself for so few rows."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "xbins",
+      "code": [
+        "plot_ly(visits, x = ~min) |>",
+        "  add_histogram(xbins = list(",
+        "    start = 0, end = 24,",
+        "    size = 4))"
+      ],
+      "say": "Now the bars are your choice. This is the way to compare two pictures."
+    }
+  ],
+  "write": {
+    "goal": "six bars, each 4 minutes wide",
+    "why": "size says how wide a bar is, start and end say from where to where.",
+    "code": [
+      "plot_ly(visits, x = ~min) |>",
+      "  add_histogram(xbins = list(",
+      "    start = 0,",
+      "    end = 24,",
+      "    size = 4",
+      "  ))"
+    ],
+    "lines": [
+      5,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "nbinsx = 6"
+        ],
+        "why": "nbinsx stands beside xbins, not in it. Here it does nothing, and plotly says nothing."
+      },
+      {
+        "code": [
+          "size = 6"
+        ],
+        "why": "This is the width of a bar, not how many there are."
+      }
+    ]
+  }
+}

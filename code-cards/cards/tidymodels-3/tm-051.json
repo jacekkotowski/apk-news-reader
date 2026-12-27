@@ -1,0 +1,100 @@
+{
+  "id": "tm-051",
+  "topic": "step_nzv()",
+  "title": "Rare, and the best of all",
+  "setup": [
+    "sales <- tibble(vip = c(1, 0), app = c(1, 1), eur = c(900, 20), n = c(3, 97))"
+  ],
+  "code": [
+    "sales |>",
+    "  uncount(n) |>",
+    "  recipe(eur ~ ., data = _) |>",
+    "  step_nzv(all_predictors()) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL) |>",
+    "  distinct()"
+  ],
+  "look": {
+    "2": "count(out, vip, app, eur)",
+    "6": "count(out, eur)"
+  },
+  "notes": {
+    "2": "Three of 100 customers are vip and pay 900 euros. All have the app.",
+    "4": "nzv is “near zero variance”: nearly all rows have the same value."
+  },
+  "ask": "Which columns are left?",
+  "answer": "paste(names(out), collapse = \", \")",
+  "why": "step_nzv() drops a column when the most frequent value is more than 19 times as frequent as the next one. It does not ask the outcome. step_zv() drops only what is the same in all rows.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  uncount(n) |>",
+        "  recipe(eur ~ ., data = _) |>",
+        "  step_zv(all_predictors()) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  distinct()"
+      ],
+      "why": "vip, eur needs step_zv()."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  uncount(n) |>",
+        "  recipe(eur ~ ., data = _) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  distinct()"
+      ],
+      "why": "vip, app, eur is the table without the step."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "freq_cut",
+      "code": [
+        "sales |>",
+        "  uncount(n) |>",
+        "  recipe(eur ~ ., data = _) |>",
+        "  step_nzv(all_predictors(),",
+        "    freq_cut = 99 / 1) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  distinct()"
+      ],
+      "say": "The limit is yours: here a value may be 99 times as frequent as the next."
+    }
+  ],
+  "write": {
+    "goal": "without the column that is always the same",
+    "why": "Zero variance: one value in all rows.",
+    "code": [
+      "sales |>",
+      "  uncount(n) |>",
+      "  recipe(eur ~ ., data = _) |>",
+      "  step_zv(all_predictors()) |>",
+      "  prep() |>",
+      "  bake(new_data = NULL) |>",
+      "  distinct()"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "step_nzv(all_predictors())"
+        ],
+        "why": "vip goes as well, only because it is rare."
+      },
+      {
+        "code": [
+          "step_corr(all_predictors())"
+        ],
+        "why": "This looks for columns that say the same as another."
+      }
+    ]
+  }
+}

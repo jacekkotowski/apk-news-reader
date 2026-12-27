@@ -1,0 +1,57 @@
+{
+  "id": "tm-081",
+  "topic": "predict() and the cutoff 0.5",
+  "title": "Nobody is ill",
+  "setup": [
+    "people <- tibble(dose = 1:8, ill = factor(c(\"no\", \"no\", \"no\", \"no\", \"no\", \"yes\", \"no\", \"no\"), c(\"no\", \"yes\")))"
+  ],
+  "code": [
+    "logistic_reg() |>",
+    "  fit(ill ~ dose, people) |>",
+    "  predict(people) |>",
+    "  count(.pred_class)"
+  ],
+  "look": {
+    "1": "tibble(model = class(out)[1])",
+    "2": "mutate(select(tidy(out), term, estimate), estimate = round(estimate, 2))"
+  },
+  "notes": {
+    "1": "One of eight is ill.",
+    "3": "The class with the higher probability is taken, so with two classes the cutoff is 0.5."
+  },
+  "ask": "How many of the eight does the model call ill?",
+  "answer": "sum(out$n[out$.pred_class == \"yes\"])",
+  "why": "With a rare class hardly any probability gets over 0.5, and the model says “no” to all. That does not mean it knows nothing. Take type = \"prob\" and choose a cutoff that fits the cost of a miss.",
+  "wrong": [
+    {
+      "code": [
+        "logistic_reg() |>",
+        "  fit(ill ~ dose, people) |>",
+        "  predict(people, \"prob\") |>",
+        "  mutate(.pred_class = if_else(",
+        "    .pred_yes > 0.15,",
+        "    \"yes\", \"no\")) |>",
+        "  count(.pred_class)"
+      ],
+      "why": "3 needs a lower cutoff, such as 0.15."
+    },
+    {
+      "code": [
+        "people |>",
+        "  count(.pred_class = ill)"
+      ],
+      "why": "1 is how many really are ill."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "type = \"prob\"",
+      "code": [
+        "logistic_reg() |>",
+        "  fit(ill ~ dose, people) |>",
+        "  predict(people, type = \"prob\")"
+      ],
+      "say": "The chance grows with the dose, but it stays far below 0.5."
+    }
+  ]
+}

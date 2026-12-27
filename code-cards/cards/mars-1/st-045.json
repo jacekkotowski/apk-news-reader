@@ -1,0 +1,64 @@
+{
+  "id": "st-045",
+  "topic": "h(age-40) and h(40-age)",
+  "title": "Two hinges at one corner",
+  "setup": [
+    "set.seed(6)",
+    "clients <- tibble(age = round(runif(300, 18, 80)), calls = round(12 + 0.25 * pmax(0, 40 - age) + 0.15 * pmax(0, age - 40) + rnorm(300), 1))"
+  ],
+  "long": {
+    "clients": "one for each client; calls to the help line in a year"
+  },
+  "code": [
+    "earth(calls ~ age,",
+    "    data = clients) |>",
+    "  coef() |>",
+    "  enframe(\"term\", \"value\")"
+  ],
+  "look": {
+    "2": "curve_of(out, clients, \"age\", \"calls\")",
+    "3": "enframe(out, \"term\", \"value\")"
+  },
+  "notes": {
+    "2": "The fewest calls come from people of 40.",
+    "4": "h(40-age) counts the years below 40, h(age-40) the years above."
+  },
+  "ask": "How many calls does the model expect from a client of 30?",
+  "answer": "round(out$value[1] + 10 * out$value[3], 1)",
+  "why": "h(x) is x when x is above 0, and else 0. At 30 only h(40-age) counts: 12 + 0.26 × 10. Both numbers are positive, and still the left side goes down: its hinge gets smaller while the age grows. That sign is easy to read wrongly.",
+  "wrong": [
+    {
+      "code": [
+        "earth(calls ~ age,",
+        "    data = clients) |>",
+        "  coef() |>",
+        "  enframe(\"term\", \"value\")"
+      ],
+      "answer": "round(out$value[1] - 10 * out$value[3], 1)",
+      "why": "That is 12 minus 2.6: the sign read as a slope."
+    },
+    {
+      "code": [
+        "earth(calls ~ age,",
+        "    data = clients) |>",
+        "  coef() |>",
+        "  enframe(\"term\", \"value\")"
+      ],
+      "answer": "round(out$value[1], 1)",
+      "why": "That is only the intercept, the value at the corner of 40."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "let R do it",
+      "code": [
+        "earth(calls ~ age,",
+        "    data = clients) |>",
+        "  predict(tibble(",
+        "    age = c(30, 40, 70))) |>",
+        "  as_tibble()"
+      ],
+      "say": "And at 70: 12 + 0.15 × 30."
+    }
+  ]
+}

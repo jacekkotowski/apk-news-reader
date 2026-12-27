@@ -1,0 +1,67 @@
+{
+  "id": "st-059",
+  "topic": "a range around 0",
+  "title": "Not significant is not “no difference”",
+  "setup": [
+    "ab <- tibble(group = c(\"B\", \"A\"), clients = 800, orders = c(96, 80))"
+  ],
+  "code": [
+    "ab |>",
+    "  with(prop.test(orders,",
+    "    clients)) |>",
+    "  tidy() |>",
+    "  transmute(p.value,",
+    "    low = 100 * conf.low,",
+    "    high = 100 * conf.high)"
+  ],
+  "look": {
+    "4": "transmute(out, first = 100 * estimate1, second = 100 * estimate2, p.value)"
+  },
+  "notes": {
+    "1": "12 % of B order, and 10 % of A.",
+    "4": "p is 0.23. “No effect”, says the report.",
+    "7": "The range in points."
+  },
+  "ask": "How many points more could B bring?",
+  "answer": "round(out$high, 1)",
+  "why": "From 1.2 points less to 5.2 points more: half as many orders again would still fit the data. This test was too small to say anything. “No effect” you may say only when the whole range is too small to matter.",
+  "wrong": [
+    {
+      "code": [
+        "ab |>",
+        "  with(prop.test(orders,",
+        "    clients)) |>",
+        "  tidy() |>",
+        "  transmute(high = 100 *",
+        "    (estimate1 - estimate2))"
+      ],
+      "why": "That is the measured lift."
+    },
+    {
+      "code": [
+        "ab |>",
+        "  with(prop.test(100 * orders,",
+        "    100 * clients)) |>",
+        "  tidy() |>",
+        "  transmute(",
+        "    high = 100 * conf.high)"
+      ],
+      "why": "That is with a hundred times as many clients: then the range is narrow."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "ten times as many clients",
+      "code": [
+        "ab |>",
+        "  with(prop.test(10 * orders,",
+        "    10 * clients)) |>",
+        "  tidy() |>",
+        "  transmute(p.value,",
+        "    low = 100 * conf.low,",
+        "    high = 100 * conf.high)"
+      ],
+      "say": "The same shares, and now the whole range is above 0."
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "id": "tv-067",
+  "topic": "inner_join(unmatched)",
+  "title": "An order without a client",
+  "setup": [
+    "orders <- tibble(id = 1:3, client = c(1, 2, 9))",
+    "clients <- tibble(client = 1:2, name = c(\"Ana\", \"Bo\"))"
+  ],
+  "code": [
+    "orders |>",
+    "  inner_join(clients,",
+    "    by = \"client\")"
+  ],
+  "ask": "How many orders are left?",
+  "answer": "nrow(out)",
+  "why": "Client 9 is not in the list, and the order goes without a word. unmatched = \"error\" makes the join stop in place of losing rows.",
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  left_join(clients,",
+        "    by = \"client\")"
+      ],
+      "why": "3 would stay with left_join(), the last one without a name."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  anti_join(clients,",
+        "    by = \"client\")"
+      ],
+      "why": "1 is the order that is lost. anti_join() finds it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "unmatched = \"error\"",
+      "code": [
+        "orders |>",
+        "  inner_join(clients,",
+        "    by = \"client\",",
+        "    unmatched = \"error\")"
+      ],
+      "stops": true,
+      "say": "A join that watches itself. Good in a script that runs every night."
+    },
+    {
+      "label": "at most one client each",
+      "code": [
+        "orders |>",
+        "  left_join(clients,",
+        "    by = \"client\",",
+        "    relationship = \"many-to-one\")"
+      ],
+      "say": "It would stop if a client were in the list twice. So no order can double."
+    }
+  ],
+  "write": {
+    "goal": "the orders whose client is not known",
+    "why": "anti_join() keeps the rows that find no partner.",
+    "code": [
+      "orders |>",
+      "  anti_join(clients,",
+      "    by = \"client\")"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "semi_join(clients,",
+          "    by = \"client\")"
+        ],
+        "why": "These are the orders that do have a client."
+      },
+      {
+        "code": [
+          "left_join(clients,",
+          "    by = \"client\")"
+        ],
+        "why": "This keeps every order and adds the name."
+      }
+    ]
+  }
+}

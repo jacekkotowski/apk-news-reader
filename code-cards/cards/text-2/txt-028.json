@@ -1,0 +1,85 @@
+{
+  "id": "txt-028",
+  "topic": "str_split_i()",
+  "title": "The third piece of a short path",
+  "setup": [
+    "files <- tibble(path = c(\"eu/pl/may.csv\", \"eu/june.csv\", \"july.csv\"))"
+  ],
+  "code": [
+    "files |>",
+    "  mutate(name =",
+    "    str_split_i(path, \"/\", 3))"
+  ],
+  "notes": {
+    "3": "Only the first path has three pieces."
+  },
+  "ask": "How many names are missing?",
+  "answer": "sum(is.na(out$name))",
+  "why": "A piece that does not exist is NA, without a warning. When the pieces differ in number, count from the end: -1 is the last one.",
+  "wrong": [
+    {
+      "code": [
+        "files |>",
+        "  mutate(name =",
+        "    str_split_i(path, \"/\", -1))"
+      ],
+      "why": "0 needs -1, the last piece."
+    },
+    {
+      "code": [
+        "files |>",
+        "  mutate(name =",
+        "    str_split_i(path, \"/\", 2))"
+      ],
+      "why": "1 is the second piece, and it is not always the name."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "basename()",
+      "code": [
+        "files |>",
+        "  mutate(name = basename(path),",
+        "    dir = dirname(path))"
+      ],
+      "say": "For paths R has its own functions."
+    },
+    {
+      "label": "how many pieces?",
+      "code": [
+        "files |>",
+        "  mutate(n =",
+        "    str_count(path, \"/\") + 1)"
+      ],
+      "say": "Look at this first. If it differs from row to row, do not count from the start."
+    }
+  ],
+  "write": {
+    "goal": "every path and the name of its file",
+    "why": "-1 counts from the end.",
+    "code": [
+      "files |>",
+      "  mutate(",
+      "    name = str_split_i(path, \"/\", -1)",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "name = str_split_i(path, \"/\", 3)"
+        ],
+        "why": "Two paths have no third piece."
+      },
+      {
+        "code": [
+          "name = str_remove(path, \".*?/\")"
+        ],
+        "why": "This takes away the first folder only."
+      }
+    ]
+  }
+}

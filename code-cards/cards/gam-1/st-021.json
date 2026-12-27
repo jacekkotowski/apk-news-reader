@@ -1,0 +1,74 @@
+{
+  "id": "st-021",
+  "topic": "nb() for counts",
+  "title": "The curve follows the noise",
+  "setup": [
+    "set.seed(14)",
+    "weeks <- tibble(week = 1:100, calls = rnbinom(100, mu = 40 + 0.2 * week, size = 4))"
+  ],
+  "long": {
+    "weeks": "the calls to a help line"
+  },
+  "code": [
+    "gam(calls ~ s(week), nb(),",
+    "    data = weeks) |>",
+    "  tidy() |>",
+    "  select(term, edf)"
+  ],
+  "look": {
+    "1": "weeks",
+    "2": "curve_of(out, weeks, \"week\", \"calls\")",
+    "3": "select(out, term, edf, p.value)"
+  },
+  "notes": {
+    "2": "nb() is for counts that scatter more than pure chance: one week has 6 calls, another 155."
+  },
+  "ask": "The calls rise slowly and scatter a lot. How bent is the curve?",
+  "answer": "round(out$edf, 1)",
+  "why": "poisson believes that a mean of 50 scatters by about 7. When the real scatter is larger, it has to explain it by bending the curve. Real counts nearly always scatter more, so start with nb().",
+  "wrong": [
+    {
+      "code": [
+        "gam(calls ~ s(week), poisson,",
+        "    data = weeks) |>",
+        "  tidy() |>",
+        "  select(term, edf)"
+      ],
+      "why": "That is poisson: it runs after single weeks."
+    },
+    {
+      "code": [
+        "tibble(term = \"s(week)\", edf = 0)"
+      ],
+      "why": "0 would be no effect. With s() alone the least is 1, a straight line."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "poisson, drawn",
+      "code": [
+        "gam(calls ~ s(week), poisson,",
+        "    data = weeks) |>",
+        "  augment(",
+        "    type.predict = \"response\") |>",
+        "  ggplot(aes(week, calls)) +",
+        "  geom_point() +",
+        "  geom_line(aes(y = .fitted))"
+      ],
+      "say": "Waves that nobody could explain."
+    },
+    {
+      "label": "which one fits?",
+      "code": [
+        "tibble(",
+        "  with = c(\"poisson\", \"nb\"),",
+        "  AIC = c(",
+        "    AIC(gam(calls ~ s(week),",
+        "      poisson, data = weeks)),",
+        "    AIC(gam(calls ~ s(week),",
+        "      nb(), data = weeks))))"
+      ],
+      "say": "The lower the better. The difference is enormous."
+    }
+  ]
+}

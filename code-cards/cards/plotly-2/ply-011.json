@@ -1,0 +1,86 @@
+{
+  "id": "ply-011",
+  "topic": "tickformat = \".0%\"",
+  "title": "Five per cent becomes five hundred",
+  "setup": [
+    "rate <- tibble(year = c(1, 2, 3), pct = c(5, 7, 6))"
+  ],
+  "code": [
+    "plot_ly(rate,",
+    "    x = ~year, y = ~pct) |>",
+    "  add_lines() |>",
+    "  layout(yaxis = list(",
+    "    tickformat = \".0%\"))"
+  ],
+  "notes": {
+    "2": "Points first, and an axis that begins near the smallest number.",
+    "3": "The numbers are per cents already: 5, 7 and 6.",
+    "5": "The marks are multiplied by 100, the line is the same."
+  },
+  "ask": "What stands at the lowest mark of the y axis?",
+  "answer": "axis(out)$ticks[1]",
+  "why": "The format % is made for shares: it multiplies by 100 and writes % behind. So 5 becomes 500%.",
+  "wrong": [
+    {
+      "code": [
+        "plot_ly(rate,",
+        "    x = ~year, y = ~pct) |>",
+        "  add_lines() |>",
+        "  layout(yaxis = list(",
+        "    ticksuffix = \"%\"))"
+      ],
+      "why": "5% needs ticksuffix = \"%\", which only writes the sign behind the number."
+    },
+    {
+      "code": [
+        "plot_ly(rate,",
+        "    x = ~year, y = ~pct) |>",
+        "  add_lines()"
+      ],
+      "why": "5 is the mark without any format."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a real share",
+      "code": [
+        "plot_ly(rate,",
+        "    x = ~year, y = ~pct / 100) |>",
+        "  add_lines() |>",
+        "  layout(yaxis = list(",
+        "    tickformat = \".0%\"))"
+      ],
+      "say": "pct / 100 is a share, and the format fits. But .0 means no decimals, so 5.5 per cent is written as 6% too."
+    }
+  ],
+  "write": {
+    "goal": "marks like 5%",
+    "why": "ticksuffix writes a sign behind the number and changes nothing else.",
+    "code": [
+      "plot_ly(rate,",
+      "    x = ~year, y = ~pct) |>",
+      "  add_lines() |>",
+      "  layout(yaxis = list(",
+      "    ticksuffix = \"%\"",
+      "  ))"
+    ],
+    "lines": [
+      5,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "tickformat = \".0%\""
+        ],
+        "why": "This multiplies by 100 first."
+      },
+      {
+        "code": [
+          "tickprefix = \"%\""
+        ],
+        "why": "This writes the sign before the number."
+      }
+    ]
+  }
+}

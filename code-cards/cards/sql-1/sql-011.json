@@ -1,0 +1,124 @@
+{
+  "id": "sql-011",
+  "topic": "GROUPS",
+  "title": "Three ways to go back one",
+  "setup": [
+    "sales <- tibble(id = 1:5, day = c(1L, 1L, 3L, 3L, 4L), eur = c(10, 20, 5, 40, 1))"
+  ],
+  "order": [
+    "id"
+  ],
+  "code": [
+    "SELECT id, day, eur,",
+    "  sum(eur) OVER (",
+    "    ORDER BY day",
+    "    GROUPS 1 PRECEDING",
+    "  ) AS two",
+    "FROM sales"
+  ],
+  "ask": "What is two for sale 3?",
+  "answer": "out$two[out$id == 3]",
+  "why": "GROUPS counts the different days that are there. One back from day 3 is day 1, and all sales of both days count: 10 + 20 + 5 + 40.",
+  "steps": [
+    {
+      "lines": [
+        6,
+        6
+      ],
+      "run": [
+        "FROM sales"
+      ],
+      "note": "Nothing was sold on day 2."
+    },
+    {
+      "lines": [
+        1,
+        5
+      ],
+      "note": "Each day is added up with the day before it in the table."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT id, day, eur,",
+        "  sum(eur) OVER (",
+        "    ORDER BY day",
+        "    ROWS 1 PRECEDING",
+        "  ) AS two",
+        "FROM sales"
+      ],
+      "why": "25 is two rows, sales 2 and 3. That is ROWS."
+    },
+    {
+      "code": [
+        "SELECT id, day, eur,",
+        "  sum(eur) OVER (",
+        "    ORDER BY day",
+        "    RANGE 1 PRECEDING",
+        "  ) AS two",
+        "FROM sales"
+      ],
+      "why": "45 is days 2 and 3 by the calendar, and day 2 is empty. That is RANGE."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "ROWS",
+      "code": [
+        "SELECT id, day, eur,",
+        "  sum(eur) OVER (",
+        "    ORDER BY day",
+        "    ROWS 1 PRECEDING",
+        "  ) AS two",
+        "FROM sales"
+      ],
+      "say": "One row back, whatever day it is."
+    },
+    {
+      "label": "RANGE",
+      "code": [
+        "SELECT id, day, eur,",
+        "  sum(eur) OVER (",
+        "    ORDER BY day",
+        "    RANGE 1 PRECEDING",
+        "  ) AS two",
+        "FROM sales"
+      ],
+      "say": "All rows from the calendar day before up to this day. Sale 5 finds day 3, sale 3 finds no day 2."
+    }
+  ],
+  "write": {
+    "goal": "sales of this day and of the day before it",
+    "why": "RANGE 1 goes back one in day itself, so the empty day 2 counts as a day.",
+    "code": [
+      "SELECT id, day,",
+      "  sum(eur) OVER (",
+      "    ORDER BY day",
+      "    RANGE 1 PRECEDING",
+      "  ) AS two",
+      "FROM sales"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "early": {
+      "4": "RANGE has to know what to go back in: ORDER BY day comes first."
+    },
+    "wrong": [
+      {
+        "code": [
+          "GROUPS 1 PRECEDING"
+        ],
+        "why": "This goes back to the last day with sales, even if it is older."
+      },
+      {
+        "code": [
+          "ROWS 1 PRECEDING"
+        ],
+        "why": "This goes back one row, and that can be the same day."
+      }
+    ]
+  }
+}

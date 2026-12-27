@@ -1,0 +1,96 @@
+{
+  "id": "tm-106",
+  "topic": "step_interact()",
+  "title": "The product that is not there",
+  "setup": [
+    "items <- tibble(kg = 1:4, shop = c(\"A\", \"A\", \"B\", \"C\"), eur = c(2, 4, 9, 20))"
+  ],
+  "code": [
+    "recipe(eur ~ ., data = items) |>",
+    "  step_interact(",
+    "    ~ kg:starts_with(\"shop_\")) |>",
+    "  step_dummy(shop) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL) |>",
+    "  select(-eur)"
+  ],
+  "look": {
+    "3": "tibble(steps = length(out$steps))",
+    "4": "tibble(steps = length(out$steps))",
+    "5": "select(summary(out), variable, role)"
+  },
+  "notes": {
+    "3": "At this step there is only one column shop, and no name begins with shop_.",
+    "7": "kg and two dummies, nothing else."
+  },
+  "ask": "Each shop has its own price for a kilo. How many columns does the model get?",
+  "answer": "ncol(out)",
+  "why": "Steps run from the top down. step_interact() looks for shop_ before step_dummy() has made those columns, finds none, and says nothing. Dummies first, then interactions.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(eur ~ ., data = items) |>",
+        "  step_dummy(shop) |>",
+        "  step_interact(",
+        "    ~ kg:starts_with(\"shop_\")) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  select(-eur) |>",
+        "  names() |>",
+        "  enframe(value = \"column\")"
+      ],
+      "answer": "nrow(out)",
+      "why": "5 needs step_dummy() first."
+    },
+    {
+      "code": [
+        "items |>",
+        "  select(-eur)"
+      ],
+      "why": "2 are the columns before the recipe."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "dummies first",
+      "code": [
+        "recipe(eur ~ ., data = items) |>",
+        "  step_dummy(shop) |>",
+        "  step_interact(",
+        "    ~ kg:starts_with(\"shop_\")) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  select(starts_with(\"kg\"))"
+      ],
+      "say": "Now each shop but the first has its own column for the kilos."
+    }
+  ],
+  "write": {
+    "goal": "also a price for a kilo in each shop",
+    "why": "The columns shop_B and shop_C must exist before they can be multiplied.",
+    "code": [
+      "recipe(eur ~ ., data = items) |>",
+      "  step_dummy(shop) |>",
+      "  step_interact(",
+      "    ~ kg:starts_with(\"shop_\")) |>",
+      "  prep() |>",
+      "  bake(new_data = NULL) |>",
+      "  select(starts_with(\"kg\"))"
+    ],
+    "lines": [
+      2,
+      4
+    ],
+    "early": {
+      "4": "There are no shop_ columns yet. Tap step_dummy() first."
+    },
+    "wrong": [
+      {
+        "code": [
+          "step_interact(~ kg:shop)"
+        ],
+        "why": "shop is a text here, or gone already. A product needs numbers."
+      }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "id": "dat-038",
+  "topic": "one row for each day",
+  "title": "Three days, two nights",
+  "setup": [
+    "stays <- tibble(id = 1:2, from = as.Date(c(\"2026-05-01\", \"2026-05-02\")), to = as.Date(c(\"2026-05-03\", \"2026-05-03\")))"
+  ],
+  "code": [
+    "stays |>",
+    "  reframe(day = seq(from, to, 1),",
+    "    .by = id) |>",
+    "  summarise(nights = n())"
+  ],
+  "notes": {
+    "3": "One row for each day, the last one too.",
+    "4": "3 + 2."
+  },
+  "ask": "The guests stay 2 nights and 1 night. How many does the code count?",
+  "answer": "out$nights",
+  "why": "seq() includes both ends. For nights the day of leaving has to go: seq(from, to - 1, 1). For days at work it stays. Say which of the two you count.",
+  "wrong": [
+    {
+      "code": [
+        "stays |>",
+        "  mutate(n = to - from) |>",
+        "  summarise(nights =",
+        "    as.numeric(sum(n)))"
+      ],
+      "why": "3 is right for the nights: to - from, or seq(from, to - 1, 1)."
+    },
+    {
+      "code": [
+        "stays |>",
+        "  reframe(day = c(from, to),",
+        "    .by = id) |>",
+        "  summarise(nights = n())"
+      ],
+      "why": "4 are only the first and the last day of each."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "how full is each night?",
+      "code": [
+        "stays |>",
+        "  reframe(.by = id,",
+        "    day = seq(from, to - 1, 1)) |>",
+        "  count(day)"
+      ],
+      "say": "This is what the long form is good for: guests for each night."
+    }
+  ],
+  "write": {
+    "goal": "the guests of each night",
+    "why": "to - 1 is the last night.",
+    "code": [
+      "stays |>",
+      "  reframe(",
+      "    day = seq(from, to - 1, 1),",
+      "    .by = id",
+      "  ) |>",
+      "  count(day)"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "day = seq(from, to, 1),"
+        ],
+        "why": "This counts the day of leaving as a night."
+      },
+      {
+        "code": [
+          "day = seq(from + 1, to, 1),"
+        ],
+        "why": "The sum is right, but every night has the wrong date."
+      }
+    ]
+  }
+}

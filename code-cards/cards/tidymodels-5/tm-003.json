@@ -1,0 +1,107 @@
+{
+  "id": "tm-003",
+  "topic": "step_dummy() and step_normalize()",
+  "title": "Dummies are numbers too",
+  "setup": [
+    "train <- tibble(kg = c(2, 4, 6, 8), shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\"))"
+  ],
+  "code": [
+    "recipe(~ ., data = train) |>",
+    "  step_dummy(shop) |>",
+    "  step_normalize(",
+    "    all_numeric_predictors()) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL)"
+  ],
+  "look": {
+    "5": "select(tidy(out, 2), terms, statistic, value)"
+  },
+  "notes": {
+    "1": "~ . takes every column.",
+    "2": "shop will become shop_Rome: 1 for Rome, 0 for Oslo.",
+    "4": "Which columns are numeric is not decided here but in prep().",
+    "5": "After step_dummy() there are two numeric columns, so a mean and a standard deviation (sd) were learned for both.",
+    "6": "NULL stands for the rows of train."
+  },
+  "ask": "What does shop_Rome say for a row of Rome?",
+  "answer": "out$shop_Rome[3]",
+  "why": "shop_Rome is a number, and it was there before step_normalize() chose its columns. 1 minus the mean 0.5, divided by 0.58, is 0.87.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ ., data = train) |>",
+        "  step_normalize(",
+        "    all_numeric_predictors()) |>",
+        "  step_dummy(shop) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "1 needs the other order: normalize while shop is still a text, then make the dummies."
+    },
+    {
+      "code": [
+        "recipe(~ ., data = train) |>",
+        "  step_dummy(shop) |>",
+        "  step_center(",
+        "    all_numeric_predictors()) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "0.5 is only 1 minus the mean. That is step_center()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_normalize() first",
+      "code": [
+        "recipe(~ ., data = train) |>",
+        "  step_normalize(",
+        "    all_numeric_predictors()) |>",
+        "  step_dummy(shop) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "say": "Only kg is normalized. shop_Rome stays 0 or 1, and its coefficient is Rome against Oslo."
+    },
+    {
+      "label": "stop_at = 1",
+      "code": [
+        "recipe(~ ., data = train) |>",
+        "  step_dummy(shop) |>",
+        "  step_normalize(",
+        "    all_numeric_predictors()) |>",
+        "  prep() |>",
+        "  bake(new_data = train,",
+        "    stop_at = 1)"
+      ],
+      "say": "New in recipes 1.4: the data after the first step only, to look inside. It needs new_data = train, not NULL."
+    }
+  ],
+  "write": {
+    "goal": "kg normalized, shop_Rome 0 or 1",
+    "why": "The columns are chosen when the step runs, and at that moment kg is the only number.",
+    "code": [
+      "recipe(~ ., data = train) |>",
+      "  step_normalize(",
+      "    all_numeric_predictors()) |>",
+      "  step_dummy(shop) |>",
+      "  prep() |>",
+      "  bake(new_data = NULL)"
+    ],
+    "lines": [
+      2,
+      4
+    ],
+    "early": {
+      "4": "Dummies are numbers, so the next step would normalize them too."
+    },
+    "wrong": [
+      {
+        "code": [
+          "step_normalize(all_predictors())"
+        ],
+        "why": "all_predictors() takes shop too, and that is a text."
+      }
+    ]
+  }
+}

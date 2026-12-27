@@ -1,0 +1,128 @@
+{
+  "id": "dax-007",
+  "topic": "ALLEXCEPT",
+  "title": "It keeps only a filter that is there",
+  "setup": [
+    "Sales <- tibble(Shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\"), Item = c(\"tea\", \"jam\", \"tea\", \"soap\"), Eur = c(10, 20, 5, 15))"
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Sales[Item]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "Shops = CALCULATE(",
+    "  [Sold],",
+    "  ALLEXCEPT(Sales, Sales[Shop])",
+    ")"
+  ],
+  "ask": "Only Oslo sells jam. In a table by Item, what is Shops for jam?",
+  "answer": "out$Shops[out$Item == \"jam\"]",
+  "why": "ALLEXCEPT keeps a filter that stands on Shop itself. The row filters only Item: that filter goes, nothing is left, and all sales count.",
+  "steps": [
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "run": [
+        "EVALUATE",
+        "CALCULATETABLE(CALCULATETABLE(Sales, ALLEXCEPT(Sales, Sales[Shop])), Sales[Item] = \"jam\")",
+        "ORDER BY Sales[Shop], Sales[Item]"
+      ],
+      "note": "For jam: the filter on Item goes. A filter on Shop would stay, but there is none. All sales are left."
+    },
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "note": "So every row shows all sales."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Shops = CALCULATE(",
+        "  [Sold],",
+        "  ALL(Sales),",
+        "  VALUES(Sales[Shop])",
+        ")"
+      ],
+      "why": "30 are all sales in Oslo. ALLEXCEPT does not look which shops the row still has; VALUES does."
+    },
+    {
+      "code": [
+        "Shops = [Sold]"
+      ],
+      "why": "20 is jam alone. ALLEXCEPT takes that filter away."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "by Shop and Item",
+      "code": [
+        "Shops = CALCULATE(",
+        "  [Sold],",
+        "  ALLEXCEPT(Sales, Sales[Shop])",
+        ")"
+      ],
+      "visual": {
+        "by": [
+          "Sales[Shop]",
+          "Sales[Item]"
+        ],
+        "show": [
+          "Sold"
+        ]
+      },
+      "say": "Now each row has a filter on Shop, and it is kept."
+    },
+    {
+      "label": "ALL and VALUES",
+      "code": [
+        "Shops = CALCULATE(",
+        "  [Sold],",
+        "  ALL(Sales),",
+        "  VALUES(Sales[Shop])",
+        ")"
+      ],
+      "say": "VALUES gives the shops that sell the item. For tea these are both."
+    }
+  ],
+  "write": {
+    "goal": "all sales of the shops that sell the item",
+    "why": "ALL takes the item away. VALUES is worked out before that, so it still knows the shops of the row.",
+    "code": [
+      "Shops = CALCULATE(",
+      "  [Sold],",
+      "  ALL(Sales),",
+      "  VALUES(Sales[Shop])",
+      ")"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "ALL(Sales[Shop])"
+        ],
+        "why": "The row has no filter on Shop that could be taken away."
+      },
+      {
+        "code": [
+          "Sales[Shop] = \"Oslo\""
+        ],
+        "why": "Oslo sells tea and jam, but not soap."
+      }
+    ]
+  }
+}

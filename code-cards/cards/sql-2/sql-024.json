@@ -1,0 +1,74 @@
+{
+  "id": "sql-024",
+  "topic": "percent_rank() or cume_dist()",
+  "title": "Better than how many?",
+  "setup": [
+    "exam <- tibble(id = 1:5, mark = c(4, 5, 8, 8, 9))"
+  ],
+  "order": [
+    "id"
+  ],
+  "code": [
+    "SELECT id, mark,",
+    "  percent_rank() OVER (",
+    "    ORDER BY mark",
+    "  ) AS p",
+    "FROM exam"
+  ],
+  "ask": "What is p for an 8?",
+  "answer": "out$p[3]",
+  "why": "percent_rank() is the share of the others who are worse: 2 of 4. It begins at 0 and ends at 1.",
+  "steps": [
+    {
+      "lines": [
+        5,
+        5
+      ],
+      "run": [
+        "FROM exam"
+      ],
+      "note": "Five people."
+    },
+    {
+      "lines": [
+        1,
+        4
+      ],
+      "note": "(place - 1) / (people - 1). The two with an 8 are both in place 3."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT id, mark,",
+        "  cume_dist() OVER (",
+        "    ORDER BY mark",
+        "  ) AS p",
+        "FROM exam"
+      ],
+      "why": "0.8 is cume_dist(): the share of all who have at most an 8, 4 of 5."
+    },
+    {
+      "code": [
+        "SELECT id, mark,",
+        "  rank() OVER (",
+        "    ORDER BY mark",
+        "  ) / count(*) OVER () AS p",
+        "FROM exam"
+      ],
+      "why": "0.6 is place 3 of 5, rank() / count(*)."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the best quarter",
+      "code": [
+        "SELECT id, mark",
+        "FROM exam",
+        "QUALIFY percent_rank() OVER (",
+        "  ORDER BY mark DESC) < 0.25"
+      ],
+      "say": "With DESC the best one has 0, so the top quarter is < 0.25."
+    }
+  ]
+}

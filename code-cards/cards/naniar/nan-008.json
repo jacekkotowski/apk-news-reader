@@ -1,0 +1,70 @@
+{
+  "id": "nan-008",
+  "topic": "miss_var_span()",
+  "title": "One hole or many small ones?",
+  "setup": [
+    "set.seed(1)",
+    "sales <- tibble(day = 1:28, eur = round(rnorm(28, 100, 10))) |> mutate(eur = replace(eur, 15:19, NA))"
+  ],
+  "long": {
+    "sales": "four weeks, from Monday"
+  },
+  "code": [
+    "sales |>",
+    "  miss_var_span(eur,",
+    "    span_every = 7) |>",
+    "  select(week = span_counter,",
+    "    n_miss, n_in_span)"
+  ],
+  "look": {
+    "1": "miss_var_summary(out)",
+    "3": "select(out, span_counter, n_miss, n_in_span)"
+  },
+  "notes": {
+    "1": "18 % of the days are missing.",
+    "3": "The same count for every seven rows."
+  },
+  "ask": "How many days are missing in the worst week?",
+  "answer": "max(out$n_miss)",
+  "why": "Scattered gaps can be filled from their neighbours. A hole of five days cannot: a mean or a straight line through it is invented. The summary for the whole column looks the same for both. The rows have to be sorted by time, and a day without a row is not counted.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  miss_var_summary() |>",
+        "  filter(variable == \"eur\") |>",
+        "  mutate(n_miss = n_miss / 4)"
+      ],
+      "why": "That is the mean of the four weeks."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  miss_var_span(eur,",
+        "    span_every = 7) |>",
+        "  filter(span_counter == 3) |>",
+        "  select(n_miss = n_complete)"
+      ],
+      "why": "Those are the days that are there."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "drawn",
+      "code": [
+        "sales |>",
+        "  gg_miss_span(eur,",
+        "    span_every = 7)"
+      ],
+      "say": "One bar for each week."
+    },
+    {
+      "label": "how long is each hole?",
+      "code": [
+        "sales |>",
+        "  miss_var_run(eur)"
+      ],
+      "say": "14 days with values, 5 without, 9 with. One hole, not five."
+    }
+  ]
+}

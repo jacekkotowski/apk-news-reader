@@ -1,0 +1,124 @@
+{
+  "id": "sql-015",
+  "topic": "rank() + NULL",
+  "title": "A place for the missing one",
+  "setup": [
+    "exam <- tibble(name = c(\"Ana\", \"Bo\", \"Cy\", \"Di\"), points = c(80, NA, 95, 80))"
+  ],
+  "order": [
+    "name"
+  ],
+  "code": [
+    "SELECT name, points,",
+    "  rank() OVER (",
+    "    ORDER BY points DESC",
+    "  ) AS place",
+    "FROM exam"
+  ],
+  "ask": "What is place for Bo?",
+  "answer": "out$place[out$name == \"Bo\"]",
+  "why": "In SQL every row gets a place, NULL too. DuckDB puts NULL last, after the tie on place 2.",
+  "steps": [
+    {
+      "lines": [
+        5,
+        5
+      ],
+      "run": [
+        "FROM exam"
+      ],
+      "note": "Bo was not there."
+    },
+    {
+      "lines": [
+        1,
+        4
+      ],
+      "note": "Ana and Di share place 2, so 3 is left out."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT name, points,",
+        "  CASE WHEN points IS NOT NULL",
+        "    THEN rank() OVER (",
+        "      ORDER BY points DESC)",
+        "  END AS place",
+        "FROM exam"
+      ],
+      "why": "NULL is what min_rank() in dplyr would give (NA). SQL does not do that by itself."
+    },
+    {
+      "code": [
+        "SELECT name, points,",
+        "  rank() OVER (",
+        "    ORDER BY points DESC",
+        "      NULLS FIRST",
+        "  ) AS place",
+        "FROM exam"
+      ],
+      "why": "1 is what NULLS FIRST gives, and what PostgreSQL does here without being asked."
+    },
+    {
+      "code": [
+        "SELECT name, points,",
+        "  dense_rank() OVER (",
+        "    ORDER BY points DESC",
+        "  ) AS place",
+        "FROM exam"
+      ],
+      "why": "3 is dense_rank(), which leaves no place out after a tie."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "no place without points",
+      "code": [
+        "SELECT name, points,",
+        "  CASE WHEN points IS NOT NULL",
+        "    THEN rank() OVER (",
+        "      ORDER BY points DESC)",
+        "  END AS place",
+        "FROM exam"
+      ],
+      "say": "The rank is still made for Bo, but not shown."
+    }
+  ],
+  "write": {
+    "goal": "the places of those who have points",
+    "why": "Only IS NOT NULL asks whether there is a value. <> cannot do it.",
+    "code": [
+      "SELECT name,",
+      "  rank() OVER (",
+      "    ORDER BY points DESC",
+      "  ) AS place",
+      "FROM exam",
+      "WHERE points IS NOT NULL"
+    ],
+    "lines": [
+      6,
+      6
+    ],
+    "wrong": [
+      {
+        "code": [
+          "WHERE points <> NULL"
+        ],
+        "why": "Nothing is equal or unequal to NULL, so no row is kept."
+      },
+      {
+        "code": [
+          "QUALIFY place IS NOT NULL"
+        ],
+        "why": "Every row has a place, the missing one too."
+      },
+      {
+        "code": [
+          "WHERE points > 80"
+        ],
+        "why": "This drops Ana and Di as well."
+      }
+    ]
+  }
+}

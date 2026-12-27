@@ -1,0 +1,89 @@
+{
+  "id": "mov-009",
+  "topic": "cummax",
+  "title": "How far below the best?",
+  "setup": [
+    "price <- tibble(day = 1:4, eur = c(100, 125, 90, 110))"
+  ],
+  "code": [
+    "price |>",
+    "  mutate(",
+    "    drop = eur / cummax(eur) - 1",
+    "  )"
+  ],
+  "ask": "What is drop on day 4?",
+  "answer": "out$drop[4]",
+  "why": "cummax() keeps the highest price so far, 125 from day 2, until there is a higher one: 110 / 125 - 1.",
+  "notes": {
+    "1": "The price was highest on day 2.",
+    "4": "0 on a day with a new record, else how far the price is below it."
+  },
+  "wrong": [
+    {
+      "code": [
+        "price |>",
+        "  mutate(",
+        "    drop = eur / lag(eur) - 1",
+        "  )"
+      ],
+      "why": "0.22 is the change from the day before: 110 / 90 - 1."
+    },
+    {
+      "code": [
+        "price |>",
+        "  mutate(",
+        "    drop = eur / first(eur) - 1",
+        "  )"
+      ],
+      "why": "0.1 is the change since day 1: 110 / 100 - 1."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "max",
+      "code": [
+        "price |>",
+        "  mutate(",
+        "    drop = eur / max(eur) - 1",
+        "  )"
+      ],
+      "say": "max() knows the 125 on day 1 already and finds a drop where there was none."
+    },
+    {
+      "label": "against yesterday",
+      "code": [
+        "price |>",
+        "  mutate(",
+        "    drop = eur / lag(eur) - 1",
+        "  )"
+      ],
+      "say": "Day 4 looks like a good day, although the price is still 12 % below the best."
+    }
+  ],
+  "write": {
+    "goal": "the best price so far, and the drop from it",
+    "why": "cummax() gives each day the best price up to that day, and the drop is measured from it.",
+    "code": [
+      "price |>",
+      "  mutate(top = cummax(eur)) |>",
+      "  mutate(drop = eur / top - 1)"
+    ],
+    "early": {
+      "3": "There is no top yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(top = max(eur))"
+        ],
+        "why": "On day 1 nobody knows that 125 will come."
+      },
+      {
+        "code": [
+          "mutate(top = lag(eur))"
+        ],
+        "why": "This is the price of the day before, not the best so far."
+      }
+    ]
+  }
+}

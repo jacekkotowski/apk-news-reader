@@ -1,0 +1,70 @@
+{
+  "id": "tv-047",
+  "topic": "cumall",
+  "title": "Until the first bad day",
+  "setup": [
+    "sales <- tibble(day = 1:5, sold = c(20, 15, 8, 30, 40))"
+  ],
+  "code": [
+    "sales |>",
+    "  filter(cumall(sold > 10))"
+  ],
+  "ask": "How many rows are left?",
+  "answer": "nrow(out)",
+  "why": "cumall() stays TRUE only while every day so far was over 10. Day 3 breaks it, and what comes after does not count any more.",
+  "notes": {
+    "2": "The good start: days 1 and 2."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  filter(sold > 10)"
+      ],
+      "why": "Four is every day over 10. cumall() stops at the first one that is not."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  filter(cumany(sold < 10))"
+      ],
+      "why": "Three is the rest: cumany() is TRUE from the first bad day on."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "every good day",
+      "code": [
+        "sales |>",
+        "  filter(sold > 10)"
+      ],
+      "say": "A plain filter() looks at each day alone."
+    },
+    {
+      "label": "from the first bad day on",
+      "code": [
+        "sales |>",
+        "  filter(cumany(sold < 10))"
+      ],
+      "say": "cumany() turns TRUE at the first match and stays TRUE."
+    }
+  ],
+  "write": {
+    "goal": "the days before the first one under 10",
+    "why": "cumall() is TRUE until the first day that fails, then FALSE for good.",
+    "wrong": [
+      {
+        "code": [
+          "filter(sold > 10)"
+        ],
+        "why": "This also keeps the good days after the bad one."
+      },
+      {
+        "code": [
+          "filter(cumany(sold > 10))"
+        ],
+        "why": "cumany() is TRUE from the first good day on, and that is day 1."
+      }
+    ]
+  }
+}

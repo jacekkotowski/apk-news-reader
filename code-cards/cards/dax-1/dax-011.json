@@ -1,0 +1,146 @@
+{
+  "id": "dax-011",
+  "topic": "AVERAGEX over the last days",
+  "title": "A day without sales is no zero",
+  "setup": [
+    "Sales <- tibble(Day = as.Date(c(\"2026-04-01\", \"2026-04-02\", \"2026-04-04\")), Eur = c(30, 60, 90))",
+    "Dates <- tibble(Day = as.Date(\"2026-04-01\") + 0:4)"
+  ],
+  "relations": [
+    {
+      "from": "Dates[Day]",
+      "to": "Sales[Day]"
+    }
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Dates[Day]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "Avg = AVERAGEX(",
+    "  DATESINPERIOD(Dates[Day],",
+    "    MAX(Dates[Day]), -3, DAY),",
+    "  [Sold]",
+    ")"
+  ],
+  "ask": "In a table by Day, what is Avg for 4 April?",
+  "answer": "out$Avg[out$Day == \"4 Apr\"]",
+  "why": "The window is 2 to 4 April. Sold is blank on 3 April, and AVERAGEX leaves blanks out: (60 + 90) / 2.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        3
+      ],
+      "run": [
+        "EVALUATE",
+        "DATESINPERIOD(Dates[Day], DATE(2026, 4, 4), -3, DAY)"
+      ],
+      "note": "For 4 April: three days, 3 April among them."
+    },
+    {
+      "lines": [
+        4,
+        4
+      ],
+      "run": [
+        "DEFINE MEASURE Sales[Sold] = SUM(Sales[Eur])",
+        "EVALUATE",
+        "ADDCOLUMNS(DATESINPERIOD(Dates[Day], DATE(2026, 4, 4), -3, DAY), \"Sold\", [Sold])"
+      ],
+      "note": "Sold on each of these days. One is blank."
+    },
+    {
+      "lines": [
+        1,
+        1
+      ],
+      "note": "The average of what is not blank."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Avg = AVERAGEX(",
+        "  DATESINPERIOD(Dates[Day],",
+        "    MAX(Dates[Day]), -3, DAY),",
+        "  [Sold] + 0",
+        ")"
+      ],
+      "why": "50 divides by three days. For that a day without sales has to count as 0."
+    },
+    {
+      "code": [
+        "Avg = AVERAGEX(",
+        "  DATESINPERIOD(Dates[Day],",
+        "    MAX(Dates[Day]), -4, DAY),",
+        "  [Sold]",
+        ")"
+      ],
+      "why": "60 is the average of three sales. For that the window has to reach back to 1 April."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "[Sold] + 0",
+      "code": [
+        "Avg = AVERAGEX(",
+        "  DATESINPERIOD(Dates[Day],",
+        "    MAX(Dates[Day]), -3, DAY),",
+        "  [Sold] + 0",
+        ")"
+      ],
+      "say": "A blank plus 0 is 0, so the empty day counts. The first two days still divide by fewer."
+    }
+  ],
+  "write": {
+    "goal": "the average of 3 days, an empty day is 0",
+    "why": "Adding 0 turns a blank into a number, and AVERAGEX counts it.",
+    "visual": {
+      "by": [
+        "Dates[Day]"
+      ],
+      "show": [
+        "Sold"
+      ]
+    },
+    "code": [
+      "Avg = AVERAGEX(",
+      "  DATESINPERIOD(Dates[Day],",
+      "    MAX(Dates[Day]), -3, DAY),",
+      "  [Sold] + 0",
+      ")"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "[Sold]"
+        ],
+        "why": "A blank day is left out, so the average divides by fewer days."
+      },
+      {
+        "code": [
+          "SUM(Sales[Eur])"
+        ],
+        "why": "Without a measure or CALCULATE the day of AVERAGEX is no filter: every day gives the sales of the row."
+      },
+      {
+        "code": [
+          "IF([Sold], [Sold], BLANK())"
+        ],
+        "why": "A blank stays blank, so the day is left out."
+      }
+    ]
+  }
+}

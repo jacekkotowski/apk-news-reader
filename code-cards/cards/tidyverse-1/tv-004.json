@@ -1,0 +1,92 @@
+{
+  "id": "tv-004",
+  "topic": "left_join",
+  "title": "The join that added rows",
+  "setup": [
+    "orders <- tibble(id = c(1, 2, 3), amount = c(50, 20, 70))",
+    "phones <- tibble(id = c(1, 1, 1, 2), phone = c(\"home\", \"work\", \"cell\", \"home\"))"
+  ],
+  "code": [
+    "orders |>",
+    "  left_join(phones, by = \"id\")"
+  ],
+  "ask": "There are 3 orders. How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "Order 1 matches three phones, so it appears three times. Order 2 matches one. Order 3 matches none but stays, with NA.",
+  "notes": {
+    "1": "Three orders, one row each.",
+    "2": "Order 1 is now three rows. Summing amount here would count its 50 three times."
+  },
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  inner_join(phones, by = \"id\")"
+      ],
+      "why": "Four rows is inner_join(): it drops order 3, which has no phone. left_join() keeps it."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  left_join(",
+        "    distinct(phones, id),",
+        "    by = \"id\"",
+        "  )"
+      ],
+      "why": "Three rows would be right only if each id were in phones once. Here id 1 is there three times."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "one phone each",
+      "code": [
+        "orders |>",
+        "  left_join(",
+        "    distinct(phones, id,",
+        "             .keep_all = TRUE),",
+        "    by = \"id\"",
+        "  )"
+      ],
+      "say": "distinct() keeps the first phone of each id, so the orders stay three rows."
+    },
+    {
+      "label": "sum after the join",
+      "code": [
+        "orders |>",
+        "  left_join(phones, by = \"id\") |>",
+        "  summarise(total = sum(amount))"
+      ],
+      "say": "The true total is 140. The repeated rows of order 1 made it 240."
+    }
+  ],
+  "write": {
+    "goal": "every order once, with its first phone",
+    "why": "distinct() with .keep_all = TRUE keeps the first whole row of each id, so no order can match twice.",
+    "code": [
+      "orders |>",
+      "  left_join(",
+      "    distinct(phones, id,",
+      "             .keep_all = TRUE),",
+      "    by = \"id\"",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "phones"
+        ],
+        "why": "Order 1 has three phones, so it comes out three times."
+      },
+      {
+        "code": [
+          "distinct(phones, id)"
+        ],
+        "why": "This keeps only the column id of phones, so the phone itself is lost."
+      }
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "tm-033",
+  "topic": "a grid and folds",
+  "title": "Three by three by five",
+  "setup": [
+    "cars <- tibble(age = 1:6, eur = c(20, 18, 15, 14, 11, 9))"
+  ],
+  "code": [
+    "cars |>",
+    "  vfold_cv(v = 5) |>",
+    "  cross_join(grid_regular(",
+    "    penalty(), mixture(),",
+    "    levels = 3)) |>",
+    "  count(name = \"fits\")"
+  ],
+  "look": {
+    "2": "tibble(fold = out$id)",
+    "5": "tibble(rows = nrow(out))"
+  },
+  "notes": {
+    "2": "Five folds.",
+    "5": "levels = 3 means three values of each: nine pairs, and each pair in each fold.",
+    "6": "That many models have to be scored."
+  },
+  "ask": "Two parameters, levels = 3, five folds. How many models have to be scored?",
+  "answer": "out$fits",
+  "why": "levels counts for each parameter, so a regular grid grows as 3, 9, 27. A space-filling grid takes the number of candidates itself and tries more different values of each.",
+  "wrong": [
+    {
+      "code": [
+        "cars |>",
+        "  vfold_cv(v = 5) |>",
+        "  cross_join(grid_space_filling(",
+        "    penalty(), mixture(),",
+        "    size = 3)) |>",
+        "  count(name = \"fits\")"
+      ],
+      "why": "15 are three candidates in five folds: grid_space_filling(size = 3)."
+    },
+    {
+      "code": [
+        "grid_regular(",
+        "    penalty(), mixture(),",
+        "    levels = 3) |>",
+        "  count(name = \"fits\")"
+      ],
+      "why": "9 is the grid alone, without the folds."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "how many different penalties?",
+      "code": [
+        "list(grid_regular(penalty(),",
+        "      mixture(), levels = 3),",
+        "    grid_space_filling(penalty(),",
+        "      mixture(), size = 9)) |>",
+        "  map(\\(g) tibble(pairs = nrow(g),",
+        "    penalties =",
+        "      n_distinct(g$penalty))) |>",
+        "  list_rbind()"
+      ],
+      "say": "The same work, and nine different penalties in place of three."
+    }
+  ]
+}

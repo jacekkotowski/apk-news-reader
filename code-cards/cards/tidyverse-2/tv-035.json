@@ -1,0 +1,82 @@
+{
+  "id": "tv-035",
+  "topic": "pivot_longer + .value",
+  "title": "Half of the name stays on top",
+  "setup": [
+    "press <- tibble(who = c(\"Ana\", \"Bo\"), am_lo = c(70, 80), am_hi = c(110, 130), pm_lo = c(75, 85), pm_hi = c(120, 140))"
+  ],
+  "code": [
+    "press |>",
+    "  pivot_longer(",
+    "    -who, names_sep = \"_\",",
+    "    names_to = c(\"t\", \".value\")",
+    "  )"
+  ],
+  "ask": "What is the third column called?",
+  "answer": "names(out)[3]",
+  "why": ".value means: this half of the old name stays the name of a column. am and pm go down into t, lo and hi stay on top.",
+  "notes": {
+    "1": "Blood pressure in the morning and in the evening. Each name holds two things: the time of day, and the lower or the higher value.",
+    "5": "One row per person and time. Now hi - lo is one mutate()."
+  },
+  "wrong": [
+    {
+      "code": [
+        "press |>",
+        "  pivot_longer(",
+        "    -who, names_sep = \"_\",",
+        "    names_to = c(\"t\", \"end\")",
+        "  )"
+      ],
+      "why": "Without .value both halves become columns, t and end, and all numbers go into one column."
+    },
+    {
+      "code": [
+        "press |>",
+        "  pivot_longer(",
+        "    -who, names_sep = \"_\",",
+        "    names_to = c(\".value\", \"end\")",
+        "  )"
+      ],
+      "why": "Here the first half stays on top: the columns are am and pm, and lo and hi go down."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "all numbers in one column",
+      "code": [
+        "press |>",
+        "  pivot_longer(",
+        "    -who, names_sep = \"_\",",
+        "    names_to = c(\"t\", \"end\")",
+        "  )"
+      ],
+      "say": "Eight rows, and lo and hi stand below each other. For hi - lo you would have to widen it again."
+    }
+  ],
+  "write": {
+    "goal": "lo and hi of each person and time",
+    "why": "The name is cut at the _. Its first half goes into t, and .value keeps the second as the name of a column.",
+    "code": [
+      "press |>",
+      "  pivot_longer(-who, names_sep = \"_\",",
+      "    names_to = c(\"t\", \".value\"))"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "pivot_longer(-who, names_sep = \"_\",",
+          "  names_to = c(\"t\", \"end\"))"
+        ],
+        "why": "Now lo and hi are words in a column, and all numbers stand below each other."
+      },
+      {
+        "code": [
+          "pivot_longer(-who, names_sep = \"_\",",
+          "  names_to = c(\".value\", \"t\"))"
+        ],
+        "why": "This keeps the wrong half on top: am and pm become the columns."
+      }
+    ]
+  }
+}

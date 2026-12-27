@@ -1,0 +1,81 @@
+{
+  "id": "pur-009",
+  "topic": "unnest",
+  "title": "The empty order disappears",
+  "setup": [
+    "orders <- tibble(id = 1:3, items = list(c(\"milk\", \"tea\", \"jam\"), character(), \"tea\"))"
+  ],
+  "code": [
+    "orders |>",
+    "  unnest(items)"
+  ],
+  "ask": "How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "One row for each item: 3 + 0 + 1. Order 2 has no item, so it has no row any more.",
+  "notes": {
+    "1": "Order 2 is empty.",
+    "2": "Whoever counts the orders here finds two, not three."
+  },
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  unnest(items, keep_empty = TRUE)"
+      ],
+      "why": "Five needs keep_empty = TRUE. Then order 2 keeps one row with NA."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  mutate(n = lengths(items))"
+      ],
+      "why": "Three is the number of orders. unnest() makes a row for each item instead."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "keep_empty",
+      "code": [
+        "orders |>",
+        "  unnest(items, keep_empty = TRUE)"
+      ],
+      "say": "Order 2 is still there, and its item is NA. It works like a left_join()."
+    },
+    {
+      "label": "the count",
+      "code": [
+        "orders |>",
+        "  unnest(items) |>",
+        "  count(id)"
+      ],
+      "say": "Order 2 is not 0 here, it is missing."
+    }
+  ],
+  "write": {
+    "goal": "how many items each order has, 0 for an empty one",
+    "why": "keep_empty keeps order 2 with an NA, and !is.na() does not count that NA.",
+    "code": [
+      "orders |>",
+      "  unnest(items, keep_empty = TRUE) |>",
+      "  summarise(n = sum(!is.na(items)),",
+      "    .by = id)"
+    ],
+    "early": {
+      "4": "items still holds whole orders here, so each order counts as one."
+    },
+    "wrong": [
+      {
+        "code": [
+          "unnest(items)"
+        ],
+        "why": "This loses order 2."
+      },
+      {
+        "code": [
+          "count(id)"
+        ],
+        "why": "count() counts rows, and the empty order has one row with NA."
+      }
+    ]
+  }
+}

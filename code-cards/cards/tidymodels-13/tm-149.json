@@ -1,0 +1,103 @@
+{
+  "id": "tm-149",
+  "topic": "over_ratio",
+  "title": "Half of whom?",
+  "setup": [
+    "people <- tibble(ill = factor(c(\"yes\", \"no\"), c(\"yes\", \"no\")), n = c(10, 100))"
+  ],
+  "code": [
+    "people |>",
+    "  uncount(n) |>",
+    "  recipe(ill ~ ., data = _) |>",
+    "  step_upsample(ill,",
+    "    over_ratio = 0.5) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL) |>",
+    "  count(ill)"
+  ],
+  "look": {
+    "2": "count(out, ill)",
+    "3": "select(summary(out), variable, role)",
+    "5": "tibble(steps = length(out$steps))",
+    "6": "tibble(rows = nrow(bake(out, NULL)))",
+    "7": "count(out, ill)"
+  },
+  "notes": {
+    "2": "10 of 110 are ill.",
+    "5": "0.5 is the size of the small group, against the big one."
+  },
+  "ask": "How many rows with ill people does the model learn from?",
+  "answer": "out$n[out$ill == \"yes\"]",
+  "why": "over_ratio is a share of the largest group: 0.5 of 100. The default, 1, makes both the same size. Equal is not always best, so tune it: over_ratio = tune(). In step_downsample() under_ratio is counted from the smallest group.",
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  uncount(n) |>",
+        "  recipe(ill ~ ., data = _) |>",
+        "  step_upsample(ill) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  count(ill)"
+      ],
+      "answer": "out$n[out$ill == \"yes\"]",
+      "why": "100 is the default, over_ratio = 1."
+    },
+    {
+      "code": [
+        "people |>",
+        "  mutate(n = n * 1.5)"
+      ],
+      "answer": "out$n[out$ill == \"yes\"]",
+      "why": "15 would be half as many again."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_downsample()",
+      "code": [
+        "people |>",
+        "  uncount(n) |>",
+        "  recipe(ill ~ ., data = _) |>",
+        "  step_downsample(ill,",
+        "    under_ratio = 2) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  count(ill)"
+      ],
+      "say": "Two healthy people for each ill one, counted from the smallest group."
+    }
+  ],
+  "write": {
+    "goal": "as many ill people as half of the healthy",
+    "why": "0.5 is counted from the largest group.",
+    "code": [
+      "people |>",
+      "  uncount(n) |>",
+      "  recipe(ill ~ ., data = _) |>",
+      "  step_upsample(ill,",
+      "    over_ratio = 0.5) |>",
+      "  prep() |> bake(NULL) |>",
+      "  count(ill)"
+    ],
+    "lines": [
+      4,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "step_upsample(ill)"
+        ],
+        "why": "This makes both groups the same size."
+      },
+      {
+        "code": [
+          "step_downsample(ill,",
+          "  under_ratio = 0.5)"
+        ],
+        "why": "This takes healthy people away."
+      }
+    ]
+  }
+}

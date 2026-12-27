@@ -1,0 +1,86 @@
+{
+  "id": "pur-004",
+  "topic": "accumulate",
+  "title": "The stock cannot go under zero",
+  "setup": [
+    "stock <- tibble(day = 1:4, change = c(5, -8, 4, 2))"
+  ],
+  "code": [
+    "stock |>",
+    "  mutate(left = accumulate(",
+    "    change, \\(a, b) max(a + b, 0)",
+    "  ))"
+  ],
+  "ask": "What is left on day 4?",
+  "answer": "out$left[4]",
+  "why": "accumulate() hands each result on to the next day. On day 2 the stock stops at 0, so day 3 starts from 0: 0 + 4 + 2.",
+  "notes": {
+    "1": "On day 2 more was asked for than there was.",
+    "4": "a is what was left the day before, b is the change of today."
+  },
+  "wrong": [
+    {
+      "code": [
+        "stock |>",
+        "  mutate(",
+        "    left = pmax(cumsum(change), 0)",
+        "  )"
+      ],
+      "why": "Three comes from cumsum(). It remembers the -3 of day 2, and pmax() only hides it afterwards."
+    },
+    {
+      "code": [
+        "stock |>",
+        "  mutate(left = pmax(change, 0))"
+      ],
+      "why": "Two is the change of day 4 alone. Nothing is carried over."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "cumsum",
+      "code": [
+        "stock |>",
+        "  mutate(",
+        "    left = pmax(cumsum(change), 0)",
+        "  )"
+      ],
+      "say": "After day 2 it is always 3 too low: the debt of a stock that cannot have one."
+    },
+    {
+      "label": "how it got there",
+      "code": [
+        "stock |>",
+        "  mutate(left = accumulate(",
+        "    as.character(change), paste",
+        "  ))"
+      ],
+      "say": "With paste() you see what accumulate() does: all that came before, and one more."
+    }
+  ],
+  "write": {
+    "goal": "the stock of each day, never under 0",
+    "why": "max() is inside the function, so the 0 of day 2 is what day 3 starts from.",
+    "code": [
+      "stock |>",
+      "  mutate(left = accumulate(change,",
+      "    \\(a, b) max(a + b, 0)))"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "mutate(left =",
+          "  pmax(cumsum(change), 0))"
+        ],
+        "why": "cumsum() goes on from -3, although the stock was 0."
+      },
+      {
+        "code": [
+          "mutate(left = accumulate(change,",
+          "  \\(a, b) max(b, 0)))"
+        ],
+        "why": "This forgets a, the stock of the day before."
+      }
+    ]
+  }
+}

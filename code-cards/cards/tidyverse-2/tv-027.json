@@ -1,0 +1,84 @@
+{
+  "id": "tv-027",
+  "topic": "if_all",
+  "title": "All three, and one is missing",
+  "setup": [
+    "people <- tibble(name = c(\"Ana\", \"Bo\", \"Cy\", \"Dee\"), q1 = c(12, 15, 8, 20), q2 = c(14, NA, 16, 11), q3 = c(11, 18, 19, 13))"
+  ],
+  "code": [
+    "people |>",
+    "  filter(",
+    "    if_all(q1:q3, \\(x) x > 10)",
+    "  )"
+  ],
+  "ask": "How many people are left?",
+  "answer": "nrow(out)",
+  "why": "All three must be over 10. Cy has an 8. Bo has a missing q2, so the answer for Bo is NA, and filter() drops NA too.",
+  "notes": {
+    "4": "Ana and Dee. Bo may have been good enough, but nobody knows."
+  },
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  filter(if_all(",
+        "    q1:q3, \\(x) x > 10 | is.na(x)",
+        "  ))"
+      ],
+      "why": "Three is the answer when a missing value counts as good enough. Then Bo stays."
+    },
+    {
+      "code": [
+        "people |>",
+        "  filter(",
+        "    if_any(q1:q3, \\(x) x > 10)",
+        "  )"
+      ],
+      "why": "Four is if_any(): one value over 10 is enough, and everybody has one."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "if_any instead",
+      "code": [
+        "people |>",
+        "  filter(",
+        "    if_any(q1:q3, \\(x) x > 10)",
+        "  )"
+      ],
+      "say": "One good value is enough. Even Bo stays: whatever is missing, 15 is over 10."
+    },
+    {
+      "label": "only complete rows",
+      "code": [
+        "people |>",
+        "  filter(",
+        "    if_all(q1:q3, \\(x) !is.na(x))",
+        "  )"
+      ],
+      "say": "The same shape finds the rows without gaps."
+    }
+  ],
+  "write": {
+    "goal": "the people with a missing value",
+    "why": "if_any() keeps a row when at least one of these columns is NA.",
+    "code": [
+      "people |>",
+      "  filter(if_any(q1:q3, is.na))"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "filter(if_all(q1:q3, is.na))"
+        ],
+        "why": "This keeps only people with no value at all."
+      },
+      {
+        "code": [
+          "filter(is.na(q1))"
+        ],
+        "why": "This looks at q1 alone."
+      }
+    ]
+  }
+}

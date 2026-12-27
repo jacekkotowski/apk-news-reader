@@ -1,0 +1,59 @@
+{
+  "id": "tm-196",
+  "topic": "clusters in pure chance",
+  "title": "It always finds what you ask for",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "tibble(x = runif(200),",
+    "    y = runif(200)) |>",
+    "  (\\(d) k_means(",
+    "      num_clusters = 3) |>",
+    "    fit(~ ., d) |>",
+    "    silhouette_avg(d))()"
+  ],
+  "look": {
+    "2": "tibble(rows = nrow(out), x_mean = mean(out$x), y_mean = mean(out$y))"
+  },
+  "notes": {
+    "2": "200 points anywhere in a square. There are no groups."
+  },
+  "ask": "The two real groups of the geyser have a silhouette of 0.72. Which one do these three have?",
+  "answer": "round(out$.estimate, 2)",
+  "why": "k-means cuts any cloud into pieces, and the pieces look tidy. So 0.4 is no proof of groups. Do the same with random numbers of the same size, and compare. And ask whether the clusters come back on other rows.",
+  "wrong": [
+    {
+      "code": [
+        "k_means(num_clusters = 2) |>",
+        "  fit(~ waiting, faithful) |>",
+        "  silhouette_avg(",
+        "    faithful[\"waiting\"])"
+      ],
+      "answer": "round(out$.estimate, 2)",
+      "why": "0.72 are the real groups."
+    },
+    {
+      "code": [
+        "tibble(.estimate = 0)"
+      ],
+      "answer": "out$.estimate",
+      "why": "0 would be a row between two clusters, as near to the one as to the other."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "tidy pieces",
+      "code": [
+        "tibble(x = runif(200),",
+        "    y = runif(200)) |>",
+        "  (\\(d) k_means(",
+        "      num_clusters = 3) |>",
+        "    fit(~ ., d) |>",
+        "    augment(d))() |>",
+        "  count(.pred_cluster)"
+      ],
+      "say": "Three clusters of a similar size. They look like a finding."
+    }
+  ]
+}

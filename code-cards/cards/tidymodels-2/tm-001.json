@@ -1,0 +1,104 @@
+{
+  "id": "tm-001",
+  "topic": "step_mutate()",
+  "title": "A formula learns nothing",
+  "setup": [
+    "train <- tibble(kg = c(2, 4, 6))",
+    "new <- tibble(kg = c(10, 12))"
+  ],
+  "code": [
+    "recipe(~ kg, data = train) |>",
+    "  step_mutate(",
+    "    kg = kg - mean(kg)) |>",
+    "  prep() |>",
+    "  bake(new_data = new)"
+  ],
+  "look": {
+    "4": "select(tidy(out, 1), terms, value)"
+  },
+  "notes": {
+    "1": "A recipe is a plan. Nothing is worked out yet.",
+    "3": "One step in the plan.",
+    "4": "prep() trains the steps on train. What this one keeps is its formula, not a number.",
+    "5": "The formula is worked out again, with the mean of the new rows: 11."
+  },
+  "ask": "What is the first kg of the new rows?",
+  "answer": "out$kg[1]",
+  "why": "step_mutate() keeps the formula, not a number. So mean(kg) is the mean of the new rows, 11, and 10 - 11 is -1.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_center(kg) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "why": "6 is 10 minus 4, the mean of train. step_center() learns this number in prep() and keeps it for all new rows."
+    },
+    {
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_mutate(",
+        "    kg = kg - mean(kg),",
+        "    skip = TRUE) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "why": "10 is what skip = TRUE gives: the step is only for the training rows, and new rows pass untouched."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "one new row",
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_mutate(",
+        "    kg = kg - mean(kg)) |>",
+        "  prep() |>",
+        "  bake(new_data = head(new, 1))"
+      ],
+      "say": "A row that comes alone is its own mean, so it always gives 0. Such a model looks good in the test and fails in daily use."
+    },
+    {
+      "label": "step_center()",
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_center(kg) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "say": "The mean of train, 4, is taken from every new row, one row or many."
+    }
+  ],
+  "write": {
+    "goal": "the new rows minus the mean of train",
+    "why": "step_center() learns the mean in prep(), from the rows of train.",
+    "code": [
+      "recipe(~ kg, data = train) |>",
+      "  step_center(kg) |>",
+      "  prep() |>",
+      "  bake(new_data = new)"
+    ],
+    "lines": [
+      2,
+      3
+    ],
+    "early": {
+      "3": "prep() trains the steps that are there, and there is none yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "step_mutate(kg = kg - mean(kg))"
+        ],
+        "why": "This keeps the formula, and mean(kg) is then the mean of the new rows."
+      },
+      {
+        "code": [
+          "prep(training = new)"
+        ],
+        "why": "Then the mean is learned from the new rows."
+      }
+    ]
+  }
+}

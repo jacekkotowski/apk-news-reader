@@ -1,0 +1,62 @@
+{
+  "id": "tm-220",
+  "topic": "submodels: min_grid()",
+  "title": "Six candidates, two fits",
+  "setup": [],
+  "code": [
+    "boost_tree(\"regression\",",
+    "    trees = tune(),",
+    "    learn_rate = tune()) |>",
+    "  set_engine(\"xgboost\") |>",
+    "  min_grid(expand_grid(",
+    "    trees = c(100, 500, 1000),",
+    "    learn_rate = c(0.01, 0.1))) |>",
+    "  select(trees, learn_rate)"
+  ],
+  "look": {
+    "3": "tibble(engine = out$engine, mode = out$mode)",
+    "4": "tibble(engine = out$engine, mode = out$mode)",
+    "7": "mutate(out, .submodels = vapply(.submodels, \\(x) paste(unlist(x), collapse = \" \"), \"\"))"
+  },
+  "notes": {
+    "7": "min_grid() shows what tune_grid() really fits. The rest is read off from the larger model."
+  },
+  "ask": "The grid has 6 candidates. How many models are fitted in each fold?",
+  "answer": "nrow(out)",
+  "why": "A boosted model of 1000 trees contains the one of 500 trees. The same holds for penalty in glmnet: one fit gives all values. So try many trees and many penalties, they are free. Each new learn_rate costs a fit.",
+  "wrong": [
+    {
+      "code": [
+        "expand_grid(",
+        "  trees = c(100, 500, 1000),",
+        "  learn_rate = c(0.01, 0.1))"
+      ],
+      "answer": "nrow(out)",
+      "why": "6 are the rows of the grid."
+    },
+    {
+      "code": [
+        "rand_forest(\"regression\",",
+        "    trees = tune()) |>",
+        "  min_grid(tibble(",
+        "    trees = c(100, 500, 1000))) |>",
+        "  select(trees)"
+      ],
+      "answer": "nrow(out)",
+      "why": "3 is a random forest: there each number of trees is a fit of its own."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a random forest",
+      "code": [
+        "rand_forest(\"regression\",",
+        "    trees = tune()) |>",
+        "  min_grid(tibble(",
+        "    trees = c(100, 500, 1000))) |>",
+        "  select(trees)"
+      ],
+      "say": "No submodels in ranger: three fits. Do not tune its trees, take 1000."
+    }
+  ]
+}

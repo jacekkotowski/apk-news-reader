@@ -1,0 +1,89 @@
+{
+  "id": "mov-007",
+  "topic": "cumsum + NA",
+  "title": "After the gap nothing is known",
+  "setup": [
+    "sales <- tibble(day = 1:4, sold = c(10, NA, 5, 20))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(total = cumsum(sold))"
+  ],
+  "ask": "What is total on day 4?",
+  "answer": "out$total[4]",
+  "why": "From the first NA on the running total is not known any more. cumsum() has no na.rm.",
+  "notes": {
+    "1": "The sales of day 2 are not known.",
+    "2": "Three of four totals are gone because of one gap."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(total = cumsum(",
+        "    coalesce(sold, 0)",
+        "  ))"
+      ],
+      "why": "35 comes out when the gap is filled first: coalesce(sold, 0)."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  mutate(total = slide_dbl(",
+        "    sold, sum, .before = 1",
+        "  ))"
+      ],
+      "why": "25 is the sum of the last two days only, and the gap is not among them."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "0 for the gap",
+      "code": [
+        "sales |>",
+        "  mutate(total = cumsum(",
+        "    coalesce(sold, 0)",
+        "  ))"
+      ],
+      "say": "The total goes on, but it says at least 35, not exactly 35."
+    },
+    {
+      "label": "with slide_dbl",
+      "code": [
+        "sales |>",
+        "  mutate(total = slide_dbl(",
+        "    sold, sum, na.rm = TRUE,",
+        "    .before = Inf",
+        "  ))"
+      ],
+      "say": "The same numbers, and sold keeps its NA."
+    }
+  ],
+  "write": {
+    "goal": "the running total, with 0 for the missing day",
+    "why": "coalesce() puts 0 in the gap, then cumsum() can go on.",
+    "code": [
+      "sales |>",
+      "  mutate(sold = coalesce(sold, 0)) |>",
+      "  mutate(total = cumsum(sold))"
+    ],
+    "early": {
+      "3": "The gap is still there, and every total after it becomes NA."
+    },
+    "wrong": [
+      {
+        "code": [
+          "filter(!is.na(sold))"
+        ],
+        "why": "This removes day 2 from the table."
+      },
+      {
+        "code": [
+          "mutate(total =",
+          "  sum(sold, na.rm = TRUE))"
+        ],
+        "why": "sum() gives the final total to every day."
+      }
+    ]
+  }
+}

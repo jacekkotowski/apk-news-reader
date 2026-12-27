@@ -1,0 +1,86 @@
+{
+  "id": "tm-024",
+  "topic": "group_initial_split()",
+  "title": "The test knows these people already",
+  "setup": [
+    "set.seed(1)",
+    "visits <- tibble(who = c(\"Ada\", \"Ada\", \"Ben\", \"Ben\", \"Cem\", \"Cem\", \"Dora\", \"Dora\"))"
+  ],
+  "code": [
+    "visits |>",
+    "  initial_split() |>",
+    "  testing()"
+  ],
+  "notes": {
+    "1": "Four people with two visits each.",
+    "2": "Rows are drawn by chance, whoever they belong to.",
+    "3": "Two people, and the other visit of each is in the training."
+  },
+  "ask": "Each person has two visits. How many people in the test set are in the training too?",
+  "answer": "sum(table(as.character(out$who)) == 1)",
+  "why": "initial_split() draws rows, not people. The model has seen these people and only has to remember them, so the test looks better than daily life.",
+  "wrong": [
+    {
+      "code": [
+        "visits |>",
+        "  group_initial_split(who) |>",
+        "  testing()"
+      ],
+      "why": "0 needs group_initial_split(who): all visits of a person go to the same side."
+    },
+    {
+      "code": [
+        "visits |>",
+        "  initial_split(prop = 7 / 8) |>",
+        "  testing()"
+      ],
+      "why": "1 comes with only one row in the test. A smaller test set does not cure the leak."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "group_initial_split()",
+      "code": [
+        "visits |>",
+        "  group_initial_split(who) |>",
+        "  testing()"
+      ],
+      "say": "One person with both visits. The model has never met them. For folds there is group_vfold_cv()."
+    },
+    {
+      "label": "strata = who",
+      "code": [
+        "visits |>",
+        "  initial_split(strata = who) |>",
+        "  testing()"
+      ],
+      "say": "strata does the opposite: one visit of everybody on each side. Now the test knows all four."
+    }
+  ],
+  "write": {
+    "goal": "a test set with new people only",
+    "why": "group_initial_split() deals out whole people, not visits.",
+    "code": [
+      "visits |>",
+      "  group_initial_split(who) |>",
+      "  testing()"
+    ],
+    "early": {
+      "3": "There is no split yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "initial_split(strata = who)"
+        ],
+        "why": "strata spreads each group over both sides, which is the leak itself."
+      },
+      {
+        "code": [
+          "distinct(who)"
+        ],
+        "why": "This throws away the second visit of everybody."
+      }
+    ]
+  }
+}

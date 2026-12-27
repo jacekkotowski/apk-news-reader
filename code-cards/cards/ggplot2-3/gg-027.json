@@ -1,0 +1,90 @@
+{
+  "id": "gg-027",
+  "topic": "colour and geom_smooth()",
+  "title": "Up for all, down for each",
+  "setup": [
+    "tries <- tibble(x = c(1, 2, 3, 4, 5, 6), y = c(6, 5, 4, 9, 8, 7), team = c(\"A\", \"A\", \"A\", \"B\", \"B\", \"B\"))"
+  ],
+  "code": [
+    "ggplot(tries, aes(x, y)) +",
+    "  geom_point(aes(colour = team)) +",
+    "  geom_smooth(method = \"lm\",",
+    "    se = FALSE)"
+  ],
+  "notes": {
+    "1": "Only the axes.",
+    "2": "Two teams, and in each one y falls.",
+    "4": "The line does not know the teams: colour belongs to the points only."
+  },
+  "ask": "In both teams y falls. Which way does the line go?",
+  "answer": "{ d <- get_layer_data(out, 2); s <- d$y[d$group == d$group[1]]; c(\"down\", \"level\", \"up\")[sign(round(tail(s, 1) - s[1], 6)) + 2] }",
+  "why": "What stands in the aes() of one layer is for that layer. So the line takes all six rows, and between the teams y rises (Simpson’s paradox).",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(tries,",
+        "  aes(x, y, colour = team)) +",
+        "  geom_point() +",
+        "  geom_smooth(method = \"lm\",",
+        "    se = FALSE)"
+      ],
+      "why": "down is right with colour in ggplot(): then the line has the groups too, one for each team."
+    },
+    {
+      "code": [
+        "ggplot(tries, aes(x, y)) +",
+        "  geom_point(aes(colour = team)) +",
+        "  geom_smooth(method = \"lm\",",
+        "    se = FALSE, formula = y ~ 1)"
+      ],
+      "why": "level would be the mean alone: formula = y ~ 1."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "both",
+      "code": [
+        "ggplot(tries,",
+        "  aes(x, y, colour = team)) +",
+        "  geom_point() +",
+        "  geom_smooth(method = \"lm\",",
+        "    se = FALSE) +",
+        "  geom_smooth(aes(group = 1),",
+        "    method = \"lm\", se = FALSE,",
+        "    colour = \"gray40\")"
+      ],
+      "say": "group = 1 brings the line of all rows back, so a reader sees both stories."
+    }
+  ],
+  "write": {
+    "goal": "a line for each team",
+    "why": "An aes() in ggplot() is for all layers, so the line gets the teams too.",
+    "code": [
+      "ggplot(tries, aes(",
+      "    x, y,",
+      "    colour = team",
+      "  )) +",
+      "  geom_point() +",
+      "  geom_smooth(method = \"lm\",",
+      "    se = FALSE)"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "colour = \"team\""
+        ],
+        "why": "In quotes this is one value for all rows."
+      },
+      {
+        "code": [
+          "group = 1"
+        ],
+        "why": "This makes all rows one group."
+      }
+    ]
+  }
+}

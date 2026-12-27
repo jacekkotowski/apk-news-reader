@@ -1,0 +1,93 @@
+{
+  "id": "mov-001",
+  "topic": "slide_dbl",
+  "title": "Three before makes four",
+  "setup": [
+    "sales <- tibble(day = 1:5, sold = c(10, 20, 30, 40, 100))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(avg = slide_dbl(",
+    "    sold, mean, .before = 3",
+    "  ))"
+  ],
+  "ask": "What is avg on day 5?",
+  "answer": "out$avg[5]",
+  "why": ".before = 3 means the three rows before and the row itself, so four values: (20 + 30 + 40 + 100) / 4.",
+  "notes": {
+    "1": "Day 5 was unusually good.",
+    "4": "A 7-day average needs .before = 6."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, mean, .before = 2",
+        "  ))"
+      ],
+      "why": "56.67 is the average of three days, and that is .before = 2."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, mean, .before = Inf",
+        "  ))"
+      ],
+      "why": "40 is the average of all five days: .before = Inf goes back to the beginning."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "three values",
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, mean, .before = 2",
+        "  ))"
+      ],
+      "say": "Two before and today make three."
+    },
+    {
+      "label": "everything so far",
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, mean, .before = Inf",
+        "  ))"
+      ],
+      "say": "The window only grows. cummean(sold) gives the same."
+    }
+  ],
+  "write": {
+    "goal": "the 3-day average, NA until there are 3 days",
+    "why": "Two days before and today are three, and .complete waits until all three are there.",
+    "code": [
+      "sales |>",
+      "  mutate(avg = slide_dbl(",
+      "    sold, mean,",
+      "    .before = 2,",
+      "    .complete = TRUE",
+      "  ))"
+    ],
+    "lines": [
+      4,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          ".before = 3"
+        ],
+        "why": "With the day itself this makes four days."
+      },
+      {
+        "code": [
+          ".after = 2"
+        ],
+        "why": "This looks at the two days that come after."
+      }
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "id": "gg-022",
+  "topic": "scale_fill_gradient2()",
+  "title": "The middle is zero, wherever the data are",
+  "setup": [
+    "temps <- tibble(day = c(1, 2, 3), temp = c(60, 75, 90))"
+  ],
+  "code": [
+    "ggplot(temps,",
+    "  aes(day, 1, fill = temp)) +",
+    "  geom_tile() +",
+    "  scale_fill_gradient2()"
+  ],
+  "notes": {
+    "2": "Only the axes.",
+    "3": "The colours that ggplot2 takes by itself: dark for low, light for high.",
+    "4": "All three are above zero, so all three are on the blue side."
+  },
+  "ask": "This scale goes from red over white to blue. Which colour has the lowest value, 60?",
+  "answer": "{ v <- col2rgb(get_layer_data(out)$fill[1]); if (all(v > 250)) \"white\" else if (v[1] > v[3]) \"red\" else \"blue\" }",
+  "why": "White stands at midpoint, and that is 0 unless you say otherwise. For 60 to 90 half of the scale is never used.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(temps,",
+        "  aes(day, 1, fill = temp)) +",
+        "  geom_tile() +",
+        "  scale_fill_gradient2(",
+        "    midpoint = 75)"
+      ],
+      "why": "red needs midpoint = 75, the middle of these numbers."
+    },
+    {
+      "code": [
+        "ggplot(temps,",
+        "  aes(day, 1, fill = temp)) +",
+        "  geom_tile() +",
+        "  scale_fill_gradient2(",
+        "    midpoint = 60)"
+      ],
+      "why": "white would be the lowest value with midpoint = 60."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "midpoint = 75",
+      "code": [
+        "ggplot(temps,",
+        "  aes(day, 1, fill = temp)) +",
+        "  geom_tile() +",
+        "  scale_fill_gradient2(",
+        "    midpoint = 75)"
+      ],
+      "say": "Below 75 red, above it blue. A middle should mean something: a target, a mean, last year."
+    }
+  ],
+  "write": {
+    "goal": "red below 75, blue above it",
+    "why": "midpoint says where the white is.",
+    "code": [
+      "ggplot(temps,",
+      "  aes(day, 1, fill = temp)) +",
+      "  geom_tile() +",
+      "  scale_fill_gradient2(",
+      "    midpoint = 75",
+      "  )"
+    ],
+    "lines": [
+      5,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "limits = c(60, 90)"
+        ],
+        "why": "These are the ends of the scale. White stays at 0, which is not among them."
+      },
+      {
+        "code": [
+          "mid = \"gray\""
+        ],
+        "why": "This is the colour of the middle, not its place."
+      }
+    ]
+  }
+}

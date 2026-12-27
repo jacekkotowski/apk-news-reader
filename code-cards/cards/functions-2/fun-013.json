@@ -1,0 +1,57 @@
+{
+  "id": "fun-013",
+  "topic": "expect_true(all())",
+  "title": "All of nothing",
+  "setup": [
+    "orders <- tibble(id = 1:3, state = c(\"Paid\", \"Paid\", \"Open\"), eur = c(5, -2, 4))"
+  ],
+  "code": [
+    "test_that(\"paid is above 0\", {",
+    "  paid <- orders |>",
+    "    filter(state == \"paid\")",
+    "  expect_true(all(paid$eur > 0))",
+    "})"
+  ],
+  "notes": {
+    "5": "Order 2 is paid and has -2 €."
+  },
+  "ask": "What does the test say?",
+  "answer": "out$result[1]",
+  "why": "“Paid” has a capital letter, so the filter finds nothing, and all() of nothing is TRUE. Every check with all(), and every loop over the rows, passes on an empty table. So check first that there are rows.",
+  "wrong": [
+    {
+      "code": [
+        "test_that(\"paid is above 0\", {",
+        "  paid <- orders |>",
+        "    filter(state == \"Paid\")",
+        "  expect_true(all(paid$eur > 0))",
+        "})"
+      ],
+      "why": "That is with \"Paid\"."
+    },
+    {
+      "code": [
+        "test_that(\"paid is above 0\", {",
+        "  paid <- orders |>",
+        "    filter(stat == \"paid\")",
+        "  expect_true(all(paid$eur > 0))",
+        "})"
+      ],
+      "why": "It would stop if the column did not exist. A value that does not exist is no error."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "rows first",
+      "code": [
+        "test_that(\"paid is above 0\", {",
+        "  paid <- orders |>",
+        "    filter(state == \"paid\")",
+        "  expect_gt(nrow(paid), 0)",
+        "  expect_true(all(paid$eur > 0))",
+        "})"
+      ],
+      "say": "The first check fails and tells you why the second one is worth nothing."
+    }
+  ]
+}

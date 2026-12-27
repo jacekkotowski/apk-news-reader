@@ -1,0 +1,76 @@
+{
+  "id": "st-046",
+  "topic": "GRSq and pruning",
+  "title": "More corners, a better R²?",
+  "setup": [
+    "set.seed(7)",
+    "shops <- tibble(ad = runif(60, 0, 10), sold = 20 + 3 * pmin(ad, 5) + rnorm(60, 0, 3))"
+  ],
+  "long": {
+    "shops": "one for each shop; ad in hundreds of €"
+  },
+  "code": [
+    "earth(sold ~ ad, data = shops,",
+    "    minspan = 1, endspan = 1,",
+    "    thresh = 0) |>",
+    "  (\\(m) tibble(",
+    "    r2 = 1 - m$rss.per.subset /",
+    "      m$rss.per.subset[1],",
+    "    gcv = m$gcv.per.subset))() |>",
+    "  rowid_to_column(\"terms\") |>",
+    "  slice_min(gcv)"
+  ],
+  "look": {
+    "3": "curve_of(out, shops, \"ad\", \"sold\", point = 1.8)",
+    "7": "slice(out, 1:8)",
+    "8": "slice(out, 1:8)"
+  },
+  "notes": {
+    "3": "With these three arguments earth() may put a corner nearly everywhere. First it builds too many terms, then it takes them away again.",
+    "7": "R² goes up with each term. gcv is an error that is made larger for each corner.",
+    "9": "So it keeps the intercept and one hinge."
+  },
+  "ask": "R² is best with 12 terms. How many terms does earth() keep?",
+  "answer": "out$terms",
+  "why": "R² can only rise with each term. GCV asks for a price for each corner, and 2 terms are the cheapest. So earth() has a kind of cross-validation built in, and summary() shows it as GRSq. When R² is far above GRSq, the model is too large.",
+  "wrong": [
+    {
+      "code": [
+        "earth(sold ~ ad, data = shops,",
+        "    minspan = 1, endspan = 1,",
+        "    thresh = 0) |>",
+        "  (\\(m) tibble(",
+        "    r2 = 1 - m$rss.per.subset /",
+        "      m$rss.per.subset[1],",
+        "    gcv = m$gcv.per.subset))() |>",
+        "  rowid_to_column(\"terms\") |>",
+        "  slice_max(r2)"
+      ],
+      "why": "12 has the largest R². It follows single shops."
+    },
+    {
+      "code": [
+        "tibble(terms = 1)"
+      ],
+      "why": "1 is the intercept alone: a flat line."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without pruning",
+      "code": [
+        "earth(sold ~ ad, data = shops,",
+        "    minspan = 1, endspan = 1,",
+        "    thresh = 0,",
+        "    pmethod = \"none\") |>",
+        "  predict(shops) |>",
+        "  as.numeric() |>",
+        "  bind_cols(shops, line = _) |>",
+        "  ggplot(aes(ad, sold)) +",
+        "  geom_point() +",
+        "  geom_line(aes(y = line))"
+      ],
+      "say": "All 12 terms. This is what the pruning saves you from."
+    }
+  ]
+}

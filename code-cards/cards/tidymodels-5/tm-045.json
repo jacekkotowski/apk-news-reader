@@ -1,0 +1,85 @@
+{
+  "id": "tm-045",
+  "topic": "tags in one text",
+  "title": "“new, red” is one thing",
+  "setup": [
+    "items <- tibble(is = c(\"new, red\", \"red\", \"new, old\"))"
+  ],
+  "code": [
+    "recipe(~ is, data = items) |>",
+    "  step_dummy(is) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL)"
+  ],
+  "notes": {
+    "4": "Each whole text is a level. The first one has no column."
+  },
+  "ask": "There are three different tags. How many columns do you get?",
+  "answer": "ncol(out)",
+  "why": "For step_dummy() “new, red” and “red” have nothing in common. step_dummy_extract() cuts the text and makes a column of each tag, and one for tags that come later.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ is, data = items) |>",
+        "  step_dummy_extract(is,",
+        "    sep = \", \") |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "4 is step_dummy_extract(): three tags and “other”."
+    },
+    {
+      "code": [
+        "recipe(~ is, data = items) |>",
+        "  step_dummy(is, contrasts =",
+        "    \"contr_one_hot\") |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "3 has a column for each whole text."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_dummy_extract()",
+      "code": [
+        "recipe(~ is, data = items) |>",
+        "  step_dummy_extract(is,",
+        "    sep = \", \") |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "say": "red is marked in both rows that have it."
+    }
+  ],
+  "write": {
+    "goal": "a column for each tag",
+    "why": "sep says where one tag ends.",
+    "code": [
+      "recipe(~ is, data = items) |>",
+      "  step_dummy_extract(is,",
+      "    sep = \", \") |>",
+      "  prep() |>",
+      "  bake(new_data = NULL)"
+    ],
+    "lines": [
+      2,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "step_dummy(is)"
+        ],
+        "why": "This takes each text as a whole."
+      },
+      {
+        "code": [
+          "step_dummy_extract(is,",
+          "  sep = \", red\")"
+        ],
+        "why": "This cuts out red, but leaves “new, old” in one piece."
+      }
+    ]
+  }
+}

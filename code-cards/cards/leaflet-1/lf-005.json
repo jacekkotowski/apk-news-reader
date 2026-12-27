@@ -1,0 +1,59 @@
+{
+  "id": "lf-005",
+  "topic": "leafletOptions(maxZoom)",
+  "title": "The view that is not allowed",
+  "setup": [
+    "shops <- tribble(~city, ~lat, ~lng, ~eur,",
+    "  \"Rome\", 41.9, 12.5, 10,",
+    "  \"Bern\", 46.9, 7.4, 40,",
+    "  \"Oslo\", 59.9, 10.8, 90)"
+  ],
+  "code": [
+    "leaflet(shops, options =",
+    "  leafletOptions(maxZoom = 5)) |>",
+    "  addTiles() |>",
+    "  addMarkers() |>",
+    "  setView(7.4, 46.9, zoom = 9)"
+  ],
+  "notes": {
+    "2": "The limit belongs to the map.",
+    "3": "The background.",
+    "4": "All shops.",
+    "5": "9 is over the limit, and the map stops at 5 without a word."
+  },
+  "ask": "At which zoom does the map open?",
+  "answer": "facts(out)$zoom",
+  "why": "The limits of the map stand above setView(). Nothing warns you.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addMarkers() |>",
+        "  setView(7.4, 46.9, zoom = 9)"
+      ],
+      "why": "9 works on a map without a limit."
+    },
+    {
+      "code": [
+        "leaflet(shops, options =",
+        "  leafletOptions(maxZoom = 3)) |>",
+        "  addTiles() |>",
+        "  addMarkers()"
+      ],
+      "why": "3 is where all shops fit."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "minZoom",
+      "code": [
+        "leaflet(shops, options =",
+        "  leafletOptions(minZoom = 5)) |>",
+        "  addTiles() |>",
+        "  addMarkers()"
+      ],
+      "say": "All shops would fit at a lower zoom. minZoom does not allow it, so some lie outside."
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "id": "gg-021",
+  "topic": "geom_density()",
+  "title": "Two visits as large as six",
+  "setup": [
+    "visits <- tibble(min = c(3, 4, 5, 5, 6, 7, 10, 14), from = c(\"phone\", \"phone\", \"phone\", \"phone\", \"phone\", \"phone\", \"PC\", \"PC\"))"
+  ],
+  "code": [
+    "ggplot(visits,",
+    "  aes(min, colour = from)) +",
+    "  geom_density() + xlim(-5, 25)"
+  ],
+  "notes": {
+    "2": "Only the axis.",
+    "3": "Each group gets a curve of its own. xlim() only makes room for its ends."
+  },
+  "ask": "phone has 6 visits, PC has 2. How many times as large is the area under the curve of phone?",
+  "answer": "{ d <- get_layer_data(out); a <- tapply(d$y, d$group, sum); round(a[[\"2\"]] / a[[\"1\"]], 1) }",
+  "why": "A density says how the visits of one group are spread, and its area is always 1. How many visits there are cannot be seen.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(visits, aes(min,",
+        "  after_stat(count),",
+        "  colour = from)) +",
+        "  geom_density() + xlim(-5, 25)"
+      ],
+      "why": "3 is 6 against 2. For that the height has to be after_stat(count)."
+    },
+    {
+      "code": [
+        "ggplot(visits, aes(min,",
+        "  after_stat(scaled),",
+        "  colour = from)) +",
+        "  geom_density() + xlim(-5, 25)"
+      ],
+      "why": "This comes with after_stat(scaled): both curves are equally high, so the narrow one has less area."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "after_stat(count)",
+      "code": [
+        "ggplot(visits, aes(min,",
+        "  after_stat(count),",
+        "  colour = from)) +",
+        "  geom_density() + xlim(-5, 25)"
+      ],
+      "say": "Now two visits look like two. A curve through two points is still a bold claim."
+    }
+  ],
+  "write": {
+    "goal": "curves whose areas say how many visits",
+    "why": "after_stat(count) is the density times the number of rows.",
+    "code": [
+      "ggplot(visits, aes(min,",
+      "  colour = from,",
+      "  y = after_stat(count)",
+      ")) +",
+      "  geom_density() + xlim(-5, 25)"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "y = after_stat(density)"
+        ],
+        "why": "This is the default: each area is 1."
+      },
+      {
+        "code": [
+          "y = after_stat(scaled)"
+        ],
+        "why": "This makes both curves equally high."
+      }
+    ]
+  }
+}

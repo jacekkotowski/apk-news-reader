@@ -1,0 +1,141 @@
+{
+  "id": "dax-021",
+  "topic": "the plan of the month on each day",
+  "title": "ALLEXCEPT finds no month",
+  "setup": [
+    "Sales <- tibble(Day = as.Date(c(\"2026-04-01\", \"2026-04-20\", \"2026-05-05\")), Eur = c(10, 30, 20))",
+    "Dates <- tibble(Day = as.Date(c(\"2026-04-01\", \"2026-04-20\", \"2026-05-01\", \"2026-05-05\")), Month = c(\"Apr\", \"Apr\", \"May\", \"May\"))",
+    "Budget <- tibble(Start = as.Date(c(\"2026-04-01\", \"2026-05-01\")), Plan = c(50, 40))"
+  ],
+  "relations": [
+    {
+      "from": "Dates[Day]",
+      "to": "Sales[Day]"
+    },
+    {
+      "from": "Dates[Day]",
+      "to": "Budget[Start]"
+    }
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Dates[Day]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "Planned = CALCULATE(",
+    "  SUM(Budget[Plan]),",
+    "  ALLEXCEPT(Dates, Dates[Month])",
+    ")"
+  ],
+  "ask": "In a table by Day, what is Planned for 20 April?",
+  "answer": "out$Planned[out$Day == \"20 Apr\"]",
+  "why": "The row filters Day, not Month. ALLEXCEPT keeps a filter on Month, but there is none, so both plans count: 50 + 40.",
+  "steps": [
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "run": [
+        "EVALUATE",
+        "CALCULATETABLE(CALCULATETABLE(Dates, ALLEXCEPT(Dates, Dates[Month])), Dates[Day] = DATE(2026, 4, 20))",
+        "ORDER BY Dates[Day]"
+      ],
+      "note": "For 20 April: the filter on Day goes. The row has no filter on Month that could stay, so all days are left."
+    },
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "note": "So every day shows both plans."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Planned = CALCULATE(",
+        "  SUM(Budget[Plan]),",
+        "  ALL(Dates),",
+        "  VALUES(Dates[Month])",
+        ")"
+      ],
+      "why": "50 is the plan of April. For that the month has to be looked up first, with VALUES."
+    },
+    {
+      "code": [
+        "Planned =",
+        "SUM(Budget[Plan])"
+      ],
+      "why": "blank is right without CALCULATE: the plan stands on 1 April."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "by Month and Day",
+      "code": [
+        "Planned = CALCULATE(",
+        "  SUM(Budget[Plan]),",
+        "  ALLEXCEPT(Dates, Dates[Month])",
+        ")"
+      ],
+      "visual": {
+        "by": [
+          "Dates[Month]",
+          "Dates[Day]"
+        ],
+        "show": [
+          "Sold"
+        ]
+      },
+      "say": "Now the row filters Month too, and ALLEXCEPT keeps it."
+    },
+    {
+      "label": "ALL and VALUES",
+      "code": [
+        "Planned = CALCULATE(",
+        "  SUM(Budget[Plan]),",
+        "  ALL(Dates),",
+        "  VALUES(Dates[Month])",
+        ")"
+      ],
+      "say": "VALUES gives the month of the day, before ALL takes the day away."
+    }
+  ],
+  "write": {
+    "goal": "on each day the plan of its month",
+    "why": "VALUES finds the month of the day, ALL takes the day away. Their order does not matter.",
+    "code": [
+      "Planned = CALCULATE(",
+      "  SUM(Budget[Plan]),",
+      "  ALL(Dates),",
+      "  VALUES(Dates[Month])",
+      ")"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "VALUES(Dates[Day])"
+        ],
+        "why": "This keeps the day, and most days have no plan."
+      },
+      {
+        "code": [
+          "Dates[Month] = \"Apr\""
+        ],
+        "why": "This is right for the days of April only."
+      }
+    ]
+  }
+}

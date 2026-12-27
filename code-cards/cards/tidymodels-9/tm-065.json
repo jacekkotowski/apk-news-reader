@@ -1,0 +1,72 @@
+{
+  "id": "tm-065",
+  "topic": "n in collect_metrics()",
+  "title": "The best of two folds",
+  "setup": [
+    "results <- tibble(trees = c(10, 100, 500), mean = c(5.1, 4.2, 3.6), n = c(5, 5, 2))"
+  ],
+  "code": [
+    "results |>",
+    "  slice_min(mean)"
+  ],
+  "notes": {
+    "1": "From collect_metrics(). mean is the rmse, n the number of folds in it: 500 trees failed in three of five folds.",
+    "2": "Perhaps the three hard folds were those where it failed."
+  },
+  "ask": "How many trees win?",
+  "answer": "out$trees",
+  "why": "When a model fails in a fold, its mean is taken over the others, and it can look better than it is. Look at n, and at the reasons: show_notes().",
+  "wrong": [
+    {
+      "code": [
+        "results |>",
+        "  filter(n == max(n)) |>",
+        "  slice_min(mean)"
+      ],
+      "why": "100 needs only the candidates with all folds."
+    },
+    {
+      "code": [
+        "results |>",
+        "  slice_max(n, with_ties = FALSE)"
+      ],
+      "why": "10 is the first one with five folds."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "who has failed?",
+      "code": [
+        "results |>",
+        "  filter(n < max(n))"
+      ],
+      "say": "Before you choose: is anybody missing a fold?"
+    }
+  ],
+  "write": {
+    "goal": "the best one that has run in all folds",
+    "why": "First only those with all folds, then the smallest error.",
+    "code": [
+      "results |>",
+      "  filter(n == max(n)) |>",
+      "  slice_min(mean)"
+    ],
+    "early": {
+      "3": "The one with two folds would win."
+    },
+    "wrong": [
+      {
+        "code": [
+          "slice_max(mean)"
+        ],
+        "why": "A great rmse is a bad one."
+      },
+      {
+        "code": [
+          "filter(n > 1)"
+        ],
+        "why": "Two folds are more than one, so all three stay."
+      }
+    ]
+  }
+}

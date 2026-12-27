@@ -1,0 +1,101 @@
+{
+  "id": "gg-004",
+  "topic": "position = \"dodge\"",
+  "title": "A missing bar makes the other one wide",
+  "setup": [
+    "sales <- tibble(shop = c(\"Oslo\", \"Oslo\", \"Rome\"), item = c(\"tea\", \"jam\", \"tea\"), eur = c(3, 2, 4))"
+  ],
+  "code": [
+    "ggplot(sales,",
+    "  aes(shop, eur, fill = item)) +",
+    "  geom_col(position = \"dodge\")"
+  ],
+  "notes": {
+    "2": "Two places on the x axis, each 1 wide.",
+    "3": "The bars of a shop share 0.9 of its place."
+  },
+  "ask": "The bars of Oslo are 0.45 wide. How wide is the bar of Rome?",
+  "answer": "{ d <- get_layer_data(out); d <- d[d$x > 1.5, ]; round(d$xmax - d$xmin, 2) }",
+  "why": "The bars of one shop share 0.9 of its place. Rome has sold no jam, so its only bar takes all of it and looks twice as big.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(shop, eur, fill = item)) +",
+        "  geom_col(position =",
+        "    position_dodge(",
+        "      preserve = \"single\"))"
+      ],
+      "why": "0.45 needs preserve = \"single\". Then a missing bar keeps its place."
+    },
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(shop, eur, fill = item)) +",
+        "  geom_col(position = \"dodge\",",
+        "    width = 0.5)"
+      ],
+      "why": "0.5 is what is shared with width = 0.5. The bar of Rome still takes all of it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "preserve = \"single\"",
+      "code": [
+        "ggplot(sales,",
+        "  aes(shop, eur, fill = item)) +",
+        "  geom_col(position =",
+        "    position_dodge(",
+        "      preserve = \"single\"))"
+      ],
+      "say": "All bars are equally wide, and Rome has a gap where jam would be."
+    },
+    {
+      "label": "position_dodge2()",
+      "code": [
+        "ggplot(sales,",
+        "  aes(shop, eur, fill = item)) +",
+        "  geom_col(position =",
+        "    position_dodge2(",
+        "      preserve = \"single\"))"
+      ],
+      "say": "position_dodge2() puts the only bar in the middle."
+    }
+  ],
+  "write": {
+    "goal": "all bars equally wide",
+    "why": "preserve = \"single\" keeps the width of a single bar, also where one is missing.",
+    "code": [
+      "ggplot(sales,",
+      "  aes(shop, eur, fill = item)) +",
+      "  geom_col(",
+      "    position = position_dodge(",
+      "      preserve = \"single\")",
+      "  )"
+    ],
+    "lines": [
+      4,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "position = \"dodge\""
+        ],
+        "why": "The bars of a shop share its place, so a single bar takes all of it."
+      },
+      {
+        "code": [
+          "position = \"dodge2\""
+        ],
+        "why": "By itself this fills the place too, only with small gaps."
+      },
+      {
+        "code": [
+          "width = 0.45"
+        ],
+        "why": "This makes all places narrow, and the bars of Oslo are stacked again."
+      }
+    ]
+  }
+}

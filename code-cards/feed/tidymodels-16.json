@@ -1,0 +1,2604 @@
+{
+  "format": 2,
+  "id": "tidymodels-16",
+  "lang": "tidymodels",
+  "title": "16 · Explain a model: DALEX",
+  "subject": "Tidymodels",
+  "about": "What the model uses, why this one case, and five ways in which the picture misleads.",
+  "rules": [
+    "model_parts(type = \"difference\"): how much worse without this column.",
+    "Two columns that say the same share the importance. Shuffle them together: variable_groups.",
+    "Explain on test rows. On training rows even noise is important.",
+    "predict_parts() depends on the order of the columns. type = \"shap\" takes the mean over orders.",
+    "model_profile() is a mean. Look at the groups too.",
+    "For two classes explain_tidymodels() explains the second level. Name the class."
+  ],
+  "cards": [
+    {
+      "id": "tm-171",
+      "topic": "model_parts()",
+      "title": "The loss is not the importance",
+      "data": [],
+      "code": [
+        "lm(mpg ~ wt + hp, mtcars) |>",
+        "  explain(select(mtcars, wt, hp),",
+        "    mtcars$mpg,",
+        "    verbose = FALSE) |>",
+        "  model_parts() |>",
+        "  as_tibble() |>",
+        "  filter(permutation == 0) |>",
+        "  select(variable, dropout_loss)"
+      ],
+      "ask": "By how much does the error grow when hp is shuffled?",
+      "right": "1.4",
+      "why": "dropout_loss is the whole error after shuffling, not the harm. A column that does nothing has the loss of the full model, not 0. Subtract it, or say type = \"difference\".",
+      "wrong": [
+        {
+          "text": "3.8",
+          "code": [
+            "lm(mpg ~ wt + hp, mtcars) |>",
+            "  explain(select(mtcars, wt, hp),",
+            "    mtcars$mpg,",
+            "    verbose = FALSE) |>",
+            "  model_parts() |>",
+            "  as_tibble() |>",
+            "  filter(permutation == 0) |>",
+            "  select(variable, dropout_loss)"
+          ],
+          "why": "3.8 is dropout_loss itself: the whole error, not the growth.",
+          "cols": [
+            "variable",
+            "dropout_loss"
+          ],
+          "rows": [
+            [
+              "_full_model_",
+              "2.47"
+            ],
+            [
+              "hp",
+              "3.82"
+            ],
+            [
+              "wt",
+              "5.6"
+            ],
+            [
+              "_baseline_",
+              "7.84"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2.5",
+          "code": [
+            "lm(mpg ~ wt + hp, mtcars) |>",
+            "  augment() |>",
+            "  summarise(loss =",
+            "    sqrt(mean(.resid^2)))"
+          ],
+          "why": "2.5 is the error of the full model.",
+          "cols": [
+            "loss"
+          ],
+          "rows": [
+            [
+              "2.47"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "37.23"
+            ],
+            [
+              "wt",
+              "-3.88"
+            ],
+            [
+              "hp",
+              "-0.03"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The explainer of DALEX: the model, the data and the truth in one object.",
+          "cols": [
+            "model",
+            "rows"
+          ],
+          "rows": [
+            [
+              "lm",
+              "32"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "Each column is shuffled, and the model predicts again. The loss is the rmse. _full_model_ is without shuffling, _baseline_ with everything shuffled.",
+          "cols": [
+            "variable",
+            "dropout_loss"
+          ],
+          "rows": [
+            [
+              "_full_model_",
+              "2.47"
+            ],
+            [
+              "hp",
+              "3.82"
+            ],
+            [
+              "wt",
+              "5.6"
+            ],
+            [
+              "_baseline_",
+              "7.84"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "Ten shuffles for each column. permutation 0 is their mean.",
+          "cols": [
+            "variable",
+            "permutation",
+            "dropout_loss"
+          ],
+          "rows": [
+            [
+              "_full_model_",
+              "0",
+              "2.47"
+            ],
+            [
+              "hp",
+              "0",
+              "3.82"
+            ],
+            [
+              "wt",
+              "0",
+              "5.6"
+            ],
+            [
+              "_baseline_",
+              "0",
+              "7.84"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "variable",
+            "dropout_loss"
+          ],
+          "rows": [
+            [
+              "_full_model_",
+              "2.47"
+            ],
+            [
+              "hp",
+              "3.82"
+            ],
+            [
+              "wt",
+              "5.6"
+            ],
+            [
+              "_baseline_",
+              "7.84"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            "variable",
+            "dropout_loss"
+          ],
+          "rows": [
+            [
+              "_full_model_",
+              "2.47"
+            ],
+            [
+              "hp",
+              "3.82"
+            ],
+            [
+              "wt",
+              "5.6"
+            ],
+            [
+              "_baseline_",
+              "7.84"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "type = \"difference\"",
+          "code": [
+            "lm(mpg ~ wt + hp, mtcars) |>",
+            "  explain(select(mtcars, wt, hp),",
+            "    mtcars$mpg,",
+            "    verbose = FALSE) |>",
+            "  model_parts(",
+            "    type = \"difference\") |>",
+            "  as_tibble() |>",
+            "  filter(permutation == 0) |>",
+            "  select(variable, dropout_loss)"
+          ],
+          "say": "Now a column that does nothing has 0.",
+          "cols": [
+            "variable",
+            "dropout_loss"
+          ],
+          "rows": [
+            [
+              "_full_model_",
+              "0"
+            ],
+            [
+              "hp",
+              "1.36"
+            ],
+            [
+              "wt",
+              "3.14"
+            ],
+            [
+              "_baseline_",
+              "5.37"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-172",
+      "topic": "correlated columns in model_parts()",
+      "title": "Its friend does the work",
+      "data": [],
+      "code": [
+        "rand_forest(\"regression\",",
+        "    \"ranger\") |>",
+        "  fit(mpg ~ wt + disp, mtcars) |>",
+        "  explain_tidymodels(",
+        "    select(mtcars, wt, disp),",
+        "    mtcars$mpg,",
+        "    verbose = FALSE) |>",
+        "  model_parts(",
+        "    type = \"difference\") |>",
+        "  filter(permutation == 0,",
+        "    variable == \"wt\") |>",
+        "  select(variable, dropout_loss)"
+      ],
+      "ask": "Beside qsec, the weight is worth 4.7 miles. How much is it worth beside disp?",
+      "right": "3",
+      "why": "When wt is shuffled, the forest still has disp, which says nearly the same. So two strong twins look weak, both of them. Do not drop columns by this list. Shuffle the twins together: variable_groups.",
+      "wrong": [
+        {
+          "text": "4.7",
+          "code": [
+            "rand_forest(\"regression\",",
+            "    \"ranger\") |>",
+            "  fit(mpg ~ wt + qsec, mtcars) |>",
+            "  explain_tidymodels(",
+            "    select(mtcars, wt, qsec),",
+            "    mtcars$mpg,",
+            "    verbose = FALSE) |>",
+            "  model_parts(",
+            "    type = \"difference\") |>",
+            "  filter(permutation == 0,",
+            "    variable == \"wt\") |>",
+            "  select(variable, dropout_loss)"
+          ],
+          "why": "4.7 is the weight beside qsec, which says something else.",
+          "cols": [
+            "variable",
+            "dropout_loss"
+          ],
+          "rows": [
+            [
+              "wt",
+              "4.66"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "tibble(dropout_loss = 0)"
+          ],
+          "why": "0 would be a column that the forest does not use at all.",
+          "cols": [
+            "dropout_loss"
+          ],
+          "rows": [
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "engine"
+          ],
+          "rows": [
+            [
+              "ranger"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "wt is the weight, disp the size of the engine. Heavy cars have big engines.",
+          "cols": [
+            "trees"
+          ],
+          "rows": [
+            [
+              "500"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "model",
+            "rows"
+          ],
+          "rows": [
+            [
+              "_ranger",
+              "32"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "Both columns get about the same.",
+          "cols": [
+            "variable",
+            "dropout_loss"
+          ],
+          "rows": [
+            [
+              "_full_model_",
+              "0"
+            ],
+            [
+              "wt",
+              "2.97"
+            ],
+            [
+              "disp",
+              "3.27"
+            ],
+            [
+              "_baseline_",
+              "6.81"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 11,
+          "note": "",
+          "cols": [
+            "variable",
+            "permutation",
+            "dropout_loss"
+          ],
+          "rows": [
+            [
+              "wt",
+              "0",
+              "2.97"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "",
+          "cols": [
+            "variable",
+            "dropout_loss"
+          ],
+          "rows": [
+            [
+              "wt",
+              "2.97"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "variable_groups",
+          "code": [
+            "rand_forest(\"regression\",",
+            "    \"ranger\") |>",
+            "  fit(mpg ~ wt + disp + qsec,",
+            "    mtcars) |>",
+            "  explain_tidymodels(",
+            "    select(mtcars, wt, disp,",
+            "      qsec),",
+            "    mtcars$mpg,",
+            "    verbose = FALSE) |>",
+            "  model_parts(",
+            "    type = \"difference\",",
+            "    variable_groups = list(",
+            "      size = c(\"wt\", \"disp\"),",
+            "      time = \"qsec\")) |>",
+            "  as_tibble() |>",
+            "  filter(permutation == 0) |>",
+            "  select(variable, dropout_loss)"
+          ],
+          "say": "Weight and engine shuffled together: now you see what the size is worth.",
+          "cols": [
+            "variable",
+            "dropout_loss"
+          ],
+          "rows": [
+            [
+              "_full_model_",
+              "0"
+            ],
+            [
+              "time",
+              "1.13"
+            ],
+            [
+              "size",
+              "5.61"
+            ],
+            [
+              "_baseline_",
+              "6.68"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-177",
+      "topic": "importance on training rows",
+      "title": "Pure luck is important",
+      "data": [
+        {
+          "name": "old",
+          "cols": [
+            "luck",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "40"
+            ],
+            [
+              "3",
+              "20"
+            ],
+            [
+              "4",
+              "50"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "rpart::rpart(eur ~ luck, old,",
+        "    minsplit = 2, cp = 0) |>",
+        "  explain(old[\"luck\"], old$eur,",
+        "    verbose = FALSE) |>",
+        "  model_parts(",
+        "    type = \"difference\") |>",
+        "  filter(permutation == 0) |>",
+        "  select(variable, dropout_loss)"
+      ],
+      "ask": "luck says nothing about new rows. Which importance does it get here?",
+      "right": "22",
+      "why": "Importance says what the model uses, not what is true. On its own training rows an overfitted model needs its noise. Give explain() the test rows: a column that helps only at home is worth nothing there.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "tibble(loss = 0)"
+          ],
+          "why": "Near to 0 is what an honest measure on new rows would give.",
+          "cols": [
+            "loss"
+          ],
+          "rows": [
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "18",
+          "code": [
+            "old |>",
+            "  summarise(loss = sd(eur))"
+          ],
+          "why": "18 is the spread of the outcome.",
+          "cols": [
+            "loss"
+          ],
+          "rows": [
+            [
+              "18.26"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "The tree knows each of the four rows by heart.",
+          "cols": [
+            "luck",
+            "prediction"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "40"
+            ],
+            [
+              "3",
+              "20"
+            ],
+            [
+              "4",
+              "50"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "model",
+            "rows"
+          ],
+          "rows": [
+            [
+              "rpart",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "variable",
+            "dropout_loss"
+          ],
+          "rows": [
+            [
+              "_full_model_",
+              "0"
+            ],
+            [
+              "luck",
+              "21.53"
+            ],
+            [
+              "_baseline_",
+              "23.9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "variable",
+            "permutation",
+            "dropout_loss"
+          ],
+          "rows": [
+            [
+              "_full_model_",
+              "0",
+              "0"
+            ],
+            [
+              "luck",
+              "0",
+              "21.53"
+            ],
+            [
+              "_baseline_",
+              "0",
+              "23.9"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            "variable",
+            "dropout_loss"
+          ],
+          "rows": [
+            [
+              "_full_model_",
+              "0"
+            ],
+            [
+              "luck",
+              "21.53"
+            ],
+            [
+              "_baseline_",
+              "23.9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "on new rows",
+          "code": [
+            "rpart::rpart(eur ~ luck, old,",
+            "    minsplit = 2, cp = 0) |>",
+            "  explain(old[\"luck\"],",
+            "    c(50, 20, 40, 10),",
+            "    verbose = FALSE) |>",
+            "  model_parts(",
+            "    type = \"difference\") |>",
+            "  filter(permutation == 0) |>",
+            "  select(variable, dropout_loss)"
+          ],
+          "say": "Four other rows with the same luck. Shuffling does no harm there, it even helps.",
+          "cols": [
+            "variable",
+            "dropout_loss"
+          ],
+          "rows": [
+            [
+              "_full_model_",
+              "0"
+            ],
+            [
+              "luck",
+              "-9.87"
+            ],
+            [
+              "_baseline_",
+              "-11.4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-178",
+      "topic": "a workflow in explain_tidymodels()",
+      "title": "One town, not two dummies",
+      "data": [
+        {
+          "name": "flats",
+          "cols": [
+            "m2",
+            "town",
+            "eur"
+          ],
+          "rows": [
+            [
+              "30",
+              "A",
+              "300"
+            ],
+            [
+              "50",
+              "B",
+              "900"
+            ],
+            [
+              "40",
+              "C",
+              "200"
+            ],
+            [
+              "60",
+              "A",
+              "640"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(eur ~ ., data = flats) |>",
+        "  step_dummy(town) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(flats) |>",
+        "  explain_tidymodels(flats[1:2],",
+        "    flats$eur, verbose = FALSE) |>",
+        "  model_parts() |>",
+        "  distinct(variable)"
+      ],
+      "ask": "The model has two dummies for the town. How many lines does town get here?",
+      "right": "1",
+      "why": "The whole workflow is explained, so the column is shuffled before the recipe makes dummies of it. That is one fair number for town. If you explain the bare model on baked rows, each dummy gets its own small part, and town looks unimportant.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "recipe(eur ~ ., data = flats) |>",
+            "  step_dummy(town) |>",
+            "  prep() |> bake(NULL) |>",
+            "  select(-eur) |>",
+            "  names() |>",
+            "  enframe(value = \"variable\")"
+          ],
+          "why": "2 are the columns after the recipe: what you would get for the bare model.",
+          "cols": [
+            "name",
+            "variable"
+          ],
+          "rows": [
+            [
+              "1",
+              "m2"
+            ],
+            [
+              "2",
+              "town_B"
+            ],
+            [
+              "3",
+              "town_C"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "flats |>",
+            "  distinct(town)"
+          ],
+          "why": "3 are the towns.",
+          "cols": [
+            "town"
+          ],
+          "rows": [
+            [
+              "A"
+            ],
+            [
+              "B"
+            ],
+            [
+              "C"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "variable",
+            "role"
+          ],
+          "rows": [
+            [
+              "m2",
+              "predictor"
+            ],
+            [
+              "town",
+              "predictor"
+            ],
+            [
+              "eur",
+              "outcome"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "fitted"
+          ],
+          "rows": [
+            [
+              "FALSE"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The model has two columns for the town: town_B and town_C.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "-40"
+            ],
+            [
+              "m2",
+              "11.33"
+            ],
+            [
+              "town_B",
+              "373.33"
+            ],
+            [
+              "town_C",
+              "-213.33"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "rows"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "variable",
+            "dropout_loss"
+          ],
+          "rows": [
+            [
+              "_full_model_",
+              "0"
+            ],
+            [
+              "m2",
+              "185.91"
+            ],
+            [
+              "town",
+              "262.62"
+            ],
+            [
+              "_baseline_",
+              "402.2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            "variable"
+          ],
+          "rows": [
+            [
+              "_full_model_"
+            ],
+            [
+              "m2"
+            ],
+            [
+              "town"
+            ],
+            [
+              "_baseline_"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the bare model",
+          "code": [
+            "recipe(eur ~ ., data = flats) |>",
+            "  step_dummy(town) |>",
+            "  prep() |> bake(NULL) |>",
+            "  (\\(d) explain(lm(eur ~ ., d),",
+            "    select(d, -eur), d$eur,",
+            "    verbose = FALSE))() |>",
+            "  model_parts() |>",
+            "  distinct(variable)"
+          ],
+          "say": "Each dummy has a line of its own.",
+          "cols": [
+            "variable"
+          ],
+          "rows": [
+            [
+              "_full_model_"
+            ],
+            [
+              "town_C"
+            ],
+            [
+              "m2"
+            ],
+            [
+              "town_B"
+            ],
+            [
+              "_baseline_"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-176",
+      "topic": "the start of predict_parts()",
+      "title": "Why is this car different?",
+      "data": [],
+      "code": [
+        "lm(mpg ~ wt + hp, mtcars) |>",
+        "  explain(select(mtcars, wt, hp),",
+        "    mtcars$mpg,",
+        "    verbose = FALSE) |>",
+        "  predict_parts(",
+        "    tibble(wt = 5, hp = 200)) |>",
+        "  as_tibble() |>",
+        "  select(variable, contribution)"
+      ],
+      "ask": "The model has an intercept of 37.2. From which number does the explanation start?",
+      "right": "20.1",
+      "why": "It starts from the mean prediction over the data you gave, not from the coefficient. So each contribution says: compared with these cars. Give other data to explain(), such as only the heavy cars, and the same prediction has another story.",
+      "wrong": [
+        {
+          "text": "37.2",
+          "code": [
+            "lm(mpg ~ wt + hp, mtcars) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "why": "37.2 is a car without weight and power. No such car exists.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "37.23"
+            ],
+            [
+              "wt",
+              "-3.88"
+            ],
+            [
+              "hp",
+              "-0.03"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "11.5",
+          "code": [
+            "lm(mpg ~ wt + hp, mtcars) |>",
+            "  predict(tibble(wt = 5,",
+            "    hp = 200)) |>",
+            "  enframe()"
+          ],
+          "why": "This is the end, the prediction for the car.",
+          "cols": [
+            "name",
+            "value"
+          ],
+          "rows": [
+            [
+              "1",
+              "11.48"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "37.23"
+            ],
+            [
+              "wt",
+              "-3.88"
+            ],
+            [
+              "hp",
+              "-0.03"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "model",
+            "rows"
+          ],
+          "rows": [
+            [
+              "lm",
+              "32"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "From the start to the prediction, column by column. The heavy car loses most by its weight.",
+          "cols": [
+            "variable",
+            "contribution"
+          ],
+          "rows": [
+            [
+              "intercept",
+              "20.09"
+            ],
+            [
+              "wt = 5",
+              "-6.91"
+            ],
+            [
+              "hp = 200",
+              "-1.69"
+            ],
+            [
+              "prediction",
+              "11.48"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "variable",
+            "contribution",
+            "sign"
+          ],
+          "rows": [
+            [
+              "intercept",
+              "20.09",
+              "1"
+            ],
+            [
+              "wt = 5",
+              "-6.91",
+              "-1"
+            ],
+            [
+              "hp = 200",
+              "-1.69",
+              "-1"
+            ],
+            [
+              "prediction",
+              "11.48",
+              "X"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            "variable",
+            "contribution"
+          ],
+          "rows": [
+            [
+              "intercept",
+              "20.09"
+            ],
+            [
+              "wt = 5",
+              "-6.91"
+            ],
+            [
+              "hp = 200",
+              "-1.69"
+            ],
+            [
+              "prediction",
+              "11.48"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "compared with heavy cars",
+          "code": [
+            "lm(mpg ~ wt + hp, mtcars) |>",
+            "  explain(",
+            "    select(filter(mtcars, wt > 4),",
+            "      wt, hp),",
+            "    verbose = FALSE) |>",
+            "  predict_parts(",
+            "    tibble(wt = 5, hp = 200)) |>",
+            "  as_tibble() |>",
+            "  select(variable, contribution)"
+          ],
+          "say": "Among heavy cars its weight is hardly a reason.",
+          "cols": [
+            "variable",
+            "contribution"
+          ],
+          "rows": [
+            [
+              "intercept",
+              "11.16"
+            ],
+            [
+              "hp = 200",
+              "0.24"
+            ],
+            [
+              "wt = 5",
+              "0.09"
+            ],
+            [
+              "prediction",
+              "11.48"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-173",
+      "topic": "predict_parts() and its order",
+      "title": "Who gets the ten?",
+      "data": [
+        {
+          "name": "flats",
+          "cols": [
+            "new",
+            "big",
+            "eur"
+          ],
+          "rows": [
+            [
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "1",
+              "10"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "lm(eur ~ new * big, flats) |>",
+        "  explain(flats[1:2], flats$eur,",
+        "    verbose = FALSE) |>",
+        "  predict_parts(flats[4, 1:2],",
+        "    order = c(\"new\", \"big\")) |>",
+        "  as_tibble() |>",
+        "  select(variable, contribution)"
+      ],
+      "ask": "The last flat is new and big. How much does big get?",
+      "right": "5",
+      "why": "The two work only together, so the one that is added last gets the larger part. In the other order new would get 5. Never tell a story from one order: type = \"shap\" takes the mean of many.",
+      "wrong": [
+        {
+          "text": "2.5",
+          "code": [
+            "lm(eur ~ new * big, flats) |>",
+            "  explain(flats[1:2], flats$eur,",
+            "    verbose = FALSE) |>",
+            "  predict_parts(flats[4, 1:2],",
+            "    order = c(\"big\", \"new\")) |>",
+            "  as_tibble() |>",
+            "  select(variable, contribution)"
+          ],
+          "why": "2.5 is big when it comes first.",
+          "cols": [
+            "variable",
+            "contribution"
+          ],
+          "rows": [
+            [
+              "intercept",
+              "2.5"
+            ],
+            [
+              "big = 1",
+              "2.5"
+            ],
+            [
+              "new = 1",
+              "5"
+            ],
+            [
+              "prediction",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "10",
+          "code": [
+            "flats |>",
+            "  filter(new == 1) |>",
+            "  summarise(",
+            "    contribution = diff(eur))"
+          ],
+          "why": "10 is what big brings to a new flat. The explanation starts from the mean of all.",
+          "cols": [
+            "contribution"
+          ],
+          "rows": [
+            [
+              "10"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Only a flat that is new and big costs 10. Neither alone brings anything.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "0"
+            ],
+            [
+              "new",
+              "0"
+            ],
+            [
+              "big",
+              "0"
+            ],
+            [
+              "new:big",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "model",
+            "rows"
+          ],
+          "rows": [
+            [
+              "lm",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "It starts with the mean, 2.5, and then adds one column after the other.",
+          "cols": [
+            "variable",
+            "contribution"
+          ],
+          "rows": [
+            [
+              "intercept",
+              "2.5"
+            ],
+            [
+              "new = 1",
+              "2.5"
+            ],
+            [
+              "big = 1",
+              "5"
+            ],
+            [
+              "prediction",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "variable",
+            "contribution",
+            "sign"
+          ],
+          "rows": [
+            [
+              "intercept",
+              "2.5",
+              "1"
+            ],
+            [
+              "new = 1",
+              "2.5",
+              "1"
+            ],
+            [
+              "big = 1",
+              "5",
+              "1"
+            ],
+            [
+              "prediction",
+              "10",
+              "X"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "variable",
+            "contribution"
+          ],
+          "rows": [
+            [
+              "intercept",
+              "2.5"
+            ],
+            [
+              "new = 1",
+              "2.5"
+            ],
+            [
+              "big = 1",
+              "5"
+            ],
+            [
+              "prediction",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the other order",
+          "code": [
+            "lm(eur ~ new * big, flats) |>",
+            "  explain(flats[1:2], flats$eur,",
+            "    verbose = FALSE) |>",
+            "  predict_parts(flats[4, 1:2],",
+            "    order = c(\"big\", \"new\")) |>",
+            "  as_tibble() |>",
+            "  select(variable, contribution)"
+          ],
+          "say": "The same flat, the same price, and another story.",
+          "cols": [
+            "variable",
+            "contribution"
+          ],
+          "rows": [
+            [
+              "intercept",
+              "2.5"
+            ],
+            [
+              "big = 1",
+              "2.5"
+            ],
+            [
+              "new = 1",
+              "5"
+            ],
+            [
+              "prediction",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "type = \"shap\"",
+          "code": [
+            "lm(eur ~ new * big, flats) |>",
+            "  explain(flats[1:2], flats$eur,",
+            "    verbose = FALSE) |>",
+            "  predict_parts(flats[4, 1:2],",
+            "    type = \"shap\") |>",
+            "  as_tibble() |>",
+            "  summarise(contribution =",
+            "    mean(contribution),",
+            "    .by = variable)"
+          ],
+          "say": "The mean over the orders shares it fairly, or nearly: the orders are drawn by chance.",
+          "cols": [
+            "variable",
+            "contribution"
+          ],
+          "rows": [
+            [
+              "big = 1",
+              "3.6"
+            ],
+            [
+              "new = 1",
+              "3.9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-174",
+      "topic": "model_profile() and groups",
+      "title": "Flat, because two slopes meet",
+      "data": [
+        {
+          "name": "shops",
+          "cols": [
+            "eur",
+            "town",
+            "sold"
+          ],
+          "rows": [
+            [
+              "1",
+              "A",
+              "2"
+            ],
+            [
+              "3",
+              "A",
+              "8"
+            ],
+            [
+              "1",
+              "B",
+              "8"
+            ],
+            [
+              "3",
+              "B",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "lm(sold ~ eur * town, shops) |>",
+        "  explain(shops[1:2], shops$sold,",
+        "    verbose = FALSE) |>",
+        "  model_profile(variables = \"eur\",",
+        "    grid_points = 2) |>",
+        "  pluck(\"agr_profiles\") |>",
+        "  as_tibble() |>",
+        "  select(x = \"_x_\", y = \"_yhat_\")"
+      ],
+      "ask": "In town A 8 are sold at a price of 3. What does the average profile say at 3?",
+      "right": "5",
+      "why": "The profile is a mean over all rows: up in A and down in B make a flat line. It looks as if the price did not matter. Look at the groups too: groups = \"town\", or at the single lines, geom = \"profiles\" in plot().",
+      "wrong": [
+        {
+          "text": "8",
+          "code": [
+            "shops |>",
+            "  filter(town == \"A\", eur == 3) |>",
+            "  select(y = sold)"
+          ],
+          "why": "8 is town A alone.",
+          "cols": [
+            "y"
+          ],
+          "rows": [
+            [
+              "8"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "shops |>",
+            "  filter(town == \"B\", eur == 3) |>",
+            "  select(y = sold)"
+          ],
+          "why": "2 is town B alone.",
+          "cols": [
+            "y"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "In A more is sold when the price goes up, in B less.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "-1"
+            ],
+            [
+              "eur",
+              "3"
+            ],
+            [
+              "townB",
+              "12"
+            ],
+            [
+              "eur:townB",
+              "-6"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "model",
+            "rows"
+          ],
+          "rows": [
+            [
+              "lm",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "The price is changed for all shops, and the mean of the predictions is taken.",
+          "cols": [
+            "x",
+            "y"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "3",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "x",
+            "y"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "3",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "x",
+            "y"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "3",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            "x",
+            "y"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "3",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "groups = \"town\"",
+          "code": [
+            "lm(sold ~ eur * town, shops) |>",
+            "  explain(shops[1:2], shops$sold,",
+            "    verbose = FALSE) |>",
+            "  model_profile(variables = \"eur\",",
+            "    groups = \"town\",",
+            "    grid_points = 2) |>",
+            "  pluck(\"agr_profiles\") |>",
+            "  as_tibble() |>",
+            "  select(\"_x_\", \"_groups_\",",
+            "    \"_yhat_\")"
+          ],
+          "say": "One line for each town: now the two slopes are there.",
+          "cols": [
+            "_x_",
+            "_groups_",
+            "_yhat_"
+          ],
+          "rows": [
+            [
+              "1",
+              "A",
+              "2"
+            ],
+            [
+              "3",
+              "A",
+              "8"
+            ],
+            [
+              "1",
+              "B",
+              "8"
+            ],
+            [
+              "3",
+              "B",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-175",
+      "topic": "explain_tidymodels() for classes",
+      "title": "It explains the good loans",
+      "data": [
+        {
+          "name": "loans",
+          "cols": [
+            "eur",
+            "lost"
+          ],
+          "rows": [
+            [
+              "1",
+              "no"
+            ],
+            [
+              "2",
+              "no"
+            ],
+            [
+              "4",
+              "yes"
+            ],
+            [
+              "5",
+              "no"
+            ],
+            [
+              "8",
+              "yes"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "logistic_reg() |>",
+        "  fit(lost ~ eur, loans) |>",
+        "  explain_tidymodels(loans[\"eur\"],",
+        "    loans$lost == \"yes\",",
+        "    verbose = FALSE) |>",
+        "  predict(tibble(eur = 9)) |>",
+        "  enframe()"
+      ],
+      "ask": "The model gives a loan of 9 a large chance to be lost. Which chance does the explainer give?",
+      "right": "0.03",
+      "why": "For two classes the explainer takes the second level as the event, but yardstick takes the first. So all its bars and lines show the chance of “no”, upside down, without a warning. Name the class: predict_function_target_column = \"yes\".",
+      "wrong": [
+        {
+          "text": "0.97",
+          "code": [
+            "logistic_reg() |>",
+            "  fit(lost ~ eur, loans) |>",
+            "  predict(tibble(eur = 9),",
+            "    type = \"prob\")"
+          ],
+          "why": "This is the chance of “yes”, as the model says.",
+          "cols": [
+            ".pred_yes",
+            ".pred_no"
+          ],
+          "rows": [
+            [
+              "0.97",
+              "0.03"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.4",
+          "code": [
+            "loans |>",
+            "  summarise(value =",
+            "    mean(lost == \"yes\"))"
+          ],
+          "why": "0.4 is the share of lost loans.",
+          "cols": [
+            "value"
+          ],
+          "rows": [
+            [
+              "0.4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "model"
+          ],
+          "rows": [
+            [
+              "logistic_reg"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "The larger the loan, the more probably it is lost. This is as it should be.",
+          "cols": [
+            "eur",
+            ".pred_yes",
+            ".pred_no"
+          ],
+          "rows": [
+            [
+              "1",
+              "0.04",
+              "0.96"
+            ],
+            [
+              "9",
+              "0.97",
+              "0.03"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "rows"
+          ],
+          "rows": [
+            [
+              "5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "prediction"
+          ],
+          "rows": [
+            [
+              "0.03"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "name",
+            "value"
+          ],
+          "rows": [
+            [
+              "no",
+              "0.03"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the right class",
+          "code": [
+            "logistic_reg() |>",
+            "  fit(lost ~ eur, loans) |>",
+            "  explain_tidymodels(loans[\"eur\"],",
+            "    loans$lost == \"yes\",",
+            "    predict_function_target_column",
+            "      = \"yes\",",
+            "    verbose = FALSE) |>",
+            "  predict(tibble(eur = 9)) |>",
+            "  enframe()"
+          ],
+          "say": "Now it is the chance to be lost.",
+          "cols": [
+            "name",
+            "value"
+          ],
+          "rows": [
+            [
+              "yes",
+              "0.97"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-179",
+      "topic": "a log outcome in explain()",
+      "title": "Euros against logarithms",
+      "data": [
+        {
+          "name": "flats",
+          "cols": [
+            "m2",
+            "eur"
+          ],
+          "rows": [
+            [
+              "30",
+              "100"
+            ],
+            [
+              "50",
+              "160"
+            ],
+            [
+              "70",
+              "270"
+            ],
+            [
+              "90",
+              "430"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "lm(log(eur) ~ m2, flats) |>",
+        "  explain(flats[\"m2\"], flats$eur,",
+        "    verbose = FALSE) |>",
+        "  model_performance() |>",
+        "  pluck(\"measures\") |>",
+        "  as_tibble()"
+      ],
+      "ask": "In euros the model is wrong by about 3. Which rmse does DALEX report?",
+      "right": "266",
+      "why": "The explainer compares 270 euros with a prediction of 5.6. Every importance and every loss is then nonsense, without a warning. Give the truth on the same scale, log(eur), or turn the prediction back with predict_function.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "lm(log(eur) ~ m2, flats) |>",
+            "  explain(flats[\"m2\"], flats$eur,",
+            "    predict_function =",
+            "      \\(m, d) exp(predict(m, d)),",
+            "    verbose = FALSE) |>",
+            "  model_performance() |>",
+            "  pluck(\"measures\") |>",
+            "  as_tibble()"
+          ],
+          "why": "This is in euros, after exp().",
+          "cols": [
+            "mse",
+            "rmse",
+            "r2",
+            "mad"
+          ],
+          "rows": [
+            [
+              "9.4",
+              "3.07",
+              "1",
+              "2.7"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.01",
+          "code": [
+            "lm(log(eur) ~ m2, flats) |>",
+            "  explain(flats[\"m2\"],",
+            "    log(flats$eur),",
+            "    verbose = FALSE) |>",
+            "  model_performance() |>",
+            "  pluck(\"measures\") |>",
+            "  as_tibble()"
+          ],
+          "why": "This is on the scale of the logarithm.",
+          "cols": [
+            "mse",
+            "rmse",
+            "r2",
+            "mad"
+          ],
+          "rows": [
+            [
+              "0",
+              "0.01",
+              "1",
+              "0.01"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The model predicts log(eur), so numbers near 5.",
+          "cols": [
+            "m2",
+            "prediction"
+          ],
+          "rows": [
+            [
+              "30",
+              "4.6"
+            ],
+            [
+              "50",
+              "5.09"
+            ],
+            [
+              "70",
+              "5.58"
+            ],
+            [
+              "90",
+              "6.07"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "verbose = FALSE also hides the table of residuals, where you would have seen it.",
+          "cols": [
+            "truth",
+            "prediction"
+          ],
+          "rows": [
+            [
+              "100",
+              "4.6"
+            ],
+            [
+              "160",
+              "5.09"
+            ],
+            [
+              "270",
+              "5.58"
+            ],
+            [
+              "430",
+              "6.07"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "mse",
+            "rmse",
+            "r2",
+            "mad"
+          ],
+          "rows": [
+            [
+              "70682.94",
+              "265.86",
+              "-3.49",
+              "209.66"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "mse",
+            "rmse",
+            "r2",
+            "mad"
+          ],
+          "rows": [
+            [
+              "70682.94",
+              "265.86",
+              "-3.49",
+              "209.66"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "mse",
+            "rmse",
+            "r2",
+            "mad"
+          ],
+          "rows": [
+            [
+              "70682.94",
+              "265.86",
+              "-3.49",
+              "209.66"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "predict_function",
+          "code": [
+            "lm(log(eur) ~ m2, flats) |>",
+            "  explain(flats[\"m2\"], flats$eur,",
+            "    predict_function =",
+            "      \\(m, d) exp(predict(m, d)),",
+            "    verbose = FALSE) |>",
+            "  model_performance() |>",
+            "  pluck(\"measures\") |>",
+            "  as_tibble()"
+          ],
+          "say": "Now both sides are euros.",
+          "cols": [
+            "mse",
+            "rmse",
+            "r2",
+            "mad"
+          ],
+          "rows": [
+            [
+              "9.4",
+              "3.07",
+              "1",
+              "2.7"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

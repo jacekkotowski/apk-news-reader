@@ -1,0 +1,2454 @@
+{
+  "format": 1,
+  "id": "functions",
+  "lang": "R",
+  "title": "Your own functions",
+  "about": "A function that takes a table and a column: braces, dots, names, and what R does later than you think.",
+  "rules": [
+    "{{ col }} for a column, .data[[col]] for its name as a text.",
+    "\"{name}\" := for a new name.",
+    ".env$x is the argument, .data$x the column.",
+    "An argument with the name of a column loses.",
+    "A default is worked out at its first use.",
+    "pick({{ cols }}) inside count(), group_by() and mutate()."
+  ],
+  "cards": [
+    {
+      "id": "fun-001",
+      "topic": "an argument named like a column",
+      "title": "eur is never above eur",
+      "data": [
+        {
+          "name": "flats",
+          "cols": [
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "9"
+            ],
+            [
+              "Rome",
+              "14"
+            ],
+            [
+              "Bern",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "above <- function(d, eur) {",
+        "  d |> filter(eur > eur)",
+        "}",
+        "flats |>",
+        "  above(10)"
+      ],
+      "ask": "How many flats are above 10?",
+      "right": "0",
+      "why": "filter() looks for a name in the table first, and only then among the arguments. .env$eur asks for the argument. Or call it something that is no column.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "above <- function(d, eur) {",
+            "  d |> filter(eur > .env$eur)",
+            "}",
+            "flats |>",
+            "  above(10)"
+          ],
+          "why": "2 needs .env$eur, the argument.",
+          "cols": [
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "14"
+            ],
+            [
+              "Bern",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "above <- function(d, eur) {",
+            "  d |> filter(eur >= eur)",
+            "}",
+            "flats |>",
+            "  above(10)"
+          ],
+          "why": "3 would be >=: each row is at least as high as itself.",
+          "cols": [
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "9"
+            ],
+            [
+              "Rome",
+              "14"
+            ],
+            [
+              "Bern",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "The function is known now, and the table goes in as d.",
+          "cols": [
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "9"
+            ],
+            [
+              "Rome",
+              "14"
+            ],
+            [
+              "Bern",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "Inside filter() both eur are the column. No row is above itself.",
+          "cols": [
+            "city",
+            "eur"
+          ],
+          "rows": [],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "another name",
+          "code": [
+            "above <- function(d, limit) {",
+            "  d |> filter(eur > limit)",
+            "}",
+            "flats |>",
+            "  above(10)"
+          ],
+          "say": "Works as long as no table has a column limit.",
+          "cols": [
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "14"
+            ],
+            [
+              "Bern",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the flats above 10",
+        "why": ".env looks among the arguments, never in the table.",
+        "first": [
+          "above <- function(d, eur) {",
+          "  d |>"
+        ],
+        "last": [
+          "}",
+          "flats |>",
+          "  above(10)"
+        ],
+        "indent": "    ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "14"
+            ],
+            [
+              "Bern",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "filter(eur > .env$eur)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "filter(eur > eur)"
+            ],
+            "why": "Both are the column."
+          },
+          {
+            "code": [
+              "filter(eur > .data$eur)"
+            ],
+            "why": ".data is the table: again the column."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "city",
+              "eur"
+            ],
+            "rows": [
+              [
+                "Rome",
+                "14"
+              ],
+              [
+                "Bern",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city",
+              "eur"
+            ],
+            "rows": [],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city",
+              "eur"
+            ],
+            "rows": [],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fun-002",
+      "topic": "{{ }} with a sum",
+      "title": "Not pasted in",
+      "data": [
+        {
+          "name": "shops",
+          "cols": [
+            "shop",
+            "food",
+            "toys"
+          ],
+          "rows": [
+            [
+              "A",
+              "3",
+              "1"
+            ],
+            [
+              "B",
+              "5",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "twice <- function(d, x) {",
+        "  d |> mutate(new = {{ x }} * 2)",
+        "}",
+        "shops |>",
+        "  twice(food + toys)"
+      ],
+      "ask": "Shop A has food 3 and toys 1. What is new for A?",
+      "right": "8",
+      "why": "{{ x }} hands over what you wrote as one piece, as if it had brackets. It is no copying of text, which would give food + toys * 2.",
+      "wrong": [
+        {
+          "text": "5",
+          "code": [
+            "shops |>",
+            "  mutate(new = food + toys * 2)"
+          ],
+          "why": "5 is food + toys * 2, the text pasted in.",
+          "cols": [
+            "shop",
+            "food",
+            "toys",
+            "new"
+          ],
+          "rows": [
+            [
+              "A",
+              "3",
+              "1",
+              "5"
+            ],
+            [
+              "B",
+              "5",
+              "2",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "6",
+          "code": [
+            "twice <- function(d, x) {",
+            "  d |> mutate(new = {{ x }} * 2)",
+            "}",
+            "shops |>",
+            "  twice(food)"
+          ],
+          "why": "6 is twice(food), without the toys.",
+          "cols": [
+            "shop",
+            "food",
+            "toys",
+            "new"
+          ],
+          "rows": [
+            [
+              "A",
+              "3",
+              "1",
+              "6"
+            ],
+            [
+              "B",
+              "5",
+              "2",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "The function is known now.",
+          "cols": [
+            "shop",
+            "food",
+            "toys"
+          ],
+          "rows": [
+            [
+              "A",
+              "3",
+              "1"
+            ],
+            [
+              "B",
+              "5",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "{{ x }} stands for the whole sum: (3 + 1) * 2.",
+          "cols": [
+            "shop",
+            "food",
+            "toys",
+            "new"
+          ],
+          "rows": [
+            [
+              "A",
+              "3",
+              "1",
+              "8"
+            ],
+            [
+              "B",
+              "5",
+              "2",
+              "14"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without {{ }}",
+          "code": [
+            "twice <- function(d, x) {",
+            "  d |> mutate(new = x * 2)",
+            "}",
+            "shops |>",
+            "  twice(food + toys)"
+          ],
+          "say": "x is looked up outside the table, where there is no food.",
+          "stop": "there is no column food"
+        }
+      ]
+    },
+    {
+      "id": "fun-003",
+      "topic": "a column given as a text",
+      "title": "One row called city",
+      "data": [
+        {
+          "name": "flats",
+          "cols": [
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "9"
+            ],
+            [
+              "Oslo",
+              "14"
+            ],
+            [
+              "Rome",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "n_by <- function(d, col) {",
+        "  d |> count({{ col }})",
+        "}",
+        "flats |>",
+        "  n_by(\"city\")"
+      ],
+      "ask": "Two cities, given as a text. How many rows come out?",
+      "right": "1",
+      "why": "count(\"city\") counts a constant. No error, only a silly table. {{ }} is for the bare name, n_by(city). .data[[col]] looks up the column with that name. Good for a list of names or an input of Shiny.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "n_by <- function(d, col) {",
+            "  d |> count(.data[[col]])",
+            "}",
+            "flats |>",
+            "  n_by(\"city\")"
+          ],
+          "why": "2 needs .data[[col]].",
+          "cols": [
+            "city",
+            "n"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "2"
+            ],
+            [
+              "Rome",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "flats |>",
+            "  count(city, eur)"
+          ],
+          "why": "3 would be each row of its own.",
+          "cols": [
+            "city",
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "9",
+              "1"
+            ],
+            [
+              "Oslo",
+              "14",
+              "1"
+            ],
+            [
+              "Rome",
+              "20",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "The function is known now.",
+          "cols": [
+            "city",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "9"
+            ],
+            [
+              "Oslo",
+              "14"
+            ],
+            [
+              "Rome",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "{{ col }} hands over what was written, and that is a text: the same for each row.",
+          "cols": [
+            "\"city\"",
+            "n"
+          ],
+          "rows": [
+            [
+              "city",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": ".data[[col]]",
+          "code": [
+            "n_by <- function(d, col) {",
+            "  d |> count(.data[[col]])",
+            "}",
+            "flats |>",
+            "  n_by(\"city\")"
+          ],
+          "say": "And the new table has a column city again.",
+          "cols": [
+            "city",
+            "n"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "2"
+            ],
+            [
+              "Rome",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "col alone",
+          "code": [
+            "n_by <- function(d, col) {",
+            "  d |> count(col)",
+            "}",
+            "flats |>",
+            "  n_by(\"city\")"
+          ],
+          "say": "count() wants a column called col.",
+          "stop": "there is no column col"
+        }
+      ],
+      "write": {
+        "goal": "the number of flats in each city",
+        "why": ".data[[col]] is the column whose name is in col.",
+        "first": [
+          "n_by <- function(d, col) {",
+          "  d |>"
+        ],
+        "last": [
+          "}",
+          "flats |>",
+          "  n_by(\"city\")"
+        ],
+        "indent": "    ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "city",
+            "n"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "2"
+            ],
+            [
+              "Rome",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "count(.data[[col]])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "count({{ col }})"
+            ],
+            "why": "{{ col }} hands over the text: one row for all."
+          },
+          {
+            "code": [
+              "count(col)"
+            ],
+            "why": "There is no column col."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "city",
+              "n"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "2"
+              ],
+              [
+                "Rome",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "\"city\"",
+              "n"
+            ],
+            "rows": [
+              [
+                "city",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column col"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fun-004",
+      "topic": "\"{name}\" :=",
+      "title": "The column called name",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "add <- function(d, name) {",
+        "  d |> mutate(name = eur * 2)",
+        "}",
+        "sales |>",
+        "  add(\"double\")"
+      ],
+      "ask": "What is the new column called?",
+      "right": "name",
+      "why": "Left of = nothing is looked up. Write the name as a text with braces and use :=, as in \"{name}\" := eur * 2.",
+      "wrong": [
+        {
+          "text": "double",
+          "code": [
+            "add <- function(d, name) {",
+            "  d |> mutate(\"{name}\" := eur * 2)",
+            "}",
+            "sales |>",
+            "  add(\"double\")"
+          ],
+          "why": "double needs \"{name}\" :=.",
+          "cols": [
+            "day",
+            "eur",
+            "double"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "10"
+            ],
+            [
+              "2",
+              "8",
+              "16"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "eur * 2",
+          "code": [
+            "add <- function(d, name) {",
+            "  d |> mutate(eur * 2)",
+            "}",
+            "sales |>",
+            "  add(\"double\")"
+          ],
+          "why": "eur * 2 is the name when none is given.",
+          "cols": [
+            "day",
+            "eur",
+            "eur * 2"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "10"
+            ],
+            [
+              "2",
+              "8",
+              "16"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "The function is known now.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "What stands left of = is always the name itself.",
+          "cols": [
+            "day",
+            "eur",
+            "name"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "10"
+            ],
+            [
+              "2",
+              "8",
+              "16"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "two in one text",
+          "code": [
+            "add <- function(d, name, k) {",
+            "  d |> mutate(",
+            "    \"{name}_{k}\" := eur * k)",
+            "}",
+            "sales |>",
+            "  add(\"eur\", 3)"
+          ],
+          "say": "The braces work as in glue(), so a name can be put together.",
+          "cols": [
+            "day",
+            "eur",
+            "eur_3"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "15"
+            ],
+            [
+              "2",
+              "8",
+              "24"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "a new column double",
+        "why": "With := the left side may be a text with braces.",
+        "first": [
+          "add <- function(d, name) {",
+          "  d |> mutate("
+        ],
+        "last": [
+          "  )",
+          "}",
+          "sales |>",
+          "  add(\"double\")"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "eur",
+            "double"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "10"
+            ],
+            [
+              "2",
+              "8",
+              "16"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "\"{name}\" := eur * 2"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "name = eur * 2"
+            ],
+            "why": "The column would be called name."
+          },
+          {
+            "code": [
+              "name := eur * 2"
+            ],
+            "why": "Without the quotes and braces it is the word name again."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "eur",
+              "double"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "10"
+              ],
+              [
+                "2",
+                "8",
+                "16"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "name"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "10"
+              ],
+              [
+                "2",
+                "8",
+                "16"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "name"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "10"
+              ],
+              [
+                "2",
+                "8",
+                "16"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fun-005",
+      "topic": "a name made from {{ }}",
+      "title": "The name of what you gave",
+      "data": [
+        {
+          "name": "flats",
+          "cols": [
+            "city",
+            "eur",
+            "m2"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "9",
+              "3"
+            ],
+            [
+              "Rome",
+              "15",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "avg <- function(d, x) {",
+        "  d |> summarise(",
+        "    \"avg_{{x}}\" := mean({{ x }}))",
+        "}",
+        "flats |>",
+        "  avg(eur / m2)"
+      ],
+      "ask": "What is the new column called?",
+      "right": "avg_eur/m2",
+      "why": "In a text {{ x }} becomes the words of the call. Practical for a column, avg_eur, awkward for a sum: then later code needs backticks. Give such a result a name of its own.",
+      "wrong": [
+        {
+          "text": "avg_x",
+          "code": [
+            "avg <- function(d, x) {",
+            "  d |> summarise(",
+            "    avg_x = mean({{ x }}))",
+            "}",
+            "flats |>",
+            "  avg(eur / m2)"
+          ],
+          "why": "avg_x is what avg_x = would write.",
+          "cols": [
+            "avg_x"
+          ],
+          "rows": [
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "avg_eur",
+          "code": [
+            "avg <- function(d, x) {",
+            "  d |> summarise(",
+            "    \"avg_{{x}}\" := mean({{ x }}))",
+            "}",
+            "flats |>",
+            "  avg(eur)"
+          ],
+          "why": "avg_eur comes from avg(eur).",
+          "cols": [
+            "avg_eur"
+          ],
+          "rows": [
+            [
+              "12"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "note": "The function is known now.",
+          "cols": [
+            "city",
+            "eur",
+            "m2"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "9",
+              "3"
+            ],
+            [
+              "Rome",
+              "15",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "The name is made from what stands in the call.",
+          "cols": [
+            "avg_eur/m2"
+          ],
+          "rows": [
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a name as an argument",
+          "code": [
+            "avg <- function(d, x, name) {",
+            "  d |> summarise(",
+            "    \"{name}\" := mean({{ x }}))",
+            "}",
+            "flats |>",
+            "  avg(eur / m2, \"eur_m2\")"
+          ],
+          "say": "One brace for a text, two for a column.",
+          "cols": [
+            "eur_m2"
+          ],
+          "rows": [
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fun-006",
+      "topic": "...",
+      "title": "What the dots carry along",
+      "data": [
+        {
+          "name": "calls",
+          "cols": [
+            "city"
+          ],
+          "rows": [
+            [
+              "Bern"
+            ],
+            [
+              "Rome"
+            ],
+            [
+              "Rome"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "n_by <- function(d, ...) {",
+        "  d |> count(..., name = \"calls\")",
+        "}",
+        "calls |>",
+        "  n_by(city, sort = TRUE)"
+      ],
+      "ask": "Bern has one call, Rome two. Which city is in the first row?",
+      "right": "Rome",
+      "why": "The dots hand over everything, also named arguments. So n_by() can do all that count() can, without {{ }}. The price: a mistyped argument goes along as well, and becomes a column.",
+      "wrong": [
+        {
+          "text": "Bern",
+          "code": [
+            "n_by <- function(d, ...) {",
+            "  d |> count(..., name = \"calls\")",
+            "}",
+            "calls |>",
+            "  n_by(city)"
+          ],
+          "why": "Bern comes first without sort = TRUE: then the order is the alphabet.",
+          "cols": [
+            "city",
+            "calls"
+          ],
+          "rows": [
+            [
+              "Bern",
+              "1"
+            ],
+            [
+              "Rome",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "none",
+          "code": [
+            "n_by <- function(d, ...) {",
+            "  d |> count(name = \"calls\")",
+            "}",
+            "calls |>",
+            "  n_by(city, sort = TRUE)"
+          ],
+          "why": "No city at all, when the dots are not used inside.",
+          "cols": [
+            "calls"
+          ],
+          "rows": [
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "The function is known now.",
+          "cols": [
+            "city"
+          ],
+          "rows": [
+            [
+              "Bern"
+            ],
+            [
+              "Rome"
+            ],
+            [
+              "Rome"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "city and sort = TRUE both go on to count(), as they were written.",
+          "cols": [
+            "city",
+            "calls"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "2"
+            ],
+            [
+              "Bern",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a typing mistake",
+          "code": [
+            "n_by <- function(d, ...) {",
+            "  d |> count(..., name = \"calls\")",
+            "}",
+            "calls |>",
+            "  n_by(city, sorted = TRUE)"
+          ],
+          "say": "count() has no argument sorted, so it makes a column of it.",
+          "cols": [
+            "city",
+            "sorted",
+            "calls"
+          ],
+          "rows": [
+            [
+              "Bern",
+              "TRUE",
+              "1"
+            ],
+            [
+              "Rome",
+              "TRUE",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fun-007",
+      "topic": "a default that waits",
+      "title": "A share of everything",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "9"
+            ],
+            [
+              "3",
+              "4"
+            ],
+            [
+              "4",
+              "7"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "big <- function(d, n = nrow(d)) {",
+        "  d <- d |> filter(eur > 5)",
+        "  tibble(share = nrow(d) / n)",
+        "}",
+        "sales |>",
+        "  big()"
+      ],
+      "ask": "2 of the 4 sales are above 5. What is share?",
+      "right": "1",
+      "why": "R works out an argument only when it is used for the first time. A default can see what the function has done until then. force(n) in the first line fixes it.",
+      "wrong": [
+        {
+          "text": "0.5",
+          "code": [
+            "big <- function(d, n = nrow(d)) {",
+            "  force(n)",
+            "  d <- d |> filter(eur > 5)",
+            "  tibble(share = nrow(d) / n)",
+            "}",
+            "sales |>",
+            "  big()"
+          ],
+          "why": "0.5 needs force(n) before d is changed.",
+          "cols": [
+            "share"
+          ],
+          "rows": [
+            [
+              "0.5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "big <- function(d, n = nrow(d)) {",
+            "  d <- d |> filter(eur > 5)",
+            "  tibble(share = nrow(d) / n)",
+            "}",
+            "sales |>",
+            "  big(n = 1)"
+          ],
+          "why": "2 would be big(n = 1), the number of sales.",
+          "cols": [
+            "share"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "note": "The function is known now. n has no value yet.",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "9"
+            ],
+            [
+              "3",
+              "4"
+            ],
+            [
+              "4",
+              "7"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "n is worked out in the last line, when d has only two rows: 2 / 2.",
+          "cols": [
+            "share"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "another name",
+          "code": [
+            "big <- function(d, n = nrow(d)) {",
+            "  x <- d |> filter(eur > 5)",
+            "  tibble(share = nrow(x) / n)",
+            "}",
+            "sales |>",
+            "  big()"
+          ],
+          "say": "When d is never written over, it does not matter when n is worked out.",
+          "cols": [
+            "share"
+          ],
+          "rows": [
+            [
+              "0.5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fun-008",
+      "topic": "a function for a column",
+      "title": "One number for all",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "3"
+            ],
+            [
+              "2",
+              "8"
+            ],
+            [
+              "3",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "cap <- function(x) {",
+        "  min(x, 10)",
+        "}",
+        "sales |>",
+        "  mutate(eur = cap(eur))"
+      ],
+      "ask": "cap() is to cut at 10. What is eur on day 3?",
+      "right": "3",
+      "why": "Inside mutate() x is the whole column. min(), max(), sum() and if give or want one value. pmin() goes along the rows, as if_else() does.",
+      "wrong": [
+        {
+          "text": "10",
+          "code": [
+            "cap <- function(x) {",
+            "  pmin(x, 10)",
+            "}",
+            "sales |>",
+            "  mutate(eur = cap(eur))"
+          ],
+          "why": "10 needs pmin().",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "3"
+            ],
+            [
+              "2",
+              "8"
+            ],
+            [
+              "3",
+              "10"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "20",
+          "code": [
+            "cap <- function(x) {",
+            "  pmax(x, 10)",
+            "}",
+            "sales |>",
+            "  mutate(eur = cap(eur))"
+          ],
+          "why": "20 is pmax(): at least 10.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "10"
+            ],
+            [
+              "3",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "The function is known now.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "3"
+            ],
+            [
+              "2",
+              "8"
+            ],
+            [
+              "3",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "mutate() gives the whole column to cap(), and min() makes one number of it.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "3"
+            ],
+            [
+              "2",
+              "3"
+            ],
+            [
+              "3",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with if",
+          "code": [
+            "cap <- function(x) {",
+            "  if (x > 10) 10 else x",
+            "}",
+            "sales |>",
+            "  mutate(eur = cap(eur))"
+          ],
+          "say": "if wants one TRUE or FALSE and gets three. Before R 4.2 it took the first one, with a warning.",
+          "stop": "the condition has length > 1"
+        }
+      ],
+      "write": {
+        "goal": "eur, cut at 10",
+        "why": "pmin() compares row by row.",
+        "first": [
+          "cap <- function(x) {"
+        ],
+        "last": [
+          "}",
+          "sales |>",
+          "  mutate(eur = cap(eur))"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "3"
+            ],
+            [
+              "2",
+              "8"
+            ],
+            [
+              "3",
+              "10"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "pmin(x, 10)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "min(x, 10)"
+            ],
+            "why": "One number for the whole column."
+          },
+          {
+            "code": [
+              "max(x, 10)"
+            ],
+            "why": "One number, and the greatest."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "3"
+              ],
+              [
+                "2",
+                "8"
+              ],
+              [
+                "3",
+                "10"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "3"
+              ],
+              [
+                "2",
+                "3"
+              ],
+              [
+                "3",
+                "3"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "20"
+              ],
+              [
+                "2",
+                "20"
+              ],
+              [
+                "3",
+                "20"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fun-009",
+      "topic": "if without else",
+      "title": "Rows that say nothing",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "9"
+            ],
+            [
+              "3",
+              "4"
+            ],
+            [
+              "4",
+              "7"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "check <- function(x) {",
+        "  if (x > 5) tibble(big = x)",
+        "}",
+        "sales$eur |>",
+        "  map(check) |>",
+        "  list_rbind()"
+      ],
+      "ask": "Four numbers go in. How many rows come out?",
+      "right": "2",
+      "why": "if without else gives NULL, and list_rbind() drops it without a word. If a missing row should be seen, the function has to give a row for every case.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "check <- function(x) {",
+            "  tibble(big = if (x > 5) x",
+            "    else NA)",
+            "}",
+            "sales$eur |>",
+            "  map(check) |>",
+            "  list_rbind()"
+          ],
+          "why": "4 needs a row for each case.",
+          "cols": [
+            "big"
+          ],
+          "rows": [
+            [
+              "NA"
+            ],
+            [
+              "9"
+            ],
+            [
+              "NA"
+            ],
+            [
+              "7"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "check <- function(x) {",
+            "  if (x > 8) tibble(big = x)",
+            "}",
+            "sales$eur |>",
+            "  map(check) |>",
+            "  list_rbind()"
+          ],
+          "why": "1 would be a limit of 8.",
+          "cols": [
+            "big"
+          ],
+          "rows": [
+            [
+              "9"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "The function is known now, and the four numbers go in.",
+          "cols": [
+            "value"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "9"
+            ],
+            [
+              "4"
+            ],
+            [
+              "7"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "For 2 and 4 the function gives NULL.",
+          "cols": [
+            "rows"
+          ],
+          "rows": [
+            [
+              "0"
+            ],
+            [
+              "1"
+            ],
+            [
+              "0"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "NULL leaves no row.",
+          "cols": [
+            "big"
+          ],
+          "rows": [
+            [
+              "9"
+            ],
+            [
+              "7"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "map_dbl()",
+          "code": [
+            "check <- function(x) {",
+            "  if (x > 5) x",
+            "}",
+            "sales |>",
+            "  mutate(",
+            "    big = map_dbl(eur, check))"
+          ],
+          "say": "map_dbl() wants exactly one number each time, and stops at NULL.",
+          "stop": "result must be length 1, not 0"
+        }
+      ]
+    },
+    {
+      "id": "fun-010",
+      "topic": "several columns in one argument",
+      "title": "Two columns, one brace",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "city",
+            "kind"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "web"
+            ],
+            [
+              "Oslo",
+              "shop"
+            ],
+            [
+              "Rome",
+              "web"
+            ],
+            [
+              "Rome",
+              "web"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "n_by <- function(d, cols) {",
+        "  d |> count(pick({{ cols }}))",
+        "}",
+        "sales |>",
+        "  n_by(c(city, kind))"
+      ],
+      "ask": "How many rows come out?",
+      "right": "3",
+      "why": "count() works with values, not with a choice of columns: c(city, kind) would be one long column. pick() makes the bridge, so -kind or starts_with() work too.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "n_by <- function(d, cols) {",
+            "  d |> count(pick({{ cols }}))",
+            "}",
+            "sales |>",
+            "  n_by(city)"
+          ],
+          "why": "2 is by city only.",
+          "cols": [
+            "city",
+            "n"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "2"
+            ],
+            [
+              "Rome",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "sales |>",
+            "  count(city, kind, row_number())"
+          ],
+          "why": "4 would be no counting at all.",
+          "cols": [
+            "city",
+            "kind",
+            "row_number()",
+            "n"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "shop",
+              "2",
+              "1"
+            ],
+            [
+              "Oslo",
+              "web",
+              "1",
+              "1"
+            ],
+            [
+              "Rome",
+              "web",
+              "3",
+              "1"
+            ],
+            [
+              "Rome",
+              "web",
+              "4",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "The function is known now.",
+          "cols": [
+            "city",
+            "kind"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "web"
+            ],
+            [
+              "Oslo",
+              "shop"
+            ],
+            [
+              "Rome",
+              "web"
+            ],
+            [
+              "Rome",
+              "web"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "pick() chooses columns as select() does, and count() groups by them.",
+          "cols": [
+            "city",
+            "kind",
+            "n"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "shop",
+              "1"
+            ],
+            [
+              "Oslo",
+              "web",
+              "1"
+            ],
+            [
+              "Rome",
+              "web",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without pick()",
+          "code": [
+            "n_by <- function(d, cols) {",
+            "  d |> count({{ cols }})",
+            "}",
+            "sales |>",
+            "  n_by(c(city, kind))"
+          ],
+          "say": "c() puts the two columns one under the other: 8 values for 4 rows.",
+          "stop": "`c(city, kind)` must be size 4 or 1, not 8"
+        },
+        {
+          "label": ".by needs no pick()",
+          "code": [
+            "n_by <- function(d, cols) {",
+            "  d |> summarise(n = n(),",
+            "    .by = {{ cols }})",
+            "}",
+            "sales |>",
+            "  n_by(-city)"
+          ],
+          "say": ".by, select() and across() choose columns by themselves.",
+          "cols": [
+            "kind",
+            "n"
+          ],
+          "rows": [
+            [
+              "web",
+              "3"
+            ],
+            [
+              "shop",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

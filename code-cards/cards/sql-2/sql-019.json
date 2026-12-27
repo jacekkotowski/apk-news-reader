@@ -1,0 +1,109 @@
+{
+  "id": "sql-019",
+  "topic": "RANGE with an INTERVAL",
+  "title": "Seven days, not seven rows",
+  "setup": [
+    "bills <- tibble(day = as.Date(c(\"2026-01-01\", \"2026-01-02\", \"2026-01-08\", \"2026-01-09\")), eur = c(5, 9, 4, 7))"
+  ],
+  "order": [
+    "day"
+  ],
+  "code": [
+    "SELECT day, eur,",
+    "  sum(eur) OVER (",
+    "    ORDER BY day",
+    "    RANGE INTERVAL 7 DAY PRECEDING",
+    "  ) AS week",
+    "FROM bills"
+  ],
+  "ask": "week should be one week. What is it on 8 January?",
+  "answer": "out$week[out$day == as.Date(\"2026-01-08\")]",
+  "why": "Seven days back from the 8th is the 1st, and it counts. With the day itself these are eight days. For a week write 6 DAY.",
+  "steps": [
+    {
+      "lines": [
+        6,
+        6
+      ],
+      "run": [
+        "FROM bills"
+      ],
+      "note": "Four bills, with a gap."
+    },
+    {
+      "lines": [
+        1,
+        5
+      ],
+      "note": "From 1 to 8 January it is seven days back, and both ends count: eight days."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT day, eur,",
+        "  sum(eur) OVER (",
+        "    ORDER BY day",
+        "    RANGE INTERVAL 6 DAY PRECEDING",
+        "  ) AS week",
+        "FROM bills"
+      ],
+      "why": "13 is INTERVAL 6 DAY: the 2nd to the 8th, seven days."
+    },
+    {
+      "code": [
+        "SELECT day, eur,",
+        "  sum(eur) OVER (",
+        "    ORDER BY day",
+        "    RANGE INTERVAL 5 DAY PRECEDING",
+        "  ) AS week",
+        "FROM bills"
+      ],
+      "why": "4 is INTERVAL 5 DAY: only the day itself is in reach."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a plain number",
+      "code": [
+        "SELECT day, eur,",
+        "  sum(eur) OVER (",
+        "    ORDER BY day",
+        "    RANGE 6 PRECEDING",
+        "  ) AS week",
+        "FROM bills"
+      ],
+      "say": "For a DATE DuckDB takes a plain number as days."
+    }
+  ],
+  "write": {
+    "goal": "the last seven days, today included",
+    "why": "Six days back and today make seven.",
+    "code": [
+      "SELECT day,",
+      "  sum(eur) OVER (",
+      "    ORDER BY day",
+      "    RANGE INTERVAL 6 DAY PRECEDING",
+      "  ) AS week",
+      "FROM bills"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "RANGE INTERVAL 7 DAY PRECEDING"
+        ],
+        "why": "With today these are eight days."
+      },
+      {
+        "code": [
+          "ROWS 6 PRECEDING"
+        ],
+        "why": "This counts bills. Days without a bill are not seen."
+      }
+    ]
+  }
+}

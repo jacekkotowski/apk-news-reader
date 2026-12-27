@@ -1,0 +1,112 @@
+{
+  "id": "sql-007",
+  "topic": "ROWS or RANGE",
+  "title": "Three rows are not three days",
+  "setup": [
+    "runs <- tibble(day = as.Date(\"2026-03-01\") + c(0, 1, 4, 5), km = c(5, 3, 8, 4))"
+  ],
+  "order": [
+    "day"
+  ],
+  "code": [
+    "SELECT day, km,",
+    "  sum(km) OVER (",
+    "    ORDER BY day",
+    "    ROWS 2 PRECEDING",
+    "  ) AS last3",
+    "FROM runs"
+  ],
+  "ask": "What is last3 on 5 March?",
+  "answer": "out$last3[out$day == as.Date(\"2026-03-05\")]",
+  "why": "ROWS counts rows, and the two rows before are 1 and 2 March: 5 + 3 + 8.",
+  "steps": [
+    {
+      "lines": [
+        6,
+        6
+      ],
+      "run": [
+        "FROM runs"
+      ],
+      "note": "There was no run on 3 and 4 March."
+    },
+    {
+      "lines": [
+        1,
+        5
+      ],
+      "note": "Each row takes the two rows before it, however old they are."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT day, km,",
+        "  sum(km) OVER (",
+        "    ORDER BY day",
+        "    RANGE INTERVAL 2 DAY PRECEDING",
+        "  ) AS last3",
+        "FROM runs"
+      ],
+      "why": "8 is the sum from 3 to 5 March. Counting days needs RANGE and an INTERVAL."
+    },
+    {
+      "code": [
+        "SELECT day, km,",
+        "  sum(km) OVER (",
+        "    ORDER BY day",
+        "    ROWS 1 PRECEDING",
+        "  ) AS last3",
+        "FROM runs"
+      ],
+      "why": "11 is one row before and the row itself. 2 PRECEDING makes three rows."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "three days",
+      "code": [
+        "SELECT day, km,",
+        "  sum(km) OVER (",
+        "    ORDER BY day",
+        "    RANGE INTERVAL 2 DAY PRECEDING",
+        "  ) AS last3",
+        "FROM runs"
+      ],
+      "say": "RANGE looks at the dates: everything from two days before up to this day."
+    }
+  ],
+  "write": {
+    "goal": "km in the last 3 days, by the calendar",
+    "why": "RANGE with an INTERVAL goes back in days, so missing days are no problem.",
+    "code": [
+      "SELECT day, km,",
+      "  sum(km) OVER (",
+      "    ORDER BY day",
+      "    RANGE INTERVAL 2 DAY PRECEDING",
+      "  ) AS last3",
+      "FROM runs"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "early": {
+      "4": "RANGE has to know what to go back in: ORDER BY day comes first."
+    },
+    "wrong": [
+      {
+        "code": [
+          "ROWS 2 PRECEDING"
+        ],
+        "why": "This goes back two rows, however old they are."
+      },
+      {
+        "code": [
+          "RANGE INTERVAL 3 DAY PRECEDING"
+        ],
+        "why": "With the day itself this makes four days."
+      }
+    ]
+  }
+}

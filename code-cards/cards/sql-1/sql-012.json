@@ -1,0 +1,123 @@
+{
+  "id": "sql-012",
+  "topic": "runs of days",
+  "title": "The day that came twice",
+  "setup": [
+    "visits <- tibble(day = c(1L, 2L, 2L, 3L, 6L, 7L))"
+  ],
+  "order": [
+    "day",
+    "desc(run)"
+  ],
+  "code": [
+    "SELECT day,",
+    "  day - row_number() OVER (",
+    "    ORDER BY day",
+    "  ) AS run",
+    "FROM visits"
+  ],
+  "ask": "How many different values does run have?",
+  "answer": "n_distinct(out$run)",
+  "why": "Day minus place stays the same while both go up by 1. On the second visit of day 2 only the place goes up, so one run becomes two.",
+  "steps": [
+    {
+      "lines": [
+        5,
+        5
+      ],
+      "run": [
+        "FROM visits"
+      ],
+      "note": "Two runs of days: 1 to 3, and 6 to 7. Day 2 has two visits."
+    },
+    {
+      "lines": [
+        1,
+        4
+      ],
+      "note": "The number should stay the same as long as the days follow each other."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT day,",
+        "  day - dense_rank() OVER (",
+        "    ORDER BY day",
+        "  ) AS run",
+        "FROM visits"
+      ],
+      "why": "2 is right for the two runs. It needs dense_rank(), where both visits of day 2 have the same place."
+    },
+    {
+      "code": [
+        "SELECT day,",
+        "  day - lag(day) OVER (",
+        "    ORDER BY day",
+        "  ) AS run",
+        "FROM visits"
+      ],
+      "why": "4 is the number of different distances to the row before: NULL, 1, 0 and 3."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the same place for a tie",
+      "code": [
+        "SELECT day,",
+        "  day - dense_rank() OVER (",
+        "    ORDER BY day",
+        "  ) AS run",
+        "FROM visits"
+      ],
+      "say": "dense_rank() counts the days, not the visits."
+    },
+    {
+      "label": "one row a run",
+      "code": [
+        "SELECT min(day) AS first,",
+        "  count(DISTINCT day) AS days",
+        "FROM (SELECT day, day -",
+        "  dense_rank() OVER (ORDER BY day)",
+        "  AS run FROM visits)",
+        "GROUP BY run",
+        "ORDER BY first"
+      ],
+      "say": "What the trick is for: group by the number, and every run is one row."
+    }
+  ],
+  "write": {
+    "goal": "one number for all days of the same run",
+    "why": "dense_rank() goes up by 1 with every new day, just as day does.",
+    "code": [
+      "SELECT day, day -",
+      "  dense_rank()",
+      "  OVER (ORDER BY day) AS run",
+      "FROM visits"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "row_number()"
+        ],
+        "why": "It goes up for the second visit of day 2, where the day does not."
+      },
+      {
+        "code": [
+          "rank()"
+        ],
+        "why": "It jumps over a place after the tie, so day 3 falls out of its run."
+      },
+      {
+        "code": [
+          "lag(day)"
+        ],
+        "why": "This gives the distance to the row before."
+      }
+    ]
+  }
+}

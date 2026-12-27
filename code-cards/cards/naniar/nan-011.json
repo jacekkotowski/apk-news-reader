@@ -1,0 +1,59 @@
+{
+  "id": "nan-011",
+  "topic": "miss_case_table()",
+  "title": "They left on page two",
+  "setup": [
+    "set.seed(1)",
+    "answers <- map(1:6, \\(q) sample(1:5, 80, TRUE)) |> set_names(paste0(\"q\", 1:6)) |> as_tibble() |> mutate(id = 1:80, across(q4:q6, \\(x) replace(x, id > 60, NA)), q2 = replace(q2, c(7, 30, 51), NA)) |> select(-id) |> slice_sample(prop = 1)"
+  ],
+  "long": {
+    "answers": "one for each client; q1 to q3 are on page 1, q4 to q6 on page 2"
+  },
+  "code": [
+    "answers |>",
+    "  miss_case_table() |>",
+    "  select(gaps = n_miss_in_case,",
+    "    clients = n_cases)"
+  ],
+  "look": {
+    "1": "miss_var_summary(out)",
+    "2": "select(out, n_miss_in_case, n_cases)"
+  },
+  "notes": {
+    "1": "Three questions with the same share of gaps: a first hint.",
+    "2": "How many clients have no gap, how many one, and so on."
+  },
+  "ask": "How many gaps do most of the incomplete clients have?",
+  "answer": "out$gaps[out$gaps > 0][which.max(out$clients[out$gaps > 0])]",
+  "why": "Three gaps together, for 20 clients: they stopped after page 1. Gaps by chance would give ones and twos. These clients are not “missing answers”, they are another group, and the first page has to be judged with them, the second without.",
+  "wrong": [
+    {
+      "code": [
+        "answers |>",
+        "  summarise(gaps =",
+        "    mean(n_miss_row(pick(q1:q6))))"
+      ],
+      "answer": "round(out$gaps, 1)",
+      "why": "That is the mean of all clients. Nobody has 0.8 gaps."
+    },
+    {
+      "code": [
+        "answers |>",
+        "  filter(is.na(q2)) |>",
+        "  miss_case_table()"
+      ],
+      "answer": "out$n_miss_in_case[1]",
+      "why": "The three who skipped q2 have one gap."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "drawn",
+      "code": [
+        "answers |>",
+        "  vis_miss(cluster = TRUE)"
+      ],
+      "say": "One line for each client, sorted so that equal gaps stand together. A block means: they are missing together."
+    }
+  ]
+}

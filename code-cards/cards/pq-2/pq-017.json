@@ -1,0 +1,88 @@
+{
+  "id": "pq-017",
+  "topic": "a join and null",
+  "title": "Two gaps are a pair",
+  "setup": [
+    "buys <- tibble(id = c(1, 2, NA), item = c(\"tea\", \"jam\", \"milk\"))",
+    "prices <- tibble(key = c(1, NA), eur = c(4, 9))"
+  ],
+  "code": [
+    "let",
+    "  Both = Table.Join(buys, \"id\",",
+    "    prices, \"key\")",
+    "in Both"
+  ],
+  "notes": {
+    "3": "milk has no id, and gets the price that has no key."
+  },
+  "ask": "How many rows does this inner join give?",
+  "answer": "nrow(out)",
+  "why": "In a join of M null matches null. dplyr does the same, SQL does not. So rows without a key find each other.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Known = Table.SelectRows(buys,",
+        "    each [id] <> null),",
+        "  Both = Table.Join(Known, \"id\",",
+        "    prices, \"key\")",
+        "in Both"
+      ],
+      "why": "1 needs a filter first: only what has an id."
+    },
+    {
+      "code": [
+        "let",
+        "  Both = Table.Join(buys, \"id\",",
+        "    prices, \"key\",",
+        "    JoinKind.LeftOuter)",
+        "in Both"
+      ],
+      "why": "3 is JoinKind.LeftOuter: jam stays, without a price."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "many gaps",
+      "code": [
+        "let",
+        "  Both = Table.Join(",
+        "    Table.Combine({buys, buys}),",
+        "    \"id\", prices, \"key\")",
+        "in Both"
+      ],
+      "say": "Every gap on the left meets every gap on the right. With many of them the table explodes."
+    }
+  ],
+  "write": {
+    "goal": "only buys whose id has a price",
+    "why": "Without the gaps null cannot match null.",
+    "code": [
+      "let",
+      "  Known = Table.SelectRows(buys,",
+      "    each [id] <> null),",
+      "  Both = Table.Join(Known, \"id\",",
+      "    prices, \"key\")",
+      "in Both"
+    ],
+    "lines": [
+      2,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Known = Table.Distinct(buys)"
+        ],
+        "why": "No row is there twice, and the gap stays."
+      },
+      {
+        "code": [
+          "Known = Table.SelectRows(buys,",
+          "  each [id] = null)"
+        ],
+        "why": "These are only the gaps."
+      }
+    ]
+  }
+}

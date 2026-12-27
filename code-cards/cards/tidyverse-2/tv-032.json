@@ -1,0 +1,76 @@
+{
+  "id": "tv-032",
+  "topic": "n_distinct",
+  "title": "Is unknown a city?",
+  "setup": [
+    "visits <- tibble(day = 1:5, city = c(\"Rome\", \"Oslo\", NA, \"Rome\", NA))"
+  ],
+  "code": [
+    "visits |>",
+    "  summarise(n = n_distinct(city))"
+  ],
+  "ask": "What is n?",
+  "answer": "out$n",
+  "why": "n_distinct() finds Rome, Oslo and NA. The missing city counts as one more value, however often it comes.",
+  "notes": {
+    "1": "Two days have no city."
+  },
+  "wrong": [
+    {
+      "code": [
+        "visits |>",
+        "  summarise(n = n_distinct(",
+        "    city, na.rm = TRUE",
+        "  ))"
+      ],
+      "why": "Two is the number of known cities. For that n_distinct() needs na.rm = TRUE."
+    },
+    {
+      "code": [
+        "visits |>",
+        "  summarise(n = n())"
+      ],
+      "why": "Five is n(), the number of rows. Rome is in it twice."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "leave the unknown out",
+      "code": [
+        "visits |>",
+        "  summarise(n = n_distinct(",
+        "    city, na.rm = TRUE",
+        "  ))"
+      ],
+      "say": "Now only Rome and Oslo count."
+    },
+    {
+      "label": "look at them",
+      "code": [
+        "visits |>",
+        "  distinct(city)"
+      ],
+      "say": "distinct() treats NA the same way: as a value of its own."
+    }
+  ],
+  "write": {
+    "goal": "the number of known cities",
+    "why": "drop_na() removes the two days without a city, then Rome and Oslo are left.",
+    "code": [
+      "visits |>",
+      "  drop_na(city) |>",
+      "  summarise(n = n_distinct(city))"
+    ],
+    "early": {
+      "3": "NA is still in the column, and it counts as a city."
+    },
+    "wrong": [
+      {
+        "code": [
+          "summarise(n = n())"
+        ],
+        "why": "n() counts rows, and Rome has two."
+      }
+    ]
+  }
+}

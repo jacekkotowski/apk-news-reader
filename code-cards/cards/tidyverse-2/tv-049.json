@@ -1,0 +1,93 @@
+{
+  "id": "tv-049",
+  "topic": "str_c + NA",
+  "title": "One part missing, no name at all",
+  "setup": [
+    "people <- tibble(first = c(\"Ana\", \"Bo\"), last = c(\"Lopez\", NA))"
+  ],
+  "code": [
+    "people |>",
+    "  mutate(",
+    "    full = str_c(first, \" \", last)",
+    "  )"
+  ],
+  "ask": "What is full for Bo?",
+  "answer": "out$full[2]",
+  "why": "In stringr one missing part makes the whole text missing, as in 1 + NA.",
+  "notes": {
+    "1": "The last name of Bo is not known.",
+    "4": "Bo has lost the first name too."
+  },
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  mutate(",
+        "    full = paste(first, last)",
+        "  )"
+      ],
+      "why": "paste() from base R writes the letters NA into the text, and nobody notices in a long table."
+    },
+    {
+      "code": [
+        "people |>",
+        "  unite(",
+        "    full, first, last,",
+        "    sep = \" \", na.rm = TRUE",
+        "  )"
+      ],
+      "why": "Bo alone needs a function that leaves the gap out, such as unite() with na.rm = TRUE."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "paste",
+      "code": [
+        "people |>",
+        "  mutate(",
+        "    full = paste(first, last)",
+        "  )"
+      ],
+      "say": "Now is.na(full) finds nothing, although a name is missing."
+    },
+    {
+      "label": "unite",
+      "code": [
+        "people |>",
+        "  unite(",
+        "    full, first, last,",
+        "    sep = \" \", na.rm = TRUE",
+        "  )"
+      ],
+      "say": "unite() from tidyr leaves out the gap, and the space before it as well."
+    }
+  ],
+  "write": {
+    "goal": "the full name, as far as it is known",
+    "why": "na.rm = TRUE leaves out the missing part and its space.",
+    "code": [
+      "people |>",
+      "  unite(",
+      "    full, first, last,",
+      "    sep = \" \",",
+      "    na.rm = TRUE",
+      "  )"
+    ],
+    "lines": [
+      3,
+      5
+    ],
+    "early": {
+      "4": "unite() has to be told first which columns to put together.",
+      "5": "unite() has to be told first which columns to put together."
+    },
+    "wrong": [
+      {
+        "code": [
+          "sep = \"\""
+        ],
+        "why": "This glues the two names together without a space."
+      }
+    ]
+  }
+}

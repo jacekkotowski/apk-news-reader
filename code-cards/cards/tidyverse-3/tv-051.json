@@ -1,0 +1,81 @@
+{
+  "id": "tv-051",
+  "topic": "add_count()",
+  "title": "Count, and keep the rows",
+  "setup": [
+    "orders <- tibble(client = c(\"Ana\", \"Ana\", \"Ana\", \"Bo\", \"Cy\", \"Cy\"), eur = c(5, 7, 3, 9, 2, 4))"
+  ],
+  "code": [
+    "orders |>",
+    "  add_count(client) |>",
+    "  filter(n > 1)"
+  ],
+  "notes": {
+    "2": "Every order now says how many its client has."
+  },
+  "ask": "You want the orders of clients who came again. How many rows are left?",
+  "answer": "nrow(out)",
+  "why": "add_count() is count() that keeps the rows. So you can filter by the size of a group and still see each order.",
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  count(client) |>",
+        "  filter(n > 1)"
+      ],
+      "why": "2 are the clients. count() has thrown the orders away."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  filter(duplicated(client))"
+      ],
+      "why": "With 3 the first order of each client is missing: duplicated() marks only the later ones."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a sum in place of the number",
+      "code": [
+        "orders |>",
+        "  add_count(client, wt = eur,",
+        "    name = \"total\")"
+      ],
+      "say": "wt adds up a column, and name says what it is called."
+    },
+    {
+      "label": "without the extra column",
+      "code": [
+        "orders |>",
+        "  filter(n() > 1, .by = client)"
+      ],
+      "say": "The same rows. Use this when you do not need the number itself."
+    }
+  ],
+  "write": {
+    "goal": "the orders of clients who spent over 10",
+    "why": "The total stands in every row of the client, so each order can be kept.",
+    "code": [
+      "orders |>",
+      "  add_count(client, wt = eur) |>",
+      "  filter(n > 10)"
+    ],
+    "early": {
+      "3": "There is no n yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "count(client, wt = eur)"
+        ],
+        "why": "count() leaves one row for each client."
+      },
+      {
+        "code": [
+          "filter(eur > 10)"
+        ],
+        "why": "This asks each order, not the client."
+      }
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "lf-015",
+  "topic": "popup or label",
+  "title": "The tags that show",
+  "setup": [
+    "shops <- tribble(~city, ~lat, ~lng, ~eur,",
+    "  \"Rome\", 41.9, 12.5, 10,",
+    "  \"Bern\", 46.9, 7.4, 40,",
+    "  \"Oslo\", 59.9, 10.8, 90)"
+  ],
+  "touch": [
+    {
+      "hover": 0
+    }
+  ],
+  "code": [
+    "shops |>",
+    "  mutate(",
+    "    t = str_c(\"<b>\", city, \"</b>\")",
+    "  ) |>",
+    "  leaflet() |>",
+    "  addTiles() |>",
+    "  addMarkers(label = ~t)"
+  ],
+  "notes": {
+    "4": "A text with tags.",
+    "5": "Nothing to see yet.",
+    "6": "The background.",
+    "7": "The label writes the tags as they are."
+  },
+  "ask": "What stands beside the pin of Rome under the finger?",
+  "answer": "facts(out)$labels[[1]]",
+  "why": "A label takes plain text and shows every sign of it. A popup reads HTML. For HTML in a label: lapply(t, htmltools::HTML).",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addMarkers(label = ~city)"
+      ],
+      "why": "Rome alone is the plain text of the column, or bold with htmltools::HTML()."
+    },
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addMarkers(label = \"city\")"
+      ],
+      "why": "city is the name of the column: without ~ it is only a text, the same for every pin."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "popup = ~t",
+      "code": [
+        "shops |>",
+        "  mutate(",
+        "    t = str_c(\"<b>\", city, \"</b>\")",
+        "  ) |>",
+        "  leaflet() |>",
+        "  addTiles() |>",
+        "  addMarkers(popup = ~t)"
+      ],
+      "touch": [
+        {
+          "click": 0
+        }
+      ],
+      "say": "A popup opens with a tap and reads the tags. If the text comes from other people, clean it with htmltools::htmlEscape()."
+    }
+  ]
+}

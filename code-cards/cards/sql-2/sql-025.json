@@ -1,0 +1,104 @@
+{
+  "id": "sql-025",
+  "topic": "sum() FILTER (…) OVER",
+  "title": "Nothing is not zero",
+  "setup": [
+    "orders <- tibble(id = 1:4, shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\"), eur = c(5, 9, 4, 3), paid = c(TRUE, FALSE, FALSE, FALSE))"
+  ],
+  "order": [
+    "id"
+  ],
+  "code": [
+    "SELECT id, shop, eur,",
+    "  sum(eur) FILTER (paid) OVER (",
+    "    PARTITION BY shop",
+    "  ) AS got",
+    "FROM orders"
+  ],
+  "ask": "What is got in the rows of Rome?",
+  "answer": "if (is.na(out$got[3])) \"NULL\" else as.character(out$got[3])",
+  "why": "The sum of no rows is NULL in SQL, not 0. eur - got would be NULL as well, and Rome would vanish from the list of debts.",
+  "steps": [
+    {
+      "lines": [
+        5,
+        5
+      ],
+      "run": [
+        "FROM orders"
+      ],
+      "note": "Rome has paid nothing."
+    },
+    {
+      "lines": [
+        1,
+        4
+      ],
+      "note": "FILTER takes rows away from the sum, not from the result."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT id, shop, eur,",
+        "  coalesce(sum(eur) FILTER (paid)",
+        "    OVER (PARTITION BY shop), 0)",
+        "    AS got",
+        "FROM orders"
+      ],
+      "why": "0 needs coalesce(…, 0). count() alone gives 0 for no rows."
+    },
+    {
+      "code": [
+        "SELECT id, shop, eur,",
+        "  sum(eur) OVER (",
+        "    PARTITION BY shop",
+        "  ) AS got",
+        "FROM orders"
+      ],
+      "why": "7 is everything of Rome, paid or not."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "WHERE",
+      "code": [
+        "SELECT id, shop, eur,",
+        "  sum(eur) OVER (",
+        "    PARTITION BY shop",
+        "  ) AS got",
+        "FROM orders",
+        "WHERE paid"
+      ],
+      "say": "WHERE takes the rows away before the window sees them. Rome is not in the result at all."
+    }
+  ],
+  "write": {
+    "goal": "what each shop still owes, in every row",
+    "why": "FILTER (NOT paid) adds up only the open orders.",
+    "code": [
+      "SELECT id, shop,",
+      "  sum(eur) FILTER (NOT paid)",
+      "    OVER (PARTITION BY shop) AS owes",
+      "FROM orders"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "sum(eur) FILTER (paid)"
+        ],
+        "why": "This is what they did pay."
+      },
+      {
+        "code": [
+          "sum(eur)"
+        ],
+        "why": "This is everything, paid or not."
+      }
+    ]
+  }
+}

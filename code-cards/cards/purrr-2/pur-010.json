@@ -1,0 +1,89 @@
+{
+  "id": "pur-010",
+  "topic": "list_rbind(names_to)",
+  "title": "Which file was it?",
+  "setup": [
+    "files <- tibble(name = c(\"may\", \"june\"), data = list(tibble(eur = c(5, 3)), tibble(eur = 8)))"
+  ],
+  "code": [
+    "files$data |>",
+    "  list_rbind(names_to = \"file\")"
+  ],
+  "look": {
+    "1": "tibble(data = out)"
+  },
+  "notes": {
+    "1": "Two tables in a list. The list has no names.",
+    "2": "Without names the place in the list is written down."
+  },
+  "ask": "What stands in the column file for the 8 euros?",
+  "answer": "as.character(out$file[3])",
+  "why": "names_to takes the names of the list. If there are none, it gives 1, 2, 3, and after a new file in the folder the numbers mean other files. Give names first: set_names().",
+  "wrong": [
+    {
+      "code": [
+        "files$data |>",
+        "  set_names(files$name) |>",
+        "  list_rbind(names_to = \"file\")"
+      ],
+      "why": "june needs set_names() before."
+    },
+    {
+      "code": [
+        "files$data |>",
+        "  list_rbind() |>",
+        "  mutate(file = row_number())"
+      ],
+      "why": "3 is the number of the row."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "unnest()",
+      "code": [
+        "files |>",
+        "  unnest(data)"
+      ],
+      "say": "When the list is a column of a table, its name is beside it already."
+    },
+    {
+      "label": "reading a folder",
+      "code": [
+        "files$data |>",
+        "  set_names(str_c(files$name,",
+        "    \".csv\")) |>",
+        "  list_rbind(names_to = \"file\") |>",
+        "  mutate(file = str_remove(",
+        "    file, \"\\\\.csv$\"))"
+      ],
+      "say": "The usual way with files: names of the paths, read, bind, clean the name."
+    }
+  ],
+  "write": {
+    "goal": "all rows, each with the name of its file",
+    "why": "The names have to be there before the list becomes a table.",
+    "code": [
+      "files$data |>",
+      "  set_names(files$name) |>",
+      "  list_rbind(names_to = \"file\")"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "set_names(sort(files$name))"
+        ],
+        "why": "Sorted, june comes first, and each name stands beside the wrong table."
+      },
+      {
+        "code": [
+          "unname()"
+        ],
+        "why": "Without names the column says 1 and 2."
+      }
+    ]
+  }
+}

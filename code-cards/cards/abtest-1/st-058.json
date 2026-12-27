@@ -1,0 +1,67 @@
+{
+  "id": "st-058",
+  "topic": "conf.high in euros",
+  "title": "Significant, and not worth it",
+  "setup": [
+    "ab <- tibble(group = c(\"B\", \"A\"), clients = 200000, orders = c(20400, 20000))"
+  ],
+  "code": [
+    "ab |>",
+    "  with(prop.test(orders,",
+    "    clients)) |>",
+    "  tidy() |>",
+    "  transmute(p.value,",
+    "    eur = 3e6 * conf.high)"
+  ],
+  "look": {
+    "1": "mutate(out, clients = format(clients, scientific = FALSE))",
+    "4": "transmute(out, p.value, low = 100 * conf.low, high = 100 * conf.high)"
+  },
+  "notes": {
+    "1": "10.2 % of B order, and 10 % of A.",
+    "4": "The range for the lift, in points.",
+    "6": "A million clients a year, and 3 € from each order."
+  },
+  "ask": "B costs 20 000 € a year. How many thousand euros does it bring at most?",
+  "answer": "round(out$eur / 1000, 1)",
+  "why": "p is 0.04, so there is a difference. It is only so small that even the upper end of the range does not pay for B. With many clients everything becomes significant. Decide by the range in euros: is its lower end worth it, or at least its upper one?",
+  "wrong": [
+    {
+      "code": [
+        "ab |>",
+        "  with(prop.test(orders,",
+        "    clients)) |>",
+        "  tidy() |>",
+        "  transmute(p.value,",
+        "    eur = 3e6 * conf.low)"
+      ],
+      "why": "That is what it brings at least."
+    },
+    {
+      "code": [
+        "ab |>",
+        "  with(prop.test(orders,",
+        "    clients)) |>",
+        "  tidy() |>",
+        "  transmute(p.value, eur = 3e6 *",
+        "    (estimate1 - estimate2))"
+      ],
+      "why": "That is the measured lift, the middle of the range."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "at least and at most",
+      "code": [
+        "ab |>",
+        "  with(prop.test(orders,",
+        "    clients)) |>",
+        "  tidy() |>",
+        "  transmute(",
+        "    least = 3e6 * conf.low,",
+        "    most = 3e6 * conf.high)"
+      ],
+      "say": "From 400 € to 11 600 €. The page for 20 000 € stays in the drawer."
+    }
+  ]
+}

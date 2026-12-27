@@ -1,0 +1,84 @@
+{
+  "id": "sql-039",
+  "topic": "arg_max()",
+  "title": "The best one has no name",
+  "setup": [
+    "sales <- tribble(~shop, ~who, ~eur,",
+    "  \"Rome\", \"Ada\", 5,",
+    "  \"Rome\", NA, 9,",
+    "  \"Oslo\", \"Cem\", 7)"
+  ],
+  "order": [
+    "shop"
+  ],
+  "code": [
+    "SELECT shop,",
+    "  arg_max(who, eur) AS best",
+    "FROM sales",
+    "GROUP BY shop"
+  ],
+  "ask": "The best sale of Rome is 9. What is best for Rome?",
+  "answer": "out$best[out$shop == \"Rome\"]",
+  "why": "arg_max(who, eur) leaves out rows in which who or eur is NULL. Ada did not have the best sale, only the best one with a name.",
+  "steps": [
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "run": [
+        "FROM sales"
+      ],
+      "note": "The best sale of Rome has no name."
+    },
+    {
+      "lines": [
+        1,
+        4
+      ],
+      "note": "The row without a name is passed over, and the next best one wins."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT shop,",
+        "  arg_max({w: who}, eur).w AS best",
+        "FROM sales",
+        "GROUP BY shop"
+      ],
+      "why": "NULL is what the row with 9 really says. A struct around who is never NULL."
+    },
+    {
+      "code": [
+        "SELECT arg_max(who, eur) AS best",
+        "FROM sales"
+      ],
+      "answer": "out$best",
+      "why": "Cem is the best of all shops, without GROUP BY."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the whole row",
+      "code": [
+        "SELECT shop, who, eur",
+        "FROM sales",
+        "QUALIFY row_number() OVER (",
+        "  PARTITION BY shop",
+        "  ORDER BY eur DESC) = 1"
+      ],
+      "say": "row_number() takes the row as it is, with its gap."
+    },
+    {
+      "label": "the best two",
+      "code": [
+        "SELECT shop,",
+        "  arg_max(who, eur, 2) AS best",
+        "FROM sales",
+        "GROUP BY shop"
+      ],
+      "say": "With a number DuckDB gives a list, the best first. Rome has only one sale with a name."
+    }
+  ]
+}

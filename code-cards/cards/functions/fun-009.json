@@ -1,0 +1,68 @@
+{
+  "id": "fun-009",
+  "topic": "if without else",
+  "title": "Rows that say nothing",
+  "setup": [
+    "sales <- tibble(id = 1:4, eur = c(2, 9, 4, 7))"
+  ],
+  "code": [
+    "check <- function(x) {",
+    "  if (x > 5) tibble(big = x)",
+    "}",
+    "sales$eur |>",
+    "  map(check) |>",
+    "  list_rbind()"
+  ],
+  "look": {
+    "4": "tibble(value = out)",
+    "5": "tibble(rows = map_int(out, \\(x) nrow(x) %||% 0L))"
+  },
+  "notes": {
+    "4": "The function is known now, and the four numbers go in.",
+    "5": "For 2 and 4 the function gives NULL.",
+    "6": "NULL leaves no row."
+  },
+  "ask": "Four numbers go in. How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "if without else gives NULL, and list_rbind() drops it without a word. If a missing row should be seen, the function has to give a row for every case.",
+  "wrong": [
+    {
+      "code": [
+        "check <- function(x) {",
+        "  tibble(big = if (x > 5) x",
+        "    else NA)",
+        "}",
+        "sales$eur |>",
+        "  map(check) |>",
+        "  list_rbind()"
+      ],
+      "why": "4 needs a row for each case."
+    },
+    {
+      "code": [
+        "check <- function(x) {",
+        "  if (x > 8) tibble(big = x)",
+        "}",
+        "sales$eur |>",
+        "  map(check) |>",
+        "  list_rbind()"
+      ],
+      "why": "1 would be a limit of 8."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "map_dbl()",
+      "code": [
+        "check <- function(x) {",
+        "  if (x > 5) x",
+        "}",
+        "sales |>",
+        "  mutate(",
+        "    big = map_dbl(eur, check))"
+      ],
+      "stops": true,
+      "say": "map_dbl() wants exactly one number each time, and stops at NULL."
+    }
+  ]
+}

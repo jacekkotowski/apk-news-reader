@@ -1,0 +1,64 @@
+{
+  "id": "st-026",
+  "topic": "concurvity()",
+  "title": "Price or time?",
+  "setup": [
+    "set.seed(10)",
+    "weeks <- tibble(week = 1:104, price = round(10 + week / 20 + rnorm(104, 0, 0.3), 2), sold = round(200 - 8 * price + rnorm(104, 0, 5)))"
+  ],
+  "long": {
+    "weeks": "two years; the price goes up all the time"
+  },
+  "code": [
+    "gam(sold ~ s(week) + s(price),",
+    "    data = weeks) |>",
+    "  concurvity() |>",
+    "  as_tibble(rownames = \"how\") |>",
+    "  select(how, week = 3, price = 4)"
+  ],
+  "look": {
+    "2": "curve_of(out, weeks, \"price\", \"sold\")",
+    "3": "as_tibble(out, rownames = \"how\") |> mutate(across(-how, \\(x) round(x, 2)))"
+  },
+  "notes": {
+    "3": "How much of a curve could the others tell as well? 0 is nothing, 1 is all."
+  },
+  "ask": "The price rose a little each week. How much of its curve could s(week) tell as well, at worst?",
+  "answer": "round(out$price[1], 2)",
+  "why": "Near 1 the model can hardly tell time and price apart: a small change in the model can move the effect from one to the other. What helps is a price that changes at random, in some shops or in some weeks.",
+  "wrong": [
+    {
+      "code": [
+        "weeks |>",
+        "  mutate(price = sample(price)) |>",
+        "  gam(sold ~ s(week) + s(price),",
+        "    data = _) |>",
+        "  concurvity() |>",
+        "  as_tibble(rownames = \"how\") |>",
+        "  select(how, week = 3, price = 4)"
+      ],
+      "why": "So little it would be if the price had changed at random."
+    },
+    {
+      "code": [
+        "tibble(price = 0)"
+      ],
+      "answer": "out$price",
+      "why": "0 would be two things that have nothing to do with each other."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "one of them alone",
+      "code": [
+        "tibble(with = c(\"price\", \"week\"),",
+        "  r2 = c(",
+        "    summary(gam(sold ~ s(price),",
+        "      data = weeks))$r.sq,",
+        "    summary(gam(sold ~ s(week),",
+        "      data = weeks))$r.sq))"
+      ],
+      "say": "Time alone explains the sales almost as well as the price does."
+    }
+  ]
+}

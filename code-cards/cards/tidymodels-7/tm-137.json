@@ -1,0 +1,70 @@
+{
+  "id": "tm-137",
+  "topic": "step_timeseries_signature()",
+  "title": "One date, 27 columns",
+  "setup": [
+    "sales <- tibble(d = as.Date(\"2026-03-02\") + c(0, 10, 40), eur = c(10, 12, 11))"
+  ],
+  "code": [
+    "recipe(eur ~ d, data = sales) |>",
+    "  step_timeseries_signature(d) |>",
+    "  step_zv(all_predictors()) |>",
+    "  prep() |>",
+    "  summary() |>",
+    "  filter(variable != \"d\",",
+    "    role == \"predictor\") |>",
+    "  summarise(columns = n())"
+  ],
+  "look": {
+    "2": "tibble(steps = length(out$steps))",
+    "3": "tibble(steps = length(out$steps))",
+    "4": "select(bake(out, NULL), d_month, d_wday, d_mday, d_week)",
+    "5": "head(select(out, variable, role), 8)",
+    "7": "head(select(out, variable, role), 8)"
+  },
+  "notes": {
+    "2": "The year, the quarter, the week, the weekday, the hour, the minute and more.",
+    "3": "Columns with one value only go away: the hour, the minute, the year."
+  },
+  "ask": "The step makes 27 columns of a date. How many are left after step_zv()?",
+  "answer": "out$columns",
+  "why": "A date has no hour, no minute and here only one year, so those columns are constant. Many of the others say the same twice, such as d_month and d_month.lbl, and a linear model gives them NA. Choose the few that you mean.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(eur ~ d, data = sales) |>",
+        "  step_timeseries_signature(d) |>",
+        "  prep() |>",
+        "  summary() |>",
+        "  filter(variable != \"d\",",
+        "    role == \"predictor\") |>",
+        "  summarise(columns = n())"
+      ],
+      "why": "27 are all of them, without step_zv()."
+    },
+    {
+      "code": [
+        "recipe(eur ~ d, data = sales) |>",
+        "  step_date(d) |>",
+        "  prep() |>",
+        "  summary() |>",
+        "  filter(variable != \"d\",",
+        "    role == \"predictor\") |>",
+        "  summarise(columns = n())"
+      ],
+      "why": "3 is step_date(): weekday, month, year."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the ones that vanish",
+      "code": [
+        "recipe(eur ~ d, data = sales) |>",
+        "  step_timeseries_signature(d) |>",
+        "  prep() |> bake(NULL) |>",
+        "  select(d_year, d_hour, d_minute)"
+      ],
+      "say": "The same value in each row."
+    }
+  ]
+}

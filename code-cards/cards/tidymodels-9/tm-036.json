@@ -1,0 +1,72 @@
+{
+  "id": "tm-036",
+  "topic": "one standard error",
+  "title": "Nearly as good, and simpler",
+  "setup": [
+    "results <- tibble(penalty = c(0.01, 0.1, 1, 3), mean = c(4.6, 4.1, 4.3, 5.4), std_err = c(0.6, 0.5, 0.5, 0.7))"
+  ],
+  "code": [
+    "results |>",
+    "  filter(mean <= min(mean) +",
+    "    std_err[which.min(mean)]) |>",
+    "  slice_max(penalty)"
+  ],
+  "notes": {
+    "1": "The mean rmse over the folds and its standard error.",
+    "3": "All that are within one standard error of the best: up to 4.1 + 0.5.",
+    "4": "Of these the simplest model, with the greatest penalty."
+  },
+  "ask": "The best rmse is 4.1. Which penalty is chosen?",
+  "answer": "out$penalty",
+  "why": "The folds cannot tell 4.1 from 4.3. Then the simpler model is the better bet. In tune: select_by_one_std_err(desc(penalty), metric = \"rmse\").",
+  "wrong": [
+    {
+      "code": [
+        "results |>",
+        "  slice_min(mean)"
+      ],
+      "why": "0.1 is select_best(): the lowest number, by a hair."
+    },
+    {
+      "code": [
+        "results |>",
+        "  filter(mean <= min(mean) +",
+        "    std_err[which.min(mean)]) |>",
+        "  slice_min(penalty)"
+      ],
+      "why": "0.01 is the least simple of the good ones. The same happens in tune without desc()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "within 10 %",
+      "code": [
+        "results |>",
+        "  filter(mean <=",
+        "    1.1 * min(mean)) |>",
+        "  slice_max(penalty)"
+      ],
+      "say": "The idea of select_by_pct_loss(limit = 10): simpler, if it costs at most 10 %."
+    }
+  ],
+  "write": {
+    "goal": "the simplest of the good ones",
+    "why": "First who is good enough, then the simplest.",
+    "code": [
+      "results |>",
+      "  filter(mean <= min(mean) + 0.5) |>",
+      "  slice_max(penalty)"
+    ],
+    "early": {
+      "3": "The greatest penalty of all is not good enough."
+    },
+    "wrong": [
+      {
+        "code": [
+          "slice_min(mean)"
+        ],
+        "why": "That is the best, not the simplest."
+      }
+    ]
+  }
+}

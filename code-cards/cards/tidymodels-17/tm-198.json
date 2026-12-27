@@ -1,0 +1,68 @@
+{
+  "id": "tm-198",
+  "topic": "one giant in k_means()",
+  "title": "A cluster for a single shop",
+  "setup": [
+    "set.seed(1)",
+    "shops <- tibble(eur = c(10, 11, 12, 40, 41, 42, 500))"
+  ],
+  "code": [
+    "k_means(num_clusters = 2) |>",
+    "  set_engine(\"stats\",",
+    "    nstart = 20) |>",
+    "  fit(~ eur, shops) |>",
+    "  augment(shops)"
+  ],
+  "look": {
+    "1": "tibble(model = class(out)[1], clusters = 2)",
+    "3": "tibble(engine = out$engine, nstart = 20)",
+    "4": "extract_centroids(out)"
+  },
+  "notes": {
+    "5": "The two groups that you see are one cluster now."
+  },
+  "ask": "Small shops, middle shops and one giant. How many shops are in the cluster of the 40?",
+  "answer": "sum(out$.pred_cluster == out$.pred_cluster[out$eur == 40])",
+  "why": "Distances are squared, so one giant is worth a cluster of its own, and the others have to share the rest. Take the logarithm of money first, or look at the giants apart and leave them out of the fit.",
+  "wrong": [
+    {
+      "code": [
+        "k_means(num_clusters = 2) |>",
+        "  set_engine(\"stats\",",
+        "    nstart = 20) |>",
+        "  fit(~ eur,",
+        "    filter(shops, eur < 100)) |>",
+        "  augment(",
+        "    filter(shops, eur < 100))"
+      ],
+      "answer": "sum(out$.pred_cluster == out$.pred_cluster[out$eur == 40])",
+      "why": "3 is without the giant."
+    },
+    {
+      "code": [
+        "recipe(~ eur, data = shops) |>",
+        "  step_log(eur) |>",
+        "  workflow(",
+        "    k_means(num_clusters = 2)) |>",
+        "  fit(shops) |>",
+        "  augment(shops)"
+      ],
+      "answer": "sum(out$.pred_cluster == out$.pred_cluster[out$eur == 40])",
+      "why": "4 needs a logarithm: the giant is with the middle shops then."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_log()",
+      "code": [
+        "recipe(~ eur, data = shops) |>",
+        "  step_log(eur) |>",
+        "  workflow(",
+        "    k_means(num_clusters = 2)) |>",
+        "  fit(shops) |>",
+        "  augment(shops)"
+      ],
+      "say": "Small shops on one side, the others on the other."
+    }
+  ]
+}

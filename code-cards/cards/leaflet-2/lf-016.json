@@ -1,0 +1,90 @@
+{
+  "id": "lf-016",
+  "topic": "popup without ~",
+  "title": "Rome is everywhere",
+  "setup": [
+    "shops <- tribble(~city, ~lat, ~lng, ~eur,",
+    "  \"Rome\", 41.9, 12.5, 10,",
+    "  \"Bern\", 46.9, 7.4, 40,",
+    "  \"Oslo\", 59.9, 10.8, 90)"
+  ],
+  "touch": [
+    {
+      "click": 2
+    }
+  ],
+  "code": [
+    "leaflet(shops) |>",
+    "  addTiles() |>",
+    "  addMarkers(",
+    "    popup = first(shops$city))"
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "2": "The background.",
+    "4": "One text for three pins."
+  },
+  "ask": "The reader taps the pin of Oslo. What does it say?",
+  "answer": "facts(out)$popups[[1]]",
+  "why": "One value is used for all pins, without a warning. With ~ the column of the map’s own data is taken, one value for each row.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addMarkers(popup = ~city)"
+      ],
+      "why": "Oslo needs popup = ~city."
+    },
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addMarkers(popup = \"city\")"
+      ],
+      "why": "city is what a text in quotes gives."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "sorted data, unsorted texts",
+      "code": [
+        "shops |>",
+        "  arrange(desc(eur)) |>",
+        "  leaflet() |>",
+        "  addTiles() |>",
+        "  addMarkers(popup = shops$city)"
+      ],
+      "say": "The finger is on the third pin, which is Rome now. shops$city has the old order and says Oslo. ~city cannot go wrong like this."
+    }
+  ],
+  "write": {
+    "goal": "each pin says its city",
+    "why": "~ takes the column from the data of the map.",
+    "code": [
+      "leaflet(shops) |>",
+      "  addTiles() |>",
+      "  addMarkers(",
+      "    popup = ~city",
+      "  )"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "popup = \"city\""
+        ],
+        "why": "This is a text, the same on every pin."
+      },
+      {
+        "code": [
+          "popup = shops$city[1]"
+        ],
+        "why": "One value is used for all."
+      }
+    ]
+  }
+}

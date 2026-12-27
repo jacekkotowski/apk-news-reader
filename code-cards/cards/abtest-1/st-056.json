@@ -1,0 +1,66 @@
+{
+  "id": "st-056",
+  "topic": "chisq.test()",
+  "title": "Two groups that are not equal",
+  "setup": [
+    "ab <- tibble(group = c(\"A\", \"B\"), clients = c(5170, 4830), orders = c(517, 541))"
+  ],
+  "code": [
+    "ab |>",
+    "  pull(clients) |>",
+    "  chisq.test() |>",
+    "  tidy() |>",
+    "  transmute(in_10000 =",
+    "    10000 * p.value)"
+  ],
+  "look": {
+    "2": "tibble(clients = out)",
+    "4": "select(out, statistic, parameter)"
+  },
+  "notes": {
+    "1": "A coin should have sent half of the clients to each page.",
+    "3": "Could 5170 and 4830 come from a fair coin?",
+    "6": "The p-value, said in another way."
+  },
+  "ask": "In how many of 10 000 tests does a fair coin give such a split?",
+  "answer": "round(out$in_10000)",
+  "why": "So it was hardly the coin. Probably some 340 clients of B were lost: a page that does not load, a robot, a filter. The lost ones are not a random part, so do not trust any result of this test. Check the split first, always.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(clients = c(517, 483)) |>",
+        "  pull(clients) |>",
+        "  chisq.test() |>",
+        "  tidy() |>",
+        "  transmute(in_10000 =",
+        "    10000 * p.value)"
+      ],
+      "why": "That is the same share with a tenth of the clients. There it can be chance."
+    },
+    {
+      "code": [
+        "ab |>",
+        "  with(prop.test(orders,",
+        "    clients)) |>",
+        "  tidy() |>",
+        "  transmute(in_10000 =",
+        "    10000 * p.value)"
+      ],
+      "why": "That compares the orders, and it is worth nothing before the split is right."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a planned 90 to 10",
+      "code": [
+        "tibble(clients =",
+        "    c(9020, 980)) |>",
+        "  pull(clients) |>",
+        "  chisq.test(p = c(0.9, 0.1)) |>",
+        "  tidy() |>",
+        "  select(statistic, p.value)"
+      ],
+      "say": "p takes the shares that you planned. This split is fine."
+    }
+  ]
+}

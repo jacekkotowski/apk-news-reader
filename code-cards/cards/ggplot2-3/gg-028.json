@@ -1,0 +1,92 @@
+{
+  "id": "gg-028",
+  "topic": "geom_area() and a missing day",
+  "title": "Sales that nobody made",
+  "setup": [
+    "sales <- tibble(day = c(1, 2, 3, 1, 3), eur = c(2, 2, 2, 1, 5), shop = c(\"Oslo\", \"Oslo\", \"Oslo\", \"Rome\", \"Rome\"))"
+  ],
+  "code": [
+    "ggplot(sales,",
+    "  aes(day, eur, fill = shop)) +",
+    "  geom_area()"
+  ],
+  "notes": {
+    "2": "Only the axes. Rome has no row for day 2.",
+    "3": "On day 2 Rome is drawn at 3, half way between 1 and 5."
+  },
+  "ask": "On day 2 Oslo sold for 2 and Rome was closed: it has no row. How high is the pile on day 2?",
+  "answer": "{ d <- layer_data(out); max(d$ymax[abs(d$x - 2) < 0.001]) }",
+  "why": "To stack two areas ggplot2 needs both at every x, so it puts a point on the straight line between the neighbours: 3 for Rome. 2 + 3 = 5.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  complete(shop, day,",
+        "    fill = list(eur = 0)) |>",
+        "  ggplot(aes(day, eur,",
+        "    fill = shop)) +",
+        "  geom_area()"
+      ],
+      "why": "2 is what was really sold. For that the closed day needs a row with 0."
+    },
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(day, eur, fill = shop)) +",
+        "  geom_area(position = \"identity\",",
+        "    alpha = 0.5)"
+      ],
+      "why": "3 is Rome alone. position = \"identity\" lays the areas over each other and does not add them."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a row with 0",
+      "code": [
+        "sales |>",
+        "  complete(shop, day,",
+        "    fill = list(eur = 0)) |>",
+        "  ggplot(aes(day, eur,",
+        "    fill = shop)) +",
+        "  geom_area()"
+      ],
+      "say": "complete() makes the missing pair, and fill says that nothing was sold."
+    },
+    {
+      "label": "bars",
+      "code": [
+        "ggplot(sales,",
+        "  aes(day, eur, fill = shop)) +",
+        "  geom_col()"
+      ],
+      "say": "Bars do not invent anything between two days."
+    }
+  ],
+  "write": {
+    "goal": "only what was sold, nothing in between",
+    "why": "geom_col() draws the rows that are there and nothing else.",
+    "code": [
+      "ggplot(sales,",
+      "  aes(day, eur, fill = shop)) +",
+      "  geom_col()"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "geom_area()"
+        ],
+        "why": "This draws 3 for Rome on the day it was closed."
+      },
+      {
+        "code": [
+          "geom_col(position = \"fill\")"
+        ],
+        "why": "This makes every day equally high: shares, not euros."
+      }
+    ]
+  }
+}

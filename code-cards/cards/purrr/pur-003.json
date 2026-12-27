@@ -1,0 +1,92 @@
+{
+  "id": "pur-003",
+  "topic": "pmap",
+  "title": "By place or by name?",
+  "setup": [
+    "items <- tibble(price = c(10, 20), off = c(2, 5))"
+  ],
+  "code": [
+    "items |>",
+    "  mutate(pay = pmap_dbl(",
+    "    list(price, off),",
+    "    \\(off, price) price - off",
+    "  ))"
+  ],
+  "ask": "What is pay in the first row?",
+  "answer": "out$pay[1]",
+  "why": "list(price, off) has no names, so the values go in by their place: off gets 10, price gets 2, and 2 - 10 is -8.",
+  "notes": {
+    "1": "A price, and what is taken off it.",
+    "5": "The names in the function look right, and still the values are swapped."
+  },
+  "wrong": [
+    {
+      "code": [
+        "items |>",
+        "  mutate(pay = pmap_dbl(",
+        "    pick(price, off),",
+        "    \\(off, price) price - off",
+        "  ))"
+      ],
+      "why": "Eight is right, and it needs names. pick(price, off) is a table with names, and pmap() then goes by them."
+    },
+    {
+      "code": [
+        "items |>",
+        "  mutate(pay = pmap_dbl(",
+        "    list(price, off),",
+        "    \\(off, price) price + off",
+        "  ))"
+      ],
+      "why": "Twelve is the sum. In a sum a swap does no harm, so nobody notices it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with names",
+      "code": [
+        "items |>",
+        "  mutate(pay = pmap_dbl(",
+        "    pick(price, off),",
+        "    \\(off, price) price - off",
+        "  ))"
+      ],
+      "say": "pmap() uses the names of the columns now, and the order in the function no longer matters."
+    },
+    {
+      "label": "no map at all",
+      "code": [
+        "items |>",
+        "  mutate(pay = price - off)"
+      ],
+      "say": "For plain arithmetic you need none: - already works row by row."
+    }
+  ],
+  "write": {
+    "goal": "the price minus what is taken off",
+    "why": "pick() keeps the names, and pmap() goes by names when there are any.",
+    "code": [
+      "items |>",
+      "  mutate(pay = pmap_dbl(",
+      "    pick(price, off),",
+      "    \\(off, price) price - off))"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "mutate(pay = pmap_dbl(",
+          "  list(price, off),",
+          "  \\(off, price) price - off))"
+        ],
+        "why": "Without names off gets the price, and the result is negative."
+      },
+      {
+        "code": [
+          "mutate(pay = map2_dbl(price, off,",
+          "  \\(off, price) price - off))"
+        ],
+        "why": "map2() always goes by place, so off gets the price here too."
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "tm-145",
+  "topic": "tune_race_anova()",
+  "title": "The losers go home early",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "decision_tree(\"regression\",",
+    "    min_n = tune()) |>",
+    "  tune_race_anova(mpg ~ .,",
+    "    vfold_cv(mtcars, 10),",
+    "    grid = tibble(min_n = c(2, 5,",
+    "      10, 15, 20, 25)),",
+    "    metrics = metric_set(rmse)) |>",
+    "  collect_metrics(",
+    "    all_configs = TRUE) |>",
+    "  summarise(fits = sum(n))"
+  ],
+  "look": {
+    "2": "tibble(model = class(out)[1], tuned = \"min_n\")",
+    "7": "tibble(folds = nrow(out))",
+    "9": "select(out, min_n, mean, n, std_err)"
+  },
+  "notes": {
+    "7": "After three folds the race begins: who is clearly worse than the best is not tried any more. From the package finetune.",
+    "9": "n is the number of folds that each candidate has seen."
+  },
+  "ask": "Six candidates and ten folds would be 60 models. How many does the race fit?",
+  "answer": "out$fits",
+  "why": "Racing saves the most when many candidates are poor and folds are many. The means of the losers come from few folds, so do not compare them with the others: collect_metrics() alone hides them. A race needs more than three folds, or it stops at once.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(fits = 6 * 10)"
+      ],
+      "why": "60 is tune_grid(): every candidate on every fold."
+    },
+    {
+      "code": [
+        "tibble(fits = 6 * 3)"
+      ],
+      "why": "18 are only the first three folds, before anybody may leave."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "who is left",
+      "code": [
+        "decision_tree(\"regression\",",
+        "    min_n = tune()) |>",
+        "  tune_race_anova(mpg ~ .,",
+        "    vfold_cv(mtcars, 10),",
+        "    grid = tibble(min_n = c(2, 5,",
+        "      10, 15, 20, 25)),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics() |>",
+        "  select(min_n, mean, n)"
+      ],
+      "say": "Only those that have seen all ten folds."
+    }
+  ]
+}

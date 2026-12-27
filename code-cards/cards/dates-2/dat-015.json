@@ -1,0 +1,83 @@
+{
+  "id": "dat-015",
+  "topic": "min() of a day in text",
+  "title": "The first day is not the first",
+  "setup": [
+    "log <- tibble(day = c(\"03.01.2026\", \"12.12.2025\", \"02.01.2026\"), eur = c(5, 7, 9))"
+  ],
+  "code": [
+    "log |>",
+    "  summarise(first = min(day))"
+  ],
+  "notes": {
+    "2": "The smallest text: 02 is smaller than 03 and 12."
+  },
+  "ask": "Which day does the code call the first?",
+  "answer": "as.character(out$first)",
+  "why": "As text the days are compared from the left, so the day of the month decides. Only the form year-month-day sorts right as a text. Make it a date as soon as you read it.",
+  "wrong": [
+    {
+      "code": [
+        "log |>",
+        "  summarise(first =",
+        "    format(min(dmy(day)),",
+        "      \"%d.%m.%Y\"))"
+      ],
+      "why": "12.12.2025 is the first day in the calendar. It needs dmy()."
+    },
+    {
+      "code": [
+        "log |>",
+        "  summarise(first = first(day))"
+      ],
+      "why": "03.01.2026 is only the first row."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "filter() of a text",
+      "code": [
+        "log |>",
+        "  filter(day >= \"01.01.2026\")"
+      ],
+      "say": "All three rows, December 2025 too."
+    },
+    {
+      "label": "2026-9-1",
+      "code": [
+        "tibble(day = c(\"2026-9-1\",",
+        "    \"2026-10-1\")) |>",
+        "  arrange(day)"
+      ],
+      "say": "Even year-month-day fails without the zeros: October comes first."
+    }
+  ],
+  "write": {
+    "goal": "the sales, the oldest first",
+    "why": "dmy() makes days of the text, and days sort right.",
+    "code": [
+      "log |>",
+      "  arrange(",
+      "    dmy(day)",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "day"
+        ],
+        "why": "The text sorts by the day of the month."
+      },
+      {
+        "code": [
+          "desc(dmy(day))"
+        ],
+        "why": "The newest would be first."
+      }
+    ]
+  }
+}

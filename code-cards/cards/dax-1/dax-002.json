@@ -1,0 +1,100 @@
+{
+  "id": "dax-002",
+  "topic": "CALCULATE(…, a || b)",
+  "title": "A condition on two columns replaces two filters",
+  "setup": [
+    "Sales <- tibble(Shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\"), Item = c(\"tea\", \"jam\", \"tea\", \"jam\"), Eur = c(10, 20, 5, 15))"
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Sales[Item]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "Any = CALCULATE(",
+    "  [Sold],",
+    "  Sales[Shop] = \"Oslo\"",
+    "    || Sales[Item] = \"tea\"",
+    ")"
+  ],
+  "ask": "In a table by Item, what is Any for tea?",
+  "answer": "out$Any[out$Item == \"tea\"]",
+  "why": "The condition names Shop and Item, so it replaces the filters on both. The row tea loses its own filter, and every row shows 10 + 20 + 5.",
+  "steps": [
+    {
+      "lines": [
+        3,
+        4
+      ],
+      "run": [
+        "EVALUATE",
+        "FILTER(ALL(Sales[Shop], Sales[Item]), Sales[Shop] = \"Oslo\" || Sales[Item] = \"tea\")",
+        "ORDER BY Sales[Shop], Sales[Item]"
+      ],
+      "note": "The filter is a table with both columns: the pairs that fit."
+    },
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "note": "Every row of the report uses these three pairs, whatever its own item is."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Any = CALCULATE(",
+        "  [Sold],",
+        "  KEEPFILTERS(",
+        "    Sales[Shop] = \"Oslo\"",
+        "    || Sales[Item] = \"tea\"",
+        "  )",
+        ")"
+      ],
+      "why": "15 is tea in both shops. For that the row would have to keep its own filter."
+    },
+    {
+      "code": [
+        "Any = CALCULATE(",
+        "  [Sold],",
+        "  Sales[Shop] = \"Oslo\",",
+        "  Sales[Item] = \"tea\"",
+        ")"
+      ],
+      "why": "10 is tea in Oslo. A comma means AND, || means OR."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "KEEPFILTERS",
+      "code": [
+        "Any = CALCULATE(",
+        "  [Sold],",
+        "  KEEPFILTERS(",
+        "    Sales[Shop] = \"Oslo\"",
+        "    || Sales[Item] = \"tea\"",
+        "  )",
+        ")"
+      ],
+      "say": "Now each row counts only its own sales that fit: jam in Oslo, tea in both shops."
+    },
+    {
+      "label": "a comma",
+      "code": [
+        "Any = CALCULATE(",
+        "  [Sold],",
+        "  Sales[Shop] = \"Oslo\",",
+        "  Sales[Item] = \"tea\"",
+        ")"
+      ],
+      "say": "Two filters, and both must hold: tea in Oslo."
+    }
+  ]
+}

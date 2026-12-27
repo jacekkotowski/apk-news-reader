@@ -1,0 +1,59 @@
+{
+  "id": "tm-200",
+  "topic": "hier_clust() and linkage",
+  "title": "A chain or a ball",
+  "setup": [
+    "shops <- tibble(x = c(1, 2, 3, 4, 5, 6, 8))"
+  ],
+  "code": [
+    "hier_clust(",
+    "    num_clusters = 2) |>",
+    "  fit(~ x, shops) |>",
+    "  extract_cluster_assignment() |>",
+    "  bind_cols(shops)"
+  ],
+  "look": {
+    "2": "tibble(model = class(out)[1], linkage = 'complete')",
+    "3": "tibble(clusters = nrow(extract_centroids(out)))",
+    "4": "count(out, .cluster)"
+  },
+  "notes": {
+    "2": "It joins the nearest rows first, then the nearest groups."
+  },
+  "ask": "Six shops stand in a row, one a little apart, at 8. How many shops are in the cluster of the 8?",
+  "answer": "sum(out$.cluster == out$.cluster[out$x == 8])",
+  "why": "The default is linkage_method = \"complete\": the distance of two groups is that of their farthest members, so it likes round groups of a similar size. \"single\" takes the nearest members and follows a chain. Say which one you mean.",
+  "wrong": [
+    {
+      "code": [
+        "hier_clust(num_clusters = 2,",
+        "    linkage_method = \"single\") |>",
+        "  fit(~ x, shops) |>",
+        "  extract_cluster_assignment() |>",
+        "  bind_cols(shops)"
+      ],
+      "answer": "sum(out$.cluster == out$.cluster[out$x == 8])",
+      "why": "1 needs linkage_method = \"single\": the chain from 1 to 6, and the 8 alone."
+    },
+    {
+      "code": [
+        "shops"
+      ],
+      "answer": "nrow(out)",
+      "why": "7 are all shops."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "\"single\"",
+      "code": [
+        "hier_clust(num_clusters = 2,",
+        "    linkage_method = \"single\") |>",
+        "  fit(~ x, shops) |>",
+        "  extract_cluster_assignment() |>",
+        "  bind_cols(shops)"
+      ],
+      "say": "One gap decides everything."
+    }
+  ]
+}

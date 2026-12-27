@@ -1,0 +1,85 @@
+{
+  "id": "tv-052",
+  "topic": "across(where(is.numeric))",
+  "title": "An id is a number too",
+  "setup": [
+    "stock <- tibble(id = 7:9, item = c(\"tea\", \"jam\", \"oil\"), kg = c(1, 2, 6), eur = c(4, 5, 9))"
+  ],
+  "code": [
+    "stock |>",
+    "  summarise(across(",
+    "    where(is.numeric), mean))"
+  ],
+  "ask": "How many columns come out?",
+  "answer": "ncol(out)",
+  "why": "where() asks only for the type, and the id is made of digits. A mean of ids says nothing, a rounded or scaled id is worse. Take it out with & !id.",
+  "wrong": [
+    {
+      "code": [
+        "stock |>",
+        "  summarise(across(",
+        "    where(is.numeric) & !id,",
+        "    mean))"
+      ],
+      "why": "2 needs & !id."
+    },
+    {
+      "code": [
+        "stock |>",
+        "  mutate(across(",
+        "    where(is.numeric), mean))"
+      ],
+      "why": "4 would be all columns: mutate() keeps the text as well."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without the id",
+      "code": [
+        "stock |>",
+        "  summarise(across(",
+        "    where(is.numeric) & !id,",
+        "    mean))"
+      ],
+      "say": "The helpers can be joined with &, | and !."
+    },
+    {
+      "label": "two numbers for each column",
+      "code": [
+        "stock |>",
+        "  summarise(across(c(kg, eur),",
+        "    list(min = min, max = max),",
+        "    .names = \"{.fn}_{.col}\"))"
+      ],
+      "say": "A list of functions, and .names makes the names of the new columns."
+    }
+  ],
+  "write": {
+    "goal": "the largest number of each measure",
+    "why": "c(kg, eur) names the measures, so the id stays out.",
+    "code": [
+      "stock |>",
+      "  select(!id) |>",
+      "  summarise(across(",
+      "    where(is.numeric), max))"
+    ],
+    "early": {
+      "4": "The id is still there and would be counted as a measure."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(across(",
+          "    where(is.numeric), max))"
+        ],
+        "why": "mutate() keeps every row."
+      },
+      {
+        "code": [
+          "select(where(is.numeric))"
+        ],
+        "why": "This picks columns by their type, and the id is a number too."
+      }
+    ]
+  }
+}

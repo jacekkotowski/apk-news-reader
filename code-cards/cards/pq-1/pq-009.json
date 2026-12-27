@@ -1,0 +1,90 @@
+{
+  "id": "pq-009",
+  "topic": "?? and +",
+  "title": "The shipping is lost",
+  "setup": [
+    "orders <- tibble(item = c(\"tea\", \"jam\"), eur = c(5, NA), ship = c(2, 2))"
+  ],
+  "code": [
+    "let",
+    "  Total = Table.AddColumn(orders,",
+    "    \"total\", each",
+    "      [eur] ?? 0 + [ship])",
+    "in Total"
+  ],
+  "notes": {
+    "4": "It is read as [eur] ?? (0 + [ship])."
+  },
+  "ask": "What is total for tea and for jam?",
+  "answer": "paste(out$total, collapse = \" and \")",
+  "why": "+ comes before ??. So the shipping is only a part of what stands in for a missing price, and tea has a price.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Total = Table.AddColumn(orders,",
+        "    \"total\", each",
+        "      ([eur] ?? 0) + [ship])",
+        "in Total"
+      ],
+      "why": "7 and 2 needs brackets: ([eur] ?? 0) + [ship]."
+    },
+    {
+      "code": [
+        "let",
+        "  Total = Table.AddColumn(orders,",
+        "    \"total\", each",
+        "      [eur] + [ship])",
+        "in Total"
+      ],
+      "answer": "paste(ifelse(is.na(out$total), \"null\", out$total), collapse = \" and \")",
+      "why": "Without ?? a missing price makes a missing total."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "List.Sum()",
+      "code": [
+        "let",
+        "  Total = Table.AddColumn(orders,",
+        "    \"total\", each",
+        "      List.Sum({[eur], [ship]}))",
+        "in Total"
+      ],
+      "say": "List.Sum() passes over null by itself, and needs no ??."
+    }
+  ],
+  "write": {
+    "goal": "price and shipping, a gap counts as 0",
+    "why": "The brackets fill the gap first, and then the shipping is added.",
+    "code": [
+      "let",
+      "  Total = Table.AddColumn(orders,",
+      "    \"total\", each",
+      "      ([eur] ?? 0) + [ship])",
+      "in Total"
+    ],
+    "lines": [
+      2,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Total = Table.AddColumn(orders,",
+          "  \"total\", each",
+          "    [eur] ?? 0 + [ship])"
+        ],
+        "why": "+ comes before ??."
+      },
+      {
+        "code": [
+          "Total = Table.AddColumn(orders,",
+          "  \"total\", each",
+          "    [eur] + [ship] ?? 0)"
+        ],
+        "why": "The sum is null for jam, and only then 0 stands in."
+      }
+    ]
+  }
+}

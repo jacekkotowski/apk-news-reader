@@ -1,0 +1,74 @@
+{
+  "id": "sql-031",
+  "topic": "LEFT JOIN + WHERE",
+  "title": "The left join that was undone",
+  "setup": [
+    "clients <- tibble(id = 1:3, name = c(\"Ada\", \"Ben\", \"Cem\"))",
+    "orders <- tibble(id = c(1L, 2L), paid = c(TRUE, FALSE))"
+  ],
+  "order": [
+    "name"
+  ],
+  "code": [
+    "SELECT name, paid",
+    "FROM clients",
+    "LEFT JOIN orders USING (id)",
+    "WHERE paid"
+  ],
+  "ask": "How many of the three clients are left?",
+  "answer": "nrow(out)",
+  "why": "A condition on the right table in WHERE throws away the rows that LEFT JOIN has kept. Inside ON the condition only decides what matches.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        3
+      ],
+      "run": [
+        "SELECT name, paid",
+        "FROM clients",
+        "LEFT JOIN orders USING (id)"
+      ],
+      "note": "Cem has no order: paid is NULL."
+    },
+    {
+      "lines": [
+        1,
+        4
+      ],
+      "note": "NULL is not true, so Cem goes, and Ben too."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT name, paid",
+        "FROM clients AS c",
+        "LEFT JOIN orders AS o",
+        "  ON c.id = o.id AND o.paid"
+      ],
+      "why": "3 needs the condition in ON: every client stays, and only a paid order is joined."
+    },
+    {
+      "code": [
+        "SELECT name, paid",
+        "FROM clients",
+        "LEFT JOIN orders USING (id)",
+        "WHERE paid IS NOT FALSE"
+      ],
+      "why": "2 is IS NOT FALSE: it keeps the unknown ones."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "in ON",
+      "code": [
+        "SELECT name, paid",
+        "FROM clients AS c",
+        "LEFT JOIN orders AS o",
+        "  ON c.id = o.id AND o.paid"
+      ],
+      "say": "All three, and paid only where it was paid."
+    }
+  ]
+}

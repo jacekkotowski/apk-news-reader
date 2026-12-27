@@ -1,0 +1,77 @@
+{
+  "id": "tm-088",
+  "topic": "metrics from a table of means",
+  "title": "A hundred shops, two rows",
+  "setup": [
+    "shops <- tibble(size = c(\"small\", \"big\"), n = c(99, 1), eur = c(10, 100), .pred = c(12, 110))"
+  ],
+  "code": [
+    "shops |>",
+    "  mae(eur, .pred)"
+  ],
+  "notes": {
+    "1": "99 small shops with an error of 2, one big shop with an error of 10.",
+    "2": "(2 + 10) / 2."
+  },
+  "ask": "What is the mean absolute error?",
+  "answer": "out$.estimate",
+  "why": "A row counts as one, whatever n says. After summarise() the numbers of rows are lost for every metric. case_weights = n gives them back.",
+  "wrong": [
+    {
+      "code": [
+        "shops |>",
+        "  mae(eur, .pred,",
+        "    case_weights = n)"
+      ],
+      "why": "2.08 needs case_weights = n."
+    },
+    {
+      "code": [
+        "shops |>",
+        "  uncount(n) |>",
+        "  summarise(.estimate = median(",
+        "    abs(eur - .pred)))"
+      ],
+      "why": "2 is the error of nearly every shop."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "uncount()",
+      "code": [
+        "shops |>",
+        "  uncount(n) |>",
+        "  mae(eur, .pred)"
+      ],
+      "say": "The same as with weights: a row for each shop."
+    }
+  ],
+  "write": {
+    "goal": "the mean error of the 100 shops",
+    "why": "Each row has to count as many times as it has shops.",
+    "code": [
+      "shops |>",
+      "  mae(eur, .pred,",
+      "    case_weights = n)"
+    ],
+    "lines": [
+      2,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "mae(eur, .pred)"
+        ],
+        "why": "Two rows, and the big shop is half of them."
+      },
+      {
+        "code": [
+          "rmse(eur, .pred,",
+          "  case_weights = n)"
+        ],
+        "why": "This squares the errors first."
+      }
+    ]
+  }
+}

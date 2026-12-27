@@ -1,0 +1,76 @@
+{
+  "id": "tm-236",
+  "topic": "tuning num_comp with clusters",
+  "title": "One component wins, for the wrong reason",
+  "setup": [
+    "set.seed(1)",
+    "clients <- tibble(g = rep(1:4, each = 40), visits = rnorm(160, c(5, 5, 20, 20)[g], 2), orders = visits * 0.4 + rnorm(160, 0, 0.4), eur = rnorm(160, c(20, 60, 20, 60)[g], 5), age = rnorm(160, 45, 10)) |> select(-g) |>",
+    "  mutate(across(everything(), \\(x) as.numeric(scale(x))))"
+  ],
+  "long": {
+    "clients": "normalized; four groups: few or many visits, little or much money"
+  },
+  "code": [
+    "recipe(~ ., clients) |>",
+    "  step_pca(all_predictors(),",
+    "    num_comp = tune()) |>",
+    "  workflow(",
+    "    k_means(num_clusters = 4)) |>",
+    "  tune_cluster(",
+    "    vfold_cv(clients, 5),",
+    "    grid = tibble(num_comp = 1:4),",
+    "    metrics = cluster_metric_set(",
+    "      silhouette_avg)) |>",
+    "  select_best(",
+    "    metric = \"silhouette_avg\")"
+  ],
+  "look": {
+    "10": "collect_metrics(out) |> select(num_comp, .metric, mean)"
+  },
+  "notes": {
+    "10": "The mean silhouette of the five folds, always with four clusters."
+  },
+  "ask": "The groups differ in visits and in €, so at least two components are needed. How many does the silhouette choose?",
+  "answer": "out$num_comp",
+  "why": "With fewer components the clients lie closer together, and everything looks tidier. A silhouette or an sse can be compared only in the same space: for k, for the linkage, for the start. For the recipe judge all versions in the same columns.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(num_comp = 2L)"
+      ],
+      "why": "Two would be the least that holds visits and €."
+    },
+    {
+      "code": [
+        "tibble(num_comp = 4L)"
+      ],
+      "why": "With all four the columns with noise count too, so the silhouette is lower."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "judged in the same columns",
+      "code": [
+        "tibble(num_comp = 1:4) |>",
+        "  mutate(width = map_dbl(num_comp,",
+        "    \\(n) recipe(~ ., clients) |>",
+        "      step_pca(all_predictors(),",
+        "        num_comp = n) |>",
+        "      workflow(k_means(",
+        "          num_clusters = 4) |>",
+        "        set_engine(\"stats\",",
+        "          nstart = 20)) |>",
+        "      fit(clients) |>",
+        "      predict(clients) |>",
+        "      pull() |>",
+        "      as.integer() |>",
+        "      cluster::silhouette(",
+        "        dist(clients)) |>",
+        "      as_tibble() |>",
+        "      pull(sil_width) |>",
+        "      mean()))"
+      ],
+      "say": "Now one component is the worst."
+    }
+  ]
+}

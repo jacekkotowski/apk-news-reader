@@ -1,0 +1,102 @@
+{
+  "id": "tm-017",
+  "topic": "strata",
+  "title": "A rare class is not kept apart",
+  "setup": [
+    "set.seed(2)",
+    "tests <- tibble(ill = c(\"yes\", \"no\"), n = c(4, 76))"
+  ],
+  "code": [
+    "tests |>",
+    "  uncount(n) |>",
+    "  count(strata = make_strata(ill))"
+  ],
+  "look": {
+    "2": "count(out, ill)"
+  },
+  "notes": {
+    "1": "80 people in two rows.",
+    "2": "One row for each person: 80 rows, 5 % of them ill.",
+    "3": "make_strata() is what strata = ill uses inside initial_split() and vfold_cv()."
+  },
+  "ask": "initial_split(strata = ill) groups the rows like this. How many groups are there?",
+  "answer": "nrow(out)",
+  "why": "A class with less than 10 % of the rows gets no group of its own (pool = 0.1), its rows are mixed into the others. ill has 5 %, so one group is left, the split is pure chance, and R does not warn.",
+  "wrong": [
+    {
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  count(strata = make_strata(ill,",
+        "    pool = 0.05))"
+      ],
+      "why": "2 needs a smaller pool. Then R warns that it may be risky, but only then the rare class is kept apart."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  mutate(age = row_number()) |>",
+        "  count(strata = make_strata(age))"
+      ],
+      "why": "4 is what a number gets: it is cut into 4 parts of the same size."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the test set",
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  initial_split(strata = ill) |>",
+        "  testing() |>",
+        "  count(ill)"
+      ],
+      "say": "With this seed none of the 4 ill is in the test set, although strata = ill is there."
+    },
+    {
+      "label": "pool = 0.05",
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  initial_split(strata = ill,",
+        "    pool = 0.05) |>",
+        "  testing() |>",
+        "  count(ill)"
+      ],
+      "say": "Now it is 1 of 4 with every seed. The warning is about how small the group is, not about the split."
+    }
+  ],
+  "write": {
+    "goal": "a quarter of each class, the rare one too",
+    "why": "pool has to be as small as the share of the rare class, 5 %.",
+    "code": [
+      "tests |>",
+      "  uncount(n) |>",
+      "  initial_split(",
+      "    strata = ill,",
+      "    pool = 0.05",
+      "  ) |>",
+      "  testing() |>",
+      "  count(ill)"
+    ],
+    "lines": [
+      4,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "pool = 0.1"
+        ],
+        "why": "This is the default. 5 % is less, so the ill are mixed into the others."
+      },
+      {
+        "code": [
+          "breaks = 2"
+        ],
+        "why": "breaks is for numbers, which are cut into parts."
+      }
+    ]
+  }
+}

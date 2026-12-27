@@ -1,0 +1,3584 @@
+{
+  "format": 3,
+  "id": "pq-1",
+  "lang": "M",
+  "title": "Gaps, types and errors",
+  "subject": "Power Query",
+  "about": "What null does in a condition, what a type really changes, and how far an Error goes.",
+  "rules": [
+    "= and <> answer for null too. >, <, not and the text functions give null, and a filter drops such a row.",
+    "if stops on null: the cell is an Error.",
+    "Reading numbers and dates: say the culture of the file, or another computer reads them in another way.",
+    "An Error lives in one cell. try around a whole step does not see it, Table.ReplaceErrorValues() does.",
+    "The type in Table.AddColumn() is a label. Number.From() converts.",
+    "Number.Round() sends a half to the even number."
+  ],
+  "cards": [
+    {
+      "id": "pq-001",
+      "topic": "<> and null",
+      "title": "Rome goes, the gap stays",
+      "data": [
+        {
+          "name": "cities",
+          "cols": [
+            "city",
+            "temp"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "20"
+            ],
+            [
+              "null",
+              "18"
+            ],
+            [
+              "Oslo",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Kept = Table.SelectRows(cities,",
+        "    each [city] <> \"Rome\")",
+        "in Kept"
+      ],
+      "ask": "One city is missing. How many rows are left?",
+      "right": "2",
+      "why": "= and <> also work on null: null <> \"Rome\" is true. In SQL and in dplyr the row with the gap would be gone.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "let",
+            "  Kept = Table.SelectRows(cities,",
+            "    each [city] <> \"Rome\"",
+            "      and [city] <> null)",
+            "in Kept"
+          ],
+          "why": "1 needs a second condition: and [city] <> null.",
+          "cols": [
+            "city",
+            "temp"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "let",
+            "  Kept = Table.SelectRows(cities,",
+            "    each [city] <> \"rome\")",
+            "in Kept"
+          ],
+          "why": "3 would be with \"rome\". M tells large letters from small ones, so nothing is taken out.",
+          "cols": [
+            "city",
+            "temp"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "20"
+            ],
+            [
+              "null",
+              "18"
+            ],
+            [
+              "Oslo",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "note": "null <> \"Rome\" is true, so this row stays.",
+          "cols": [
+            "city",
+            "temp"
+          ],
+          "rows": [
+            [
+              "null",
+              "18"
+            ],
+            [
+              "Oslo",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "Text.StartsWith()",
+          "code": [
+            "let",
+            "  Kept = Table.SelectRows(cities,",
+            "    each not Text.StartsWith(",
+            "      [city], \"Rom\"))",
+            "in Kept"
+          ],
+          "say": "A text function gives null for null, not null is null too, and a row with null as its answer goes.",
+          "cols": [
+            "city",
+            "temp"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "every known city but Rome",
+        "why": "The gap has to be named, because null <> \"Rome\" is true.",
+        "first": [
+          "let"
+        ],
+        "last": [
+          "in Kept"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "city",
+            "temp"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "city",
+            "temp"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "20"
+            ],
+            [
+              "null",
+              "18"
+            ],
+            [
+              "Oslo",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "Kept = Table.SelectRows(cities,",
+              "  each [city] <> \"Rome\"",
+              "    and [city] <> null)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Kept = Table.SelectRows(cities,",
+              "  each [city] <> \"Rome\")"
+            ],
+            "why": "null is not Rome, so the gap stays."
+          },
+          {
+            "code": [
+              "Kept = Table.SelectRows(cities,",
+              "  each [city] <> null)"
+            ],
+            "why": "This takes out the gap only."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "city",
+              "temp"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city",
+              "temp"
+            ],
+            "rows": [
+              [
+                "null",
+                "18"
+              ],
+              [
+                "Oslo",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city",
+              "temp"
+            ],
+            "rows": [
+              [
+                "Rome",
+                "20"
+              ],
+              [
+                "Oslo",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pq-002",
+      "topic": "if and null",
+      "title": "An error in one cell",
+      "data": [
+        {
+          "name": "cities",
+          "cols": [
+            "city",
+            "temp"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "20"
+            ],
+            [
+              "Oslo",
+              "null"
+            ],
+            [
+              "Bari",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Warm = Table.AddColumn(cities,",
+        "    \"warm\", each if [temp] > 10",
+        "      then \"yes\" else \"no\")",
+        "in Warm"
+      ],
+      "ask": "What is in warm for Oslo?",
+      "right": "Error",
+      "why": "null > 10 is null, neither true nor false, and if cannot work with it. Only this cell is an Error; the other rows look fine.",
+      "wrong": [
+        {
+          "text": "no",
+          "code": [
+            "let",
+            "  Warm = Table.AddColumn(cities,",
+            "    \"warm\", each if ([temp] ?? 0)",
+            "      > 10 then \"yes\" else \"no\")",
+            "in Warm"
+          ],
+          "why": "no comes when null is read as 0: ([temp] ?? 0). But nobody knows how warm it was.",
+          "cols": [
+            "city",
+            "temp",
+            "warm"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "20",
+              "yes"
+            ],
+            [
+              "Oslo",
+              "null",
+              "no"
+            ],
+            [
+              "Bari",
+              "9",
+              "no"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "null",
+          "code": [
+            "let",
+            "  Warm = Table.AddColumn(cities,",
+            "    \"warm\", each [temp] > 10)",
+            "in Warm"
+          ],
+          "why": "null is what the comparison gives by itself, without if.",
+          "cols": [
+            "city",
+            "temp",
+            "warm"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "20",
+              "true"
+            ],
+            [
+              "Oslo",
+              "null",
+              "null"
+            ],
+            [
+              "Bari",
+              "9",
+              "false"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "null > 10 is null, and if takes only true or false.",
+          "cols": [
+            "city",
+            "temp",
+            "warm"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "20",
+              "yes"
+            ],
+            [
+              "Oslo",
+              "null",
+              "Error"
+            ],
+            [
+              "Bari",
+              "9",
+              "no"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a filter instead",
+          "code": [
+            "let",
+            "  Warm = Table.SelectRows(cities,",
+            "    each [temp] > 10)",
+            "in Warm"
+          ],
+          "say": "Table.SelectRows() has no trouble: a row with null as its answer goes, without an error.",
+          "cols": [
+            "city",
+            "temp"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "pq-003",
+      "topic": "not and null",
+      "title": "In neither half",
+      "data": [
+        {
+          "name": "cities",
+          "cols": [
+            "city",
+            "temp"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "20"
+            ],
+            [
+              "Oslo",
+              "null"
+            ],
+            [
+              "Bari",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Cool = Table.SelectRows(cities,",
+        "    each not ([temp] > 10))",
+        "in Cool"
+      ],
+      "ask": "How many rows are left?",
+      "right": "1",
+      "why": "null > 10 is null, and not null is null again. So Oslo is in neither half, and the two halves are not the whole table.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "let",
+            "  Cool = Table.SelectRows(cities,",
+            "    each [temp] = null",
+            "      or [temp] <= 10)",
+            "in Cool"
+          ],
+          "why": "2 needs [temp] = null in the condition. = is the comparison that does answer for null.",
+          "cols": [
+            "city",
+            "temp"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "null"
+            ],
+            [
+              "Bari",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "let",
+            "  Cool = Table.SelectRows(cities,",
+            "    each true)",
+            "in Cool"
+          ],
+          "why": "3 are all of them.",
+          "cols": [
+            "city",
+            "temp"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "20"
+            ],
+            [
+              "Oslo",
+              "null"
+            ],
+            [
+              "Bari",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "note": "not null is null. Oslo goes here, and it goes with [temp] > 10 too.",
+          "cols": [
+            "city",
+            "temp"
+          ],
+          "rows": [
+            [
+              "Bari",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the other half",
+          "code": [
+            "let",
+            "  Warm = Table.SelectRows(cities,",
+            "    each [temp] > 10)",
+            "in Warm"
+          ],
+          "say": "One row here, one there, and three in the table.",
+          "cols": [
+            "city",
+            "temp"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "everything that is not known to be over 10",
+        "why": "true or null is true, so the first question is enough for Oslo.",
+        "first": [
+          "let"
+        ],
+        "last": [
+          "in Cool"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "city",
+            "temp"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "null"
+            ],
+            [
+              "Bari",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "city",
+            "temp"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "20"
+            ],
+            [
+              "Oslo",
+              "null"
+            ],
+            [
+              "Bari",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "Cool = Table.SelectRows(cities,",
+              "  each [temp] = null",
+              "    or [temp] <= 10)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Cool = Table.SelectRows(cities,",
+              "  each [temp] <= 10)"
+            ],
+            "why": "null <= 10 is null too, so Oslo goes."
+          },
+          {
+            "code": [
+              "Cool = Table.SelectRows(cities,",
+              "  each not ([temp] > 10))"
+            ],
+            "why": "not null is null, so Oslo goes."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "city",
+              "temp"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "null"
+              ],
+              [
+                "Bari",
+                "9"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city",
+              "temp"
+            ],
+            "rows": [
+              [
+                "Bari",
+                "9"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city",
+              "temp"
+            ],
+            "rows": [
+              [
+                "Bari",
+                "9"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pq-004",
+      "topic": "numbers and a culture",
+      "title": "A hundred times the price",
+      "data": [
+        {
+          "name": "menu",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "4.00"
+            ],
+            [
+              "milk",
+              "1.50"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Typed =",
+        "    Table.TransformColumnTypes(",
+        "      menu, {\"eur\", type number},",
+        "      \"de-DE\")",
+        "in Typed"
+      ],
+      "ask": "The third argument says how the numbers are written. What is eur for milk?",
+      "right": "150",
+      "why": "In German the comma is the decimal sign, and a point only groups the digits. So the point of 1.50 is passed over.",
+      "wrong": [
+        {
+          "text": "1.5",
+          "code": [
+            "let",
+            "  Typed =",
+            "    Table.TransformColumnTypes(",
+            "      menu, {\"eur\", type number},",
+            "      \"en-US\")",
+            "in Typed"
+          ],
+          "why": "1.5 needs \"en-US\": the culture in which the file was written, not the one of the reader.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "4"
+            ],
+            [
+              "milk",
+              "1.5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "let",
+            "  Typed =",
+            "    Table.TransformColumnTypes(",
+            "      menu, {\"eur\", Int64.Type},",
+            "      \"en-US\")",
+            "in Typed"
+          ],
+          "why": "2 comes from Int64.Type, a whole number: the cents are rounded away.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "4"
+            ],
+            [
+              "milk",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "note": "No error, no warning, only another number.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "400"
+            ],
+            [
+              "milk",
+              "150"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without a culture",
+          "code": [
+            "let",
+            "  Typed =",
+            "    Table.TransformColumnTypes(",
+            "      menu, {\"eur\", type number})",
+            "in Typed"
+          ],
+          "say": "Now the settings of the computer or of the file decide. Here they are English. On a German one it is 150.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "4"
+            ],
+            [
+              "milk",
+              "1.5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the prices as numbers, read as English",
+        "why": "The culture is that of the file.",
+        "first": [
+          "let",
+          "  Typed =",
+          "    Table.TransformColumnTypes(",
+          "      menu, {\"eur\", type number},"
+        ],
+        "last": [
+          "    )",
+          "in Typed"
+        ],
+        "indent": "      ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "4"
+            ],
+            [
+              "milk",
+              "1.5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "stop": "a ',' cannot precede a ')'"
+        },
+        "lines": [
+          {
+            "code": [
+              "\"en-US\""
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "\"de-DE\""
+            ],
+            "why": "In German the point of 1.50 only groups the digits."
+          },
+          {
+            "code": [
+              "\"pl-PL\""
+            ],
+            "why": "In Polish the comma is the decimal sign."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "item",
+              "eur"
+            ],
+            "rows": [
+              [
+                "tea",
+                "4"
+              ],
+              [
+                "milk",
+                "1.5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "eur"
+            ],
+            "rows": [
+              [
+                "tea",
+                "400"
+              ],
+              [
+                "milk",
+                "150"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "eur"
+            ],
+            "rows": [
+              [
+                "tea",
+                "Error"
+              ],
+              [
+                "milk",
+                "Error"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pq-005",
+      "topic": "dates and a culture",
+      "title": "Half of the dates look right",
+      "data": [
+        {
+          "name": "runs",
+          "cols": [
+            "km",
+            "day"
+          ],
+          "rows": [
+            [
+              "5",
+              "03/04/2026"
+            ],
+            [
+              "8",
+              "13/04/2026"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Typed =",
+        "    Table.TransformColumnTypes(",
+        "      runs, {\"day\", type date},",
+        "      \"en-US\")",
+        "in Typed"
+      ],
+      "ask": "The runs were on 3 and 13 April. What is day for the first one?",
+      "right": "4 Mar 2026",
+      "why": "en-US reads the month first. An Error like the one in the second row is lucky: it shows that the first row is wrong too.",
+      "wrong": [
+        {
+          "text": "3 Apr 2026",
+          "code": [
+            "let",
+            "  Typed =",
+            "    Table.TransformColumnTypes(",
+            "      runs, {\"day\", type date},",
+            "      \"en-GB\")",
+            "in Typed"
+          ],
+          "why": "This needs \"en-GB\", or any other culture with the day first.",
+          "cols": [
+            "km",
+            "day"
+          ],
+          "rows": [
+            [
+              "5",
+              "3 Apr 2026"
+            ],
+            [
+              "8",
+              "13 Apr 2026"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "03/04/2026",
+          "code": [
+            "let",
+            "  Typed =",
+            "    Table.TransformColumnTypes(",
+            "      runs, {\"day\", type text},",
+            "      \"en-US\")",
+            "in Typed"
+          ],
+          "why": "This is the text as it was. type text changes nothing.",
+          "cols": [
+            "km",
+            "day"
+          ],
+          "rows": [
+            [
+              "5",
+              "03/04/2026"
+            ],
+            [
+              "8",
+              "13/04/2026"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "note": "There is no month 13, so the second one is an Error. The first is wrong and looks fine.",
+          "cols": [
+            "km",
+            "day"
+          ],
+          "rows": [
+            [
+              "5",
+              "4 Mar 2026"
+            ],
+            [
+              "8",
+              "Error"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "only the good rows",
+          "code": [
+            "let",
+            "  Typed =",
+            "    Table.TransformColumnTypes(",
+            "      runs, {\"day\", type date},",
+            "      \"en-US\"),",
+            "  Ok = Table.RemoveRowsWithErrors(",
+            "    Typed)",
+            "in Ok"
+          ],
+          "say": "The worst way: the Error is gone, and the wrong date stays.",
+          "cols": [
+            "km",
+            "day"
+          ],
+          "rows": [
+            [
+              "5",
+              "4 Mar 2026"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "both days in April",
+        "why": "en-GB reads the day first.",
+        "first": [
+          "let",
+          "  Typed =",
+          "    Table.TransformColumnTypes(",
+          "      runs, {\"day\", type date},"
+        ],
+        "last": [
+          "    )",
+          "in Typed"
+        ],
+        "indent": "      ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "km",
+            "day"
+          ],
+          "rows": [
+            [
+              "5",
+              "3 Apr 2026"
+            ],
+            [
+              "8",
+              "13 Apr 2026"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "now": {
+          "stop": "a ',' cannot precede a ')'"
+        },
+        "lines": [
+          {
+            "code": [
+              "\"en-GB\""
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "\"en-US\""
+            ],
+            "why": "en-US reads the month first."
+          },
+          {
+            "code": [
+              "\"ja-JP\""
+            ],
+            "why": "Japan writes the year first and the day last."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "km",
+              "day"
+            ],
+            "rows": [
+              [
+                "5",
+                "3 Apr 2026"
+              ],
+              [
+                "8",
+                "13 Apr 2026"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "km",
+              "day"
+            ],
+            "rows": [
+              [
+                "5",
+                "4 Mar 2026"
+              ],
+              [
+                "8",
+                "Error"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "km",
+              "day"
+            ],
+            "rows": [
+              [
+                "5",
+                "4 Mar 2026"
+              ],
+              [
+                "8",
+                "Error"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pq-006",
+      "topic": "try around a step",
+      "title": "try catches nothing",
+      "data": [
+        {
+          "name": "menu",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "4"
+            ],
+            [
+              "jam",
+              "n/a"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Typed = try",
+        "    Table.TransformColumnTypes(",
+        "      menu, {\"eur\", type number})",
+        "    otherwise menu",
+        "in Typed"
+      ],
+      "ask": "What is eur for jam?",
+      "right": "Error",
+      "why": "A step gives a table at once and works out each cell later. For try the table is fine, so the Error in the cell passes it.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "let",
+            "  Typed =",
+            "    Table.TransformColumnTypes(",
+            "      menu, {\"eur\", type number}),",
+            "  Safe = Table.ReplaceErrorValues(",
+            "    Typed, {\"eur\", 0})",
+            "in Safe"
+          ],
+          "why": "0 needs Table.ReplaceErrorValues(), which looks into the cells.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "4"
+            ],
+            [
+              "jam",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "n/a",
+          "code": [
+            "let",
+            "  Typed =",
+            "    Table.TransformColumnTypes(",
+            "      menu, {\"item\", type text})",
+            "in Typed"
+          ],
+          "why": "n/a is the text as it was: here eur is not converted at all.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "4"
+            ],
+            [
+              "jam",
+              "n/a"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "note": "The step itself works. One of its cells does not.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "4"
+            ],
+            [
+              "jam",
+              "Error"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "try in each cell",
+          "code": [
+            "let",
+            "  Typed = Table.AddColumn(menu,",
+            "    \"n\", each try",
+            "      Number.From([eur])",
+            "      otherwise null)",
+            "in Typed"
+          ],
+          "say": "Inside each, try is asked once for every cell, and there it catches the error.",
+          "cols": [
+            "item",
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "tea",
+              "4",
+              "4"
+            ],
+            [
+              "jam",
+              "n/a",
+              "null"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "numbers, and null for what is none",
+        "why": "Table.ReplaceErrorValues() goes through the cells of the column.",
+        "first": [
+          "let",
+          "  Typed =",
+          "    Table.TransformColumnTypes(",
+          "      menu, {\"eur\", type number}),"
+        ],
+        "last": [
+          "in Safe"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "4"
+            ],
+            [
+              "jam",
+              "null"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "4"
+            ],
+            [
+              "jam",
+              "Error"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "Safe = Table.ReplaceErrorValues(",
+              "  Typed, {\"eur\", null})"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Safe = try Typed",
+              "  otherwise null"
+            ],
+            "why": "The table is no error, only one of its cells is."
+          },
+          {
+            "code": [
+              "Safe = Table.RemoveRowsWithErrors(",
+              "  Typed)"
+            ],
+            "why": "This takes out the whole row."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "item",
+              "eur"
+            ],
+            "rows": [
+              [
+                "tea",
+                "4"
+              ],
+              [
+                "jam",
+                "null"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "eur"
+            ],
+            "rows": [
+              [
+                "tea",
+                "4"
+              ],
+              [
+                "jam",
+                "Error"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "eur"
+            ],
+            "rows": [
+              [
+                "tea",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pq-007",
+      "topic": "one Error and a sum",
+      "title": "Counted, but not added",
+      "data": [
+        {
+          "name": "menu",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "4"
+            ],
+            [
+              "jam",
+              "n/a"
+            ],
+            [
+              "milk",
+              "1.5"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Typed =",
+        "    Table.TransformColumnTypes(",
+        "      menu, {\"eur\", type number}),",
+        "  All = Table.Group(Typed, {}, {",
+        "    {\"n\", Table.RowCount}, {\"sum\",",
+        "      each List.Sum([eur])}})",
+        "in All"
+      ],
+      "ask": "What are n and sum?",
+      "right": "3 and Error",
+      "why": "Table.RowCount() never looks into a cell. List.Sum() skips null, but not an Error: one bad cell spoils the sum.",
+      "wrong": [
+        {
+          "text": "2 and 5.5",
+          "code": [
+            "let",
+            "  Typed =",
+            "    Table.TransformColumnTypes(",
+            "      menu, {\"eur\", type number}),",
+            "  Ok = Table.RemoveRowsWithErrors(",
+            "    Typed),",
+            "  All = Table.Group(Ok, {}, {",
+            "    {\"n\", Table.RowCount}, {\"sum\",",
+            "      each List.Sum([eur])}})",
+            "in All"
+          ],
+          "why": "This needs Table.RemoveRowsWithErrors() first. Jam is not counted then either.",
+          "cols": [
+            "n",
+            "sum"
+          ],
+          "rows": [
+            [
+              "2",
+              "5.5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3 and 5.5",
+          "code": [
+            "let",
+            "  Typed =",
+            "    Table.TransformColumnTypes(",
+            "      menu, {\"eur\", type number}),",
+            "  Ok = Table.ReplaceErrorValues(",
+            "    Typed, {\"eur\", null}),",
+            "  All = Table.Group(Ok, {}, {",
+            "    {\"n\", Table.RowCount}, {\"sum\",",
+            "      each List.Sum([eur])}})",
+            "in All"
+          ],
+          "why": "This needs Table.ReplaceErrorValues() with null: jam is counted, and the sum passes over it.",
+          "cols": [
+            "n",
+            "sum"
+          ],
+          "rows": [
+            [
+              "3",
+              "5.5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "One cell is an Error.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "tea",
+              "4"
+            ],
+            [
+              "jam",
+              "Error"
+            ],
+            [
+              "milk",
+              "1.5"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "The number of rows needs no cell. The sum needs them all.",
+          "cols": [
+            "n",
+            "sum"
+          ],
+          "rows": [
+            [
+              "3",
+              "Error"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a filter",
+          "code": [
+            "let",
+            "  Typed =",
+            "    Table.TransformColumnTypes(",
+            "      menu, {\"eur\", type number}),",
+            "  Dear = Table.SelectRows(Typed,",
+            "    each [eur] > 2)",
+            "in Dear"
+          ],
+          "say": "A filter needs the cell to decide about the row. Here one bad cell stops the whole query.",
+          "stop": "we couldn't convert to Number"
+        }
+      ]
+    },
+    {
+      "id": "pq-008",
+      "topic": "Number.Round()",
+      "title": "Half goes to the even one",
+      "data": [
+        {
+          "name": "marks",
+          "cols": [
+            "name",
+            "pts"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "1.5"
+            ],
+            [
+              "Ben",
+              "2.5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Whole = Table.AddColumn(marks,",
+        "    \"r\", each Number.Round([pts]))",
+        "in Whole"
+      ],
+      "ask": "What is r for 1.5 and for 2.5?",
+      "right": "2 and 2",
+      "why": "A half goes to the nearest even number, as in R. ROUND() in Excel and in DAX gives 2 and 3.",
+      "wrong": [
+        {
+          "text": "2 and 3",
+          "code": [
+            "let",
+            "  Whole = Table.AddColumn(marks,",
+            "    \"r\", each Number.Round([pts],",
+            "    0, RoundingMode.AwayFromZero))",
+            "in Whole"
+          ],
+          "why": "2 and 3 needs RoundingMode.AwayFromZero, the way of Excel.",
+          "cols": [
+            "name",
+            "pts",
+            "r"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "1.5",
+              "2"
+            ],
+            [
+              "Ben",
+              "2.5",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1 and 2",
+          "code": [
+            "let",
+            "  Whole = Table.AddColumn(marks,",
+            "    \"r\", each",
+            "      Number.RoundDown([pts]))",
+            "in Whole"
+          ],
+          "why": "1 and 2 is Number.RoundDown().",
+          "cols": [
+            "name",
+            "pts",
+            "r"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "1.5",
+              "1"
+            ],
+            [
+              "Ben",
+              "2.5",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "note": "1.5 goes up to 2, 2.5 goes down to 2.",
+          "cols": [
+            "name",
+            "pts",
+            "r"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "1.5",
+              "2"
+            ],
+            [
+              "Ben",
+              "2.5",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "Int64.Type",
+          "code": [
+            "let",
+            "  Whole =",
+            "    Table.TransformColumnTypes(",
+            "      marks, {\"pts\", Int64.Type})",
+            "in Whole"
+          ],
+          "say": "The type Whole Number rounds in the same way, and the old value is gone.",
+          "cols": [
+            "name",
+            "pts"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "2"
+            ],
+            [
+              "Ben",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the marks rounded as in Excel",
+        "why": "AwayFromZero sends every half away from zero, so 2.5 becomes 3.",
+        "first": [
+          "let"
+        ],
+        "last": [
+          "in Whole"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "name",
+            "pts",
+            "r"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "1.5",
+              "2"
+            ],
+            [
+              "Ben",
+              "2.5",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "name",
+            "pts"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "1.5"
+            ],
+            [
+              "Ben",
+              "2.5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "Whole = Table.AddColumn(marks,",
+              "  \"r\", each Number.Round([pts],",
+              "  0, RoundingMode.AwayFromZero))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Whole = Table.AddColumn(marks,",
+              "  \"r\", each Number.Round([pts]))"
+            ],
+            "why": "This sends a half to the even number."
+          },
+          {
+            "code": [
+              "Whole = Table.AddColumn(marks,",
+              "  \"r\", each",
+              "    Number.RoundDown([pts]))"
+            ],
+            "why": "This cuts off whatever stands after the point."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "name",
+              "pts",
+              "r"
+            ],
+            "rows": [
+              [
+                "Ada",
+                "1.5",
+                "2"
+              ],
+              [
+                "Ben",
+                "2.5",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "pts",
+              "r"
+            ],
+            "rows": [
+              [
+                "Ada",
+                "1.5",
+                "2"
+              ],
+              [
+                "Ben",
+                "2.5",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "pts",
+              "r"
+            ],
+            "rows": [
+              [
+                "Ada",
+                "1.5",
+                "1"
+              ],
+              [
+                "Ben",
+                "2.5",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pq-009",
+      "topic": "?? and +",
+      "title": "The shipping is lost",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "item",
+            "eur",
+            "ship"
+          ],
+          "rows": [
+            [
+              "tea",
+              "5",
+              "2"
+            ],
+            [
+              "jam",
+              "null",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Total = Table.AddColumn(orders,",
+        "    \"total\", each",
+        "      [eur] ?? 0 + [ship])",
+        "in Total"
+      ],
+      "ask": "What is total for tea and for jam?",
+      "right": "5 and 2",
+      "why": "+ comes before ??. So the shipping is only a part of what stands in for a missing price, and tea has a price.",
+      "wrong": [
+        {
+          "text": "7 and 2",
+          "code": [
+            "let",
+            "  Total = Table.AddColumn(orders,",
+            "    \"total\", each",
+            "      ([eur] ?? 0) + [ship])",
+            "in Total"
+          ],
+          "why": "7 and 2 needs brackets: ([eur] ?? 0) + [ship].",
+          "cols": [
+            "item",
+            "eur",
+            "ship",
+            "total"
+          ],
+          "rows": [
+            [
+              "tea",
+              "5",
+              "2",
+              "7"
+            ],
+            [
+              "jam",
+              "null",
+              "2",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "7 and null",
+          "code": [
+            "let",
+            "  Total = Table.AddColumn(orders,",
+            "    \"total\", each",
+            "      [eur] + [ship])",
+            "in Total"
+          ],
+          "why": "Without ?? a missing price makes a missing total.",
+          "cols": [
+            "item",
+            "eur",
+            "ship",
+            "total"
+          ],
+          "rows": [
+            [
+              "tea",
+              "5",
+              "2",
+              "7"
+            ],
+            [
+              "jam",
+              "null",
+              "2",
+              "null"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "It is read as [eur] ?? (0 + [ship]).",
+          "cols": [
+            "item",
+            "eur",
+            "ship",
+            "total"
+          ],
+          "rows": [
+            [
+              "tea",
+              "5",
+              "2",
+              "5"
+            ],
+            [
+              "jam",
+              "null",
+              "2",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "List.Sum()",
+          "code": [
+            "let",
+            "  Total = Table.AddColumn(orders,",
+            "    \"total\", each",
+            "      List.Sum({[eur], [ship]}))",
+            "in Total"
+          ],
+          "say": "List.Sum() passes over null by itself, and needs no ??.",
+          "cols": [
+            "item",
+            "eur",
+            "ship",
+            "total"
+          ],
+          "rows": [
+            [
+              "tea",
+              "5",
+              "2",
+              "7"
+            ],
+            [
+              "jam",
+              "null",
+              "2",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "price and shipping, a gap counts as 0",
+        "why": "The brackets fill the gap first, and then the shipping is added.",
+        "first": [
+          "let"
+        ],
+        "last": [
+          "in Total"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "item",
+            "eur",
+            "ship",
+            "total"
+          ],
+          "rows": [
+            [
+              "tea",
+              "5",
+              "2",
+              "7"
+            ],
+            [
+              "jam",
+              "null",
+              "2",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "item",
+            "eur",
+            "ship"
+          ],
+          "rows": [
+            [
+              "tea",
+              "5",
+              "2"
+            ],
+            [
+              "jam",
+              "null",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "Total = Table.AddColumn(orders,",
+              "  \"total\", each",
+              "    ([eur] ?? 0) + [ship])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Total = Table.AddColumn(orders,",
+              "  \"total\", each",
+              "    [eur] ?? 0 + [ship])"
+            ],
+            "why": "+ comes before ??."
+          },
+          {
+            "code": [
+              "Total = Table.AddColumn(orders,",
+              "  \"total\", each",
+              "    [eur] + [ship] ?? 0)"
+            ],
+            "why": "The sum is null for jam, and only then 0 stands in."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "item",
+              "eur",
+              "ship",
+              "total"
+            ],
+            "rows": [
+              [
+                "tea",
+                "5",
+                "2",
+                "7"
+              ],
+              [
+                "jam",
+                "null",
+                "2",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "eur",
+              "ship",
+              "total"
+            ],
+            "rows": [
+              [
+                "tea",
+                "5",
+                "2",
+                "5"
+              ],
+              [
+                "jam",
+                "null",
+                "2",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "eur",
+              "ship",
+              "total"
+            ],
+            "rows": [
+              [
+                "tea",
+                "5",
+                "2",
+                "7"
+              ],
+              [
+                "jam",
+                "null",
+                "2",
+                "0"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pq-010",
+      "topic": "& and null",
+      "title": "A name that disappears",
+      "data": [
+        {
+          "name": "team",
+          "cols": [
+            "first",
+            "last"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "Berg"
+            ],
+            [
+              "Ben",
+              "null"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Named = Table.AddColumn(team,",
+        "    \"name\", each",
+        "      [first] & \"-\" & [last])",
+        "in Named"
+      ],
+      "ask": "Ben has no last name in the table. What is his name?",
+      "right": "null",
+      "why": "A text & null is null. There is no error, and the first name that was known is lost too.",
+      "wrong": [
+        {
+          "text": "Ben",
+          "code": [
+            "let",
+            "  Named = Table.AddColumn(team,",
+            "    \"name\", each Text.Combine(",
+            "      {[first], [last]}, \"-\"))",
+            "in Named"
+          ],
+          "why": "Ben needs Text.Combine(): it passes over null, and its sign too.",
+          "cols": [
+            "first",
+            "last",
+            "name"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "Berg",
+              "Ada-Berg"
+            ],
+            [
+              "Ben",
+              "null",
+              "Ben"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "Ben-",
+          "code": [
+            "let",
+            "  Named = Table.AddColumn(team,",
+            "    \"name\", each",
+            "      [first] & \"-\"",
+            "        & ([last] ?? \"\"))",
+            "in Named"
+          ],
+          "why": "Ben- comes from ?? \"\": the gap is filled, but the sign before it stays.",
+          "cols": [
+            "first",
+            "last",
+            "name"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "Berg",
+              "Ada-Berg"
+            ],
+            [
+              "Ben",
+              "null",
+              "Ben-"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "One null in the chain, and all of it is null.",
+          "cols": [
+            "first",
+            "last",
+            "name"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "Berg",
+              "Ada-Berg"
+            ],
+            [
+              "Ben",
+              "null",
+              "null"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a number in the chain",
+          "code": [
+            "let",
+            "  Named = Table.AddColumn(team,",
+            "    \"name\", each [first] & 1)",
+            "in Named"
+          ],
+          "say": "& takes only texts. A number needs Text.From() first.",
+          "cols": [
+            "first",
+            "last",
+            "name"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "Berg",
+              "Error"
+            ],
+            [
+              "Ben",
+              "null",
+              "Error"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "first and last name, or only the first",
+        "why": "Text.Combine() passes over null.",
+        "first": [
+          "let"
+        ],
+        "last": [
+          "in Named"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "first",
+            "last",
+            "name"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "Berg",
+              "Ada-Berg"
+            ],
+            [
+              "Ben",
+              "null",
+              "Ben"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "first",
+            "last"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "Berg"
+            ],
+            [
+              "Ben",
+              "null"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "Named = Table.AddColumn(team,",
+              "  \"name\", each Text.Combine(",
+              "    {[first], [last]}, \"-\"))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Named = Table.AddColumn(team,",
+              "  \"name\", each",
+              "    [first] & \"-\" & [last])"
+            ],
+            "why": "null in the chain makes null of all."
+          },
+          {
+            "code": [
+              "Named = Table.AddColumn(team,",
+              "  \"name\", each",
+              "    [first] & \"-\" & ([last] ?? \"\"))"
+            ],
+            "why": "The sign stays at the end of Ben."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "first",
+              "last",
+              "name"
+            ],
+            "rows": [
+              [
+                "Ada",
+                "Berg",
+                "Ada-Berg"
+              ],
+              [
+                "Ben",
+                "null",
+                "Ben"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "first",
+              "last",
+              "name"
+            ],
+            "rows": [
+              [
+                "Ada",
+                "Berg",
+                "Ada-Berg"
+              ],
+              [
+                "Ben",
+                "null",
+                "null"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "first",
+              "last",
+              "name"
+            ],
+            "rows": [
+              [
+                "Ada",
+                "Berg",
+                "Ada-Berg"
+              ],
+              [
+                "Ben",
+                "null",
+                "Ben-"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pq-011",
+      "topic": "type number as a label",
+      "title": "A number that is still a text",
+      "data": [
+        {
+          "name": "bags",
+          "cols": [
+            "box",
+            "kg"
+          ],
+          "rows": [
+            [
+              "a",
+              "9"
+            ],
+            [
+              "b",
+              "10"
+            ],
+            [
+              "c",
+              "25"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Num = Table.AddColumn(bags, \"n\",",
+        "    each [kg], type number),",
+        "  Sorted = Table.Sort(Num, \"n\")",
+        "in Sorted"
+      ],
+      "ask": "n is sorted from small to large. What is in the last row?",
+      "right": "9",
+      "why": "The type in Table.AddColumn() is only a label. It converts nothing and checks nothing, so \"9\" comes after \"25\".",
+      "wrong": [
+        {
+          "text": "25",
+          "code": [
+            "let",
+            "  Num = Table.AddColumn(bags, \"n\",",
+            "    each Number.From([kg])),",
+            "  Sorted = Table.Sort(Num, \"n\")",
+            "in Sorted"
+          ],
+          "why": "25 needs Number.From([kg]).",
+          "cols": [
+            "box",
+            "kg",
+            "n"
+          ],
+          "rows": [
+            [
+              "a",
+              "9",
+              "9"
+            ],
+            [
+              "b",
+              "10",
+              "10"
+            ],
+            [
+              "c",
+              "25",
+              "25"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "10",
+          "code": [
+            "let",
+            "  Num = Table.AddColumn(bags, \"n\",",
+            "    each [kg], type number),",
+            "  Sorted = Table.Sort(Num,",
+            "    {\"n\", Order.Descending})",
+            "in Sorted"
+          ],
+          "why": "10 is last when the texts are sorted the other way round.",
+          "cols": [
+            "box",
+            "kg",
+            "n"
+          ],
+          "rows": [
+            [
+              "a",
+              "9",
+              "9"
+            ],
+            [
+              "c",
+              "25",
+              "25"
+            ],
+            [
+              "b",
+              "10",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "note": "The type is written on the column. The cells are texts as before.",
+          "cols": [
+            "box",
+            "kg",
+            "n"
+          ],
+          "rows": [
+            [
+              "a",
+              "9",
+              "9"
+            ],
+            [
+              "b",
+              "10",
+              "10"
+            ],
+            [
+              "c",
+              "25",
+              "25"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Texts are sorted sign by sign: 1, 2, 9.",
+          "cols": [
+            "box",
+            "kg",
+            "n"
+          ],
+          "rows": [
+            [
+              "b",
+              "10",
+              "10"
+            ],
+            [
+              "c",
+              "25",
+              "25"
+            ],
+            [
+              "a",
+              "9",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a sum",
+          "code": [
+            "let",
+            "  Num = Table.AddColumn(bags, \"n\",",
+            "    each [kg], type number),",
+            "  All = Table.Group(Num, {},",
+            "    {\"sum\", each List.Sum([n])})",
+            "in All"
+          ],
+          "say": "The column says number, the cells are texts, and the sum is an Error.",
+          "cols": [
+            "sum"
+          ],
+          "rows": [
+            [
+              "Error"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the bags from the lightest to the heaviest",
+        "why": "Number.From() makes a number of each text, and then 9 is the smallest.",
+        "first": [
+          "let"
+        ],
+        "last": [
+          "  Sorted = Table.Sort(Num, \"n\")",
+          "in Sorted"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": ",",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "box",
+            "kg",
+            "n"
+          ],
+          "rows": [
+            [
+              "a",
+              "9",
+              "9"
+            ],
+            [
+              "b",
+              "10",
+              "10"
+            ],
+            [
+              "c",
+              "25",
+              "25"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "stop": "there is no Num"
+        },
+        "lines": [
+          {
+            "code": [
+              "Num = Table.AddColumn(bags, \"n\",",
+              "  each Number.From([kg]))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Num = Table.AddColumn(bags, \"n\",",
+              "  each [kg], type number)"
+            ],
+            "why": "The type is only a label."
+          },
+          {
+            "code": [
+              "Num = Table.AddColumn(bags, \"n\",",
+              "  each Text.PadStart([kg], 3))"
+            ],
+            "why": "This sorts well, but the cells are texts with spaces in front."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "box",
+              "kg",
+              "n"
+            ],
+            "rows": [
+              [
+                "a",
+                "9",
+                "9"
+              ],
+              [
+                "b",
+                "10",
+                "10"
+              ],
+              [
+                "c",
+                "25",
+                "25"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "box",
+              "kg",
+              "n"
+            ],
+            "rows": [
+              [
+                "b",
+                "10",
+                "10"
+              ],
+              [
+                "c",
+                "25",
+                "25"
+              ],
+              [
+                "a",
+                "9",
+                "9"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "box",
+              "kg",
+              "n"
+            ],
+            "rows": [
+              [
+                "a",
+                "9",
+                "  9"
+              ],
+              [
+                "b",
+                "10",
+                " 10"
+              ],
+              [
+                "c",
+                "25",
+                " 25"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pq-012",
+      "topic": "Table.FillDown()",
+      "title": "Empty is not null",
+      "data": [
+        {
+          "name": "sold",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "",
+              "3"
+            ],
+            [
+              "null",
+              "7"
+            ],
+            [
+              "Rome",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Full = Table.FillDown(sold,",
+        "    {\"shop\"})",
+        "in Full"
+      ],
+      "ask": "In how many rows is a name of a shop now?",
+      "right": "2",
+      "why": "Only null is filled. An empty text, as it often comes from a CSV file, is a value, and it is even copied down.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "let",
+            "  Gaps = Table.ReplaceValue(",
+            "    sold, \"\", null,",
+            "    Replacer.ReplaceValue,",
+            "    {\"shop\"}),",
+            "  Full = Table.FillDown(Gaps,",
+            "    {\"shop\"})",
+            "in Full"
+          ],
+          "why": "4 needs null in place of every empty text first.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "Oslo",
+              "3"
+            ],
+            [
+              "Oslo",
+              "7"
+            ],
+            [
+              "Rome",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "let",
+            "  Full = Table.FillUp(sold,",
+            "    {\"shop\"})",
+            "in Full"
+          ],
+          "why": "3 is Table.FillUp(): the third row takes Rome from below, the empty one stays.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "",
+              "3"
+            ],
+            [
+              "Rome",
+              "7"
+            ],
+            [
+              "Rome",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "note": "The third row is filled, with the empty text above it.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "",
+              "3"
+            ],
+            [
+              "",
+              "7"
+            ],
+            [
+              "Rome",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "only the first step",
+          "code": [
+            "let",
+            "  Gaps = Table.ReplaceValue(",
+            "    sold, \"\", null,",
+            "    Replacer.ReplaceValue,",
+            "    {\"shop\"})",
+            "in Gaps"
+          ],
+          "say": "Replacer.ReplaceValue takes whole cells. Replacer.ReplaceText looks for a piece of a text.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "null",
+              "3"
+            ],
+            [
+              "null",
+              "7"
+            ],
+            [
+              "Rome",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

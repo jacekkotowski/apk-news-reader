@@ -1,0 +1,60 @@
+{
+  "id": "lf-003",
+  "topic": "setView() and fitBounds()",
+  "title": "Only one view is kept",
+  "setup": [
+    "shops <- tribble(~city, ~lat, ~lng, ~eur,",
+    "  \"Rome\", 41.9, 12.5, 10,",
+    "  \"Bern\", 46.9, 7.4, 40,",
+    "  \"Oslo\", 59.9, 10.8, 90)"
+  ],
+  "code": [
+    "leaflet(shops) |>",
+    "  addTiles() |>",
+    "  addMarkers() |>",
+    "  fitBounds(7, 41, 13, 47) |>",
+    "  setView(10, 50, zoom = 3)"
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "2": "The background.",
+    "3": "All three shops.",
+    "4": "Italy and Switzerland fill the window.",
+    "5": "setView() throws the box away."
+  },
+  "ask": "At which zoom does the map open?",
+  "answer": "facts(out)$zoom",
+  "why": "A map has one view. setView() removes fitBounds() and the other way round, so the last call wins, wherever it stands in the code.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addMarkers() |>",
+        "  setView(10, 50, zoom = 3) |>",
+        "  fitBounds(7, 41, 13, 47)"
+      ],
+      "why": "5 is what fitBounds() finds when it comes last."
+    },
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  setView(10, 50, zoom = 2)"
+      ],
+      "why": "2 is written nowhere here. Each step up doubles the size of everything."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "on a wider screen",
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addMarkers() |>",
+        "  fitBounds(-20, 35, 40, 60)"
+      ],
+      "say": "fitBounds() depends on the size of the window: a phone opens at a lower zoom than a desk. setView() is the same on both."
+    }
+  ]
+}

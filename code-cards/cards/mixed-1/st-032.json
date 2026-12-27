@@ -1,0 +1,64 @@
+{
+  "id": "st-032",
+  "topic": "tidy(effects = \"ran_pars\")",
+  "title": "How much is the shop, how much the day?",
+  "setup": [
+    "set.seed(1)",
+    "days <- tibble(shop = rep(1:12, each = 30), eur = round(500 + rnorm(12, 0, 60)[shop] + rnorm(360, 0, 60)))"
+  ],
+  "long": {
+    "days": "30 days of 12 shops"
+  },
+  "code": [
+    "lmer(eur ~ 1 + (1 | shop),",
+    "    data = days) |>",
+    "  tidy(effects = \"ran_pars\") |>",
+    "  select(group, sd = estimate) |>",
+    "  mutate(share = sd^2 / sum(sd^2))"
+  ],
+  "look": {
+    "2": "summarise(days, eur = mean(eur), .by = shop) |> slice(1:6)",
+    "3": "select(out, group, term, estimate)"
+  },
+  "notes": {
+    "2": "The means of the first six shops.",
+    "4": "shop: how the shops differ. Residual: how the days of one shop differ.",
+    "5": "Variances can be added, so the share is made from the squares."
+  },
+  "ask": "Which part of all the differences comes from the shop?",
+  "answer": "round(out$share[1], 2)",
+  "why": "This share is the ICC. Near 0 the shops are all alike, and you can leave them out. Near 1 the days of one shop tell the same again and again. tidy() gives standard deviations, so square them first.",
+  "wrong": [
+    {
+      "code": [
+        "lmer(eur ~ 1 + (1 | shop),",
+        "    data = days) |>",
+        "  tidy(effects = \"ran_pars\") |>",
+        "  select(group, sd = estimate) |>",
+        "  mutate(share = sd / sum(sd))"
+      ],
+      "why": "That is the share of the standard deviations. They cannot be added."
+    },
+    {
+      "code": [
+        "days |>",
+        "  summarise(share =",
+        "    1 / n_distinct(shop))"
+      ],
+      "answer": "round(out$share[1], 2)",
+      "why": "One of 12 shops. It says nothing about how they differ."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "what it means for a plan",
+      "code": [
+        "tibble(days = c(1, 5, 30)) |>",
+        "  mutate(se = map_dbl(days, \\(n)",
+        "    sqrt(60^2 / 12 +",
+        "      60^2 / (12 * n))))"
+      ],
+      "say": "The standard error of the mean of 12 shops, when shops and days both scatter by 60 €. More days help little: you need more shops."
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "fun-001",
+  "topic": "an argument named like a column",
+  "title": "eur is never above eur",
+  "setup": [
+    "flats <- tibble(city = c(\"Oslo\", \"Rome\", \"Bern\"), eur = c(9, 14, 20))"
+  ],
+  "code": [
+    "above <- function(d, eur) {",
+    "  d |> filter(eur > eur)",
+    "}",
+    "flats |>",
+    "  above(10)"
+  ],
+  "notes": {
+    "4": "The function is known now, and the table goes in as d.",
+    "5": "Inside filter() both eur are the column. No row is above itself."
+  },
+  "ask": "How many flats are above 10?",
+  "answer": "nrow(out)",
+  "why": "filter() looks for a name in the table first, and only then among the arguments. .env$eur asks for the argument. Or call it something that is no column.",
+  "wrong": [
+    {
+      "code": [
+        "above <- function(d, eur) {",
+        "  d |> filter(eur > .env$eur)",
+        "}",
+        "flats |>",
+        "  above(10)"
+      ],
+      "why": "2 needs .env$eur, the argument."
+    },
+    {
+      "code": [
+        "above <- function(d, eur) {",
+        "  d |> filter(eur >= eur)",
+        "}",
+        "flats |>",
+        "  above(10)"
+      ],
+      "why": "3 would be >=: each row is at least as high as itself."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "another name",
+      "code": [
+        "above <- function(d, limit) {",
+        "  d |> filter(eur > limit)",
+        "}",
+        "flats |>",
+        "  above(10)"
+      ],
+      "say": "Works as long as no table has a column limit."
+    }
+  ],
+  "write": {
+    "goal": "the flats above 10",
+    "why": ".env looks among the arguments, never in the table.",
+    "code": [
+      "above <- function(d, eur) {",
+      "  d |>",
+      "    filter(eur > .env$eur)",
+      "}",
+      "flats |>",
+      "  above(10)"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "filter(eur > eur)"
+        ],
+        "why": "Both are the column."
+      },
+      {
+        "code": [
+          "filter(eur > .data$eur)"
+        ],
+        "why": ".data is the table: again the column."
+      }
+    ]
+  }
+}

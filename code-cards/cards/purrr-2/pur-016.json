@@ -1,0 +1,92 @@
+{
+  "id": "pur-016",
+  "topic": "map() over a table",
+  "title": "It goes through the columns",
+  "setup": [
+    "sales <- tibble(shop = c(\"A\", \"B\"), may = c(5, NA), june = c(6, NA), july = c(7, 9))"
+  ],
+  "code": [
+    "sales |>",
+    "  map_int(\\(x) sum(is.na(x))) |>",
+    "  enframe(value = \"missing\")"
+  ],
+  "notes": {
+    "2": "x is a column each time.",
+    "3": "enframe() makes a table of a vector with names."
+  },
+  "look": {
+    "2": "as_tibble(as.list(out))"
+  },
+  "ask": "How many rows does the result have?",
+  "answer": "nrow(out)",
+  "why": "For purrr a table is a list of its columns, so map() goes from column to column. This is a quick look at the gaps of a new table. For rows use rowSums() or pmap().",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(missing = rowSums(",
+        "    is.na(pick(everything()))))"
+      ],
+      "why": "2 is the number of rows. For the gaps in each row use rowSums()."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  select(where(is.numeric)) |>",
+        "  map_int(\\(x) sum(is.na(x))) |>",
+        "  enframe(value = \"missing\")"
+      ],
+      "why": "3 would leave out the text column. map() takes all of them."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "one row for each shop",
+      "code": [
+        "sales |>",
+        "  mutate(missing = rowSums(",
+        "    is.na(pick(everything()))),",
+        "    .keep = \"unused\")"
+      ],
+      "say": "Shop B has two gaps."
+    },
+    {
+      "label": "types of the columns",
+      "code": [
+        "sales |>",
+        "  map_chr(\\(x) class(x)[1]) |>",
+        "  enframe(value = \"type\")"
+      ],
+      "say": "The same idea: a number that is stored as text shows itself here."
+    }
+  ],
+  "write": {
+    "goal": "the gaps in each column, side by side",
+    "why": "across() goes from column to column as well.",
+    "code": [
+      "sales |>",
+      "  summarise(",
+      "    across(everything(),",
+      "      \\(x) sum(is.na(x)))",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "n = sum(is.na(may))"
+        ],
+        "why": "This looks at one column only."
+      },
+      {
+        "code": [
+          "n = sum(is.na(sales))"
+        ],
+        "why": "This is one number for the whole table."
+      }
+    ]
+  }
+}

@@ -1,0 +1,146 @@
+{
+ "id": "dax-030",
+ "topic": "DATESINPERIOD, 12 months",
+ "title": "A good March, and the sum falls",
+ "setup": [
+  "Sales <- tibble(Day = as.Date(c(\"2025-03-10\", \"2025-06-10\", \"2026-01-10\", \"2026-03-10\")), Eur = c(40, 20, 10, 30))",
+  "Dates <- tibble(Day = seq(as.Date(\"2025-01-01\"), as.Date(\"2026-12-31\"), \"day\"), Year = as.integer(format(Day, \"%Y\")), Month = format(Day, \"%Y-%m\"))"
+ ],
+ "relations": [
+  {
+   "from": "Dates[Day]",
+   "to": "Sales[Day]"
+  }
+ ],
+ "measures": [
+  "Sold = SUM(Sales[Eur])"
+ ],
+ "visual": {
+  "by": [
+   "Dates[Month]"
+  ],
+  "show": [
+   "Sold"
+  ],
+  "slicer": [
+   "TREATAS({\"2026-01\", \"2026-02\", \"2026-03\"}, Dates[Month])"
+  ]
+ },
+ "code": [
+  "Sum12 = CALCULATE(",
+  "  [Sold],",
+  "  DATESINPERIOD(Dates[Day],",
+  "    MAX(Dates[Day]),",
+  "    -12, MONTH)",
+  ")"
+ ],
+ "ask": "In a table by Month for January to March 2026, what is Sum12 for 2026-03?",
+ "answer": "out$Sum12[out$Month == \"2026-03\"]",
+ "why": "The window is 1 April 2025 to 31 March 2026. The 40 of March 2025 has just left it, so the sum falls although March was good.",
+ "steps": [
+  {
+   "lines": [
+    3,
+    5
+   ],
+   "run": [
+    "EVALUATE",
+    "CALCULATETABLE(",
+    "  VAR d = DATESINPERIOD(Dates[Day], MAX(Dates[Day]), -12, MONTH)",
+    "  RETURN ROW(\"First\", MINX(d, Dates[Day]), \"Last\", MAXX(d, Dates[Day]), \"Days\", COUNTROWS(d)),",
+    "  Dates[Month] = \"2026-03\")"
+   ],
+   "note": "For 2026-03: 12 whole months, the row's own month among them."
+  },
+  {
+   "lines": [
+    2,
+    2
+   ],
+   "note": "Sold on those days. No season is left in such a sum, because each month is in it once."
+  }
+ ],
+ "wrong": [
+  {
+   "code": [
+    "Sum12 = CALCULATE(",
+    "  [Sold],",
+    "  DATESINPERIOD(Dates[Day],",
+    "    MAX(Dates[Day]), -13, MONTH)",
+    ")"
+   ],
+   "why": "100 counts March twice, of 2025 and of 2026. These are 13 months."
+  },
+  {
+   "code": [
+    "Sum12 = TOTALYTD(",
+    "  [Sold],",
+    "  Dates[Day]",
+    ")"
+   ],
+   "why": "40 is the sum since 1 January."
+  }
+ ],
+ "whatif": [
+  {
+   "label": "back from the last sale",
+   "code": [
+    "Sum12 = CALCULATE(",
+    "  [Sold],",
+    "  DATESINPERIOD(Dates[Day],",
+    "    MAX(Sales[Day]), -12, MONTH)",
+    ")"
+   ],
+   "say": "February has no sale, so there is no day to start from. In January and March the window starts in the middle of a month."
+  },
+  {
+   "label": "a mean for one month",
+   "code": [
+    "Mean12 = CALCULATE(",
+    "  [Sold],",
+    "  DATESINPERIOD(Dates[Day],",
+    "    MAX(Dates[Day]), -12, MONTH)",
+    ") / 12"
+   ],
+   "say": "A calm line for a chart. AVERAGEX over the months would leave out those without sales."
+  }
+ ],
+ "write": {
+  "goal": "the sum of the last 12 months",
+  "why": "From the last day of the row, 12 months back.",
+  "code": [
+   "Sum12 = CALCULATE(",
+   "  [Sold],",
+   "  DATESINPERIOD(",
+   "    Dates[Day],",
+   "    MAX(Dates[Day]),",
+   "    -12, MONTH",
+   "  )",
+   ")"
+  ],
+  "lines": [
+   6,
+   6
+  ],
+  "wrong": [
+   {
+    "code": [
+     "12, MONTH"
+    ],
+    "why": "This goes 12 months ahead."
+   },
+   {
+    "code": [
+     "-1, MONTH"
+    ],
+    "why": "This is the month alone."
+   },
+   {
+    "code": [
+     "-13, MONTH"
+    ],
+    "why": "Then the row's own month is in it twice, of this year and of the last."
+   }
+  ]
+ }
+}

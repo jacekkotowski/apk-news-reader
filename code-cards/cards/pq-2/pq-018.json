@@ -1,0 +1,94 @@
+{
+  "id": "pq-018",
+  "topic": "a join of text and number",
+  "title": "No match, and no message",
+  "setup": [
+    "items <- tibble(id = c(\"1\", \"02\"), item = c(\"tea\", \"jam\"))",
+    "prices <- tibble(key = c(1, 2), eur = c(4, 9))"
+  ],
+  "code": [
+    "let",
+    "  Both = Table.Join(items, \"id\",",
+    "    prices, \"key\",",
+    "    JoinKind.LeftOuter)",
+    "in Both"
+  ],
+  "notes": {
+    "4": "\"1\" is not 1."
+  },
+  "ask": "id is a text, key is a number. How many items get a price?",
+  "answer": "sum(!is.na(out$eur))",
+  "why": "M compares the values as they are: a text is never equal to a number. dplyr would stop here; M gives only gaps.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Num =",
+        "    Table.TransformColumnTypes(",
+        "      items, {\"id\", type number}),",
+        "  Both = Table.Join(Num, \"id\",",
+        "    prices, \"key\",",
+        "    JoinKind.LeftOuter)",
+        "in Both"
+      ],
+      "why": "2 needs numbers on both sides. \"02\" becomes 2."
+    },
+    {
+      "code": [
+        "let",
+        "  Txt =",
+        "    Table.TransformColumnTypes(",
+        "      prices, {\"key\", type text}),",
+        "  Both = Table.Join(items, \"id\",",
+        "    Txt, \"key\",",
+        "    JoinKind.LeftOuter)",
+        "in Both"
+      ],
+      "why": "1 comes with texts on both sides: \"02\" is not \"2\"."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "an inner join",
+      "code": [
+        "let",
+        "  Both = Table.Join(items, \"id\",",
+        "    prices, \"key\")",
+        "in Both"
+      ],
+      "say": "An empty table is easier to notice than a column of gaps."
+    }
+  ],
+  "write": {
+    "goal": "every item with its price",
+    "why": "As numbers \"02\" and 2 are the same.",
+    "code": [
+      "let",
+      "  Num =",
+      "    Table.TransformColumnTypes(",
+      "      items, {\"id\", type number}),",
+      "  Both = Table.Join(Num, \"id\",",
+      "    prices, \"key\")",
+      "in Both"
+    ],
+    "lines": [
+      2,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Num = items"
+        ],
+        "why": "A text is never equal to a number."
+      },
+      {
+        "code": [
+          "Num = Table.TransformColumns(items,",
+          "  {\"id\", Text.Trim})"
+        ],
+        "why": "There is no space to take away, and they stay texts."
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "big-003",
+  "topic": "options = list(nullstr = \"-\")",
+  "title": "Nine is more than twelve",
+  "setup": [],
+  "texts": {
+    "may.csv": [
+      "shop,eur",
+      "A,9",
+      "B,12"
+    ],
+    "june.csv": [
+      "shop,eur",
+      "A,-",
+      "B,10"
+    ]
+  },
+  "code": [
+    "c(\"may.csv\", \"june.csv\") |>",
+    "  read_csv_duckdb() |>",
+    "  summarise(top = max(eur))"
+  ],
+  "look": {
+    "1": "tibble(files = out)"
+  },
+  "notes": {
+    "1": "In June shop A was closed: a “-” instead of a number.",
+    "2": "One “-” makes the whole column a text."
+  },
+  "ask": "What is the highest value?",
+  "answer": "out$top",
+  "why": "As texts, \"9\" comes after \"12\", because the first letter decides. sum() would have stopped, max(), arrange() and count() do not. nullstr tells which text means “nothing”. Look at the types after reading, before you calculate.",
+  "wrong": [
+    {
+      "code": [
+        "c(\"may.csv\", \"june.csv\") |>",
+        "  read_csv_duckdb(options =",
+        "    list(nullstr = \"-\")) |>",
+        "  summarise(top =",
+        "    max(eur, na.rm = TRUE))"
+      ],
+      "why": "That needs nullstr = \"-\", so that eur is a number."
+    },
+    {
+      "code": [
+        "\"june.csv\" |>",
+        "  read_csv_duckdb(options =",
+        "    list(nullstr = \"-\")) |>",
+        "  summarise(top =",
+        "    max(eur, na.rm = TRUE))"
+      ],
+      "why": "That is June alone."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with nullstr",
+      "code": [
+        "c(\"may.csv\", \"june.csv\") |>",
+        "  read_csv_duckdb(options =",
+        "    list(nullstr = \"-\")) |>",
+        "  collect()"
+      ],
+      "say": "eur is a number now, and the closed month is NA."
+    },
+    {
+      "label": "sum(eur)",
+      "code": [
+        "c(\"may.csv\", \"june.csv\") |>",
+        "  read_csv_duckdb() |>",
+        "  summarise(sum = sum(eur))"
+      ],
+      "stops": true,
+      "say": "A sum of texts stops. That is the lucky case."
+    }
+  ]
+}

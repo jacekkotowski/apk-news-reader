@@ -1,0 +1,73 @@
+{
+  "id": "tv-005",
+  "topic": "count",
+  "title": "Counting or adding?",
+  "setup": [
+    "sales <- tibble(store = c(\"A\", \"A\", \"B\"), amount = c(10, 30, 20))"
+  ],
+  "code": [
+    "sales |>",
+    "  count(store, wt = amount)"
+  ],
+  "ask": "What is n for store A?",
+  "answer": "out$n[1]",
+  "why": "With wt = amount, count() adds up amount instead of counting rows: 10 + 30.",
+  "notes": {
+    "1": "Store A has two rows.",
+    "2": "The column is still called n, although it is now a sum."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  count(store)"
+      ],
+      "why": "Two is the number of rows of store A. That is count() without wt."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  count(wt = amount)"
+      ],
+      "why": "Sixty is the sum of the whole table. Naming store first splits it by store."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "no wt",
+      "code": [
+        "sales |>",
+        "  count(store)"
+      ],
+      "say": "A plain count: how many rows each store has."
+    },
+    {
+      "label": "a better name, sorted",
+      "code": [
+        "sales |>",
+        "  count(store, wt = amount,",
+        "        name = \"total\",",
+        "        sort = TRUE)"
+      ],
+      "say": "name renames the n column, sort puts the biggest first."
+    }
+  ],
+  "write": {
+    "goal": "the amount sold in each store",
+    "why": "wt = amount makes count() add up amount instead of counting rows.",
+    "wrong": [
+      {
+        "code": [
+          "count(store)"
+        ],
+        "why": "This counts the rows of each store."
+      },
+      {
+        "code": [
+          "count(wt = amount)"
+        ],
+        "why": "No column is named to count by, so everything is added up together."
+      }
+    ]
+  }
+}

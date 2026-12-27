@@ -1,0 +1,69 @@
+{
+  "id": "fct-012",
+  "topic": "bind_rows() of factors",
+  "title": "M comes after L",
+  "setup": [
+    "a <- tibble(size = factor(c(\"S\", \"L\"), c(\"S\", \"L\")), n = c(5, 3))",
+    "b <- tibble(size = factor(\"M\", c(\"S\", \"M\", \"L\")), n = 8)"
+  ],
+  "code": [
+    "bind_rows(a, b) |>",
+    "  arrange(size)"
+  ],
+  "notes": {
+    "1": "The levels of a, and after them what is new in b.",
+    "2": "arrange() goes by the levels."
+  },
+  "ask": "Which size is in the last row?",
+  "answer": "as.character(out$size[3])",
+  "why": "Levels of two factors are put together: first those of the first table, then the new ones at the end. Set the levels again after you have bound tables.",
+  "wrong": [
+    {
+      "code": [
+        "bind_rows(b, a) |>",
+        "  arrange(size)"
+      ],
+      "why": "L is last when the table with all levels comes first."
+    },
+    {
+      "code": [
+        "bind_rows(a, b) |>",
+        "  arrange(as.character(size))"
+      ],
+      "why": "S is last by the alphabet."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "set the order once",
+      "code": [
+        "bind_rows(a, b) |>",
+        "  mutate(size = fct_relevel(",
+        "    size, \"S\", \"M\", \"L\")) |>",
+        "  arrange(size)"
+      ],
+      "say": "After the last bind_rows() and before the chart."
+    }
+  ],
+  "write": {
+    "goal": "both tables in the order S, M, L",
+    "why": "fct_relevel() puts the levels in order, arrange() the rows.",
+    "code": [
+      "bind_rows(a, b) |>",
+      "  mutate(size = fct_relevel(",
+      "    size, \"S\", \"M\", \"L\")) |>",
+      "  arrange(size)"
+    ],
+    "early": {
+      "4": "M is still the last level."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(size = fct_infreq(size))"
+        ],
+        "why": "This goes by the number of rows."
+      }
+    ]
+  }
+}

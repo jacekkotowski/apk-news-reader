@@ -1,0 +1,90 @@
+{
+  "id": "tv-006",
+  "topic": "mean + NA",
+  "title": "The average of an unknown",
+  "setup": [
+    "temps <- tibble(day = c(1, 2, 3), temp = c(10, NA, 20))"
+  ],
+  "code": [
+    "temps |>",
+    "  summarise(avg = mean(temp))"
+  ],
+  "ask": "What is avg?",
+  "answer": "out$avg",
+  "why": "One value is unknown, so the average is unknown too. R says NA instead of guessing.",
+  "notes": {
+    "1": "Day 2 was not measured.",
+    "2": "One NA is enough to make the whole result NA."
+  },
+  "wrong": [
+    {
+      "code": [
+        "temps |>",
+        "  summarise(",
+        "    avg = mean(temp, na.rm = TRUE)",
+        "  )"
+      ],
+      "why": "That is the average of the two known days. You get it only when you ask with na.rm = TRUE."
+    },
+    {
+      "code": [
+        "temps |>",
+        "  summarise(",
+        "    avg = mean(coalesce(temp, 0))",
+        "  )"
+      ],
+      "why": "That counts the missing day as 0 degrees. R never does this by itself."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "na.rm = TRUE",
+      "code": [
+        "temps |>",
+        "  summarise(",
+        "    avg = mean(temp, na.rm = TRUE)",
+        "  )"
+      ],
+      "say": "The missing day is left out: (10 + 20) / 2."
+    },
+    {
+      "label": "how many are missing?",
+      "code": [
+        "temps |>",
+        "  summarise(",
+        "    missing = sum(is.na(temp)),",
+        "    days = n()",
+        "  )"
+      ],
+      "say": "Worth knowing before you use na.rm. TRUE counts as 1 in sum()."
+    }
+  ],
+  "write": {
+    "goal": "the average of the known temperatures",
+    "why": "na.rm = TRUE leaves the missing day out: (10 + 20) / 2.",
+    "code": [
+      "temps |>",
+      "  summarise(",
+      "    avg = mean(temp, na.rm = TRUE)",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "avg = mean(temp)"
+        ],
+        "why": "One value is unknown, so the average is unknown too."
+      },
+      {
+        "code": [
+          "avg = mean(coalesce(temp, 0))"
+        ],
+        "why": "coalesce() turns the missing day into 0 degrees, and that pulls the average down."
+      }
+    ]
+  }
+}

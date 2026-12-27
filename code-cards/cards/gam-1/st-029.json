@@ -1,0 +1,71 @@
+{
+  "id": "st-029",
+  "topic": "predict(type = \"terms\")",
+  "title": "What did the price do that week?",
+  "setup": [
+    "set.seed(16)",
+    "weeks <- tibble(week = 1:104, price = sample(c(8, 9, 10, 11, 12), 104, TRUE), sold = round(150 + 0.4 * week + 25 * sin(2 * pi * week / 52) - 9 * (price - 10) + rnorm(104, 0, 4)))"
+  ],
+  "long": {
+    "weeks": "two years"
+  },
+  "code": [
+    "gam(sold ~ s(week, k = 20) +",
+    "      s(price, k = 4),",
+    "    data = weeks) |>",
+    "  predict(type = \"terms\") |>",
+    "  as_tibble() |>",
+    "  summarise(across(everything(),",
+    "    mean))"
+  ],
+  "look": {
+    "3": "curve_of(out, weeks, \"price\", \"sold\")",
+    "4": "as_tibble(out) |> slice(1:4)",
+    "5": "slice(out, 1:4)"
+  },
+  "notes": {
+    "4": "The first four weeks: what time did, and what the price did.",
+    "5": "Both together, and the intercept, give the forecast."
+  },
+  "ask": "A lower price sells more, that is clear. What is the mean of s(price) over all weeks?",
+  "answer": "abs(round(out[[\"s(price)\"]], 2))",
+  "why": "Each curve is centred: its mean over the data is 0. So 16.5 at 8 € says “16.5 pieces more than at the usual price”, not “16.5 pieces thanks to the price”. Good for a chart of who did what, as long as you name the zero.",
+  "wrong": [
+    {
+      "code": [
+        "gam(sold ~ s(week, k = 20) +",
+        "      price, data = weeks) |>",
+        "  tidy(parametric = TRUE) |>",
+        "  filter(term == \"price\") |>",
+        "  select(estimate, std.error)"
+      ],
+      "answer": "round(out$estimate, 2)",
+      "why": "That is the slope: pieces for each € more."
+    },
+    {
+      "code": [
+        "weeks |>",
+        "  summarise(m = mean(sold))"
+      ],
+      "answer": "round(out$m, 2)",
+      "why": "That is the mean of the sales. It stands in the intercept."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a week with a low price",
+      "code": [
+        "gam(sold ~ s(week, k = 20) +",
+        "      s(price, k = 4),",
+        "    data = weeks) |>",
+        "  predict(type = \"terms\") |>",
+        "  as_tibble() |>",
+        "  mutate(price = weeks$price,",
+        "    .before = 1) |>",
+        "  slice_head(n = 1, by = price) |>",
+        "  arrange(price)"
+      ],
+      "say": "s(price) is the same in each week with that price. s(week) is not."
+    }
+  ]
+}

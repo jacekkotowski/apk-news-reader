@@ -1,0 +1,111 @@
+{
+  "id": "sql-018",
+  "topic": "avg() over a short window",
+  "title": "A mean of one",
+  "setup": [
+    "runs <- tibble(day = c(1L, 2L, 3L, 4L), km = c(5, 9, NA, 7))"
+  ],
+  "order": [
+    "day"
+  ],
+  "code": [
+    "SELECT day, km,",
+    "  avg(km) OVER (",
+    "    ORDER BY day",
+    "    ROWS 2 PRECEDING",
+    "  ) AS mean3",
+    "FROM runs"
+  ],
+  "ask": "A mean of three days. What is it on day 1?",
+  "answer": "if (is.na(out$mean3[1])) \"NULL\" else as.character(out$mean3[1])",
+  "why": "At the start the window is only shorter. There is no warning that the mean of three days is one day.",
+  "steps": [
+    {
+      "lines": [
+        6,
+        6
+      ],
+      "run": [
+        "FROM runs"
+      ],
+      "note": "Day 3 is not known."
+    },
+    {
+      "lines": [
+        1,
+        5
+      ],
+      "note": "Day 1 has one row in its window, day 2 has two. NULL is not counted."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT day, km,",
+        "  CASE WHEN count(km) OVER w = 3",
+        "    THEN avg(km) OVER w END",
+        "    AS mean3",
+        "FROM runs",
+        "WINDOW w AS (",
+        "  ORDER BY day ROWS 2 PRECEDING)"
+      ],
+      "why": "NULL needs a question first: are there three values? slide_dbl(.complete = TRUE) in R does that for rows."
+    },
+    {
+      "code": [
+        "SELECT day, km,",
+        "  avg(km) OVER (",
+        "    ORDER BY day",
+        "    ROWS BETWEEN CURRENT ROW",
+        "      AND 2 FOLLOWING",
+        "  ) AS mean3",
+        "FROM runs"
+      ],
+      "why": "7 looks forward: days 1 to 3, and day 3 is not known."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "how many values",
+      "code": [
+        "SELECT day, km,",
+        "  count(km) OVER (",
+        "    ORDER BY day",
+        "    ROWS 2 PRECEDING",
+        "  ) AS n",
+        "FROM runs"
+      ],
+      "say": "count(km) says how many values stand behind each mean. Here it is never 3."
+    }
+  ],
+  "write": {
+    "goal": "the mean of two days, NULL if one is missing",
+    "why": "count(km) counts the values, not the rows.",
+    "code": [
+      "SELECT day,",
+      "  CASE WHEN count(km) OVER w = 2",
+      "    THEN avg(km) OVER w END AS two",
+      "FROM runs",
+      "WINDOW w AS (",
+      "  ORDER BY day ROWS 1 PRECEDING)"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "CASE WHEN count(*) OVER w = 2"
+        ],
+        "why": "This counts rows. Day 3 is a row, with nothing in it."
+      },
+      {
+        "code": [
+          "CASE WHEN km IS NOT NULL"
+        ],
+        "why": "Day 1 has a km, but only one day in its window."
+      }
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "id": "tm-152",
+  "topic": "two models on the same folds",
+  "title": "The bars overlap, and yet it is better",
+  "setup": [
+    "folds <- tibble(id = 1:5, old = c(3.1, 3.9, 2.4, 3.6, 4.4), new = c(2.8, 3.7, 2.1, 3.2, 4.1))"
+  ],
+  "code": [
+    "folds |>",
+    "  mutate(gain = old - new) |>",
+    "  summarise(mean = mean(gain),",
+    "    se = sd(gain) / sqrt(n()))"
+  ],
+  "notes": {
+    "1": "The error of two models on the same five folds. Some folds are hard for both.",
+    "2": "The new model is better on every fold."
+  },
+  "ask": "Each model alone has a standard error of 0.34. Which one has the difference?",
+  "answer": "round(out$se, 2)",
+  "why": "Most of the spread comes from the folds: a hard one is hard for both. In the difference it is gone. So compare fold by fold, with collect_metrics(summarize = FALSE), and not two means with their bars.",
+  "wrong": [
+    {
+      "code": [
+        "folds |>",
+        "  summarise(se = sqrt(",
+        "    (var(old) + var(new)) / n()))"
+      ],
+      "answer": "round(out$se, 2)",
+      "why": "This is as if the folds had been different ones."
+    },
+    {
+      "code": [
+        "folds |>",
+        "  summarise(se =",
+        "    sd(old) / sqrt(n()))"
+      ],
+      "answer": "round(out$se, 2)",
+      "why": "0.34 is one model alone."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a paired test",
+      "code": [
+        "folds |>",
+        "  summarise(",
+        "    paired = t.test(old, new,",
+        "      paired = TRUE)$p.value,",
+        "    unpaired =",
+        "      t.test(old, new)$p.value)"
+      ],
+      "say": "The p-values of the same numbers: under 0.01 in pairs, 0.56 without."
+    }
+  ],
+  "write": {
+    "goal": "the mean gain and its standard error",
+    "why": "First the difference in each fold, then its spread.",
+    "code": [
+      "folds |>",
+      "  mutate(gain = old - new) |>",
+      "  summarise(mean = mean(gain),",
+      "    se = sd(gain) / sqrt(n()))"
+    ],
+    "early": {
+      "4": "There is no gain yet. First the difference in each fold."
+    },
+    "wrong": [
+      {
+        "code": [
+          "summarise(across(old:new, sd))"
+        ],
+        "why": "This is the spread of each model, with the hard folds in it."
+      }
+    ]
+  }
+}

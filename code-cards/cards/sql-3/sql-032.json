@@ -1,0 +1,109 @@
+{
+  "id": "sql-032",
+  "topic": "count(*) after a LEFT JOIN",
+  "title": "One order that is none",
+  "setup": [
+    "clients <- tibble(name = c(\"Ada\", \"Ben\"))",
+    "orders <- tibble(name = c(\"Ada\", \"Ada\"), eur = c(5, 8))"
+  ],
+  "order": [
+    "name"
+  ],
+  "code": [
+    "SELECT name, count(*) AS n",
+    "FROM clients",
+    "LEFT JOIN orders USING (name)",
+    "GROUP BY name"
+  ],
+  "ask": "Ben has no order. What is n for Ben?",
+  "answer": "out$n[out$name == \"Ben\"]",
+  "why": "The left join makes one row for Ben with NULL in it. count(*) counts it. Count a column of the right table: count(eur).",
+  "steps": [
+    {
+      "lines": [
+        2,
+        3
+      ],
+      "run": [
+        "FROM clients",
+        "LEFT JOIN orders USING (name)"
+      ],
+      "note": "Ben has no order, but he has a row."
+    },
+    {
+      "lines": [
+        1,
+        4
+      ],
+      "note": "count(*) counts rows, also the one that is only there to keep Ben."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT name, count(eur) AS n",
+        "FROM clients",
+        "LEFT JOIN orders USING (name)",
+        "GROUP BY name"
+      ],
+      "why": "0 needs count(eur), which passes over NULL."
+    },
+    {
+      "code": [
+        "SELECT name, sum(eur) AS n",
+        "FROM clients",
+        "LEFT JOIN orders USING (name)",
+        "GROUP BY name"
+      ],
+      "why": "NULL is the sum of nothing, not the count."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a sum with a zero",
+      "code": [
+        "SELECT name,",
+        "  coalesce(sum(eur), 0) AS eur",
+        "FROM clients",
+        "LEFT JOIN orders USING (name)",
+        "GROUP BY name"
+      ],
+      "say": "coalesce() around the sum: Ben sold nothing, and the report says 0."
+    }
+  ],
+  "write": {
+    "goal": "the number of orders of each client",
+    "why": "count(eur) passes over the empty row of Ben.",
+    "code": [
+      "SELECT name,",
+      "  count(eur) AS n",
+      "FROM clients",
+      "LEFT JOIN orders USING (name)",
+      "GROUP BY name"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "count(*) AS n"
+        ],
+        "why": "This counts the row that keeps Ben in the table."
+      },
+      {
+        "code": [
+          "count(name) AS n"
+        ],
+        "why": "The name comes from the left table, so it is never NULL."
+      },
+      {
+        "code": [
+          "sum(eur) AS n"
+        ],
+        "why": "This is money, not orders."
+      }
+    ]
+  }
+}

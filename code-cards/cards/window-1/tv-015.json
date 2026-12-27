@@ -1,0 +1,85 @@
+{
+  "id": "tv-015",
+  "topic": "summarise + mutate",
+  "title": "The group that stayed",
+  "setup": [
+    "sales <- tibble(store = c(\"A\", \"A\", \"B\"), item = c(\"tea\", \"milk\", \"tea\"), amount = c(10, 30, 60))"
+  ],
+  "code": [
+    "sales |>",
+    "  group_by(store, item) |>",
+    "  summarise(sold = sum(amount)) |>",
+    "  mutate(share = sold / sum(sold))"
+  ],
+  "ask": "What is share for milk in store A?",
+  "answer": "out$share[out$store == \"A\" & out$item == \"milk\"]",
+  "why": "summarise() removes only the last group, item. The table is still grouped by store, so sum(sold) is 40 and 30 / 40 = 0.75.",
+  "notes": {
+    "1": "Three rows.",
+    "2": "Grouped by two columns.",
+    "3": "Look above the table: it is still grouped by store.",
+    "4": "The shares add up to 1 inside each store, not over the whole table."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  group_by(store, item) |>",
+        "  summarise(sold = sum(amount)) |>",
+        "  ungroup() |>",
+        "  mutate(share = sold / sum(sold))"
+      ],
+      "why": "0.3 is the share of everything sold, 30 / 100. For that you must ungroup() first."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  group_by(store, item) |>",
+        "  mutate(sold = sum(amount)) |>",
+        "  mutate(share = sold / sum(sold))"
+      ],
+      "why": "1 is what you get while item is still a group: every row is then divided by itself. summarise() removed that group."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "ungroup first",
+      "code": [
+        "sales |>",
+        "  group_by(store, item) |>",
+        "  summarise(sold = sum(amount)) |>",
+        "  ungroup() |>",
+        "  mutate(share = sold / sum(sold))"
+      ],
+      "say": "Now the three shares add up to 1 over the whole table."
+    },
+    {
+      "label": ".by leaves no group",
+      "code": [
+        "sales |>",
+        "  summarise(",
+        "    sold = sum(amount),",
+        "    .by = c(store, item)",
+        "  ) |>",
+        "  mutate(share = sold / sum(sold))"
+      ],
+      "say": ".by groups for one step only, so nothing is left behind. The rows also keep their first order."
+    }
+  ],
+  "write": {
+    "goal": "each item's share of its store",
+    "why": "summarise() removes only the last group, item. So sum(sold) is the total of the store: 40 for A and 60 for B.",
+    "early": {
+      "3": "Without group_by() first, everything is added up in one row.",
+      "4": "The share comes last, because it needs the sums."
+    },
+    "wrong": [
+      {
+        "code": [
+          "ungroup()"
+        ],
+        "why": "ungroup() removes the groups, but the share needs the stores."
+      }
+    ]
+  }
+}

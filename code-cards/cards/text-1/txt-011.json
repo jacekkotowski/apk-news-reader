@@ -1,0 +1,83 @@
+{
+  "id": "txt-011",
+  "topic": "decimal commas",
+  "title": "A hundred times too much",
+  "setup": [
+    "prices <- tibble(eur = c(\"1.250,50\", \"80,00\"))"
+  ],
+  "code": [
+    "prices |>",
+    "  mutate(n = str_replace(",
+    "    eur, \",\", \".\")) |>",
+    "  mutate(n = str_remove_all(",
+    "    n, fixed(\".\"))) |>",
+    "  mutate(n = as.numeric(n))"
+  ],
+  "notes": {
+    "3": "The comma has become a dot, and nobody can tell the two dots apart.",
+    "5": "Both dots are gone.",
+    "6": "A number, without a warning."
+  },
+  "ask": "The first price is 1250.50. What does the code make of it?",
+  "answer": "out$n[1]",
+  "why": "The order decides. First remove the dots of the thousands, then make a dot of the comma. Compare a total with the source: a number that is 100 times too big gives no error.",
+  "wrong": [
+    {
+      "code": [
+        "prices |>",
+        "  mutate(n = str_remove_all(",
+        "    eur, fixed(\".\"))) |>",
+        "  mutate(n = str_replace(",
+        "    n, \",\", \".\")) |>",
+        "  mutate(n = as.numeric(n))"
+      ],
+      "why": "1250.5 needs the dots removed first."
+    },
+    {
+      "code": [
+        "prices |>",
+        "  mutate(n = as.numeric(",
+        "    str_remove(eur, \",.*\")))"
+      ],
+      "why": "1.25 is what you get when you cut at the comma and leave the dot of the thousands."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the two look alike",
+      "code": [
+        "prices |>",
+        "  mutate(n = str_replace(",
+        "    eur, \",\", \".\"),",
+        "    dots = str_count(n, \"\\\\.\"))"
+      ],
+      "say": "More than one dot in a text is a sign that it is not a number yet."
+    }
+  ],
+  "write": {
+    "goal": "both prices as a computer writes them",
+    "why": "Thousands first, then the comma. Now as.numeric() reads it right.",
+    "code": [
+      "prices |>",
+      "  mutate(",
+      "    n = str_remove_all(eur, \"\\\\.\"),",
+      "    n = str_replace(n, \",\", \".\")",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "early": {
+      "4": "n is not there yet. First take the thousands out of eur."
+    },
+    "wrong": [
+      {
+        "code": [
+          "n = str_remove_all(eur, \"[.,]\"),"
+        ],
+        "why": "Without the comma the price is 100 times too big."
+      }
+    ]
+  }
+}

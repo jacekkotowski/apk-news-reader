@@ -1,0 +1,1719 @@
+{
+  "format": 2,
+  "id": "tidymodels-11",
+  "lang": "tidymodels",
+  "title": "11 · A good model in fewer fits",
+  "subject": "Tidymodels",
+  "about": "Racing with a burn-in, annealing, and how tune_bayes() thinks: what each of them saves, and where it is blind.",
+  "rules": [
+    "Racing: all candidates run burn_in = 3 folds, then the poor ones stop. It pays with many folds: repeats = 2 or more.",
+    "A race cannot part twins. Give ranges in which something changes.",
+    "Annealing: one candidate, small steps, sometimes to a worse place. For numbers with decimals.",
+    "Start annealing from a small grid (initial = 5), never from one point on a plain.",
+    "tune_bayes() goes where it expects the largest gain, often where it knows least.",
+    "A gain smaller than std_err is no gain. Stop there."
+  ],
+  "cards": [
+    {
+      "id": "tm-214",
+      "topic": "burn_in and the number of folds",
+      "title": "Racing needs a long track",
+      "data": [],
+      "code": [
+        "decision_tree(\"regression\",",
+        "    min_n = tune()) |>",
+        "  tune_race_anova(mpg ~ .,",
+        "    vfold_cv(mtcars, 10,",
+        "      repeats = 2),",
+        "    grid = tibble(",
+        "      min_n = c(2, 5, 10, 20)),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics(",
+        "    all_configs = TRUE) |>",
+        "  summarise(grid = 4 * 20,",
+        "    race = sum(n))"
+      ],
+      "ask": "A full grid would fit 80 trees. How many does the race fit?",
+      "right": "46",
+      "why": "Nothing is dropped during the burn-in, three folds by default. Out of 5 folds you save two at most, out of 20 folds 17. So a race likes repeats: more folds make the result safer and cost little, because only the good ones run them.",
+      "wrong": [
+        {
+          "text": "12",
+          "code": [
+            "tibble(race = 4 * 3)"
+          ],
+          "why": "12 would be the burn-in alone. Somebody has to reach the end.",
+          "cols": [
+            "race"
+          ],
+          "rows": [
+            [
+              "12"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "80",
+          "code": [
+            "tibble(race = 4 * 20)"
+          ],
+          "why": "80 is the full grid.",
+          "cols": [
+            "race"
+          ],
+          "rows": [
+            [
+              "80"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "engine",
+            "mode"
+          ],
+          "rows": [
+            [
+              "rpart",
+              "regression"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "Ten folds, twice: 20 fits for each candidate that reaches the end.",
+          "cols": [
+            "folds"
+          ],
+          "rows": [
+            [
+              "20"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "Each candidate gets its three folds of burn-in, whatever happens.",
+          "cols": [
+            "min_n",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "2",
+              "2.82",
+              "20"
+            ],
+            [
+              "5",
+              "2.91",
+              "16"
+            ],
+            [
+              "10",
+              "3.61",
+              "7"
+            ],
+            [
+              "20",
+              "5.21",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "",
+          "cols": [
+            "grid",
+            "race"
+          ],
+          "rows": [
+            [
+              "80",
+              "46"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "only 5 folds",
+          "code": [
+            "decision_tree(\"regression\",",
+            "    min_n = tune()) |>",
+            "  tune_race_anova(mpg ~ .,",
+            "    vfold_cv(mtcars, 5),",
+            "    grid = tibble(",
+            "      min_n = c(2, 5, 10, 20)),",
+            "    metrics = metric_set(rmse)) |>",
+            "  collect_metrics(",
+            "    all_configs = TRUE) |>",
+            "  summarise(grid = 4 * 5,",
+            "    race = sum(n))"
+          ],
+          "say": "Hardly worth a race.",
+          "cols": [
+            "grid",
+            "race"
+          ],
+          "rows": [
+            [
+              "20",
+              "16"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-213",
+      "topic": "twins in a race",
+      "title": "Three of them are the same tree",
+      "data": [],
+      "code": [
+        "decision_tree(\"regression\",",
+        "    cost_complexity = tune()) |>",
+        "  tune_race_anova(mpg ~ .,",
+        "    vfold_cv(mtcars, 10),",
+        "    grid = tibble(",
+        "      cost_complexity =",
+        "        10^-c(10, 7, 4, 0)),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics(",
+        "    all_configs = TRUE) |>",
+        "  transmute(mean, n, power =",
+        "    log10(cost_complexity))"
+      ],
+      "ask": "Four candidates start. How many of them run on all ten folds?",
+      "right": "3",
+      "why": "The three small values give one and the same tree, so no test can ever part them, and they all run to the end. The default range of cost_complexity() goes down to 10^-10: most of them are twins. Look at a small grid first, then give a tighter range.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "tibble(n = 1)"
+          ],
+          "why": "1 would be a race with a winner. Twins cannot beat each other.",
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "tibble(n = 4)"
+          ],
+          "why": "4 is a grid. The largest value is clearly worse and goes home.",
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "cost_complexity: how much better a tree has to get to be allowed one more split.",
+          "cols": [
+            "engine",
+            "mode"
+          ],
+          "rows": [
+            [
+              "rpart",
+              "regression"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "All candidates run on three folds first (burn_in = 3). After that the clearly poor ones stop.",
+          "cols": [
+            "folds"
+          ],
+          "rows": [
+            [
+              "10"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "",
+          "cols": [
+            "power",
+            "mean",
+            "n",
+            "std_err"
+          ],
+          "rows": [
+            [
+              "-10",
+              "4.07",
+              "10",
+              "0.45"
+            ],
+            [
+              "-7",
+              "4.07",
+              "10",
+              "0.45"
+            ],
+            [
+              "-4",
+              "4.07",
+              "10",
+              "0.45"
+            ],
+            [
+              "0",
+              "5.96",
+              "5",
+              "1.14"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "n is the number of folds a candidate has seen. power = -7 means 10^-7.",
+          "cols": [
+            "mean",
+            "n",
+            "power"
+          ],
+          "rows": [
+            [
+              "4.07",
+              "10",
+              "-10"
+            ],
+            [
+              "4.07",
+              "10",
+              "-7"
+            ],
+            [
+              "4.07",
+              "10",
+              "-4"
+            ],
+            [
+              "5.96",
+              "5",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a tighter range",
+          "code": [
+            "decision_tree(\"regression\",",
+            "    cost_complexity = tune()) |>",
+            "  tune_race_anova(mpg ~ .,",
+            "    vfold_cv(mtcars, 10),",
+            "    grid = tibble(",
+            "      cost_complexity =",
+            "        10^-c(1.5, 1, 0.5, 0)),",
+            "    metrics = metric_set(rmse)) |>",
+            "  collect_metrics(",
+            "    all_configs = TRUE) |>",
+            "  transmute(mean, n, power =",
+            "    log10(cost_complexity))"
+          ],
+          "say": "Three different trees now, but with 32 cars ten folds cannot part them. A race drops only what is clearly worse.",
+          "cols": [
+            "mean",
+            "n",
+            "power"
+          ],
+          "rows": [
+            [
+              "4.07",
+              "10",
+              "-1.5"
+            ],
+            [
+              "4.08",
+              "10",
+              "-1"
+            ],
+            [
+              "4.56",
+              "10",
+              "-0.5"
+            ],
+            [
+              "5.96",
+              "5",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-217",
+      "topic": "annealing after a grid",
+      "title": "Between the points of the grid",
+      "data": [],
+      "code": [
+        "linear_reg(penalty = tune()) |>",
+        "  set_engine(\"glmnet\") |>",
+        "  tune_sim_anneal(mpg ~ .,",
+        "    vfold_cv(mtcars, 5),",
+        "    initial = 4, iter = 8,",
+        "    param_info = parameters(",
+        "      penalty(c(-2, 0))),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics() |>",
+        "  mutate(grid = .iter == 0) |>",
+        "  slice_min(mean, by = grid) |>",
+        "  select(grid, penalty, mean)"
+      ],
+      "ask": "The best rmse of the grid is 2.76. By how much do eight more steps improve it?",
+      "right": "0.06",
+      "why": "The step found a better place between two points of the grid, but the gain is much smaller than std_err: nobody would notice it. That is the good use of annealing after a grid: a cheap check that the grid has not missed something large.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "tibble(gain = 0)"
+          ],
+          "why": "0 would be a grid that was perfect already.",
+          "cols": [
+            "gain"
+          ],
+          "rows": [
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.33",
+          "code": [
+            "linear_reg(penalty = tune()) |>",
+            "  set_engine(\"glmnet\") |>",
+            "  tune_sim_anneal(mpg ~ .,",
+            "    vfold_cv(mtcars, 5),",
+            "    initial = 4, iter = 8,",
+            "    param_info = parameters(",
+            "      penalty(c(-2, 0))),",
+            "    metrics = metric_set(rmse)) |>",
+            "  collect_metrics() |>",
+            "  slice_min(mean) |>",
+            "  select(penalty, mean, std_err)"
+          ],
+          "why": "This is std_err: how unsure the mean itself is.",
+          "cols": [
+            "penalty",
+            "mean",
+            "std_err"
+          ],
+          "rows": [
+            [
+              "0.52",
+              "2.7",
+              "0.33"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "engine",
+            "mode"
+          ],
+          "rows": [
+            [
+              "lm",
+              "regression"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "engine",
+            "mode"
+          ],
+          "rows": [
+            [
+              "glmnet",
+              "regression"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "initial = 4: first a small grid. The search starts from its best candidate.",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "8"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": ".iter 0 is the grid. Then the steps go around, between its points.",
+          "cols": [
+            ".iter",
+            "penalty",
+            "mean",
+            "std_err"
+          ],
+          "rows": [
+            [
+              "0",
+              "0.01",
+              "4.05",
+              "0.46"
+            ],
+            [
+              "0",
+              "0.05",
+              "3.34",
+              "0.28"
+            ],
+            [
+              "0",
+              "0.21",
+              "2.95",
+              "0.2"
+            ],
+            [
+              "0",
+              "0.99",
+              "2.76",
+              "0.48"
+            ],
+            [
+              "1",
+              "0.52",
+              "2.7",
+              "0.33"
+            ],
+            [
+              "2",
+              "0.29",
+              "2.82",
+              "0.22"
+            ],
+            [
+              "3",
+              "0.16",
+              "3",
+              "0.19"
+            ],
+            [
+              "4",
+              "0.46",
+              "2.7",
+              "0.31"
+            ],
+            [
+              "5",
+              "0.73",
+              "2.7",
+              "0.4"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "",
+          "cols": [
+            ".iter",
+            "grid",
+            "penalty",
+            "mean"
+          ],
+          "rows": [
+            [
+              "0",
+              "TRUE",
+              "0.01",
+              "4.05"
+            ],
+            [
+              "0",
+              "TRUE",
+              "0.05",
+              "3.34"
+            ],
+            [
+              "0",
+              "TRUE",
+              "0.21",
+              "2.95"
+            ],
+            [
+              "0",
+              "TRUE",
+              "0.99",
+              "2.76"
+            ],
+            [
+              "1",
+              "FALSE",
+              "0.52",
+              "2.7"
+            ],
+            [
+              "2",
+              "FALSE",
+              "0.29",
+              "2.82"
+            ],
+            [
+              "3",
+              "FALSE",
+              "0.16",
+              "3"
+            ],
+            [
+              "4",
+              "FALSE",
+              "0.46",
+              "2.7"
+            ],
+            [
+              "5",
+              "FALSE",
+              "0.73",
+              "2.7"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 11,
+          "note": "",
+          "cols": [
+            ".iter",
+            "grid",
+            "penalty",
+            "mean"
+          ],
+          "rows": [
+            [
+              "0",
+              "TRUE",
+              "0.99",
+              "2.76"
+            ],
+            [
+              "1",
+              "FALSE",
+              "0.52",
+              "2.7"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "The best one of the grid, and the best one of the eight steps.",
+          "cols": [
+            "grid",
+            "penalty",
+            "mean"
+          ],
+          "rows": [
+            [
+              "TRUE",
+              "0.99",
+              "2.76"
+            ],
+            [
+              "FALSE",
+              "0.52",
+              "2.7"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a grid of 11, the same price",
+          "code": [
+            "linear_reg(penalty = tune()) |>",
+            "  set_engine(\"glmnet\") |>",
+            "  tune_grid(mpg ~ .,",
+            "    vfold_cv(mtcars, 5),",
+            "    grid = tibble(penalty =",
+            "      10^seq(-2, 0, 0.2)),",
+            "    metrics = metric_set(rmse)) |>",
+            "  show_best(metric = \"rmse\",",
+            "    n = 2) |>",
+            "  select(penalty, mean, std_err)"
+          ],
+          "say": "Eleven candidates, and the same place. A grid can run on many cores at once, annealing goes step by step.",
+          "cols": [
+            "penalty",
+            "mean",
+            "std_err"
+          ],
+          "rows": [
+            [
+              "0.63",
+              "2.69",
+              "0.37"
+            ],
+            [
+              "0.4",
+              "2.71",
+              "0.29"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-215",
+      "topic": "annealing: when worse is accepted",
+      "title": "Worse is allowed, at the start",
+      "data": [],
+      "code": [
+        "tibble(step = c(1, 10, 50),",
+        "    worse_percent = 5) |>",
+        "  mutate(chance = exp(",
+        "    -worse_percent * 0.02 * step))"
+      ],
+      "ask": "The new candidate is 5 % worse. How often does annealing go there all the same, at step 10?",
+      "right": "0.37",
+      "why": "A search that only accepts better candidates gets stuck in the first valley. Annealing walks out of it, often at the start and hardly ever at the end. A smaller cooling_coef in control_sim_anneal() keeps it curious for longer.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "tibble(step = 10, chance = 0)"
+          ],
+          "why": "0 is a search that only goes to better ones.",
+          "cols": [
+            "step",
+            "chance"
+          ],
+          "rows": [
+            [
+              "10",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.9",
+          "code": [
+            "tibble(step = 1, worse = 5) |>",
+            "  mutate(chance = exp(",
+            "    -worse * 0.02 * step))"
+          ],
+          "why": "0.9 is the chance at the first step.",
+          "cols": [
+            "step",
+            "worse",
+            "chance"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "0.9"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "A new candidate has an error 5 % larger than the one before.",
+          "cols": [
+            "step",
+            "worse_percent"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "10",
+              "5"
+            ],
+            [
+              "50",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The rule of tune_sim_anneal(). 0.02 is its cooling_coef.",
+          "cols": [
+            "step",
+            "worse_percent",
+            "chance"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "0.9"
+            ],
+            [
+              "10",
+              "5",
+              "0.37"
+            ],
+            [
+              "50",
+              "5",
+              "0.01"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "cooling_coef = 0.005",
+          "code": [
+            "tibble(step = c(1, 10, 50),",
+            "    worse_percent = 5) |>",
+            "  mutate(chance = exp(-0.005 *",
+            "    worse_percent * step))"
+          ],
+          "say": "It stays curious for much longer.",
+          "cols": [
+            "step",
+            "worse_percent",
+            "chance"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "0.98"
+            ],
+            [
+              "10",
+              "5",
+              "0.78"
+            ],
+            [
+              "50",
+              "5",
+              "0.29"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "20 % worse",
+          "code": [
+            "tibble(step = c(1, 10, 50),",
+            "    worse_percent = 20) |>",
+            "  mutate(chance = exp(",
+            "    -worse_percent * 0.02 * step))"
+          ],
+          "say": "Much worse is accepted only at the very start.",
+          "cols": [
+            "step",
+            "worse_percent",
+            "chance"
+          ],
+          "rows": [
+            [
+              "1",
+              "20",
+              "0.67"
+            ],
+            [
+              "10",
+              "20",
+              "0.02"
+            ],
+            [
+              "50",
+              "20",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-216",
+      "topic": "annealing on whole numbers",
+      "title": "The same tree again and again",
+      "data": [],
+      "code": [
+        "decision_tree(\"regression\",",
+        "    min_n = tune()) |>",
+        "  tune_sim_anneal(mpg ~ .,",
+        "    vfold_cv(mtcars, 3),",
+        "    iter = 10,",
+        "    param_info =",
+        "      parameters(min_n(c(2, 8))),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics() |>",
+        "  summarise(tried = n(),",
+        "    different = n_distinct(min_n))"
+      ],
+      "ask": "One start and ten steps are 11 candidates. How many different values of min_n were tried?",
+      "right": "5",
+      "why": "A step is small, and with whole numbers the neighbour is soon one you have seen. The help page says it: annealing is not the best way for categories and for whole numbers with few values. Use it for penalty, learn_rate and cost_complexity, and a grid here.",
+      "wrong": [
+        {
+          "text": "11",
+          "code": [
+            "tibble(different = 11)"
+          ],
+          "why": "11 would be a new value at each step.",
+          "cols": [
+            "different"
+          ],
+          "rows": [
+            [
+              "11"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "tibble(different = 1)"
+          ],
+          "why": "1 would mean that it never moves.",
+          "cols": [
+            "different"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "engine",
+            "mode"
+          ],
+          "rows": [
+            [
+              "rpart",
+              "regression"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "It starts with one candidate and takes ten small steps.",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "10"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "Each step goes to a neighbour, not to a new corner.",
+          "cols": [
+            ".iter",
+            "min_n",
+            "mean"
+          ],
+          "rows": [
+            [
+              "0",
+              "4",
+              "3.44"
+            ],
+            [
+              "1",
+              "5",
+              "3.08"
+            ],
+            [
+              "2",
+              "6",
+              "3.08"
+            ],
+            [
+              "3",
+              "7",
+              "3.19"
+            ],
+            [
+              "4",
+              "8",
+              "3.49"
+            ],
+            [
+              "5",
+              "7",
+              "3.19"
+            ],
+            [
+              "6",
+              "6",
+              "3.08"
+            ],
+            [
+              "7",
+              "5",
+              "3.08"
+            ],
+            [
+              "8",
+              "4",
+              "3.44"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 11,
+          "note": "",
+          "cols": [
+            "tried",
+            "different"
+          ],
+          "rows": [
+            [
+              "11",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "cost_complexity instead",
+          "code": [
+            "decision_tree(\"regression\",",
+            "    min_n = 2,",
+            "    cost_complexity = tune()) |>",
+            "  tune_sim_anneal(mpg ~ .,",
+            "    vfold_cv(mtcars, 3),",
+            "    iter = 10,",
+            "    metrics = metric_set(rmse)) |>",
+            "  collect_metrics() |>",
+            "  summarise(tried = n(),",
+            "    different = n_distinct(",
+            "      cost_complexity))"
+          ],
+          "say": "Every step is a new value: a number with decimals has no end of neighbours.",
+          "cols": [
+            "tried",
+            "different"
+          ],
+          "rows": [
+            [
+              "11",
+              "11"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-218",
+      "topic": "annealing on a plain",
+      "title": "Thirty steps, and it stops at five",
+      "data": [],
+      "code": [
+        "decision_tree(\"regression\",",
+        "    min_n = 2,",
+        "    cost_complexity = tune()) |>",
+        "  tune_sim_anneal(mpg ~ .,",
+        "    vfold_cv(mtcars, 5),",
+        "    iter = 30,",
+        "    metrics = metric_set(rmse),",
+        "    control = control_sim_anneal(",
+        "      no_improve = 5)) |>",
+        "  collect_metrics() |>",
+        "  transmute(.iter, mean, power =",
+        "    log10(cost_complexity))"
+      ],
+      "ask": "Each step gives the same rmse. What does it tell you?",
+      "right": "the search never left a flat place",
+      "why": "Below 10^-4 nothing cuts this tree back, so all neighbours look alike. A search with small steps cannot see that something is going on far away, and gives up. Start from a small grid (initial = 5), and give a range in which things happen.",
+      "wrong": [
+        {
+          "text": "it has found the best tree",
+          "code": [
+            "tibble(trees = 1)"
+          ],
+          "why": "It has only seen one tree, six times.",
+          "cols": [
+            "trees"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "cost_complexity does not matter",
+          "code": [
+            "tibble(trees = 1)"
+          ],
+          "why": "It does, above 10^-4.",
+          "cols": [
+            "trees"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "note": "Its default range goes from 10^-10 to 10^-1.",
+          "cols": [
+            "engine",
+            "mode"
+          ],
+          "rows": [
+            [
+              "rpart",
+              "regression"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "no_improve = 5: stop after five steps without a new best.",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "",
+          "cols": [
+            ".iter",
+            "power",
+            "mean"
+          ],
+          "rows": [
+            [
+              "0",
+              "-9.03",
+              "3"
+            ],
+            [
+              "1",
+              "-7.79",
+              "3"
+            ],
+            [
+              "2",
+              "-6.57",
+              "3"
+            ],
+            [
+              "3",
+              "-5.28",
+              "3"
+            ],
+            [
+              "4",
+              "-5.94",
+              "3"
+            ],
+            [
+              "5",
+              "-7.16",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "power = -6 means 10^-6. The tree is the same everywhere here.",
+          "cols": [
+            ".iter",
+            "mean",
+            "power"
+          ],
+          "rows": [
+            [
+              "0",
+              "3",
+              "-9.03"
+            ],
+            [
+              "1",
+              "3",
+              "-7.79"
+            ],
+            [
+              "2",
+              "3",
+              "-6.57"
+            ],
+            [
+              "3",
+              "3",
+              "-5.28"
+            ],
+            [
+              "4",
+              "3",
+              "-5.94"
+            ],
+            [
+              "5",
+              "3",
+              "-7.16"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a range that matters",
+          "code": [
+            "decision_tree(\"regression\",",
+            "    min_n = 2,",
+            "    cost_complexity = tune()) |>",
+            "  tune_sim_anneal(mpg ~ .,",
+            "    vfold_cv(mtcars, 5),",
+            "    iter = 30,",
+            "    param_info = parameters(",
+            "      cost_complexity(c(-4, 0))),",
+            "    metrics = metric_set(rmse),",
+            "    control = control_sim_anneal(",
+            "      no_improve = 5)) |>",
+            "  collect_metrics() |>",
+            "  summarise(steps = max(.iter),",
+            "    first = first(mean),",
+            "    best = min(mean))"
+          ],
+          "say": "Now there is a slope to feel, and the search goes on for 29 steps.",
+          "cols": [
+            "steps",
+            "first",
+            "best"
+          ],
+          "rows": [
+            [
+              "29",
+              "2.98",
+              "2.93"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-219",
+      "topic": "expected improvement in tune_bayes()",
+      "title": "Not the one that looks best",
+      "data": [
+        {
+          "name": "known",
+          "cols": [
+            "min_n",
+            "mean",
+            "sd"
+          ],
+          "rows": [
+            [
+              "5",
+              "4.05",
+              "0.02"
+            ],
+            [
+              "12",
+              "4.2",
+              "0.1"
+            ],
+            [
+              "38",
+              "4.5",
+              "0.9"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "known |>",
+        "  mutate(z = (4 - mean) / sd,",
+        "    improve = sd * dnorm(z) +",
+        "      (4 - mean) * pnorm(z)) |>",
+        "  slice_max(improve)"
+      ],
+      "ask": "The best rmse so far is 4. Which min_n does tune_bayes() try next?",
+      "right": "38",
+      "why": "Close to known points the model is sure that there is nothing to win. Far away it expects worse, but it may be wrong by a lot. So the search visits places nobody knows. exp_improve(trade_off) makes it bolder or more careful.",
+      "wrong": [
+        {
+          "text": "5",
+          "code": [
+            "known |>",
+            "  slice_min(mean)"
+          ],
+          "why": "5 has the best expected rmse, but almost no chance to go below 4.",
+          "cols": [
+            "min_n",
+            "mean",
+            "sd"
+          ],
+          "rows": [
+            [
+              "5",
+              "4.05",
+              "0.02"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "12",
+          "code": [
+            "known |>",
+            "  slice(2)"
+          ],
+          "why": "12 has a chance, but a smaller one.",
+          "cols": [
+            "min_n",
+            "mean",
+            "sd"
+          ],
+          "rows": [
+            [
+              "12",
+              "4.2",
+              "0.1"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "What the model of tune_bayes() believes: the rmse it expects, and how unsure it is (sd).",
+          "cols": [
+            "min_n",
+            "mean",
+            "sd"
+          ],
+          "rows": [
+            [
+              "5",
+              "4.05",
+              "0.02"
+            ],
+            [
+              "12",
+              "4.2",
+              "0.1"
+            ],
+            [
+              "38",
+              "4.5",
+              "0.9"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "4 is the best rmse so far. improve is the expected improvement, large also when much is unknown.",
+          "cols": [
+            "min_n",
+            "mean",
+            "sd",
+            "z",
+            "improve"
+          ],
+          "rows": [
+            [
+              "5",
+              "4.05",
+              "0.02",
+              "-2.5",
+              "0"
+            ],
+            [
+              "12",
+              "4.2",
+              "0.1",
+              "-2",
+              "0"
+            ],
+            [
+              "38",
+              "4.5",
+              "0.9",
+              "-0.56",
+              "0.16"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "min_n",
+            "mean",
+            "sd",
+            "z",
+            "improve"
+          ],
+          "rows": [
+            [
+              "38",
+              "4.5",
+              "0.9",
+              "-0.56",
+              "0.16"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "when everything is well known",
+          "code": [
+            "known |>",
+            "  mutate(sd = 0.05,",
+            "    z = (4 - mean) / sd,",
+            "    improve = sd * dnorm(z) +",
+            "      (4 - mean) * pnorm(z)) |>",
+            "  slice_max(improve)"
+          ],
+          "say": "Now the best expected value wins.",
+          "cols": [
+            "min_n",
+            "mean",
+            "sd",
+            "z",
+            "improve"
+          ],
+          "rows": [
+            [
+              "5",
+              "4.05",
+              "0.05",
+              "-1",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4339 @@
+{
+  "format": 1,
+  "id": "text-2",
+  "lang": "R",
+  "title": "Text: patterns",
+  "subject": "Tidyverse",
+  "about": "Find, check and take apart: codes, tags, names, notes (regular expressions).",
+  "rules": [
+    "A pattern fits anywhere in the text. ^ is the start, $ the end, \\\\b the edge of a word.",
+    "The | divides the whole pattern. Put the choice in brackets.",
+    "str_extract() takes the first place that fits, str_extract_all() all of them.",
+    "After separate_longer_delim() a row is a piece: do not add up the euros again.",
+    "[A-Za-z] knows no Polish letters, \\\\p{L} knows all.",
+    "Look at the rows that do not fit your pattern, not only at those that do."
+  ],
+  "cards": [
+    {
+      "id": "txt-021",
+      "topic": "\\\\b, the edge of a word",
+      "title": "There is tea in a steak",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea"
+            ],
+            [
+              "2",
+              "steak"
+            ],
+            [
+              "3",
+              "green tea"
+            ],
+            [
+              "4",
+              "coffee"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "orders |>",
+        "  filter(str_detect(item, \"tea\"))"
+      ],
+      "ask": "How many orders come back?",
+      "right": "3",
+      "why": "str_detect() looks for the letters anywhere, also inside other words. \\\\b is the edge of a word: \"\\\\btea\\\\b\" finds tea only as a word of its own.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "orders |>",
+            "  filter(str_detect(",
+            "    item, \"\\\\btea\\\\b\"))"
+          ],
+          "why": "2 needs the edges of the word: \"\\\\btea\\\\b\".",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea"
+            ],
+            [
+              "3",
+              "green tea"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "orders |>",
+            "  filter(item == \"tea\")"
+          ],
+          "why": "1 compares the whole text, so green tea is lost.",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea"
+            ],
+            [
+              "2",
+              "steak"
+            ],
+            [
+              "3",
+              "green tea"
+            ],
+            [
+              "4",
+              "coffee"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "s-tea-k has the three letters too.",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea"
+            ],
+            [
+              "2",
+              "steak"
+            ],
+            [
+              "3",
+              "green tea"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "capitals too",
+          "code": [
+            "tibble(item = c(\"Tea\", \"TEA\")) |>",
+            "  filter(str_detect(item, regex(",
+            "    \"tea\", ignore_case = TRUE)))"
+          ],
+          "say": "Text that people have typed has capitals in every place.",
+          "cols": [
+            "item"
+          ],
+          "rows": [
+            [
+              "Tea"
+            ],
+            [
+              "TEA"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "all orders of tea, no steak",
+        "why": "\\\\b stands at the edge of a word.",
+        "first": [
+          "orders |>",
+          "  filter("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea"
+            ],
+            [
+              "3",
+              "green tea"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "str_detect(item, \"\\\\btea\\\\b\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "str_detect(item, \"tea\")"
+            ],
+            "why": "This finds the steak as well."
+          },
+          {
+            "code": [
+              "str_detect(item, \"^tea\")"
+            ],
+            "why": "This wants tea at the start and loses green tea."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "item"
+            ],
+            "rows": [
+              [
+                "1",
+                "tea"
+              ],
+              [
+                "3",
+                "green tea"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "item"
+            ],
+            "rows": [
+              [
+                "1",
+                "tea"
+              ],
+              [
+                "2",
+                "steak"
+              ],
+              [
+                "3",
+                "green tea"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "item"
+            ],
+            "rows": [
+              [
+                "1",
+                "tea"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-022",
+      "topic": "^A|B",
+      "title": "Starts with A, or has a B",
+      "data": [
+        {
+          "name": "stock",
+          "cols": [
+            "code",
+            "n"
+          ],
+          "rows": [
+            [
+              "A1",
+              "5"
+            ],
+            [
+              "B1",
+              "3"
+            ],
+            [
+              "XB",
+              "2"
+            ],
+            [
+              "X1",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "stock |>",
+        "  filter(str_detect(code, \"^A|B\"))"
+      ],
+      "ask": "You want the codes that start with A or B. How many rows do you get?",
+      "right": "3",
+      "why": "The | divides the whole pattern: \"^A\" or \"B\". The sign ^ belongs only to the first half. Put the choice in brackets: \"^(A|B)\", or write \"^[AB]\".",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "stock |>",
+            "  filter(str_detect(",
+            "    code, \"^(A|B)\"))"
+          ],
+          "why": "2 needs brackets round the choice.",
+          "cols": [
+            "code",
+            "n"
+          ],
+          "rows": [
+            [
+              "A1",
+              "5"
+            ],
+            [
+              "B1",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "stock |>",
+            "  filter(str_detect(code, \"^A\"))"
+          ],
+          "why": "1 is only the first half of the pattern.",
+          "cols": [
+            "code",
+            "n"
+          ],
+          "rows": [
+            [
+              "A1",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "code",
+            "n"
+          ],
+          "rows": [
+            [
+              "A1",
+              "5"
+            ],
+            [
+              "B1",
+              "3"
+            ],
+            [
+              "XB",
+              "2"
+            ],
+            [
+              "X1",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "XB is in: it has a B, and that is enough.",
+          "cols": [
+            "code",
+            "n"
+          ],
+          "rows": [
+            [
+              "A1",
+              "5"
+            ],
+            [
+              "B1",
+              "3"
+            ],
+            [
+              "XB",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a choice at the end",
+          "code": [
+            "tibble(file = c(\"a.csv\", \"b.xls\",",
+            "    \"csv_old.txt\")) |>",
+            "  filter(str_detect(",
+            "    file, \"csv|xls$\"))"
+          ],
+          "say": "The same trap at the other end: csv is found anywhere.",
+          "cols": [
+            "file"
+          ],
+          "rows": [
+            [
+              "a.csv"
+            ],
+            [
+              "b.xls"
+            ],
+            [
+              "csv_old.txt"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the codes that start with A or B",
+        "why": "[AB] is one sign, A or B, and ^ is the start.",
+        "first": [
+          "stock |>",
+          "  filter("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "code",
+            "n"
+          ],
+          "rows": [
+            [
+              "A1",
+              "5"
+            ],
+            [
+              "B1",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "str_detect(code, \"^[AB]\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "str_detect(code, \"^A|B\")"
+            ],
+            "why": "This also takes XB."
+          },
+          {
+            "code": [
+              "str_detect(code, \"^AB\")"
+            ],
+            "why": "This wants an A and then a B."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "code",
+              "n"
+            ],
+            "rows": [
+              [
+                "A1",
+                "5"
+              ],
+              [
+                "B1",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "code",
+              "n"
+            ],
+            "rows": [
+              [
+                "A1",
+                "5"
+              ],
+              [
+                "B1",
+                "3"
+              ],
+              [
+                "XB",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "code",
+              "n"
+            ],
+            "rows": [],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-023",
+      "topic": "^ and $ for a check",
+      "title": "Too long, and still good",
+      "data": [
+        {
+          "name": "people",
+          "cols": [
+            "id",
+            "zip"
+          ],
+          "rows": [
+            [
+              "1",
+              "00-950"
+            ],
+            [
+              "2",
+              "100-9500"
+            ],
+            [
+              "3",
+              "950"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "people |>",
+        "  filter(str_detect(",
+        "    zip, \"\\\\d{2}-\\\\d{3}\"))"
+      ],
+      "ask": "A Polish postcode is two digits, a line, three digits. How many pass this check?",
+      "right": "2",
+      "why": "str_detect() is TRUE as soon as some part of the text fits. A check of the whole text needs ^ at the start and $ at the end.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "people |>",
+            "  filter(str_detect(",
+            "    zip, \"^\\\\d{2}-\\\\d{3}$\"))"
+          ],
+          "why": "1 needs ^ and $.",
+          "cols": [
+            "id",
+            "zip"
+          ],
+          "rows": [
+            [
+              "1",
+              "00-950"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "people |>",
+            "  filter(str_detect(zip, \"\\\\d\"))"
+          ],
+          "why": "3 only asks for a digit.",
+          "cols": [
+            "id",
+            "zip"
+          ],
+          "rows": [
+            [
+              "1",
+              "00-950"
+            ],
+            [
+              "2",
+              "100-9500"
+            ],
+            [
+              "3",
+              "950"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "zip"
+          ],
+          "rows": [
+            [
+              "1",
+              "00-950"
+            ],
+            [
+              "2",
+              "100-9500"
+            ],
+            [
+              "3",
+              "950"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "In 100-9500 there is a part that fits: 00-950.",
+          "cols": [
+            "id",
+            "zip"
+          ],
+          "rows": [
+            [
+              "1",
+              "00-950"
+            ],
+            [
+              "2",
+              "100-9500"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "which are wrong?",
+          "code": [
+            "people |>",
+            "  filter(!str_detect(",
+            "    zip, \"^\\\\d{2}-\\\\d{3}$\"))"
+          ],
+          "say": "A check is most useful turned round: show me what does not fit.",
+          "cols": [
+            "id",
+            "zip"
+          ],
+          "rows": [
+            [
+              "2",
+              "100-9500"
+            ],
+            [
+              "3",
+              "950"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the people with a wrong postcode",
+        "why": "The whole text has to fit, and ! turns the answer round.",
+        "first": [
+          "people |>",
+          "  filter("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "zip"
+          ],
+          "rows": [
+            [
+              "2",
+              "100-9500"
+            ],
+            [
+              "3",
+              "950"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "!str_detect(zip,",
+              "  \"^\\\\d{2}-\\\\d{3}$\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "!str_detect(zip, \"\\\\d{2}-\\\\d{3}\")"
+            ],
+            "why": "Without ^ and $ 100-9500 passes."
+          },
+          {
+            "code": [
+              "str_length(zip) < 6"
+            ],
+            "why": "This finds only the ones that are too short."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "zip"
+            ],
+            "rows": [
+              [
+                "2",
+                "100-9500"
+              ],
+              [
+                "3",
+                "950"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "zip"
+            ],
+            "rows": [
+              [
+                "3",
+                "950"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "zip"
+            ],
+            "rows": [
+              [
+                "3",
+                "950"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-024",
+      "topic": "str_extract(\"\\\\d+\")",
+      "title": "Twelve boxes?",
+      "data": [
+        {
+          "name": "log",
+          "cols": [
+            "note"
+          ],
+          "rows": [
+            [
+              "Order 12: 3 boxes"
+            ],
+            [
+              "Order 13: 5 boxes"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "log |>",
+        "  mutate(n = as.numeric(",
+        "    str_extract(note, \"\\\\d+\")))"
+      ],
+      "ask": "How many boxes does the code read in the first note?",
+      "right": "12",
+      "why": "str_extract() takes the first place that fits. Say what stands beside the number: \"\\\\d+(?= box)\" is a number with “ box” after it, and only the number comes out.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "log |>",
+            "  mutate(n = as.numeric(",
+            "    str_extract(",
+            "      note, \"\\\\d+(?= box)\")))"
+          ],
+          "why": "3 needs the word beside it: (?= box).",
+          "cols": [
+            "note",
+            "n"
+          ],
+          "rows": [
+            [
+              "Order 12: 3 boxes",
+              "3"
+            ],
+            [
+              "Order 13: 5 boxes",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "123",
+          "code": [
+            "log |>",
+            "  mutate(n = as.numeric(",
+            "    str_remove_all(note, \"\\\\D\")))"
+          ],
+          "why": "123 are all digits glued together.",
+          "cols": [
+            "note",
+            "n"
+          ],
+          "rows": [
+            [
+              "Order 12: 3 boxes",
+              "123"
+            ],
+            [
+              "Order 13: 5 boxes",
+              "135"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "note"
+          ],
+          "rows": [
+            [
+              "Order 12: 3 boxes"
+            ],
+            [
+              "Order 13: 5 boxes"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The first number of each text is that of the order.",
+          "cols": [
+            "note",
+            "n"
+          ],
+          "rows": [
+            [
+              "Order 12: 3 boxes",
+              "12"
+            ],
+            [
+              "Order 13: 5 boxes",
+              "13"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "str_extract_all()",
+          "code": [
+            "log |>",
+            "  mutate(n = str_extract_all(",
+            "    note, \"\\\\d+\"))"
+          ],
+          "say": "All numbers of the text, as a list in the cell.",
+          "cols": [
+            "note",
+            "n"
+          ],
+          "rows": [
+            [
+              "Order 12: 3 boxes",
+              "[12, 3]"
+            ],
+            [
+              "Order 13: 5 boxes",
+              "[13, 5]"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "the number after a word",
+          "code": [
+            "log |>",
+            "  mutate(id = str_extract(",
+            "    note, \"(?<=Order )\\\\d+\"))"
+          ],
+          "say": "(?<=…) looks to the left, (?=…) to the right.",
+          "cols": [
+            "note",
+            "id"
+          ],
+          "rows": [
+            [
+              "Order 12: 3 boxes",
+              "12"
+            ],
+            [
+              "Order 13: 5 boxes",
+              "13"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "each note and its number of boxes",
+        "why": "(?= box) wants the word after the number, and does not take it along.",
+        "first": [
+          "log |>",
+          "  mutate("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "note",
+            "n"
+          ],
+          "rows": [
+            [
+              "Order 12: 3 boxes",
+              "3"
+            ],
+            [
+              "Order 13: 5 boxes",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "n = str_extract(note,",
+              "  \"\\\\d+(?= box)\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "n = str_extract(note, \"\\\\d+\")"
+            ],
+            "why": "This takes the first number, that of the order."
+          },
+          {
+            "code": [
+              "n = str_extract(note, \"\\\\d+ box\")"
+            ],
+            "why": "The word comes along: “3 box”."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "note",
+              "n"
+            ],
+            "rows": [
+              [
+                "Order 12: 3 boxes",
+                "3"
+              ],
+              [
+                "Order 13: 5 boxes",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "note",
+              "n"
+            ],
+            "rows": [
+              [
+                "Order 12: 3 boxes",
+                "12"
+              ],
+              [
+                "Order 13: 5 boxes",
+                "13"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "note",
+              "n"
+            ],
+            "rows": [
+              [
+                "Order 12: 3 boxes",
+                "3 box"
+              ],
+              [
+                "Order 13: 5 boxes",
+                "5 box"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-025",
+      "topic": "str_match()",
+      "title": "The first column is everything",
+      "data": [
+        {
+          "name": "parts",
+          "cols": [
+            "code"
+          ],
+          "rows": [
+            [
+              "PL-204"
+            ],
+            [
+              "DE-17"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "parts |>",
+        "  mutate(nr = str_match(",
+        "    code, \"(\\\\w+)-(\\\\d+)\")[, 2])"
+      ],
+      "ask": "The number is in the second bracket. What does nr say for PL-204?",
+      "right": "PL",
+      "why": "str_match() gives a matrix whose first column is the whole find. So the second bracket is column 3. separate_wider_regex() gives the parts names, and nobody has to count.",
+      "wrong": [
+        {
+          "text": "204",
+          "code": [
+            "parts |>",
+            "  mutate(nr = str_match(",
+            "    code, \"(\\\\w+)-(\\\\d+)\")[, 3])"
+          ],
+          "why": "204 is in column 3.",
+          "cols": [
+            "code",
+            "nr"
+          ],
+          "rows": [
+            [
+              "PL-204",
+              "204"
+            ],
+            [
+              "DE-17",
+              "17"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "PL-204",
+          "code": [
+            "parts |>",
+            "  mutate(nr = str_match(",
+            "    code, \"(\\\\w+)-(\\\\d+)\")[, 1])"
+          ],
+          "why": "PL-204 is column 1, the whole find.",
+          "cols": [
+            "code",
+            "nr"
+          ],
+          "rows": [
+            [
+              "PL-204",
+              "PL-204"
+            ],
+            [
+              "DE-17",
+              "DE-17"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "code"
+          ],
+          "rows": [
+            [
+              "PL-204"
+            ],
+            [
+              "DE-17"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Column 1 is all that fits, column 2 the first bracket, column 3 the second.",
+          "cols": [
+            "code",
+            "nr"
+          ],
+          "rows": [
+            [
+              "PL-204",
+              "PL"
+            ],
+            [
+              "DE-17",
+              "DE"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "separate_wider_regex()",
+          "code": [
+            "parts |>",
+            "  separate_wider_regex(code, c(",
+            "    land = \"\\\\w+\", \"-\",",
+            "    nr = \"\\\\d+\"))"
+          ],
+          "say": "Parts with a name become columns, parts without one are dropped.",
+          "cols": [
+            "land",
+            "nr"
+          ],
+          "rows": [
+            [
+              "PL",
+              "204"
+            ],
+            [
+              "DE",
+              "17"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "str_extract(group = 2)",
+          "code": [
+            "parts |>",
+            "  mutate(nr = str_extract(code,",
+            "    \"(\\\\w+)-(\\\\d+)\", group = 2))"
+          ],
+          "say": "Here the brackets are counted from 1.",
+          "cols": [
+            "code",
+            "nr"
+          ],
+          "rows": [
+            [
+              "PL-204",
+              "204"
+            ],
+            [
+              "DE-17",
+              "17"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "two columns: land and number",
+        "why": "With one sign between the parts you need no pattern.",
+        "first": [
+          "parts |>",
+          "  mutate("
+        ],
+        "last": [
+          "    .keep = \"unused\"",
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": ",",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "land",
+            "nr"
+          ],
+          "rows": [
+            [
+              "PL",
+              "204"
+            ],
+            [
+              "DE",
+              "17"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "land = str_split_i(code, \"-\", 1)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "nr = str_split_i(code, \"-\", 2)"
+            ],
+            "why": "The goal has the land first."
+          },
+          {
+            "code": [
+              "nr = str_split_i(code, \"-\", 3),"
+            ],
+            "why": "There is no third piece, so this is NA."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "land"
+            ],
+            "rows": [
+              [
+                "PL"
+              ],
+              [
+                "DE"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "land",
+              "nr"
+            ],
+            "rows": [
+              [
+                "PL",
+                "204"
+              ],
+              [
+                "DE",
+                "17"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "land",
+              "nr"
+            ],
+            "rows": [
+              [
+                "PL",
+                "NA"
+              ],
+              [
+                "DE",
+                "NA"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "nr"
+            ],
+            "rows": [
+              [
+                "204"
+              ],
+              [
+                "17"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "nr"
+            ],
+            "rows": [
+              [
+                "NA"
+              ],
+              [
+                "NA"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-026",
+      "topic": "separate_longer_delim() and a sum",
+      "title": "Ten euros, two times",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "id",
+            "tag",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "bio,new",
+              "10"
+            ],
+            [
+              "2",
+              "bio",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  separate_longer_delim(",
+        "    tag, \",\") |>",
+        "  summarise(total = sum(eur))"
+      ],
+      "ask": "The shop sold for 15 euros. What does the code give?",
+      "right": "25",
+      "why": "After the split a row is no longer a sale but a tag of a sale. The totals of the tags are right, each for itself, but together they are more than was sold.",
+      "wrong": [
+        {
+          "text": "15",
+          "code": [
+            "sales |>",
+            "  summarise(total = sum(eur))"
+          ],
+          "why": "15 is the sum before the split.",
+          "cols": [
+            "total"
+          ],
+          "rows": [
+            [
+              "15"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "10",
+          "code": [
+            "sales |>",
+            "  separate_longer_delim(",
+            "    tag, \",\") |>",
+            "  filter(tag == \"new\") |>",
+            "  summarise(total = sum(eur))"
+          ],
+          "why": "10 is only the tag “new”.",
+          "cols": [
+            "total"
+          ],
+          "rows": [
+            [
+              "10"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "tag",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "bio,new",
+              "10"
+            ],
+            [
+              "2",
+              "bio",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Sale 1 has two tags, so it has two rows, and 10 euros in each.",
+          "cols": [
+            "id",
+            "tag",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "bio",
+              "10"
+            ],
+            [
+              "1",
+              "new",
+              "10"
+            ],
+            [
+              "2",
+              "bio",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "10 + 10 + 5.",
+          "cols": [
+            "total"
+          ],
+          "rows": [
+            [
+              "25"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "for each tag",
+          "code": [
+            "sales |>",
+            "  separate_longer_delim(",
+            "    tag, \",\") |>",
+            "  count(tag, wt = eur)"
+          ],
+          "say": "This is what the split is good for. Do not add these totals up.",
+          "cols": [
+            "tag",
+            "n"
+          ],
+          "rows": [
+            [
+              "bio",
+              "15"
+            ],
+            [
+              "new",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "divide the euros",
+          "code": [
+            "sales |>",
+            "  mutate(eur = eur /",
+            "    (str_count(tag, \",\") + 1)) |>",
+            "  separate_longer_delim(",
+            "    tag, \",\")"
+          ],
+          "say": "Or give each tag its share: then the sum is right again.",
+          "cols": [
+            "id",
+            "tag",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "bio",
+              "5"
+            ],
+            [
+              "1",
+              "new",
+              "5"
+            ],
+            [
+              "2",
+              "bio",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "how much was sold with each tag",
+        "why": "One row for each tag, then one total for each.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "tag",
+            "n"
+          ],
+          "rows": [
+            [
+              "bio",
+              "15"
+            ],
+            [
+              "new",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "separate_longer_delim(tag, \",\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "count(tag, wt = eur)"
+            ],
+            "why": "“bio,new” is still one tag."
+          },
+          {
+            "code": [
+              "separate_wider_delim(tag, \",\",",
+              "  names = c(\"tag\", \"b\"),",
+              "  too_few = \"align_start\")"
+            ],
+            "why": "The second tag would land in a column of its own and not be counted."
+          },
+          {
+            "code": [
+              "count(tag)"
+            ],
+            "why": "This counts rows, not euros."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id",
+              "tag",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "bio",
+                "10"
+              ],
+              [
+                "1",
+                "new",
+                "10"
+              ],
+              [
+                "2",
+                "bio",
+                "5"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "tag",
+              "n"
+            ],
+            "rows": [
+              [
+                "bio",
+                "15"
+              ],
+              [
+                "new",
+                "10"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "tag",
+              "b",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "bio",
+                "NA",
+                "10"
+              ],
+              [
+                "1",
+                "new",
+                "NA",
+                "10"
+              ],
+              [
+                "2",
+                "bio",
+                "NA",
+                "5"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "tag",
+              "n"
+            ],
+            "rows": [
+              [
+                "bio",
+                "2"
+              ],
+              [
+                "new",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "tag",
+              "n"
+            ],
+            "rows": [
+              [
+                "bio",
+                "5"
+              ],
+              [
+                "bio,new",
+                "10"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "tag",
+              "b",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "bio",
+                "new",
+                "10"
+              ],
+              [
+                "2",
+                "bio",
+                "NA",
+                "5"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "tag",
+              "n"
+            ],
+            "rows": [
+              [
+                "bio",
+                "1"
+              ],
+              [
+                "bio,new",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-027",
+      "topic": "a delimiter with a space",
+      "title": "Two kinds of new",
+      "data": [
+        {
+          "name": "posts",
+          "cols": [
+            "id",
+            "tag"
+          ],
+          "rows": [
+            [
+              "1",
+              "new, bio"
+            ],
+            [
+              "2",
+              "bio"
+            ],
+            [
+              "3",
+              "bio, new"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "posts |>",
+        "  separate_longer_delim(",
+        "    tag, \",\") |>",
+        "  count(tag)"
+      ],
+      "ask": "There are two tags. How many rows does the result have?",
+      "right": "4",
+      "why": "The text is cut exactly at the comma, and the space after it belongs to the next piece. Cut at \", \" or, when people have typed it in different ways, clean with str_trim() after the cut.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "posts |>",
+            "  separate_longer_delim(",
+            "    tag, \", \") |>",
+            "  count(tag)"
+          ],
+          "why": "2 needs \", \" with the space.",
+          "cols": [
+            "tag",
+            "n"
+          ],
+          "rows": [
+            [
+              "bio",
+              "3"
+            ],
+            [
+              "new",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "posts |>",
+            "  count(tag)"
+          ],
+          "why": "3 is what you get without the split: each list is a value of its own.",
+          "cols": [
+            "tag",
+            "n"
+          ],
+          "rows": [
+            [
+              "bio",
+              "1"
+            ],
+            [
+              "bio, new",
+              "1"
+            ],
+            [
+              "new, bio",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "tag"
+          ],
+          "rows": [
+            [
+              "1",
+              "new, bio"
+            ],
+            [
+              "2",
+              "bio"
+            ],
+            [
+              "3",
+              "bio, new"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The space stays with the second tag.",
+          "cols": [
+            "id",
+            "tag"
+          ],
+          "rows": [
+            [
+              "1",
+              "new"
+            ],
+            [
+              "1",
+              " bio"
+            ],
+            [
+              "2",
+              "bio"
+            ],
+            [
+              "3",
+              "bio"
+            ],
+            [
+              "3",
+              " new"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Two rows look the same as two others.",
+          "cols": [
+            "tag",
+            "n"
+          ],
+          "rows": [
+            [
+              " bio",
+              "1"
+            ],
+            [
+              " new",
+              "1"
+            ],
+            [
+              "bio",
+              "2"
+            ],
+            [
+              "new",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a pattern for the cut",
+          "code": [
+            "tibble(tag = \"new , bio,old\") |>",
+            "  separate_longer_delim(tag,",
+            "    regex(\"\\\\s*,\\\\s*\"))"
+          ],
+          "say": "Any spaces before and after the comma go with it.",
+          "cols": [
+            "tag"
+          ],
+          "rows": [
+            [
+              "new"
+            ],
+            [
+              "bio"
+            ],
+            [
+              "old"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "how often each tag is used",
+        "why": "Cut, clean, count.",
+        "first": [
+          "posts |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "tag",
+            "n"
+          ],
+          "rows": [
+            [
+              "bio",
+              "3"
+            ],
+            [
+              "new",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "separate_longer_delim(tag, \",\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(tag = str_trim(tag))"
+            ],
+            "why": "There is nothing to trim before the cut."
+          },
+          {
+            "code": [
+              "count(tag)"
+            ],
+            "why": "The tags are not ready to be counted."
+          },
+          {
+            "code": [
+              "distinct(tag)"
+            ],
+            "why": "Then every tag would be counted once."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id",
+              "tag"
+            ],
+            "rows": [
+              [
+                "1",
+                "new"
+              ],
+              [
+                "1",
+                " bio"
+              ],
+              [
+                "2",
+                "bio"
+              ],
+              [
+                "3",
+                "bio"
+              ],
+              [
+                "3",
+                " new"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id",
+              "tag"
+            ],
+            "rows": [
+              [
+                "1",
+                "new"
+              ],
+              [
+                "1",
+                "bio"
+              ],
+              [
+                "2",
+                "bio"
+              ],
+              [
+                "3",
+                "bio"
+              ],
+              [
+                "3",
+                "new"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "tag",
+              "n"
+            ],
+            "rows": [
+              [
+                "bio",
+                "3"
+              ],
+              [
+                "new",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "tag"
+            ],
+            "rows": [
+              [
+                "new"
+              ],
+              [
+                "bio"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "tag",
+              "n"
+            ],
+            "rows": [
+              [
+                " bio",
+                "1"
+              ],
+              [
+                " new",
+                "1"
+              ],
+              [
+                "bio",
+                "2"
+              ],
+              [
+                "new",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "tag"
+            ],
+            "rows": [
+              [
+                "new"
+              ],
+              [
+                " bio"
+              ],
+              [
+                "bio"
+              ],
+              [
+                " new"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "tag"
+            ],
+            "rows": [
+              [
+                "1",
+                "new, bio"
+              ],
+              [
+                "2",
+                "bio"
+              ],
+              [
+                "3",
+                "bio, new"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "tag",
+              "n"
+            ],
+            "rows": [
+              [
+                "bio",
+                "1"
+              ],
+              [
+                "bio, new",
+                "1"
+              ],
+              [
+                "new, bio",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "tag"
+            ],
+            "rows": [
+              [
+                "new, bio"
+              ],
+              [
+                "bio"
+              ],
+              [
+                "bio, new"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-028",
+      "topic": "str_split_i()",
+      "title": "The third piece of a short path",
+      "data": [
+        {
+          "name": "files",
+          "cols": [
+            "path"
+          ],
+          "rows": [
+            [
+              "eu/pl/may.csv"
+            ],
+            [
+              "eu/june.csv"
+            ],
+            [
+              "july.csv"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "files |>",
+        "  mutate(name =",
+        "    str_split_i(path, \"/\", 3))"
+      ],
+      "ask": "How many names are missing?",
+      "right": "2",
+      "why": "A piece that does not exist is NA, without a warning. When the pieces differ in number, count from the end: -1 is the last one.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "files |>",
+            "  mutate(name =",
+            "    str_split_i(path, \"/\", -1))"
+          ],
+          "why": "0 needs -1, the last piece.",
+          "cols": [
+            "path",
+            "name"
+          ],
+          "rows": [
+            [
+              "eu/pl/may.csv",
+              "may.csv"
+            ],
+            [
+              "eu/june.csv",
+              "june.csv"
+            ],
+            [
+              "july.csv",
+              "july.csv"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "files |>",
+            "  mutate(name =",
+            "    str_split_i(path, \"/\", 2))"
+          ],
+          "why": "1 is the second piece, and it is not always the name.",
+          "cols": [
+            "path",
+            "name"
+          ],
+          "rows": [
+            [
+              "eu/pl/may.csv",
+              "pl"
+            ],
+            [
+              "eu/june.csv",
+              "june.csv"
+            ],
+            [
+              "july.csv",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "path"
+          ],
+          "rows": [
+            [
+              "eu/pl/may.csv"
+            ],
+            [
+              "eu/june.csv"
+            ],
+            [
+              "july.csv"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Only the first path has three pieces.",
+          "cols": [
+            "path",
+            "name"
+          ],
+          "rows": [
+            [
+              "eu/pl/may.csv",
+              "may.csv"
+            ],
+            [
+              "eu/june.csv",
+              "NA"
+            ],
+            [
+              "july.csv",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "basename()",
+          "code": [
+            "files |>",
+            "  mutate(name = basename(path),",
+            "    dir = dirname(path))"
+          ],
+          "say": "For paths R has its own functions.",
+          "cols": [
+            "path",
+            "name",
+            "dir"
+          ],
+          "rows": [
+            [
+              "eu/pl/may.csv",
+              "may.csv",
+              "eu/pl"
+            ],
+            [
+              "eu/june.csv",
+              "june.csv",
+              "eu"
+            ],
+            [
+              "july.csv",
+              "july.csv",
+              "."
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "how many pieces?",
+          "code": [
+            "files |>",
+            "  mutate(n =",
+            "    str_count(path, \"/\") + 1)"
+          ],
+          "say": "Look at this first. If it differs from row to row, do not count from the start.",
+          "cols": [
+            "path",
+            "n"
+          ],
+          "rows": [
+            [
+              "eu/pl/may.csv",
+              "3"
+            ],
+            [
+              "eu/june.csv",
+              "2"
+            ],
+            [
+              "july.csv",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "every path and the name of its file",
+        "why": "-1 counts from the end.",
+        "first": [
+          "files |>",
+          "  mutate("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "path",
+            "name"
+          ],
+          "rows": [
+            [
+              "eu/pl/may.csv",
+              "may.csv"
+            ],
+            [
+              "eu/june.csv",
+              "june.csv"
+            ],
+            [
+              "july.csv",
+              "july.csv"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "name = str_split_i(path, \"/\", -1)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "name = str_split_i(path, \"/\", 3)"
+            ],
+            "why": "Two paths have no third piece."
+          },
+          {
+            "code": [
+              "name = str_remove(path, \".*?/\")"
+            ],
+            "why": "This takes away the first folder only."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "path",
+              "name"
+            ],
+            "rows": [
+              [
+                "eu/pl/may.csv",
+                "may.csv"
+              ],
+              [
+                "eu/june.csv",
+                "june.csv"
+              ],
+              [
+                "july.csv",
+                "july.csv"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "path",
+              "name"
+            ],
+            "rows": [
+              [
+                "eu/pl/may.csv",
+                "may.csv"
+              ],
+              [
+                "eu/june.csv",
+                "NA"
+              ],
+              [
+                "july.csv",
+                "NA"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "path",
+              "name"
+            ],
+            "rows": [
+              [
+                "eu/pl/may.csv",
+                "pl/may.csv"
+              ],
+              [
+                "eu/june.csv",
+                "june.csv"
+              ],
+              [
+                "july.csv",
+                "july.csv"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-029",
+      "topic": "str_count() of words",
+      "title": "I don’t know is four words",
+      "data": [
+        {
+          "name": "posts",
+          "cols": [
+            "text"
+          ],
+          "rows": [
+            [
+              "I don't know"
+            ],
+            [
+              "Yes"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "posts |>",
+        "  mutate(n = str_count(",
+        "    text, \"\\\\w+\"))"
+      ],
+      "ask": "How many words does the code count in the first text?",
+      "right": "4",
+      "why": "\\\\w is a letter, a digit or _. Everything else ends the word. For words between spaces count \"\\\\S+\", or use boundary(\"word\"), which knows the rules of the language.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "posts |>",
+            "  mutate(n = str_count(",
+            "    text, \"\\\\S+\"))"
+          ],
+          "why": "3 needs \"\\\\S+\": everything between spaces.",
+          "cols": [
+            "text",
+            "n"
+          ],
+          "rows": [
+            [
+              "I don't know",
+              "3"
+            ],
+            [
+              "Yes",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "posts |>",
+            "  mutate(n = str_count(text, \" \"))"
+          ],
+          "why": "2 are the spaces, one less than the words.",
+          "cols": [
+            "text",
+            "n"
+          ],
+          "rows": [
+            [
+              "I don't know",
+              "2"
+            ],
+            [
+              "Yes",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "text"
+          ],
+          "rows": [
+            [
+              "I don't know"
+            ],
+            [
+              "Yes"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "I, don, t, know: the sign ’ is no letter.",
+          "cols": [
+            "text",
+            "n"
+          ],
+          "rows": [
+            [
+              "I don't know",
+              "4"
+            ],
+            [
+              "Yes",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "boundary(\"word\")",
+          "code": [
+            "posts |>",
+            "  mutate(n = str_count(",
+            "    text, boundary(\"word\")))"
+          ],
+          "say": "It keeps don’t together and does not count signs.",
+          "cols": [
+            "text",
+            "n"
+          ],
+          "rows": [
+            [
+              "I don't know",
+              "3"
+            ],
+            [
+              "Yes",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "two spaces",
+          "code": [
+            "tibble(text = \"Yes  no\") |>",
+            "  mutate(",
+            "    a = str_count(text, \" \") + 1,",
+            "    b = str_count(text, \"\\\\S+\"))"
+          ],
+          "say": "Spaces plus one is wrong as soon as somebody types two of them.",
+          "cols": [
+            "text",
+            "a",
+            "b"
+          ],
+          "rows": [
+            [
+              "Yes  no",
+              "3",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "each text and its number of words",
+        "why": "A word is what stands between spaces.",
+        "first": [
+          "posts |>",
+          "  mutate("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "text",
+            "n"
+          ],
+          "rows": [
+            [
+              "I don't know",
+              "3"
+            ],
+            [
+              "Yes",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "n = str_count(text, \"\\\\S+\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "n = str_count(text, \"\\\\w+\")"
+            ],
+            "why": "This makes two words of don’t."
+          },
+          {
+            "code": [
+              "n = str_count(text)"
+            ],
+            "why": "Without a pattern it counts the signs."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "text",
+              "n"
+            ],
+            "rows": [
+              [
+                "I don't know",
+                "3"
+              ],
+              [
+                "Yes",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "text",
+              "n"
+            ],
+            "rows": [
+              [
+                "I don't know",
+                "4"
+              ],
+              [
+                "Yes",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "text",
+              "n"
+            ],
+            "rows": [
+              [
+                "I don't know",
+                "12"
+              ],
+              [
+                "Yes",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-030",
+      "topic": "\\\\1 and \\\\2",
+      "title": "Mrs Van Eva Dyke",
+      "data": [
+        {
+          "name": "people",
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Smith, Ann"
+            ],
+            [
+              "Van Dyke, Eva"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "people |>",
+        "  mutate(name = str_replace(name,",
+        "    \"(\\\\w+), (\\\\w+)\", \"\\\\2 \\\\1\"))"
+      ],
+      "ask": "What becomes of “Van Dyke, Eva”?",
+      "right": "Van Eva Dyke",
+      "why": "\\\\w+ is one word, so only the last word before the comma changes its place. str_replace() touches only the part that fits. Describe the whole text: \"^(.+), (.+)$\".",
+      "wrong": [
+        {
+          "text": "Eva Van Dyke",
+          "code": [
+            "people |>",
+            "  mutate(name = str_replace(name,",
+            "    \"^(.+), (.+)$\", \"\\\\2 \\\\1\"))"
+          ],
+          "why": "“Eva Van Dyke” needs (.+), everything up to the comma.",
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Ann Smith"
+            ],
+            [
+              "Eva Van Dyke"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "Van Dyke Eva",
+          "code": [
+            "people |>",
+            "  mutate(name =",
+            "    str_remove(name, \",\"))"
+          ],
+          "why": "“Van Dyke Eva” is what is left when only the comma goes.",
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Smith Ann"
+            ],
+            [
+              "Van Dyke Eva"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Smith, Ann"
+            ],
+            [
+              "Van Dyke, Eva"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The pattern fits only “Dyke, Eva”. The word before it stays where it is.",
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Ann Smith"
+            ],
+            [
+              "Van Eva Dyke"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "separate, then join",
+          "code": [
+            "people |>",
+            "  separate_wider_delim(name, \", \",",
+            "    names = c(\"last\", \"first\")) |>",
+            "  unite(name, first, last,",
+            "    sep = \" \")"
+          ],
+          "say": "Without a pattern. unite() glues columns together.",
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Ann Smith"
+            ],
+            [
+              "Eva Van Dyke"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "every name with the first name in front",
+        "why": "(.+) takes everything up to the comma.",
+        "first": [
+          "people |>",
+          "  mutate("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Ann Smith"
+            ],
+            [
+              "Eva Van Dyke"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "name = str_replace(name,",
+              "  \"^(.+), (.+)$\", \"\\\\2 \\\\1\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "name = str_replace(name,",
+              "  \"(\\\\w+), (\\\\w+)\", \"\\\\2 \\\\1\")"
+            ],
+            "why": "One word before the comma is not enough for Van Dyke."
+          },
+          {
+            "code": [
+              "name = str_remove(name, \".+, \")"
+            ],
+            "why": "This keeps the first name only."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "name"
+            ],
+            "rows": [
+              [
+                "Ann Smith"
+              ],
+              [
+                "Eva Van Dyke"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name"
+            ],
+            "rows": [
+              [
+                "Ann Smith"
+              ],
+              [
+                "Van Eva Dyke"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name"
+            ],
+            "rows": [
+              [
+                "Ann"
+              ],
+              [
+                "Eva"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-031",
+      "topic": "separate_wider_regex()",
+      "title": "The code without a line",
+      "data": [
+        {
+          "name": "parts",
+          "cols": [
+            "code"
+          ],
+          "rows": [
+            [
+              "PL-204"
+            ],
+            [
+              "DE-7"
+            ],
+            [
+              "PL205"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "parts |>",
+        "  separate_wider_regex(code, c(",
+        "    land = \"[A-Z]+\", \"-\",",
+        "    nr = \"\\\\d+\"),",
+        "    too_few = \"align_start\")"
+      ],
+      "ask": "How many numbers are missing?",
+      "right": "1",
+      "why": "The parts have to follow each other without a gap. Without too_few the code would stop at PL205. align_start keeps what fits, so count the missing ones, or the bad codes hide in your data.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "parts |>",
+            "  separate_wider_regex(code, c(",
+            "    land = \"[A-Z]+\", \"-?\",",
+            "    nr = \"\\\\d+\"),",
+            "    too_few = \"align_start\")"
+          ],
+          "why": "0 needs \"-?\": the line may be there or not.",
+          "cols": [
+            "land",
+            "nr"
+          ],
+          "rows": [
+            [
+              "PL",
+              "204"
+            ],
+            [
+              "DE",
+              "7"
+            ],
+            [
+              "PL",
+              "205"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "parts |>",
+            "  separate_wider_regex(code, c(",
+            "    land = \"[A-Z]+\", \"-\",",
+            "    nr = \"\\\\d{3}\"),",
+            "    too_few = \"align_start\")"
+          ],
+          "why": "2 is what three digits exactly would give: DE-7 has only one.",
+          "cols": [
+            "land",
+            "nr"
+          ],
+          "rows": [
+            [
+              "PL",
+              "204"
+            ],
+            [
+              "DE",
+              "NA"
+            ],
+            [
+              "PL",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "code"
+          ],
+          "rows": [
+            [
+              "PL-204"
+            ],
+            [
+              "DE-7"
+            ],
+            [
+              "PL205"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "PL205 fits as far as PL. There is no line after it, so the rest is NA.",
+          "cols": [
+            "land",
+            "nr"
+          ],
+          "rows": [
+            [
+              "PL",
+              "204"
+            ],
+            [
+              "DE",
+              "7"
+            ],
+            [
+              "PL",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without too_few",
+          "code": [
+            "parts |>",
+            "  separate_wider_regex(code, c(",
+            "    land = \"[A-Z]+\", \"-\",",
+            "    nr = \"\\\\d+\"))"
+          ],
+          "say": "It stops and says which rows do not fit. That is often what you want.",
+          "stop": "expected each value of `code` to match the pattern, the whole pattern,"
+        },
+        {
+          "label": "too_few = \"debug\"",
+          "code": [
+            "parts |>",
+            "  separate_wider_regex(code, c(",
+            "    land = \"[A-Z]+\", \"-\",",
+            "    nr = \"\\\\d+\"),",
+            "    too_few = \"debug\") |>",
+            "  suppressWarnings() |>",
+            "  filter(!code_ok) |>",
+            "  select(code, code_matches)"
+          ],
+          "say": "debug adds columns that say how far each text fits.",
+          "cols": [
+            "code",
+            "code_matches"
+          ],
+          "rows": [
+            [
+              "PL205",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "txt-032",
+      "topic": "[A-Za-z] and Łódź",
+      "title": "What is left of Łódź",
+      "data": [
+        {
+          "name": "shops",
+          "cols": [
+            "city"
+          ],
+          "rows": [
+            [
+              "Łódź"
+            ],
+            [
+              "Gdynia 2"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "shops |>",
+        "  mutate(city = str_remove_all(",
+        "    city, \"[^A-Za-z]\"))"
+      ],
+      "ask": "The code should keep only letters. What does it make of Łódź?",
+      "right": "d",
+      "why": "[A-Za-z] are the 26 English letters. \"\\\\p{L}\" is any letter of any language, and \"\\\\P{L}\" anything else.",
+      "wrong": [
+        {
+          "text": "Łódź",
+          "code": [
+            "shops |>",
+            "  mutate(city = str_remove_all(",
+            "    city, \"\\\\P{L}\"))"
+          ],
+          "why": "Łódź needs \"\\\\P{L}\", everything that is no letter.",
+          "cols": [
+            "city"
+          ],
+          "rows": [
+            [
+              "Łódź"
+            ],
+            [
+              "Gdynia"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "Lodz",
+          "code": [
+            "shops |>",
+            "  mutate(city = city |>",
+            "    stringi::stri_trans_general(",
+            "      \"Latin-ASCII\") |>",
+            "    str_remove_all(\"[^A-Za-z]\"))"
+          ],
+          "why": "Lodz needs the letters changed to English ones first.",
+          "cols": [
+            "city"
+          ],
+          "rows": [
+            [
+              "Lodz"
+            ],
+            [
+              "Gdynia"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "city"
+          ],
+          "rows": [
+            [
+              "Łódź"
+            ],
+            [
+              "Gdynia 2"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Ł, ó and ź are not between A and z.",
+          "cols": [
+            "city"
+          ],
+          "rows": [
+            [
+              "d"
+            ],
+            [
+              "Gdynia"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a join on names",
+          "code": [
+            "tibble(city = \"Łódź\", eur = 5) |>",
+            "  mutate(key = city |>",
+            "    stringi::stri_trans_general(",
+            "      \"Latin-ASCII; Lower\"))"
+          ],
+          "say": "When one source writes Łódź and the other Lodz, make a key like this on both sides.",
+          "cols": [
+            "city",
+            "eur",
+            "key"
+          ],
+          "rows": [
+            [
+              "Łódź",
+              "5",
+              "lodz"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the names without digits and spaces",
+        "why": "\\\\P{L} is everything that is no letter.",
+        "first": [
+          "shops |>",
+          "  mutate("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "city"
+          ],
+          "rows": [
+            [
+              "Łódź"
+            ],
+            [
+              "Gdynia"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "city = str_remove_all(city,",
+              "  \"\\\\P{L}\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "city = str_remove_all(city,",
+              "  \"[^A-Za-z]\")"
+            ],
+            "why": "This also removes Ł, ó and ź."
+          },
+          {
+            "code": [
+              "city = str_remove(city, \"\\\\d\")"
+            ],
+            "why": "The space stays: “Gdynia ”."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "city"
+            ],
+            "rows": [
+              [
+                "Łódź"
+              ],
+              [
+                "Gdynia"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city"
+            ],
+            "rows": [
+              [
+                "d"
+              ],
+              [
+                "Gdynia"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city"
+            ],
+            "rows": [
+              [
+                "Łódź"
+              ],
+              [
+                "Gdynia "
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "txt-033",
+      "topic": "str_detect() with two patterns",
+      "title": "Any of the words",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "milk"
+            ],
+            [
+              "2",
+              "tea"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "orders |>",
+        "  filter(str_detect(",
+        "    item, c(\"tea\", \"milk\")))"
+      ],
+      "ask": "How many orders have tea or milk in this result?",
+      "right": "0",
+      "why": "Two patterns for two rows are taken in pairs, row by row. For “any of these words” make one pattern out of them: str_flatten(words, \"|\").",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "orders |>",
+            "  filter(str_detect(",
+            "    item, \"tea|milk\"))"
+          ],
+          "why": "2 needs one pattern: \"tea|milk\".",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "milk"
+            ],
+            [
+              "2",
+              "tea"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "orders |>",
+            "  filter(str_detect(item, \"tea\"))"
+          ],
+          "why": "1 is only the first word.",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "2",
+              "tea"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "milk"
+            ],
+            [
+              "2",
+              "tea"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Row 1 is asked for tea, row 2 for milk.",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a list of words",
+          "code": [
+            "orders |>",
+            "  filter(str_detect(item,",
+            "    str_flatten(c(\"tea\", \"milk\"),",
+            "      \"|\")))"
+          ],
+          "say": "The pattern is made from a list that may grow.",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "milk"
+            ],
+            [
+              "2",
+              "tea"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "three rows",
+          "code": [
+            "tibble(item = c(\"milk\", \"tea\",",
+            "    \"rice\")) |>",
+            "  filter(str_detect(",
+            "    item, c(\"tea\", \"milk\")))"
+          ],
+          "say": "With another number of rows it stops. You were lucky or unlucky with two.",
+          "stop": "can't recycle `string` (size 3) to match `pattern` (size 2)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "fun-014",
+  "topic": "a test with equal groups",
+  "title": "The test that cannot fail",
+  "setup": [
+    "sales <- tibble(shop = c(\"A\", \"A\", \"B\", \"B\"), eur = c(2, 4, 6, 8))"
+  ],
+  "code": [
+    "test_that(\"mean of all sales\", {",
+    "  mean_all <- function(d) d |>",
+    "    summarise(m = mean(eur),",
+    "      .by = shop) |>",
+    "    with(mean(m))",
+    "  expect_equal(",
+    "    mean_all(sales), 5)",
+    "})"
+  ],
+  "notes": {
+    "8": "mean_all() takes the mean of the shops’ means. The mean of all sales is something else."
+  },
+  "ask": "The function is wrong. What does the test say?",
+  "answer": "out$result[1]",
+  "why": "Both shops have two sales, and then the two ways give the same. Invented test data are nearly always too tidy. Give the groups different sizes, put in an NA, a zero and a name that comes twice: that is where functions break.",
+  "wrong": [
+    {
+      "code": [
+        "test_that(\"mean of all sales\", {",
+        "  mean_all <- function(d) d |>",
+        "    summarise(m = mean(eur),",
+        "      .by = shop) |>",
+        "    with(mean(m))",
+        "  expect_equal(",
+        "    mean_all(sales[-1, ]), 6)",
+        "})"
+      ],
+      "why": "That is with one sale of A and two of B: 5.5 instead of 6."
+    },
+    {
+      "code": [
+        "test_that(\"mean of all sales\", {",
+        "  mean_all <- function(d) d |>",
+        "    summarise(m = mean(eur),",
+        "      .by = shop) |>",
+        "    pull(mm)",
+        "  expect_equal(",
+        "    mean_all(sales), 5)",
+        "})"
+      ],
+      "why": "Nothing in it stops. It only calculates something else."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "one sale less",
+      "code": [
+        "test_that(\"mean of all sales\", {",
+        "  mean_all <- function(d) d |>",
+        "    summarise(m = mean(eur),",
+        "      .by = shop) |>",
+        "    with(mean(m))",
+        "  expect_equal(",
+        "    mean_all(sales[-1, ]), 6)",
+        "})"
+      ],
+      "say": "Groups of different size, and the mistake is found."
+    }
+  ]
+}

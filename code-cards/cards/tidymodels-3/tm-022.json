@@ -1,0 +1,90 @@
+{
+  "id": "tm-022",
+  "topic": "step_log() and a zero",
+  "title": "One zero spoils every row",
+  "setup": [
+    "visits <- tibble(n = c(0, 9, 99))"
+  ],
+  "code": [
+    "recipe(~ n, data = visits) |>",
+    "  step_log(n) |>",
+    "  step_normalize(n) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL)"
+  ],
+  "notes": {
+    "1": "A plan for one column.",
+    "2": "The log of 0 will be -Inf.",
+    "3": "This needs a mean and a standard deviation.",
+    "4": "With -Inf among the rows there is no standard deviation.",
+    "5": "All three rows are lost, not only the first one."
+  },
+  "ask": "In how many rows is n still a number?",
+  "answer": "sum(is.finite(out$n))",
+  "why": "log(0) is -Inf, so mean and standard deviation cannot be worked out, and the next step makes NaN of every row. The warning speaks of Inf, not of the zero that made it.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ n, data = visits) |>",
+        "  step_log(n) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "2 is right after step_log() alone: only the zero is -Inf. step_normalize() spreads it."
+    },
+    {
+      "code": [
+        "recipe(~ n, data = visits) |>",
+        "  step_log(n, offset = 1) |>",
+        "  step_normalize(n) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "3 needs offset = 1: the log of n + 1, and 0 stays 0 before it is normalized."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "offset = 1",
+      "code": [
+        "recipe(~ n, data = visits) |>",
+        "  step_log(n, offset = 1,",
+        "    base = 10) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "say": "log10 of 1, 10 and 100. Going back needs 10^n - 1."
+    }
+  ],
+  "write": {
+    "goal": "log10 of n + 1",
+    "why": "offset is added before the log, so 0 becomes log(1) = 0.",
+    "code": [
+      "recipe(~ n, data = visits) |>",
+      "  step_log(n,",
+      "    base = 10,",
+      "    offset = 1",
+      "  ) |>",
+      "  prep() |>",
+      "  bake(new_data = NULL)"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "signed = TRUE"
+        ],
+        "why": "This makes 0 of everything between -1 and 1 and takes the log of the rest without adding 1."
+      },
+      {
+        "code": [
+          "base = 1"
+        ],
+        "why": "A log with base 1 does not exist."
+      }
+    ]
+  }
+}

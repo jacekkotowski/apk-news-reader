@@ -1,0 +1,97 @@
+{
+  "id": "fct-004",
+  "topic": "fct_reorder",
+  "title": "The middle value decides",
+  "setup": [
+    "sales <- tibble(shop = c(\"A\", \"B\", \"B\", \"B\", \"C\", \"C\"), eur = c(30, 1, 2, 90, 5, 15))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(",
+    "    shop = fct_reorder(shop, eur)",
+    "  ) |>",
+    "  count(shop, wt = eur)"
+  ],
+  "ask": "Which shop is in the first row?",
+  "answer": "as.character(out$shop[1])",
+  "why": "fct_reorder() goes by the median of each shop, the smallest first: B 2, C 10, A 30. The one big sale of B does not count for the order.",
+  "notes": {
+    "1": "B has one very good sale.",
+    "4": "No row has moved. Only the order of the levels is new.",
+    "5": "The largest total is on top, although the smallest should be there."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(shop = fct_reorder(",
+        "    shop, eur, sum",
+        "  )) |>",
+        "  count(shop, wt = eur)"
+      ],
+      "why": "C is first when sum is named as the function: 20 is the smallest total."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  count(shop, wt = eur)"
+      ],
+      "why": "A is first by the alphabet, without any fct_reorder()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "by the total",
+      "code": [
+        "sales |>",
+        "  mutate(shop = fct_reorder(",
+        "    shop, eur, sum",
+        "  )) |>",
+        "  count(shop, wt = eur)"
+      ],
+      "say": "Now the order fits the numbers: 20, 30, 93. In a bar chart of totals this is the one you need."
+    },
+    {
+      "label": "the other way round",
+      "code": [
+        "sales |>",
+        "  mutate(shop = fct_reorder(",
+        "    shop, eur, sum, .desc = TRUE",
+        "  )) |>",
+        "  count(shop, wt = eur)"
+      ],
+      "say": ".desc = TRUE puts the largest first."
+    }
+  ],
+  "write": {
+    "goal": "the total of each shop, the largest first",
+    "why": "sum makes the totals decide, and .desc turns the order round.",
+    "code": [
+      "sales |>",
+      "  mutate(shop = fct_reorder(",
+      "    shop, eur,",
+      "    .fun = sum,",
+      "    .desc = TRUE",
+      "  )) |>",
+      "  count(shop, wt = eur)"
+    ],
+    "lines": [
+      4,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          ".fun = median"
+        ],
+        "why": "The median is used anyway. For the totals it has to be the sum."
+      },
+      {
+        "code": [
+          ".fun = length"
+        ],
+        "why": "length counts the sales of a shop, not the money."
+      }
+    ]
+  }
+}

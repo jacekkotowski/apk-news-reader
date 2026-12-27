@@ -1,0 +1,51 @@
+{
+  "id": "tm-055",
+  "topic": "step_impute_mean()",
+  "title": "Everybody is average",
+  "setup": [
+    "people <- tibble(kg = c(50, 60, NA, NA, 80, 90))"
+  ],
+  "code": [
+    "recipe(~ kg, data = people) |>",
+    "  step_impute_mean(kg) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL) |>",
+    "  summarise(sd = sd(kg))"
+  ],
+  "notes": {
+    "4": "Two people of exactly 70 kg.",
+    "5": "The spread shrinks, because the filled rows have none."
+  },
+  "ask": "The four known weights have an sd of 18.26. What is it after filling?",
+  "answer": "round(out$sd, 2)",
+  "why": "Each filled value sits in the middle, so spread and correlations get too small. With few gaps it does no harm. With many, mark them and fill from other columns: step_impute_knn().",
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  summarise(sd = sd(kg,",
+        "    na.rm = TRUE))"
+      ],
+      "why": "18.26 is the sd without filling."
+    },
+    {
+      "code": [
+        "people |>",
+        "  mutate(kg = coalesce(kg, 0)) |>",
+        "  summarise(sd = sd(kg))"
+      ],
+      "why": "38.82 is what a gap filled with 0 would do."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "how many are filled?",
+      "code": [
+        "people |>",
+        "  summarise(gaps = sum(is.na(kg)),",
+        "    share = mean(is.na(kg)))"
+      ],
+      "say": "A third of the rows. Look at this number before you choose how to fill."
+    }
+  ]
+}

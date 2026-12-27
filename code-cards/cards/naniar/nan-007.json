@@ -1,0 +1,63 @@
+{
+  "id": "nan-007",
+  "topic": "mcar_test()",
+  "title": "The rich do not answer",
+  "setup": [
+    "set.seed(1)",
+    "clients <- tibble(age = round(rnorm(200, 45, 12)), income = round(rnorm(200, 100, 20))) |> mutate(income = if_else(income > 115, NA, income))"
+  ],
+  "long": {
+    "clients": "nobody above 115 has told the income"
+  },
+  "code": [
+    "clients |>",
+    "  mcar_test() |>",
+    "  select(p.value)"
+  ],
+  "look": {
+    "1": "summarise(out, gaps = n_miss(income), income = mean(income, na.rm = TRUE))",
+    "2": "select(out, statistic, df, p.value)"
+  },
+  "notes": {
+    "1": "The true mean is 101.",
+    "2": "The question of the test: are the values missing by pure chance?"
+  },
+  "ask": "Only the rich are missing. What p-value does the test for chance give?",
+  "answer": "round(out$p.value, 2)",
+  "why": "A large p-value: it sees nothing wrong, and the mean is still 8 too low. The test compares only what you have: is the age of the silent ones different? What the missing income itself would be, no test can see. So a small p-value is a warning, a large one proves nothing.",
+  "wrong": [
+    {
+      "code": [
+        "clients |>",
+        "  mutate(income = if_else(",
+        "    age > 55, NA, income)) |>",
+        "  mcar_test() |>",
+        "  select(p.value)"
+      ],
+      "why": "That is when the older ones do not answer: the age is known, so the test can see it."
+    },
+    {
+      "code": [
+        "clients |>",
+        "  drop_na() |>",
+        "  lm(income ~ age, data = _) |>",
+        "  glance() |>",
+        "  select(p.value)"
+      ],
+      "why": "That asks whether income depends on age."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the older ones are silent",
+      "code": [
+        "clients |>",
+        "  mutate(income = if_else(",
+        "    age > 55, NA, income)) |>",
+        "  mcar_test() |>",
+        "  select(statistic, p.value)"
+      ],
+      "say": "Now the p-value is 0: not by chance."
+    }
+  ]
+}

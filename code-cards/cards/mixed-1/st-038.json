@@ -1,0 +1,61 @@
+{
+  "id": "st-038",
+  "topic": "lmerTest::lmer()",
+  "title": "400 rows, 8 degrees of freedom",
+  "setup": [
+    "set.seed(1)",
+    "days <- tibble(shop = rep(1:10, each = 40), new = if_else(shop > 5, 1, 0), eur = round(500 + 20 * new + rnorm(10, 0, 40)[shop] + rnorm(400, 0, 50)))"
+  ],
+  "long": {
+    "days": "40 days of 10 shops; 5 shops have a new layout"
+  },
+  "code": [
+    "lmerTest::lmer(eur ~ new +",
+    "      (1 | shop), data = days) |>",
+    "  tidy(effects = \"fixed\") |>",
+    "  filter(term == \"new\") |>",
+    "  select(estimate, df, p.value)"
+  ],
+  "look": {
+    "3": "select(out, term, estimate, df, p.value)",
+    "4": "select(out, term, estimate, df, p.value)"
+  },
+  "notes": {
+    "2": "lme4 gives no p-values. lmerTest is the same lmer(), and adds them."
+  },
+  "ask": "There are 400 rows. With how many degrees of freedom is the layout tested?",
+  "answer": "round(out$df)",
+  "why": "Ten shops, two means: 8. That is the honest size of this trial. The authors of lme4 leave the p-value out on purpose, because it is not clear how to count here. lmerTest estimates the number, by Satterthwaite.",
+  "wrong": [
+    {
+      "code": [
+        "lm(eur ~ new, data = days) |>",
+        "  glance() |>",
+        "  select(df = df.residual)"
+      ],
+      "why": "398 is how lm() counts: each day as a new shop."
+    },
+    {
+      "code": [
+        "days |>",
+        "  summarise(df = n_distinct(shop))"
+      ],
+      "why": "10 are the shops. Two means have been estimated from them."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "when the days are compared",
+      "code": [
+        "days |>",
+        "  mutate(rain = rep(0:1, 200)) |>",
+        "  lmerTest::lmer(eur ~ rain +",
+        "      (1 | shop), data = _) |>",
+        "  tidy(effects = \"fixed\") |>",
+        "  filter(term == \"rain\") |>",
+        "  select(estimate, df, p.value)"
+      ],
+      "say": "Rain changes from day to day in the same shop. So here all days count, and df is near 400."
+    }
+  ]
+}

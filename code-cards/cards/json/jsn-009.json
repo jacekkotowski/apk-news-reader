@@ -1,0 +1,72 @@
+{
+  "id": "jsn-009",
+  "topic": "fromJSON() |> enframe()",
+  "title": "The names are data",
+  "setup": [],
+  "texts": {
+    "answer": [
+      "{\"Rome\": {\"eur\": 5, \"n\": 2},",
+      " \"Oslo\": {\"eur\": 7}}"
+    ]
+  },
+  "code": [
+    "answer |>",
+    "  fromJSON() |>",
+    "  enframe(\"city\", \"value\") |>",
+    "  unnest_wider(value) |>",
+    "  filter(is.na(n))"
+  ],
+  "look": {
+    "2": "enframe(out)"
+  },
+  "notes": {
+    "2": "No array, so no table: a list with a name for each city.",
+    "3": "enframe() puts the names into a column.",
+    "4": "One column for each key. Where a key is not there, NA."
+  },
+  "ask": "Which city has no n?",
+  "answer": "out$city",
+  "why": "When the keys are ids or dates, they are data and belong into a column. fromJSON() cannot know that. enframe() and unnest_wider() work for two cities as for two thousand, and for keys that are not everywhere.",
+  "wrong": [
+    {
+      "code": [
+        "answer |>",
+        "  fromJSON() |>",
+        "  enframe(\"city\", \"value\") |>",
+        "  unnest_wider(value) |>",
+        "  filter(n == 2)"
+      ],
+      "why": "Rome has n = 2."
+    },
+    {
+      "code": [
+        "answer |>",
+        "  fromJSON() |>",
+        "  bind_rows(.id = \"city\") |>",
+        "  summarise(city = str_flatten(",
+        "    city, \" and \"))"
+      ],
+      "why": "A key that is missing is not filled from the row before."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with bind_rows()",
+      "code": [
+        "answer |>",
+        "  fromJSON() |>",
+        "  bind_rows(.id = \"city\")"
+      ],
+      "say": "The same table in one step, as long as each city holds only single values."
+    },
+    {
+      "label": "with as_tibble()",
+      "code": [
+        "answer |>",
+        "  fromJSON() |>",
+        "  as_tibble()"
+      ],
+      "say": "A column for each city, and Oslo has 7 twice. No error, only nonsense."
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "st-063",
+  "topic": "group * type",
+  "title": "“It works only for new clients”",
+  "setup": [
+    "set.seed(7)",
+    "clients <- tibble(group = rep(c(\"A\", \"B\"), 300), type = rep(c(\"new\", \"old\"), each = 300), eur = round(rnorm(600, 50, 20) + if_else(group == \"B\", 3, 0)))"
+  ],
+  "long": {
+    "clients": "the lift is 3 € for new and for old clients"
+  },
+  "code": [
+    "clients |>",
+    "  lm(eur ~ group * type,",
+    "    data = _) |>",
+    "  tidy() |>",
+    "  filter(term ==",
+    "    \"groupB:typeold\") |>",
+    "  select(estimate, p.value)"
+  ],
+  "look": {
+    "1": "summarise(out, eur = mean(eur), .by = c(type, group))",
+    "4": "select(out, term, p.value)",
+    "6": "select(out, term, p.value)"
+  },
+  "notes": {
+    "1": "New clients: p = 0.03. Old clients: p = 0.31.",
+    "4": "The last line is the question: is the lift different for the old ones?"
+  },
+  "ask": "What is the p-value for a different lift?",
+  "answer": "round(out$p.value, 2)",
+  "why": "Significant here and not there does not mean that the two are different. The lift is the same, and one half was luckier. Ask for the difference itself with *, before you build a page for new clients only. To find it, you need about four times as many clients as for the lift.",
+  "wrong": [
+    {
+      "code": [
+        "clients |>",
+        "  filter(type == \"old\") |>",
+        "  lm(eur ~ group, data = _) |>",
+        "  tidy() |>",
+        "  filter(term == \"groupB\") |>",
+        "  select(estimate, p.value)"
+      ],
+      "why": "That is the lift of the old clients alone."
+    },
+    {
+      "code": [
+        "clients |>",
+        "  filter(type == \"new\") |>",
+        "  lm(eur ~ group, data = _) |>",
+        "  tidy() |>",
+        "  filter(term == \"groupB\") |>",
+        "  select(estimate, p.value)"
+      ],
+      "why": "That is the lift of the new clients alone."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "everybody together",
+      "code": [
+        "clients |>",
+        "  lm(eur ~ group + type,",
+        "    data = _) |>",
+        "  tidy() |>",
+        "  filter(term == \"groupB\") |>",
+        "  select(estimate, p.value)"
+      ],
+      "say": "One lift for all, and with all the clients."
+    }
+  ]
+}

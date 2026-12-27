@@ -1,0 +1,66 @@
+{
+  "id": "tm-212",
+  "topic": "step_lencode() and small groups",
+  "title": "One sale is no sale",
+  "setup": [
+    "sales <- tibble(shop = c(\"A\", \"A\", \"B\", \"B\", \"C\"), eur = c(10, 14, 30, 34, 90))"
+  ],
+  "code": [
+    "recipe(eur ~ shop, sales) |>",
+    "  step_lencode(shop,",
+    "    outcome = vars(eur)) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL)"
+  ],
+  "look": {
+    "1": "select(summary(out), variable, role)",
+    "3": "tibble(steps = length(out$steps))",
+    "4": "select(tidy(out, 1), level, value)"
+  },
+  "notes": {
+    "3": "Plain formulas, no model. That is why it is so fast.",
+    "4": "C has no value: one sale has no spread, and the formula needs the spread.",
+    "5": "The gap was filled with the number for new shops, the mean of all."
+  },
+  "ask": "Shop C sold once, for 90. Which number does it get?",
+  "answer": "round(out$shop[5], 1)",
+  "why": "With smooth = TRUE a shop with one row, or with the same price every time, has no spread and is treated like a new shop. Nothing says so. With few rows for each shop take step_lencode_mixed(), and compare tidy() with the plain means.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(eur ~ shop, sales) |>",
+        "  step_lencode_mixed(shop,",
+        "    outcome = vars(eur)) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "answer": "round(out$shop[5], 1)",
+      "why": "89.8 is step_lencode_mixed(): the shops differ a lot, so it believes even one sale."
+    },
+    {
+      "code": [
+        "recipe(eur ~ shop, sales) |>",
+        "  step_lencode(shop,",
+        "    outcome = vars(eur),",
+        "    smooth = FALSE) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "answer": "round(out$shop[5], 1)",
+      "why": "90 needs smooth = FALSE: the bare mean."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_lencode_mixed()",
+      "code": [
+        "recipe(eur ~ shop, sales) |>",
+        "  step_lencode_mixed(shop,",
+        "    outcome = vars(eur)) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "say": "Each shop keeps nearly its own mean here."
+    }
+  ]
+}

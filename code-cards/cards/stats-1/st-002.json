@@ -1,0 +1,53 @@
+{
+  "id": "st-002",
+  "topic": "a number that is a name",
+  "title": "Region 3 is not three times 1",
+  "setup": [
+    "shops <- tibble(region = rep(1:3, each = 2), eur = c(4, 6, 19, 21, 9, 11))"
+  ],
+  "code": [
+    "lm(eur ~ region, shops) |>",
+    "  tidy() |>",
+    "  select(term, estimate)"
+  ],
+  "look": {
+    "2": "select(out, term, estimate, p.value) |> mutate(across(-term, \\(x) round(x, 3)))"
+  },
+  "notes": {
+    "1": "region is a number, so the model draws one straight line through 1, 2 and 3.",
+    "2": "Broom turns the model into a table: one row for each coefficient.",
+    "3": "One slope for all regions. That region 2 sells most is not seen."
+  },
+  "ask": "Three regions with codes 1, 2, 3. How many rows does the table have?",
+  "answer": "nrow(out)",
+  "why": "A code is a name. As a number it gets one slope, as if region 3 were twice as far from 1 as region 2. factor(region) gives each its own number.",
+  "wrong": [
+    {
+      "code": [
+        "lm(eur ~ factor(region), shops) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "why": "3 needs factor(region): the intercept and two distances."
+    },
+    {
+      "code": [
+        "lm(eur ~ 1, shops) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "why": "1 is a model with the mean only."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "factor(region)",
+      "code": [
+        "lm(eur ~ factor(region), shops) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "say": "Region 2 is 15 above region 1, region 3 only 5."
+    }
+  ]
+}

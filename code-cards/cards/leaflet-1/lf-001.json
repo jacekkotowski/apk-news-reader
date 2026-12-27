@@ -1,0 +1,83 @@
+{
+  "id": "lf-001",
+  "topic": "addMarkers(~lat, ~lng)",
+  "title": "Longitude comes first",
+  "setup": [
+    "shop <- tibble(city = \"Rome\", lat = 41.9, lng = 12.5)"
+  ],
+  "code": [
+    "leaflet(shop) |>",
+    "  addTiles() |>",
+    "  addMarkers(~lat, ~lng) |>",
+    "  setView(12.5, 41.9, zoom = 2)"
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "2": "The background.",
+    "3": "The first place belongs to lng, so the pin goes to 12.5 north and 41.9 east.",
+    "4": "The middle is Rome. The pin is not there."
+  },
+  "ask": "Rome is 41.9 north, 12.5 east. How many degrees north is the pin?",
+  "answer": "out$x$calls[[2]]$args[[1]]",
+  "why": "Every function of leaflet takes lng first, then lat, as x comes before y. People say it the other way round. Without names nothing warns you: write lng = and lat =.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shop) |>",
+        "  addTiles() |>",
+        "  addMarkers(~lng, ~lat) |>",
+        "  setView(12.5, 41.9, zoom = 2)"
+      ],
+      "why": "41.9 needs addMarkers(~lng, ~lat)."
+    },
+    {
+      "code": [
+        "leaflet(shop) |>",
+        "  addTiles() |>",
+        "  addMarkers(0, 0) |>",
+        "  setView(12.5, 41.9, zoom = 2)"
+      ],
+      "why": "0 is the equator, where rows with a zero in place of a missing value land."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "no names, no columns",
+      "code": [
+        "leaflet(shop) |>",
+        "  addTiles() |>",
+        "  addMarkers()"
+      ],
+      "say": "When you name nothing, leaflet looks for columns called lat and lng by itself, and gets them right."
+    }
+  ],
+  "write": {
+    "goal": "a pin on Rome, seen from far away",
+    "why": "With names the order does not matter.",
+    "code": [
+      "leaflet(shop) |>",
+      "  addTiles() |>",
+      "  addMarkers(~lng, ~lat) |>",
+      "  setView(12.5, 41.9, zoom = 2)"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "early": {},
+    "wrong": [
+      {
+        "code": [
+          "addMarkers(~lat, ~lng)"
+        ],
+        "why": "The first place is the longitude, so the pin goes to the Red Sea."
+      },
+      {
+        "code": [
+          "setView(41.9, 12.5, zoom = 2)"
+        ],
+        "why": "setView() takes lng first too."
+      }
+    ]
+  }
+}

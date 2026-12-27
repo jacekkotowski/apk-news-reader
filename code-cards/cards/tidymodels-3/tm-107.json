@@ -1,0 +1,86 @@
+{
+  "id": "tm-107",
+  "topic": "step_BoxCox() and a zero",
+  "title": "One zero, and no transformation",
+  "setup": [
+    "sales <- tibble(eur = c(0, 1, 2, 5, 10, 50, 200))"
+  ],
+  "code": [
+    "recipe(~ eur, data = sales) |>",
+    "  step_BoxCox(eur) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL) |>",
+    "  summarise(max = max(eur))"
+  ],
+  "look": {
+    "3": "tibble(steps = length(out$steps))",
+    "4": "as_tibble(out)"
+  },
+  "notes": {
+    "1": "Many small sales, one big one, and a day with 0.",
+    "3": "There is a warning, and the step stays empty.",
+    "5": "The biggest value has not changed."
+  },
+  "ask": "The step should pull in the long tail. What is the biggest value afterwards?",
+  "answer": "round(out$max, 1)",
+  "why": "Box-Cox works only for numbers above zero. With one zero in the training rows the step leaves the column as it is. step_YeoJohnson() does the same job and takes zeros and negative numbers.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ eur, data = sales) |>",
+        "  step_YeoJohnson(eur) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  summarise(max = max(eur))"
+      ],
+      "why": "3.2 is step_YeoJohnson()."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  summarise(max = log1p(max(eur)))"
+      ],
+      "why": "5.3 is log(1 + 200)."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_YeoJohnson()",
+      "code": [
+        "recipe(~ eur, data = sales) |>",
+        "  step_YeoJohnson(eur) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "say": "The 200 is now only a little more than the 50."
+    }
+  ],
+  "write": {
+    "goal": "the long tail pulled in, with the zero",
+    "why": "step_YeoJohnson() takes zeros and negative numbers.",
+    "code": [
+      "recipe(~ eur, data = sales) |>",
+      "  step_YeoJohnson(eur) |>",
+      "  prep() |>",
+      "  bake(new_data = NULL)"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "step_BoxCox(eur)"
+        ],
+        "why": "The zero stops it, and the column stays as it was."
+      },
+      {
+        "code": [
+          "step_log(eur)"
+        ],
+        "why": "The log of 0 is minus infinity."
+      }
+    ]
+  }
+}

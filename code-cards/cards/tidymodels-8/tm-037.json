@@ -1,0 +1,62 @@
+{
+  "id": "tm-037",
+  "topic": "min_n in a small table",
+  "title": "A tree without a branch",
+  "setup": [
+    "sales <- tibble(year = 1:6, eur = c(10, 20, 30, 40, 50, 60))"
+  ],
+  "code": [
+    "decision_tree(\"regression\") |>",
+    "  fit(eur ~ year, sales) |>",
+    "  predict(sales) |>",
+    "  distinct()"
+  ],
+  "look": {
+    "1": "tibble(min_n = rpart::rpart.control()$minsplit)"
+  },
+  "notes": {
+    "1": "Nothing is said about min_n, so it is 20.",
+    "2": "No split at all.",
+    "3": "The mean for each year.",
+    "4": "One and the same."
+  },
+  "ask": "eur grows by 10 each year. How many different predictions does the tree make for the 6 years?",
+  "answer": "nrow(out)",
+  "why": "A node with fewer than 20 rows is not split, and here are only 6. The tree predicts the mean, 35, for everyone, without a warning.",
+  "wrong": [
+    {
+      "code": [
+        "decision_tree(\"regression\",",
+        "    min_n = 2,",
+        "    cost_complexity = 0) |>",
+        "  fit(eur ~ year, sales) |>",
+        "  predict(sales) |>",
+        "  distinct()"
+      ],
+      "why": "6 needs min_n = 2 and no price for a branch: then it learns every row by heart."
+    },
+    {
+      "code": [
+        "decision_tree(\"regression\",",
+        "    min_n = 2, tree_depth = 1) |>",
+        "  fit(eur ~ year, sales) |>",
+        "  predict(sales) |>",
+        "  distinct()"
+      ],
+      "why": "2 is one single split: tree_depth = 1."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "min_n = 4",
+      "code": [
+        "decision_tree(\"regression\",",
+        "    min_n = 4) |>",
+        "  fit(eur ~ year, sales) |>",
+        "  predict(sales) |>",
+        "  distinct()"
+      ],
+      "say": "A few steps. How many are good for new data is what tuning finds out."
+    }
+  ]
+}

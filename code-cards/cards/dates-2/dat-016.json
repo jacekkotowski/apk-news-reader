@@ -1,0 +1,85 @@
+{
+  "id": "dat-016",
+  "topic": "ifelse() and a date",
+  "title": "A day becomes 20574",
+  "setup": [
+    "jobs <- tibble(id = 1:2, end = as.Date(c(\"2026-05-01\", NA)), plan = as.Date(c(\"2026-04-01\", \"2026-06-01\")))"
+  ],
+  "code": [
+    "jobs |>",
+    "  mutate(end = ifelse(",
+    "    is.na(end), plan, end))"
+  ],
+  "notes": {
+    "3": "The days since 1970. The gap is filled, but nobody can read it."
+  },
+  "ask": "What stands in end for job 1?",
+  "answer": "as.character(out$end[1])",
+  "why": "ifelse() keeps the values and forgets what they are: a date becomes a number, a factor too. if_else() and coalesce() keep the type.",
+  "wrong": [
+    {
+      "code": [
+        "jobs |>",
+        "  mutate(end = if_else(",
+        "    is.na(end), plan, end))"
+      ],
+      "why": "2026-05-01 needs if_else()."
+    },
+    {
+      "code": [
+        "jobs |>",
+        "  mutate(end = plan)"
+      ],
+      "why": "2026-04-01 is the plan, and it is only for jobs without an end."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "coalesce()",
+      "code": [
+        "jobs |>",
+        "  mutate(end =",
+        "    coalesce(end, plan))"
+      ],
+      "say": "The shortest way: the first of the two that is not missing."
+    },
+    {
+      "label": "back to a day",
+      "code": [
+        "jobs |>",
+        "  mutate(end = as_date(ifelse(",
+        "    is.na(end), plan, end)))"
+      ],
+      "say": "The number is not lost, as_date() reads it again."
+    }
+  ],
+  "write": {
+    "goal": "each job with its end, or its plan",
+    "why": "coalesce() takes the first that is there, and it stays a date.",
+    "code": [
+      "jobs |>",
+      "  mutate(",
+      "    end = coalesce(end, plan)",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "end = coalesce(plan, end)"
+        ],
+        "why": "The plan would win every time."
+      },
+      {
+        "code": [
+          "end = ifelse(is.na(end),",
+          "  plan, end)"
+        ],
+        "why": "Numbers in place of dates."
+      }
+    ]
+  }
+}

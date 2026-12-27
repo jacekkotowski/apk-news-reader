@@ -1,0 +1,96 @@
+{
+  "id": "tm-054",
+  "topic": "step_dummy() of an ordered factor",
+  "title": "S is minus 0.71",
+  "setup": [
+    "shirts <- tibble(size = factor(c(\"S\", \"M\", \"L\"), c(\"S\", \"M\", \"L\"), ordered = TRUE))"
+  ],
+  "code": [
+    "recipe(~ size, data = shirts) |>",
+    "  step_dummy(size) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL)"
+  ],
+  "notes": {
+    "4": "size_1 is a straight line through the sizes, size_2 a curve."
+  },
+  "ask": "What does size_1 say for S?",
+  "answer": "out$size_1[1]",
+  "why": "An ordered factor does not become 0 and 1, but a line, a curve and so on. That treats the steps from S to M and from M to L as equal. For plain dummies take the order away.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ size, data = shirts) |>",
+        "  step_ordinalscore(size) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  rename(size_1 = size)"
+      ],
+      "why": "1 is step_ordinalscore(): 1, 2, 3 in one column."
+    },
+    {
+      "code": [
+        "recipe(~ size, data = shirts) |>",
+        "  step_mutate(size = factor(size,",
+        "    ordered = FALSE)) |>",
+        "  step_dummy(size) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  rename(size_1 = 1)"
+      ],
+      "why": "0 needs a factor without an order."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a plain factor",
+      "code": [
+        "recipe(~ size, data = shirts) |>",
+        "  step_mutate(size = factor(size,",
+        "    ordered = FALSE)) |>",
+        "  step_dummy(size) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "say": "S is the base, and M and L have a column each."
+    },
+    {
+      "label": "step_ordinalscore()",
+      "code": [
+        "recipe(~ size, data = shirts) |>",
+        "  step_ordinalscore(size) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "say": "One column: 1, 2, 3. It says too that all steps are equal, but you can see it."
+    }
+  ],
+  "write": {
+    "goal": "the sizes as 1, 2, 3",
+    "why": "One number for the place in the order.",
+    "code": [
+      "recipe(~ size, data = shirts) |>",
+      "  step_ordinalscore(size) |>",
+      "  prep() |>",
+      "  bake(new_data = NULL)"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "step_dummy(size)"
+        ],
+        "why": "This makes a line and a curve of it."
+      },
+      {
+        "code": [
+          "step_unorder(size)"
+        ],
+        "why": "This only takes the order away. S, M, L stay names."
+      }
+    ]
+  }
+}

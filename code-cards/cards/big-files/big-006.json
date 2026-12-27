@@ -1,0 +1,79 @@
+{
+  "id": "big-006",
+  "topic": "partition_by = \"year\"",
+  "title": "No sales in 2025",
+  "setup": [
+    "sales <- tibble(year = c(2025, 2025, 2026), eur = c(5, 7, 6))"
+  ],
+  "texts": {},
+  "code": [
+    "sales |>",
+    "  as_duckdb_tibble() |>",
+    "  compute_parquet(\"sales\",",
+    "    options = list(",
+    "      partition_by = \"year\")) |>",
+    "  filter(year == 2025) |>",
+    "  collect()"
+  ],
+  "look": {
+    "5": "tibble(file = list.files(\"sales\", recursive = TRUE))"
+  },
+  "notes": {
+    "5": "One folder for each year. A filter on the year then opens only the folders it needs: the largest gain there is for big data."
+  },
+  "ask": "How many sales of 2025 are found?",
+  "answer": "nrow(out)",
+  "why": "The year is no longer in the file, it is in the name of the folder. And 2025 in R is a number with a point, so the folder is called 2025.0. That is no whole number, so year comes back as a text, and \"2025.0\" is not 2025. as.integer(year) before writing solves it.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(year =",
+        "    as.integer(year)) |>",
+        "  as_duckdb_tibble() |>",
+        "  compute_parquet(\"sales\",",
+        "    options = list(",
+        "      partition_by = \"year\")) |>",
+        "  filter(year == 2025) |>",
+        "  collect()"
+      ],
+      "why": "That needs as.integer(year) before writing."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  filter(year == 2026)"
+      ],
+      "why": "That is 2026."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "as.integer(year) first",
+      "code": [
+        "sales |>",
+        "  mutate(year =",
+        "    as.integer(year)) |>",
+        "  as_duckdb_tibble() |>",
+        "  compute_parquet(\"sales\",",
+        "    options = list(",
+        "      partition_by = \"year\")) |>",
+        "  filter(year == 2025) |>",
+        "  collect()"
+      ],
+      "say": "The folders are 2025 and 2026, and year is a number."
+    },
+    {
+      "label": "all of it, read back",
+      "code": [
+        "sales |>",
+        "  as_duckdb_tibble() |>",
+        "  compute_parquet(\"sales\",",
+        "    options = list(",
+        "      partition_by = \"year\")) |>",
+        "  collect()"
+      ],
+      "say": "Look at year: 2025.0 is a text here. The column has also moved to the end."
+    }
+  ]
+}

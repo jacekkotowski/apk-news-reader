@@ -1,0 +1,69 @@
+{
+  "id": "tm-214",
+  "topic": "burn_in and the number of folds",
+  "title": "Racing needs a long track",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "decision_tree(\"regression\",",
+    "    min_n = tune()) |>",
+    "  tune_race_anova(mpg ~ .,",
+    "    vfold_cv(mtcars, 10,",
+    "      repeats = 2),",
+    "    grid = tibble(",
+    "      min_n = c(2, 5, 10, 20)),",
+    "    metrics = metric_set(rmse)) |>",
+    "  collect_metrics(",
+    "    all_configs = TRUE) |>",
+    "  summarise(grid = 4 * 20,",
+    "    race = sum(n))"
+  ],
+  "look": {
+    "2": "tibble(engine = out$engine, mode = out$mode)",
+    "8": "tibble(folds = nrow(out))",
+    "10": "select(out, min_n, mean, n)"
+  },
+  "notes": {
+    "8": "Ten folds, twice: 20 fits for each candidate that reaches the end.",
+    "10": "Each candidate gets its three folds of burn-in, whatever happens."
+  },
+  "ask": "A full grid would fit 80 trees. How many does the race fit?",
+  "answer": "out$race",
+  "why": "Nothing is dropped during the burn-in, three folds by default. Out of 5 folds you save two at most, out of 20 folds 17. So a race likes repeats: more folds make the result safer and cost little, because only the good ones run them.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(race = 4 * 3)"
+      ],
+      "answer": "out$race",
+      "why": "12 would be the burn-in alone. Somebody has to reach the end."
+    },
+    {
+      "code": [
+        "tibble(race = 4 * 20)"
+      ],
+      "answer": "out$race",
+      "why": "80 is the full grid."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "only 5 folds",
+      "code": [
+        "decision_tree(\"regression\",",
+        "    min_n = tune()) |>",
+        "  tune_race_anova(mpg ~ .,",
+        "    vfold_cv(mtcars, 5),",
+        "    grid = tibble(",
+        "      min_n = c(2, 5, 10, 20)),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics(",
+        "    all_configs = TRUE) |>",
+        "  summarise(grid = 4 * 5,",
+        "    race = sum(n))"
+      ],
+      "say": "Hardly worth a race."
+    }
+  ]
+}

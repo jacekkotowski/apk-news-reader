@@ -1,0 +1,70 @@
+{
+  "id": "lf-019",
+  "topic": "colorFactor() after a filter",
+  "title": "Oslo turns red",
+  "setup": [
+    "shops <- tribble(~city, ~lat, ~lng, ~eur,",
+    "  \"Rome\", 41.9, 12.5, 10,",
+    "  \"Bern\", 46.9, 7.4, 40,",
+    "  \"Oslo\", 59.9, 10.8, 90)"
+  ],
+  "code": [
+    "leaflet(shops |>",
+    "    filter(city != \"Bern\")) |>",
+    "  addTiles() |>",
+    "  addCircleMarkers(",
+    "    color = ~colorFactor(",
+    "      c(\"red\", \"blue\", \"green\"),",
+    "      city)(city))"
+  ],
+  "notes": {
+    "2": "Two shops are left.",
+    "3": "The background.",
+    "7": "The colours are spread over the names that are left: the first one is red, the last one green."
+  },
+  "ask": "With all three, Bern is red, Oslo blue and Rome green. Which colour is Oslo now?",
+  "answer": "c(\"#ff0000\" = \"red\", \"#0000ff\" = \"blue\", \"#00ff00\" = \"green\")[[tolower(shape(out, facts(out)$markers + length(facts(out)$shapes))$colour)]]",
+  "why": "The colours go to the names in the data, in the order of the alphabet. A filter changes who gets which one. Give the domain all names, and the colours stay.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shops |>",
+        "    filter(city != \"Bern\")) |>",
+        "  addTiles() |>",
+        "  addCircleMarkers(",
+        "    color = ~colorFactor(",
+        "      c(\"red\", \"blue\", \"green\"),",
+        "      shops$city)(city))"
+      ],
+      "why": "Blue needs the names of the whole table as the domain: shops$city."
+    },
+    {
+      "code": [
+        "leaflet(shops |>",
+        "    filter(city != \"Bern\")) |>",
+        "  addTiles() |>",
+        "  addCircleMarkers(",
+        "    color = ~colorFactor(",
+        "      c(\"red\", \"blue\", \"green\"),",
+        "      shops$city, reverse = TRUE)(",
+        "        \"Bern\"))"
+      ],
+      "why": "Green is the end of the scale, and there stands Rome."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a domain that stays",
+      "code": [
+        "leaflet(shops |>",
+        "    filter(city != \"Bern\")) |>",
+        "  addTiles() |>",
+        "  addCircleMarkers(",
+        "    color = ~colorFactor(",
+        "      c(\"red\", \"blue\", \"green\"),",
+        "      shops$city)(city))"
+      ],
+      "say": "Oslo is blue and Rome green, as on the map with all three."
+    }
+  ]
+}

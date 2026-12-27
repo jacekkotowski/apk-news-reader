@@ -1,0 +1,93 @@
+{
+  "id": "tm-085",
+  "topic": "roc_auc() with a rare class",
+  "title": "Great curve, poor alarms",
+  "setup": [
+    "tests <- tibble(ill = factor(c(\"yes\", \"yes\", \"no\", \"no\"), c(\"yes\", \"no\")), .pred_yes = c(0.8, 0.2, 0.8, 0.2), n = c(9, 1, 50, 940))"
+  ],
+  "code": [
+    "tests |>",
+    "  uncount(n) |>",
+    "  roc_auc(ill, .pred_yes)"
+  ],
+  "look": {
+    "2": "count(out, ill, .pred_yes)"
+  },
+  "notes": {
+    "1": "10 of 1000 are ill. Of 59 alarms with 0.8 only 9 are right.",
+    "3": "The curve compares the share of the ill with the share of the healthy that get an alarm."
+  },
+  "ask": "Only 9 of 59 alarms are right. What does roc_auc() say?",
+  "answer": "round(out$.estimate, 2)",
+  "why": "50 false alarms are only 5 % of 990 healthy people, so this curve hardly sees them. average_precision() looks at the share of right alarms and is low here. With a rare class look at both.",
+  "wrong": [
+    {
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  average_precision(ill,",
+        "    .pred_yes)"
+      ],
+      "why": "0.14 is average_precision(): it sees that most alarms are false."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  mutate(guess = factor(if_else(",
+        "    .pred_yes > 0.5, \"yes\", \"no\"),",
+        "    c(\"yes\", \"no\"))) |>",
+        "  accuracy(ill, guess)"
+      ],
+      "why": "0.95 is the accuracy with the cutoff 0.5."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "average_precision()",
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  average_precision(ill,",
+        "    .pred_yes)"
+      ],
+      "say": "By chance this one would be 0.01, the share of the ill. For roc_auc() it is always 0.5."
+    },
+    {
+      "label": "pr_auc()",
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  pr_auc(ill, .pred_yes)"
+      ],
+      "say": "The same curve, but with straight lines between its points. With only two different predictions that is much too kind."
+    }
+  ],
+  "write": {
+    "goal": "the score that sees the false alarms",
+    "why": "The mean share of right alarms while you go down the list.",
+    "code": [
+      "tests |>",
+      "  uncount(n) |>",
+      "  average_precision(ill, .pred_yes)"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "roc_auc(ill, .pred_yes)"
+        ],
+        "why": "The false alarms are lost among 990 healthy people."
+      },
+      {
+        "code": [
+          "mn_log_loss(ill, .pred_yes)"
+        ],
+        "why": "This looks at how sure the model is, row by row."
+      }
+    ]
+  }
+}

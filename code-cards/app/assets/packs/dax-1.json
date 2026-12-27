@@ -1,0 +1,7031 @@
+{
+  "format": 2,
+  "id": "dax-1",
+  "lang": "DAX",
+  "title": "CALCULATE",
+  "subject": "DAX",
+  "about": "Which filters stay, which go, and what a total really counts.",
+  "rules": [
+    "A filter in CALCULATE replaces the filter on the same column. KEEPFILTERS adds to it.",
+    "A measure inside SUMX or FILTER turns the row into a filter. SUM alone does not.",
+    "A total is worked out by the same formula with fewer filters. It does not add up the rows.",
+    "ALL also ignores the slicers, ALLSELECTED keeps them.",
+    "A variable is worked out once, where VAR stands."
+  ],
+  "cards": [
+    {
+      "id": "dax-001",
+      "topic": "CALCULATE(…, column = value)",
+      "title": "One number in every row",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Shop",
+            "Item",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "tea",
+              "10"
+            ],
+            [
+              "Oslo",
+              "jam",
+              "20"
+            ],
+            [
+              "Rome",
+              "tea",
+              "5"
+            ],
+            [
+              "Rome",
+              "jam",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Tea = CALCULATE(",
+        "  [Sold],",
+        "  Sales[Item] = \"tea\"",
+        ")"
+      ],
+      "ask": "In a table by Item, what is Tea for jam?",
+      "right": "15",
+      "why": "Sales[Item] = \"tea\" is short for FILTER(ALL(Sales[Item]), …). It takes the place of the filter that the row jam has, so every row shows the tea sales.",
+      "wrong": [
+        {
+          "text": "blank",
+          "code": [
+            "Tea = CALCULATE(",
+            "  [Sold],",
+            "  KEEPFILTERS(Sales[Item] = \"tea\")",
+            ")"
+          ],
+          "why": "blank needs both filters at once, jam and tea. CALCULATE does not add its filter to the one of the row, unless it is told to.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Tea"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "blank"
+            ],
+            [
+              "tea",
+              "15",
+              "15"
+            ],
+            [
+              "Total",
+              "50",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "35",
+          "code": [
+            "Tea = [Sold]"
+          ],
+          "why": "35 are the jam sales, the filter of the row alone. CALCULATE has replaced it.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Tea"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "35"
+            ],
+            [
+              "tea",
+              "15",
+              "15"
+            ],
+            [
+              "Total",
+              "50",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 3,
+          "note": "First the filter: a table with one column. It takes the place of any other filter on Item.",
+          "cols": [
+            "Item"
+          ],
+          "rows": [
+            [
+              "tea"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Then Sold, once for each row of the report, always with the filter tea.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Tea"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "15"
+            ],
+            [
+              "tea",
+              "15",
+              "15"
+            ],
+            [
+              "Total",
+              "50",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "KEEPFILTERS",
+          "code": [
+            "Tea = CALCULATE(",
+            "  [Sold],",
+            "  KEEPFILTERS(Sales[Item] = \"tea\")",
+            ")"
+          ],
+          "say": "KEEPFILTERS adds the filter to the one of the row. No sale is jam and tea.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Tea"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "blank"
+            ],
+            [
+              "tea",
+              "15",
+              "15"
+            ],
+            [
+              "Total",
+              "50",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "by Shop",
+          "code": [
+            "Tea = CALCULATE(",
+            "  [Sold],",
+            "  Sales[Item] = \"tea\"",
+            ")"
+          ],
+          "say": "The filter is only on Item. The rows filter Shop, and that stays.",
+          "cols": [
+            "Shop",
+            "Sold",
+            "Tea"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "30",
+              "10"
+            ],
+            [
+              "Rome",
+              "20",
+              "5"
+            ],
+            [
+              "Total",
+              "50",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the tea sales, only in the row of tea",
+        "why": "KEEPFILTERS keeps the filter of the row as well, and only tea fits both.",
+        "first": [
+          "Tea = CALCULATE(",
+          "  [Sold],"
+        ],
+        "last": [
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Item",
+            "Sold",
+            "Tea"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "blank"
+            ],
+            [
+              "tea",
+              "15",
+              "15"
+            ],
+            [
+              "Total",
+              "50",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "Item",
+            "Sold",
+            "Tea"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "35"
+            ],
+            [
+              "tea",
+              "15",
+              "15"
+            ],
+            [
+              "Total",
+              "50",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "KEEPFILTERS(Sales[Item] = \"tea\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Sales[Item] = \"tea\""
+            ],
+            "why": "This replaces the filter of the row, so jam shows the tea sales too."
+          },
+          {
+            "code": [
+              "ALL(Sales[Item])"
+            ],
+            "why": "ALL takes the filter on Item away and puts nothing in its place."
+          },
+          {
+            "code": [
+              "VALUES(Sales[Item])"
+            ],
+            "why": "VALUES gives back the item of the row, so nothing changes."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Item",
+              "Sold",
+              "Tea"
+            ],
+            "rows": [
+              [
+                "jam",
+                "35",
+                "blank"
+              ],
+              [
+                "tea",
+                "15",
+                "15"
+              ],
+              [
+                "Total",
+                "50",
+                "15"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Tea"
+            ],
+            "rows": [
+              [
+                "jam",
+                "35",
+                "15"
+              ],
+              [
+                "tea",
+                "15",
+                "15"
+              ],
+              [
+                "Total",
+                "50",
+                "15"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Tea"
+            ],
+            "rows": [
+              [
+                "jam",
+                "35",
+                "50"
+              ],
+              [
+                "tea",
+                "15",
+                "50"
+              ],
+              [
+                "Total",
+                "50",
+                "50"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Tea"
+            ],
+            "rows": [
+              [
+                "jam",
+                "35",
+                "35"
+              ],
+              [
+                "tea",
+                "15",
+                "15"
+              ],
+              [
+                "Total",
+                "50",
+                "50"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-002",
+      "topic": "CALCULATE(…, a || b)",
+      "title": "A condition on two columns replaces two filters",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Shop",
+            "Item",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "tea",
+              "10"
+            ],
+            [
+              "Oslo",
+              "jam",
+              "20"
+            ],
+            [
+              "Rome",
+              "tea",
+              "5"
+            ],
+            [
+              "Rome",
+              "jam",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Any = CALCULATE(",
+        "  [Sold],",
+        "  Sales[Shop] = \"Oslo\"",
+        "    || Sales[Item] = \"tea\"",
+        ")"
+      ],
+      "ask": "In a table by Item, what is Any for tea?",
+      "right": "35",
+      "why": "The condition names Shop and Item, so it replaces the filters on both. The row tea loses its own filter, and every row shows 10 + 20 + 5.",
+      "wrong": [
+        {
+          "text": "15",
+          "code": [
+            "Any = CALCULATE(",
+            "  [Sold],",
+            "  KEEPFILTERS(",
+            "    Sales[Shop] = \"Oslo\"",
+            "    || Sales[Item] = \"tea\"",
+            "  )",
+            ")"
+          ],
+          "why": "15 is tea in both shops. For that the row would have to keep its own filter.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Any"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "20"
+            ],
+            [
+              "tea",
+              "15",
+              "15"
+            ],
+            [
+              "Total",
+              "50",
+              "35"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "10",
+          "code": [
+            "Any = CALCULATE(",
+            "  [Sold],",
+            "  Sales[Shop] = \"Oslo\",",
+            "  Sales[Item] = \"tea\"",
+            ")"
+          ],
+          "why": "10 is tea in Oslo. A comma means AND, || means OR.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Any"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "10"
+            ],
+            [
+              "tea",
+              "15",
+              "10"
+            ],
+            [
+              "Total",
+              "50",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "from": 3,
+          "note": "The filter is a table with both columns: the pairs that fit.",
+          "cols": [
+            "Shop",
+            "Item"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "jam"
+            ],
+            [
+              "Oslo",
+              "tea"
+            ],
+            [
+              "Rome",
+              "tea"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Every row of the report uses these three pairs, whatever its own item is.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Any"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "35"
+            ],
+            [
+              "tea",
+              "15",
+              "35"
+            ],
+            [
+              "Total",
+              "50",
+              "35"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "KEEPFILTERS",
+          "code": [
+            "Any = CALCULATE(",
+            "  [Sold],",
+            "  KEEPFILTERS(",
+            "    Sales[Shop] = \"Oslo\"",
+            "    || Sales[Item] = \"tea\"",
+            "  )",
+            ")"
+          ],
+          "say": "Now each row counts only its own sales that fit: jam in Oslo, tea in both shops.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Any"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "20"
+            ],
+            [
+              "tea",
+              "15",
+              "15"
+            ],
+            [
+              "Total",
+              "50",
+              "35"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "a comma",
+          "code": [
+            "Any = CALCULATE(",
+            "  [Sold],",
+            "  Sales[Shop] = \"Oslo\",",
+            "  Sales[Item] = \"tea\"",
+            ")"
+          ],
+          "say": "Two filters, and both must hold: tea in Oslo.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Any"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "10"
+            ],
+            [
+              "tea",
+              "15",
+              "10"
+            ],
+            [
+              "Total",
+              "50",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "dax-003",
+      "topic": "VAR and CALCULATE",
+      "title": "A variable is worked out once",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Shop",
+            "Item",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "tea",
+              "10"
+            ],
+            [
+              "Oslo",
+              "jam",
+              "20"
+            ],
+            [
+              "Rome",
+              "tea",
+              "5"
+            ],
+            [
+              "Rome",
+              "jam",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Tea =",
+        "VAR s = [Sold]",
+        "RETURN CALCULATE(",
+        "  s,",
+        "  Sales[Item] = \"tea\"",
+        ")"
+      ],
+      "ask": "In a table by Item, what is Tea for jam?",
+      "right": "35",
+      "why": "s is worked out where VAR stands, in the row jam: 35. After that it is a plain number, and CALCULATE cannot change it.",
+      "wrong": [
+        {
+          "text": "15",
+          "code": [
+            "Tea = CALCULATE(",
+            "  [Sold],",
+            "  Sales[Item] = \"tea\"",
+            ")"
+          ],
+          "why": "15 are the tea sales. For that CALCULATE needs the measure itself, not a number that is ready.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Tea"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "15"
+            ],
+            [
+              "tea",
+              "15",
+              "15"
+            ],
+            [
+              "Total",
+              "50",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "blank",
+          "code": [
+            "Tea = CALCULATE(",
+            "  [Sold],",
+            "  KEEPFILTERS(Sales[Item] = \"tea\")",
+            ")"
+          ],
+          "why": "blank would need a measure that looks for jam and tea at once. s looks for nothing any more.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Tea"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "blank"
+            ],
+            [
+              "tea",
+              "15",
+              "15"
+            ],
+            [
+              "Total",
+              "50",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "s is ready before CALCULATE begins: one number for each row of the report.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Tea"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "35"
+            ],
+            [
+              "tea",
+              "15",
+              "15"
+            ],
+            [
+              "Total",
+              "50",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "from": 3,
+          "note": "The filter changes nothing. s is a number now, not a measure.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Tea"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "35"
+            ],
+            [
+              "tea",
+              "15",
+              "15"
+            ],
+            [
+              "Total",
+              "50",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a filter in a variable",
+          "code": [
+            "Tea =",
+            "VAR f = TREATAS(",
+            "  {\"tea\"}, Sales[Item])",
+            "RETURN CALCULATE([Sold], f)"
+          ],
+          "say": "A variable can hold a table too. CALCULATE takes it as a filter, and [Sold] is worked out inside.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Tea"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "15"
+            ],
+            [
+              "tea",
+              "15",
+              "15"
+            ],
+            [
+              "Total",
+              "50",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the share of each item in all sales",
+        "why": "The total is worked out once, without filters. RETURN then divides by a number that is ready.",
+        "first": [
+          "Share ="
+        ],
+        "last": [
+          "RETURN DIVIDE([Sold], a)"
+        ],
+        "indent": "",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Item",
+            "Sold",
+            "Share"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "0.7"
+            ],
+            [
+              "tea",
+              "15",
+              "0.3"
+            ],
+            [
+              "Total",
+              "50",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "stop": "RETURN cannot stand here"
+        },
+        "lines": [
+          {
+            "code": [
+              "VAR a = CALCULATE(",
+              "  [Sold], ALL(Sales))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "VAR a = [Sold]"
+            ],
+            "why": "Here a is the row itself, so every share is 1."
+          },
+          {
+            "code": [
+              "VAR a = CALCULATE(",
+              "  [Sold], VALUES(Sales))"
+            ],
+            "why": "VALUES gives the sales of the row, so every share is 1."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Item",
+              "Sold",
+              "Share"
+            ],
+            "rows": [
+              [
+                "jam",
+                "35",
+                "0.7"
+              ],
+              [
+                "tea",
+                "15",
+                "0.3"
+              ],
+              [
+                "Total",
+                "50",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Share"
+            ],
+            "rows": [
+              [
+                "jam",
+                "35",
+                "1"
+              ],
+              [
+                "tea",
+                "15",
+                "1"
+              ],
+              [
+                "Total",
+                "50",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Share"
+            ],
+            "rows": [
+              [
+                "jam",
+                "35",
+                "1"
+              ],
+              [
+                "tea",
+                "15",
+                "1"
+              ],
+              [
+                "Total",
+                "50",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-004",
+      "topic": "SUMX(table, [measure])",
+      "title": "Equal rows are counted twice",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Shop",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "10"
+            ],
+            [
+              "Oslo",
+              "10"
+            ],
+            [
+              "Rome",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Sum = SUMX(",
+        "  Sales,",
+        "  [Sold]",
+        ")"
+      ],
+      "ask": "In a table by Shop, what is Sum in the total?",
+      "right": "45",
+      "why": "A measure turns the row into a filter: Shop is Oslo and Eur is 10. Two sales fit, so both rows give 20: 20 + 20 + 5.",
+      "wrong": [
+        {
+          "text": "25",
+          "code": [
+            "Sum = SUMX(",
+            "  Sales,",
+            "  Sales[Eur]",
+            ")"
+          ],
+          "why": "25 is right for the column itself. A measure does not read the row, it looks for all rows like it.",
+          "cols": [
+            "Shop",
+            "Sold",
+            "Sum"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "20",
+              "20"
+            ],
+            [
+              "Rome",
+              "5",
+              "5"
+            ],
+            [
+              "Total",
+              "25",
+              "25"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "75",
+          "code": [
+            "Sum = SUMX(",
+            "  Sales,",
+            "  SUM(Sales[Eur])",
+            ")"
+          ],
+          "why": "75 is 25 three times. SUM without CALCULATE does not look at the row at all, but a measure always has a CALCULATE around it.",
+          "cols": [
+            "Shop",
+            "Sold",
+            "Sum"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "20",
+              "40"
+            ],
+            [
+              "Rome",
+              "5",
+              "5"
+            ],
+            [
+              "Total",
+              "25",
+              "75"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "SUMX goes through the rows of Sales. The first two are equal.",
+          "cols": [
+            "Shop",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "10"
+            ],
+            [
+              "Oslo",
+              "10"
+            ],
+            [
+              "Rome",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "from": 3,
+          "note": "A measure turns the row into a filter: Shop is Oslo and Eur is 10. Two rows fit, so it gives 20, twice.",
+          "cols": [
+            "Shop",
+            "Eur",
+            "Sold"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "10",
+              "20"
+            ],
+            [
+              "Oslo",
+              "10",
+              "20"
+            ],
+            [
+              "Rome",
+              "5",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 1,
+          "from": 1,
+          "note": "Then the results are added up.",
+          "cols": [
+            "Shop",
+            "Sold",
+            "Sum"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "20",
+              "40"
+            ],
+            [
+              "Rome",
+              "5",
+              "5"
+            ],
+            [
+              "Total",
+              "25",
+              "45"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "by VALUES",
+          "code": [
+            "Sum = SUMX(",
+            "  VALUES(Sales[Shop]),",
+            "  [Sold]",
+            ")"
+          ],
+          "say": "Now there is one row for each shop, so nothing is counted twice.",
+          "cols": [
+            "Shop",
+            "Sold",
+            "Sum"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "20",
+              "20"
+            ],
+            [
+              "Rome",
+              "5",
+              "5"
+            ],
+            [
+              "Total",
+              "25",
+              "25"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "Sales[Eur]",
+          "code": [
+            "Sum = SUMX(",
+            "  Sales,",
+            "  Sales[Eur]",
+            ")"
+          ],
+          "say": "A column reads the row. Equal rows do no harm.",
+          "cols": [
+            "Shop",
+            "Sold",
+            "Sum"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "20",
+              "20"
+            ],
+            [
+              "Rome",
+              "5",
+              "5"
+            ],
+            [
+              "Total",
+              "25",
+              "25"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "in the total, the average of the shops",
+        "why": "One row for each shop, and the measure works out the sales of that shop.",
+        "first": [
+          "Avg = AVERAGEX("
+        ],
+        "last": [
+          "  [Sold]",
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": ",",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Shop",
+            "Sold",
+            "Avg"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "20",
+              "20"
+            ],
+            [
+              "Rome",
+              "5",
+              "5"
+            ],
+            [
+              "Total",
+              "25",
+              "12.5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "not whole yet",
+          "part": true
+        },
+        "lines": [
+          {
+            "code": [
+              "VALUES(Sales[Shop])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Sales"
+            ],
+            "why": "Sales has three rows, so Oslo counts twice."
+          },
+          {
+            "code": [
+              "ALL(Sales[Shop])"
+            ],
+            "why": "ALL gives both shops in every row of the report."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Shop",
+              "Sold",
+              "Avg"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "20",
+                "20"
+              ],
+              [
+                "Rome",
+                "5",
+                "5"
+              ],
+              [
+                "Total",
+                "25",
+                "12.5"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Shop",
+              "Sold",
+              "Avg"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "20",
+                "20"
+              ],
+              [
+                "Rome",
+                "5",
+                "5"
+              ],
+              [
+                "Total",
+                "25",
+                "15"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Shop",
+              "Sold",
+              "Avg"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "20",
+                "12.5"
+              ],
+              [
+                "Rome",
+                "5",
+                "12.5"
+              ],
+              [
+                "Total",
+                "25",
+                "12.5"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-005",
+      "topic": "a total with IF",
+      "title": "The total does not add up the rows",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Shop",
+            "Item",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "tea",
+              "10"
+            ],
+            [
+              "Oslo",
+              "jam",
+              "20"
+            ],
+            [
+              "Rome",
+              "tea",
+              "5"
+            ],
+            [
+              "Rome",
+              "jam",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Bonus =",
+        "IF([Sold] > 20, 5, 1)"
+      ],
+      "ask": "In a table by Item, what is Bonus in the total?",
+      "right": "5",
+      "why": "The total uses the same formula without a filter on Item. All sales are 50, more than 20, so it gives 5. It does not look at the rows above.",
+      "wrong": [
+        {
+          "text": "6",
+          "code": [
+            "Bonus = SUMX(",
+            "  VALUES(Sales[Item]),",
+            "  IF([Sold] > 20, 5, 1)",
+            ")"
+          ],
+          "why": "6 is 5 + 1. A total never adds up the rows by itself.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Bonus"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "5"
+            ],
+            [
+              "tea",
+              "15",
+              "1"
+            ],
+            [
+              "Total",
+              "50",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "blank",
+          "code": [
+            "Bonus =",
+            "IF(",
+            "  HASONEVALUE(Sales[Item]),",
+            "  IF([Sold] > 20, 5, 1)",
+            ")"
+          ],
+          "why": "blank needs a test such as HASONEVALUE. Without one the total gets a number too.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Bonus"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "5"
+            ],
+            [
+              "tea",
+              "15",
+              "1"
+            ],
+            [
+              "Total",
+              "50",
+              "blank"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "from": 2,
+          "note": "The formula runs three times: for jam, for tea, and for both together.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Bonus"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "5"
+            ],
+            [
+              "tea",
+              "15",
+              "1"
+            ],
+            [
+              "Total",
+              "50",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "over 40",
+          "code": [
+            "Bonus =",
+            "IF([Sold] > 40, 5, 1)"
+          ],
+          "say": "No item sells more than 40, but both together do.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Bonus"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "1"
+            ],
+            [
+              "tea",
+              "15",
+              "1"
+            ],
+            [
+              "Total",
+              "50",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "a bonus whose total adds up the rows",
+        "why": "SUMX goes through the items and adds up. In a row there is one item, in the total there are two.",
+        "first": [
+          "Bonus = SUMX("
+        ],
+        "last": [
+          "  IF([Sold] > 20, 5, 1)",
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": ",",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Item",
+            "Sold",
+            "Bonus"
+          ],
+          "rows": [
+            [
+              "jam",
+              "35",
+              "5"
+            ],
+            [
+              "tea",
+              "15",
+              "1"
+            ],
+            [
+              "Total",
+              "50",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "not whole yet",
+          "part": true
+        },
+        "lines": [
+          {
+            "code": [
+              "VALUES(Sales[Item])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Sales"
+            ],
+            "why": "This goes through single sales. None of them is over 20."
+          },
+          {
+            "code": [
+              "ALL(Sales[Item])"
+            ],
+            "why": "ALL gives both items in every row, so each row shows the total."
+          },
+          {
+            "code": [
+              "VALUES(Sales[Shop])"
+            ],
+            "why": "This goes through the shops, not the items."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Item",
+              "Sold",
+              "Bonus"
+            ],
+            "rows": [
+              [
+                "jam",
+                "35",
+                "5"
+              ],
+              [
+                "tea",
+                "15",
+                "1"
+              ],
+              [
+                "Total",
+                "50",
+                "6"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Bonus"
+            ],
+            "rows": [
+              [
+                "jam",
+                "35",
+                "2"
+              ],
+              [
+                "tea",
+                "15",
+                "2"
+              ],
+              [
+                "Total",
+                "50",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Bonus"
+            ],
+            "rows": [
+              [
+                "jam",
+                "35",
+                "6"
+              ],
+              [
+                "tea",
+                "15",
+                "6"
+              ],
+              [
+                "Total",
+                "50",
+                "6"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Bonus"
+            ],
+            "rows": [
+              [
+                "jam",
+                "35",
+                "2"
+              ],
+              [
+                "tea",
+                "15",
+                "2"
+              ],
+              [
+                "Total",
+                "50",
+                "6"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-006",
+      "topic": "ALL, ALLSELECTED and a slicer",
+      "title": "ALL does not see the slicer",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Shop",
+            "Item",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "tea",
+              "10"
+            ],
+            [
+              "Oslo",
+              "jam",
+              "20"
+            ],
+            [
+              "Rome",
+              "tea",
+              "5"
+            ],
+            [
+              "Rome",
+              "jam",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "All = CALCULATE(",
+        "  [Sold],",
+        "  ALL(Sales)",
+        ")"
+      ],
+      "ask": "A slicer is set to Oslo. In a table by Item, what is All for tea?",
+      "right": "50",
+      "why": "ALL takes every filter on Sales away, the one of the slicer too. Shares of this total would not add up to 1.",
+      "wrong": [
+        {
+          "text": "30",
+          "code": [
+            "All = CALCULATE(",
+            "  [Sold],",
+            "  ALLSELECTED(Sales)",
+            ")"
+          ],
+          "why": "30 are all sales in Oslo. That is ALLSELECTED: it keeps what the slicer has chosen.",
+          "cols": [
+            "Item",
+            "Sold",
+            "All"
+          ],
+          "rows": [
+            [
+              "jam",
+              "20",
+              "30"
+            ],
+            [
+              "tea",
+              "10",
+              "30"
+            ],
+            [
+              "Total",
+              "30",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "10",
+          "code": [
+            "All = [Sold]"
+          ],
+          "why": "10 is the row itself: tea in Oslo.",
+          "cols": [
+            "Item",
+            "Sold",
+            "All"
+          ],
+          "rows": [
+            [
+              "jam",
+              "20",
+              "20"
+            ],
+            [
+              "tea",
+              "10",
+              "10"
+            ],
+            [
+              "Total",
+              "30",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 3,
+          "note": "ALL takes every filter on Sales away, so all four sales count again.",
+          "cols": [
+            "Shop",
+            "Item",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "jam",
+              "20"
+            ],
+            [
+              "Oslo",
+              "tea",
+              "10"
+            ],
+            [
+              "Rome",
+              "jam",
+              "15"
+            ],
+            [
+              "Rome",
+              "tea",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Sold is the same in every row, more than the sales in Oslo.",
+          "cols": [
+            "Item",
+            "Sold",
+            "All"
+          ],
+          "rows": [
+            [
+              "jam",
+              "20",
+              "50"
+            ],
+            [
+              "tea",
+              "10",
+              "50"
+            ],
+            [
+              "Total",
+              "30",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "only Item",
+          "code": [
+            "All = CALCULATE(",
+            "  [Sold],",
+            "  ALL(Sales[Item])",
+            ")"
+          ],
+          "say": "Only the filter on Item goes. The slicer is on Shop, so it stays.",
+          "cols": [
+            "Item",
+            "Sold",
+            "All"
+          ],
+          "rows": [
+            [
+              "jam",
+              "20",
+              "30"
+            ],
+            [
+              "tea",
+              "10",
+              "30"
+            ],
+            [
+              "Total",
+              "30",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "ALLSELECTED",
+          "code": [
+            "All = CALCULATE(",
+            "  [Sold],",
+            "  ALLSELECTED(Sales)",
+            ")"
+          ],
+          "say": "The filter of the row goes, the slicer stays.",
+          "cols": [
+            "Item",
+            "Sold",
+            "All"
+          ],
+          "rows": [
+            [
+              "jam",
+              "20",
+              "30"
+            ],
+            [
+              "tea",
+              "10",
+              "30"
+            ],
+            [
+              "Total",
+              "30",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "shares that add up to 1, whatever the slicer",
+        "why": "ALLSELECTED takes away the filter of the row and keeps the slicer.",
+        "first": [
+          "Share = DIVIDE(",
+          "  [Sold],",
+          "  CALCULATE(",
+          "    [Sold],"
+        ],
+        "last": [
+          "  )",
+          ")"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Item",
+            "Sold",
+            "Share"
+          ],
+          "rows": [
+            [
+              "jam",
+              "20",
+              "0.67"
+            ],
+            [
+              "tea",
+              "10",
+              "0.33"
+            ],
+            [
+              "Total",
+              "30",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "Item",
+            "Sold",
+            "Share"
+          ],
+          "rows": [
+            [
+              "jam",
+              "20",
+              "1"
+            ],
+            [
+              "tea",
+              "10",
+              "1"
+            ],
+            [
+              "Total",
+              "30",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "ALLSELECTED(Sales)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "ALL(Sales)"
+            ],
+            "why": "ALL ignores the slicer, so the shares are too small."
+          },
+          {
+            "code": [
+              "VALUES(Sales[Item])"
+            ],
+            "why": "This keeps the item of the row, so every share is 1."
+          },
+          {
+            "code": [
+              "ALL(Sales[Shop])"
+            ],
+            "why": "This takes the slicer away and keeps the item."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Item",
+              "Sold",
+              "Share"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20",
+                "0.67"
+              ],
+              [
+                "tea",
+                "10",
+                "0.33"
+              ],
+              [
+                "Total",
+                "30",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Share"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20",
+                "0.4"
+              ],
+              [
+                "tea",
+                "10",
+                "0.2"
+              ],
+              [
+                "Total",
+                "30",
+                "0.6"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Share"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20",
+                "1"
+              ],
+              [
+                "tea",
+                "10",
+                "1"
+              ],
+              [
+                "Total",
+                "30",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Share"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20",
+                "0.57"
+              ],
+              [
+                "tea",
+                "10",
+                "0.67"
+              ],
+              [
+                "Total",
+                "30",
+                "0.6"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-007",
+      "topic": "ALLEXCEPT",
+      "title": "It keeps only a filter that is there",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Shop",
+            "Item",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "tea",
+              "10"
+            ],
+            [
+              "Oslo",
+              "jam",
+              "20"
+            ],
+            [
+              "Rome",
+              "tea",
+              "5"
+            ],
+            [
+              "Rome",
+              "soap",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Shops = CALCULATE(",
+        "  [Sold],",
+        "  ALLEXCEPT(Sales, Sales[Shop])",
+        ")"
+      ],
+      "ask": "Only Oslo sells jam. In a table by Item, what is Shops for jam?",
+      "right": "50",
+      "why": "ALLEXCEPT keeps a filter that stands on Shop itself. The row filters only Item: that filter goes, nothing is left, and all sales count.",
+      "wrong": [
+        {
+          "text": "30",
+          "code": [
+            "Shops = CALCULATE(",
+            "  [Sold],",
+            "  ALL(Sales),",
+            "  VALUES(Sales[Shop])",
+            ")"
+          ],
+          "why": "30 are all sales in Oslo. ALLEXCEPT does not look which shops the row still has; VALUES does.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Shops"
+          ],
+          "rows": [
+            [
+              "jam",
+              "20",
+              "30"
+            ],
+            [
+              "soap",
+              "15",
+              "20"
+            ],
+            [
+              "tea",
+              "15",
+              "50"
+            ],
+            [
+              "Total",
+              "50",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "20",
+          "code": [
+            "Shops = [Sold]"
+          ],
+          "why": "20 is jam alone. ALLEXCEPT takes that filter away.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Shops"
+          ],
+          "rows": [
+            [
+              "jam",
+              "20",
+              "20"
+            ],
+            [
+              "soap",
+              "15",
+              "15"
+            ],
+            [
+              "tea",
+              "15",
+              "15"
+            ],
+            [
+              "Total",
+              "50",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 3,
+          "note": "For jam: the filter on Item goes. A filter on Shop would stay, but there is none. All sales are left.",
+          "cols": [
+            "Shop",
+            "Eur",
+            "Item"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "20",
+              "jam"
+            ],
+            [
+              "Oslo",
+              "10",
+              "tea"
+            ],
+            [
+              "Rome",
+              "15",
+              "soap"
+            ],
+            [
+              "Rome",
+              "5",
+              "tea"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "So every row shows all sales.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Shops"
+          ],
+          "rows": [
+            [
+              "jam",
+              "20",
+              "50"
+            ],
+            [
+              "soap",
+              "15",
+              "50"
+            ],
+            [
+              "tea",
+              "15",
+              "50"
+            ],
+            [
+              "Total",
+              "50",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "by Shop and Item",
+          "code": [
+            "Shops = CALCULATE(",
+            "  [Sold],",
+            "  ALLEXCEPT(Sales, Sales[Shop])",
+            ")"
+          ],
+          "say": "Now each row has a filter on Shop, and it is kept.",
+          "cols": [
+            "Shop",
+            "Item",
+            "Sold",
+            "Shops"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "jam",
+              "20",
+              "30"
+            ],
+            [
+              "Oslo",
+              "tea",
+              "10",
+              "30"
+            ],
+            [
+              "Rome",
+              "soap",
+              "15",
+              "20"
+            ],
+            [
+              "Rome",
+              "tea",
+              "5",
+              "20"
+            ],
+            [
+              "Total",
+              "",
+              "50",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "ALL and VALUES",
+          "code": [
+            "Shops = CALCULATE(",
+            "  [Sold],",
+            "  ALL(Sales),",
+            "  VALUES(Sales[Shop])",
+            ")"
+          ],
+          "say": "VALUES gives the shops that sell the item. For tea these are both.",
+          "cols": [
+            "Item",
+            "Sold",
+            "Shops"
+          ],
+          "rows": [
+            [
+              "jam",
+              "20",
+              "30"
+            ],
+            [
+              "soap",
+              "15",
+              "20"
+            ],
+            [
+              "tea",
+              "15",
+              "50"
+            ],
+            [
+              "Total",
+              "50",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "all sales of the shops that sell the item",
+        "why": "ALL takes the item away. VALUES is worked out before that, so it still knows the shops of the row.",
+        "first": [
+          "Shops = CALCULATE(",
+          "  [Sold],"
+        ],
+        "last": [
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "Item",
+            "Sold",
+            "Shops"
+          ],
+          "rows": [
+            [
+              "jam",
+              "20",
+              "30"
+            ],
+            [
+              "soap",
+              "15",
+              "20"
+            ],
+            [
+              "tea",
+              "15",
+              "50"
+            ],
+            [
+              "Total",
+              "50",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "Item",
+            "Sold",
+            "Shops"
+          ],
+          "rows": [
+            [
+              "jam",
+              "20",
+              "20"
+            ],
+            [
+              "soap",
+              "15",
+              "15"
+            ],
+            [
+              "tea",
+              "15",
+              "15"
+            ],
+            [
+              "Total",
+              "50",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "ALL(Sales)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "VALUES(Sales[Shop])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "ALL(Sales[Shop])"
+            ],
+            "why": "The row has no filter on Shop that could be taken away."
+          },
+          {
+            "code": [
+              "Sales[Shop] = \"Oslo\""
+            ],
+            "why": "Oslo sells tea and jam, but not soap."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Shops"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20",
+                "50"
+              ],
+              [
+                "soap",
+                "15",
+                "50"
+              ],
+              [
+                "tea",
+                "15",
+                "50"
+              ],
+              [
+                "Total",
+                "50",
+                "50"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Item",
+              "Sold",
+              "Shops"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20",
+                "30"
+              ],
+              [
+                "soap",
+                "15",
+                "20"
+              ],
+              [
+                "tea",
+                "15",
+                "50"
+              ],
+              [
+                "Total",
+                "50",
+                "50"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Shops"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20",
+                "50"
+              ],
+              [
+                "soap",
+                "15",
+                "50"
+              ],
+              [
+                "tea",
+                "15",
+                "50"
+              ],
+              [
+                "Total",
+                "50",
+                "50"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Shops"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20",
+                "30"
+              ],
+              [
+                "soap",
+                "15",
+                "30"
+              ],
+              [
+                "tea",
+                "15",
+                "30"
+              ],
+              [
+                "Total",
+                "50",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Shops"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20",
+                "20"
+              ],
+              [
+                "soap",
+                "15",
+                "15"
+              ],
+              [
+                "tea",
+                "15",
+                "15"
+              ],
+              [
+                "Total",
+                "50",
+                "50"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Item",
+              "Sold",
+              "Shops"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20",
+                "30"
+              ],
+              [
+                "soap",
+                "15",
+                "20"
+              ],
+              [
+                "tea",
+                "15",
+                "50"
+              ],
+              [
+                "Total",
+                "50",
+                "50"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Shops"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20",
+                "20"
+              ],
+              [
+                "soap",
+                "15",
+                "15"
+              ],
+              [
+                "tea",
+                "15",
+                "15"
+              ],
+              [
+                "Total",
+                "50",
+                "50"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Shops"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20",
+                "20"
+              ],
+              [
+                "soap",
+                "15",
+                "blank"
+              ],
+              [
+                "tea",
+                "15",
+                "10"
+              ],
+              [
+                "Total",
+                "50",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Shops"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20",
+                "20"
+              ],
+              [
+                "soap",
+                "15",
+                "15"
+              ],
+              [
+                "tea",
+                "15",
+                "15"
+              ],
+              [
+                "Total",
+                "50",
+                "50"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Item",
+              "Sold",
+              "Shops"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20",
+                "20"
+              ],
+              [
+                "soap",
+                "15",
+                "blank"
+              ],
+              [
+                "tea",
+                "15",
+                "10"
+              ],
+              [
+                "Total",
+                "50",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-008",
+      "topic": "CALCULATE inside CALCULATE",
+      "title": "The inner filter wins",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Shop",
+            "Item",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "tea",
+              "10"
+            ],
+            [
+              "Oslo",
+              "jam",
+              "20"
+            ],
+            [
+              "Rome",
+              "tea",
+              "5"
+            ],
+            [
+              "Rome",
+              "jam",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "X = CALCULATE(",
+        "  CALCULATE([Sold],",
+        "    Sales[Item] = \"tea\"),",
+        "  Sales[Item] = \"jam\"",
+        ")"
+      ],
+      "ask": "In a table by Shop, what is X for Oslo?",
+      "right": "10",
+      "why": "The outer filter comes first, the inner one after it. Both are on Item, so tea takes the place of jam: 10.",
+      "wrong": [
+        {
+          "text": "20",
+          "code": [
+            "X = CALCULATE([Sold],",
+            "  Sales[Item] = \"jam\"",
+            ")"
+          ],
+          "why": "20 is jam in Oslo. The outer filter is there first, but it does not last.",
+          "cols": [
+            "Shop",
+            "Sold",
+            "X"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "30",
+              "20"
+            ],
+            [
+              "Rome",
+              "20",
+              "15"
+            ],
+            [
+              "Total",
+              "50",
+              "35"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "blank",
+          "code": [
+            "X = CALCULATE([Sold],",
+            "  Sales[Item] = \"tea\",",
+            "  Sales[Item] = \"jam\"",
+            ")"
+          ],
+          "why": "blank needs both filters at the same time. That happens inside one CALCULATE, not in two.",
+          "cols": [
+            "Shop",
+            "Sold",
+            "X"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "30",
+              "blank"
+            ],
+            [
+              "Rome",
+              "20",
+              "blank"
+            ],
+            [
+              "Total",
+              "50",
+              "blank"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "from": 4,
+          "note": "The outer CALCULATE filters first. From here on only jam counts.",
+          "cols": [
+            "Shop",
+            "Sold",
+            "X"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "30",
+              "20"
+            ],
+            [
+              "Rome",
+              "20",
+              "15"
+            ],
+            [
+              "Total",
+              "50",
+              "35"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "from": 3,
+          "note": "The inner one has a filter on the same column. It takes the place of jam.",
+          "cols": [
+            "Item"
+          ],
+          "rows": [
+            [
+              "tea"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "So Sold sees only tea.",
+          "cols": [
+            "Shop",
+            "Sold",
+            "X"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "30",
+              "10"
+            ],
+            [
+              "Rome",
+              "20",
+              "5"
+            ],
+            [
+              "Total",
+              "50",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "KEEPFILTERS inside",
+          "code": [
+            "X = CALCULATE(",
+            "  CALCULATE([Sold], KEEPFILTERS(",
+            "    Sales[Item] = \"tea\")),",
+            "  Sales[Item] = \"jam\"",
+            ")"
+          ],
+          "say": "Now tea is added to jam, and no sale is both.",
+          "cols": [
+            "Shop",
+            "Sold",
+            "X"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "30",
+              "blank"
+            ],
+            [
+              "Rome",
+              "20",
+              "blank"
+            ],
+            [
+              "Total",
+              "50",
+              "blank"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "another column",
+          "code": [
+            "X = CALCULATE(",
+            "  CALCULATE([Sold],",
+            "    Sales[Item] = \"tea\"),",
+            "  Sales[Shop] = \"Rome\"",
+            ")"
+          ],
+          "say": "The filters are on two columns, so both stay: tea in Rome, in every row.",
+          "cols": [
+            "Shop",
+            "Sold",
+            "X"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "30",
+              "5"
+            ],
+            [
+              "Rome",
+              "20",
+              "5"
+            ],
+            [
+              "Total",
+              "50",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "dax-009",
+      "topic": "ALL and “Sort by column”",
+      "title": "The column you do not see",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "No",
+            "Month",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "Jan",
+              "10"
+            ],
+            [
+              "2",
+              "Feb",
+              "20"
+            ],
+            [
+              "3",
+              "Mar",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Year = CALCULATE(",
+        "  [Sold],",
+        "  ALL(Sales[Month])",
+        ")"
+      ],
+      "ask": "Month is sorted by No. In a table by Month, what is Year for Feb?",
+      "right": "20",
+      "why": "To sort by No, the report puts No into its query, so a row filters both columns. ALL takes only Month away, and No = 2 is still February.",
+      "wrong": [
+        {
+          "text": "60",
+          "code": [
+            "Year = CALCULATE(",
+            "  [Sold],",
+            "  ALL(Sales[Month], Sales[No])",
+            ")"
+          ],
+          "why": "60 is the whole year. For that the hidden filter on No has to go too.",
+          "cols": [
+            "No",
+            "Month",
+            "Sold",
+            "Year"
+          ],
+          "rows": [
+            [
+              "1",
+              "Jan",
+              "10",
+              "60"
+            ],
+            [
+              "2",
+              "Feb",
+              "20",
+              "60"
+            ],
+            [
+              "3",
+              "Mar",
+              "30",
+              "60"
+            ],
+            [
+              "Total",
+              "",
+              "60",
+              "60"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "blank",
+          "code": [
+            "Year = CALCULATE(",
+            "  [Sold],",
+            "  Sales[Month] = \"Jan\"",
+            ")"
+          ],
+          "why": "blank happens when you ask for Jan: No is still 2, and no row is both.",
+          "cols": [
+            "No",
+            "Month",
+            "Sold",
+            "Year"
+          ],
+          "rows": [
+            [
+              "1",
+              "Jan",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "Feb",
+              "20",
+              "blank"
+            ],
+            [
+              "3",
+              "Mar",
+              "30",
+              "blank"
+            ],
+            [
+              "Total",
+              "",
+              "60",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 3,
+          "note": "For Feb: the filter on Month goes, the one on No stays. One row is left.",
+          "cols": [
+            "Eur",
+            "No",
+            "Month"
+          ],
+          "rows": [
+            [
+              "20",
+              "2",
+              "Feb"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Every row shows itself.",
+          "cols": [
+            "No",
+            "Month",
+            "Sold",
+            "Year"
+          ],
+          "rows": [
+            [
+              "1",
+              "Jan",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "Feb",
+              "20",
+              "20"
+            ],
+            [
+              "3",
+              "Mar",
+              "30",
+              "30"
+            ],
+            [
+              "Total",
+              "",
+              "60",
+              "60"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "both columns",
+          "code": [
+            "Year = CALCULATE(",
+            "  [Sold],",
+            "  ALL(Sales[Month], Sales[No])",
+            ")"
+          ],
+          "say": "Now every row shows the year.",
+          "cols": [
+            "No",
+            "Month",
+            "Sold",
+            "Year"
+          ],
+          "rows": [
+            [
+              "1",
+              "Jan",
+              "10",
+              "60"
+            ],
+            [
+              "2",
+              "Feb",
+              "20",
+              "60"
+            ],
+            [
+              "3",
+              "Mar",
+              "30",
+              "60"
+            ],
+            [
+              "Total",
+              "",
+              "60",
+              "60"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "Month is Jan",
+          "code": [
+            "Year = CALCULATE(",
+            "  [Sold],",
+            "  Sales[Month] = \"Jan\"",
+            ")"
+          ],
+          "say": "The same trap: only the row January still fits.",
+          "cols": [
+            "No",
+            "Month",
+            "Sold",
+            "Year"
+          ],
+          "rows": [
+            [
+              "1",
+              "Jan",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "Feb",
+              "20",
+              "blank"
+            ],
+            [
+              "3",
+              "Mar",
+              "30",
+              "blank"
+            ],
+            [
+              "Total",
+              "",
+              "60",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the whole year in every row",
+        "why": "Both filters of the row go: the month and the column that sorts it.",
+        "first": [
+          "Year = CALCULATE(",
+          "  [Sold],"
+        ],
+        "last": [
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "No",
+            "Month",
+            "Sold",
+            "Year"
+          ],
+          "rows": [
+            [
+              "1",
+              "Jan",
+              "10",
+              "60"
+            ],
+            [
+              "2",
+              "Feb",
+              "20",
+              "60"
+            ],
+            [
+              "3",
+              "Mar",
+              "30",
+              "60"
+            ],
+            [
+              "Total",
+              "",
+              "60",
+              "60"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "No",
+            "Month",
+            "Sold",
+            "Year"
+          ],
+          "rows": [
+            [
+              "1",
+              "Jan",
+              "10",
+              "10"
+            ],
+            [
+              "2",
+              "Feb",
+              "20",
+              "20"
+            ],
+            [
+              "3",
+              "Mar",
+              "30",
+              "30"
+            ],
+            [
+              "Total",
+              "",
+              "60",
+              "60"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "ALL(Sales[Month], Sales[No])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "ALL(Sales[Month])"
+            ],
+            "why": "The row also filters No, because the report sorts by it."
+          },
+          {
+            "code": [
+              "ALL(Sales[No])"
+            ],
+            "why": "The filter on Month is still there."
+          },
+          {
+            "code": [
+              "VALUES(Sales[Month])"
+            ],
+            "why": "VALUES keeps the month of the row."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "No",
+              "Month",
+              "Sold",
+              "Year"
+            ],
+            "rows": [
+              [
+                "1",
+                "Jan",
+                "10",
+                "60"
+              ],
+              [
+                "2",
+                "Feb",
+                "20",
+                "60"
+              ],
+              [
+                "3",
+                "Mar",
+                "30",
+                "60"
+              ],
+              [
+                "Total",
+                "",
+                "60",
+                "60"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "No",
+              "Month",
+              "Sold",
+              "Year"
+            ],
+            "rows": [
+              [
+                "1",
+                "Jan",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "Feb",
+                "20",
+                "20"
+              ],
+              [
+                "3",
+                "Mar",
+                "30",
+                "30"
+              ],
+              [
+                "Total",
+                "",
+                "60",
+                "60"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "No",
+              "Month",
+              "Sold",
+              "Year"
+            ],
+            "rows": [
+              [
+                "1",
+                "Jan",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "Feb",
+                "20",
+                "20"
+              ],
+              [
+                "3",
+                "Mar",
+                "30",
+                "30"
+              ],
+              [
+                "Total",
+                "",
+                "60",
+                "60"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "No",
+              "Month",
+              "Sold",
+              "Year"
+            ],
+            "rows": [
+              [
+                "1",
+                "Jan",
+                "10",
+                "10"
+              ],
+              [
+                "2",
+                "Feb",
+                "20",
+                "20"
+              ],
+              [
+                "3",
+                "Mar",
+                "30",
+                "30"
+              ],
+              [
+                "Total",
+                "",
+                "60",
+                "60"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-010",
+      "topic": "USERELATIONSHIP",
+      "title": "An order without a date",
+      "data": [
+        {
+          "name": "Orders",
+          "cols": [
+            "Ordered",
+            "Shipped",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "2 Apr",
+              "20 Apr",
+              "10"
+            ],
+            [
+              "20 Apr",
+              "5 May",
+              "20"
+            ],
+            [
+              "5 May",
+              "blank",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "Dates",
+          "cols": [
+            "Day",
+            "Month"
+          ],
+          "rows": [
+            [
+              "2 Apr",
+              "Apr"
+            ],
+            [
+              "20 Apr",
+              "Apr"
+            ],
+            [
+              "5 May",
+              "May"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates 1 → * Orders, by Day = Ordered",
+        "Dates 1 → * Orders, by Day = Shipped, not active"
+      ],
+      "given": [
+        "Sold = SUM(Orders[Eur])"
+      ],
+      "code": [
+        "Shipped = CALCULATE(",
+        "  [Sold],",
+        "  USERELATIONSHIP(",
+        "    Dates[Day],",
+        "    Orders[Shipped])",
+        ")"
+      ],
+      "ask": "One order is not shipped yet. In a table by Month, what is Shipped in the total?",
+      "right": "70",
+      "why": "The total has no filter on Dates, so every order counts, with a date or without: 10 + 20 + 40.",
+      "wrong": [
+        {
+          "text": "30",
+          "code": [
+            "Shipped = CALCULATE(",
+            "  [Sold],",
+            "  USERELATIONSHIP(",
+            "    Dates[Day],",
+            "    Orders[Shipped]),",
+            "  NOT ISBLANK(Orders[Shipped])",
+            ")"
+          ],
+          "why": "30 is what was shipped. A relationship does not leave the open order out, a filter does.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Shipped"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "30",
+              "10"
+            ],
+            [
+              "May",
+              "40",
+              "20"
+            ],
+            [
+              "Total",
+              "70",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "40",
+          "code": [
+            "Shipped = CALCULATE(",
+            "  [Sold],",
+            "  ISBLANK(Orders[Shipped])",
+            ")"
+          ],
+          "why": "40 is only the open order.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Shipped"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "30",
+              "blank"
+            ],
+            [
+              "May",
+              "40",
+              "40"
+            ],
+            [
+              "Total",
+              "70",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "from": 3,
+          "note": "For this measure Dates filters by the day of shipping. The last order has none.",
+          "cols": [
+            "Ordered",
+            "Shipped",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "2 Apr",
+              "20 Apr",
+              "10"
+            ],
+            [
+              "20 Apr",
+              "5 May",
+              "20"
+            ],
+            [
+              "5 May",
+              "blank",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "That order belongs to no month, so it gets a row without a name.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Shipped"
+          ],
+          "rows": [
+            [
+              "blank",
+              "blank",
+              "40"
+            ],
+            [
+              "Apr",
+              "30",
+              "10"
+            ],
+            [
+              "May",
+              "40",
+              "20"
+            ],
+            [
+              "Total",
+              "70",
+              "70"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "only shipped",
+          "code": [
+            "Shipped = CALCULATE(",
+            "  [Sold],",
+            "  USERELATIONSHIP(",
+            "    Dates[Day],",
+            "    Orders[Shipped]),",
+            "  NOT ISBLANK(Orders[Shipped])",
+            ")"
+          ],
+          "say": "The open order is gone, from the total and from the table.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Shipped"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "30",
+              "10"
+            ],
+            [
+              "May",
+              "40",
+              "20"
+            ],
+            [
+              "Total",
+              "70",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "without it",
+          "code": [
+            "Shipped = [Sold]"
+          ],
+          "say": "The active relationship counts by the day of the order.",
+          "cols": [
+            "Month",
+            "Sold",
+            "Shipped"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "30",
+              "30"
+            ],
+            [
+              "May",
+              "40",
+              "40"
+            ],
+            [
+              "Total",
+              "70",
+              "70"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "what was shipped, by the month of shipping",
+        "why": "The relationship moves the orders to their day of shipping, the filter leaves the open one out.",
+        "first": [
+          "Shipped = CALCULATE(",
+          "  [Sold],"
+        ],
+        "last": [
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "Month",
+            "Sold",
+            "Shipped"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "30",
+              "10"
+            ],
+            [
+              "May",
+              "40",
+              "20"
+            ],
+            [
+              "Total",
+              "70",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "Month",
+            "Sold",
+            "Shipped"
+          ],
+          "rows": [
+            [
+              "Apr",
+              "30",
+              "30"
+            ],
+            [
+              "May",
+              "40",
+              "40"
+            ],
+            [
+              "Total",
+              "70",
+              "70"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "USERELATIONSHIP(",
+              "  Dates[Day],",
+              "  Orders[Shipped])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "NOT ISBLANK(Orders[Shipped])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "NOT ISBLANK(Orders[Ordered])"
+            ],
+            "why": "Every order has this date."
+          },
+          {
+            "code": [
+              "Orders[Shipped] <= TODAY()"
+            ],
+            "why": "A blank date is smaller than any other, so the open order stays."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "Shipped"
+            ],
+            "rows": [
+              [
+                "blank",
+                "blank",
+                "40"
+              ],
+              [
+                "Apr",
+                "30",
+                "10"
+              ],
+              [
+                "May",
+                "40",
+                "20"
+              ],
+              [
+                "Total",
+                "70",
+                "70"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Month",
+              "Sold",
+              "Shipped"
+            ],
+            "rows": [
+              [
+                "Apr",
+                "30",
+                "10"
+              ],
+              [
+                "May",
+                "40",
+                "20"
+              ],
+              [
+                "Total",
+                "70",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "Shipped"
+            ],
+            "rows": [
+              [
+                "blank",
+                "blank",
+                "40"
+              ],
+              [
+                "Apr",
+                "30",
+                "10"
+              ],
+              [
+                "May",
+                "40",
+                "20"
+              ],
+              [
+                "Total",
+                "70",
+                "70"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "Shipped"
+            ],
+            "rows": [
+              [
+                "blank",
+                "blank",
+                "40"
+              ],
+              [
+                "Apr",
+                "30",
+                "10"
+              ],
+              [
+                "May",
+                "40",
+                "20"
+              ],
+              [
+                "Total",
+                "70",
+                "70"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "Shipped"
+            ],
+            "rows": [
+              [
+                "Apr",
+                "30",
+                "30"
+              ],
+              [
+                "May",
+                "40",
+                "blank"
+              ],
+              [
+                "Total",
+                "70",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Month",
+              "Sold",
+              "Shipped"
+            ],
+            "rows": [
+              [
+                "Apr",
+                "30",
+                "10"
+              ],
+              [
+                "May",
+                "40",
+                "20"
+              ],
+              [
+                "Total",
+                "70",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "Shipped"
+            ],
+            "rows": [
+              [
+                "Apr",
+                "30",
+                "30"
+              ],
+              [
+                "May",
+                "40",
+                "blank"
+              ],
+              [
+                "Total",
+                "70",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "Shipped"
+            ],
+            "rows": [
+              [
+                "Apr",
+                "30",
+                "30"
+              ],
+              [
+                "May",
+                "40",
+                "blank"
+              ],
+              [
+                "Total",
+                "70",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "Shipped"
+            ],
+            "rows": [
+              [
+                "Apr",
+                "30",
+                "30"
+              ],
+              [
+                "May",
+                "40",
+                "40"
+              ],
+              [
+                "Total",
+                "70",
+                "70"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Month",
+              "Sold",
+              "Shipped"
+            ],
+            "rows": [
+              [
+                "Apr",
+                "30",
+                "30"
+              ],
+              [
+                "May",
+                "40",
+                "40"
+              ],
+              [
+                "Total",
+                "70",
+                "70"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-011",
+      "topic": "AVERAGEX over the last days",
+      "title": "A day without sales is no zero",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Day",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30"
+            ],
+            [
+              "2 Apr",
+              "60"
+            ],
+            [
+              "4 Apr",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "Dates",
+          "cols": [
+            "Day"
+          ],
+          "rows": [
+            [
+              "1 Apr"
+            ],
+            [
+              "2 Apr"
+            ],
+            [
+              "3 Apr"
+            ],
+            [
+              "4 Apr"
+            ],
+            [
+              "5 Apr"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates 1 → * Sales, by Day"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Avg = AVERAGEX(",
+        "  DATESINPERIOD(Dates[Day],",
+        "    MAX(Dates[Day]), -3, DAY),",
+        "  [Sold]",
+        ")"
+      ],
+      "ask": "In a table by Day, what is Avg for 4 April?",
+      "right": "75",
+      "why": "The window is 2 to 4 April. Sold is blank on 3 April, and AVERAGEX leaves blanks out: (60 + 90) / 2.",
+      "wrong": [
+        {
+          "text": "50",
+          "code": [
+            "Avg = AVERAGEX(",
+            "  DATESINPERIOD(Dates[Day],",
+            "    MAX(Dates[Day]), -3, DAY),",
+            "  [Sold] + 0",
+            ")"
+          ],
+          "why": "50 divides by three days. For that a day without sales has to count as 0.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Avg"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30",
+              "30"
+            ],
+            [
+              "2 Apr",
+              "60",
+              "45"
+            ],
+            [
+              "3 Apr",
+              "blank",
+              "30"
+            ],
+            [
+              "4 Apr",
+              "90",
+              "50"
+            ],
+            [
+              "5 Apr",
+              "blank",
+              "30"
+            ],
+            [
+              "Total",
+              "180",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "60",
+          "code": [
+            "Avg = AVERAGEX(",
+            "  DATESINPERIOD(Dates[Day],",
+            "    MAX(Dates[Day]), -4, DAY),",
+            "  [Sold]",
+            ")"
+          ],
+          "why": "60 is the average of three sales. For that the window has to reach back to 1 April.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Avg"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30",
+              "30"
+            ],
+            [
+              "2 Apr",
+              "60",
+              "45"
+            ],
+            [
+              "3 Apr",
+              "blank",
+              "45"
+            ],
+            [
+              "4 Apr",
+              "90",
+              "60"
+            ],
+            [
+              "5 Apr",
+              "blank",
+              "75"
+            ],
+            [
+              "Total",
+              "180",
+              "75"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 2,
+          "note": "For 4 April: three days, 3 April among them.",
+          "cols": [
+            "Day"
+          ],
+          "rows": [
+            [
+              "2 Apr"
+            ],
+            [
+              "3 Apr"
+            ],
+            [
+              "4 Apr"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "from": 4,
+          "note": "Sold on each of these days. One is blank.",
+          "cols": [
+            "Day",
+            "Sold"
+          ],
+          "rows": [
+            [
+              "2 Apr",
+              "60"
+            ],
+            [
+              "3 Apr",
+              "blank"
+            ],
+            [
+              "4 Apr",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 1,
+          "from": 1,
+          "note": "The average of what is not blank.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Avg"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30",
+              "30"
+            ],
+            [
+              "2 Apr",
+              "60",
+              "45"
+            ],
+            [
+              "3 Apr",
+              "blank",
+              "45"
+            ],
+            [
+              "4 Apr",
+              "90",
+              "75"
+            ],
+            [
+              "5 Apr",
+              "blank",
+              "90"
+            ],
+            [
+              "Total",
+              "180",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "[Sold] + 0",
+          "code": [
+            "Avg = AVERAGEX(",
+            "  DATESINPERIOD(Dates[Day],",
+            "    MAX(Dates[Day]), -3, DAY),",
+            "  [Sold] + 0",
+            ")"
+          ],
+          "say": "A blank plus 0 is 0, so the empty day counts. The first two days still divide by fewer.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Avg"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30",
+              "30"
+            ],
+            [
+              "2 Apr",
+              "60",
+              "45"
+            ],
+            [
+              "3 Apr",
+              "blank",
+              "30"
+            ],
+            [
+              "4 Apr",
+              "90",
+              "50"
+            ],
+            [
+              "5 Apr",
+              "blank",
+              "30"
+            ],
+            [
+              "Total",
+              "180",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the average of 3 days, an empty day is 0",
+        "why": "Adding 0 turns a blank into a number, and AVERAGEX counts it.",
+        "first": [
+          "Avg = AVERAGEX(",
+          "  DATESINPERIOD(Dates[Day],",
+          "    MAX(Dates[Day]), -3, DAY),"
+        ],
+        "last": [
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Day",
+            "Sold",
+            "Avg"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30",
+              "30"
+            ],
+            [
+              "2 Apr",
+              "60",
+              "45"
+            ],
+            [
+              "3 Apr",
+              "blank",
+              "30"
+            ],
+            [
+              "4 Apr",
+              "90",
+              "50"
+            ],
+            [
+              "5 Apr",
+              "blank",
+              "30"
+            ],
+            [
+              "Total",
+              "180",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "not whole yet",
+          "part": true
+        },
+        "lines": [
+          {
+            "code": [
+              "[Sold] + 0"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "[Sold]"
+            ],
+            "why": "A blank day is left out, so the average divides by fewer days."
+          },
+          {
+            "code": [
+              "SUM(Sales[Eur])"
+            ],
+            "why": "Without a measure or CALCULATE the day of AVERAGEX is no filter: every day gives the sales of the row."
+          },
+          {
+            "code": [
+              "IF([Sold], [Sold], BLANK())"
+            ],
+            "why": "A blank stays blank, so the day is left out."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Day",
+              "Sold",
+              "Avg"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "30",
+                "30"
+              ],
+              [
+                "2 Apr",
+                "60",
+                "45"
+              ],
+              [
+                "3 Apr",
+                "blank",
+                "30"
+              ],
+              [
+                "4 Apr",
+                "90",
+                "50"
+              ],
+              [
+                "5 Apr",
+                "blank",
+                "30"
+              ],
+              [
+                "Total",
+                "180",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Day",
+              "Sold",
+              "Avg"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "30",
+                "30"
+              ],
+              [
+                "2 Apr",
+                "60",
+                "45"
+              ],
+              [
+                "3 Apr",
+                "blank",
+                "45"
+              ],
+              [
+                "4 Apr",
+                "90",
+                "75"
+              ],
+              [
+                "5 Apr",
+                "blank",
+                "90"
+              ],
+              [
+                "Total",
+                "180",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Day",
+              "Sold",
+              "Avg"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "30",
+                "30"
+              ],
+              [
+                "2 Apr",
+                "60",
+                "60"
+              ],
+              [
+                "4 Apr",
+                "90",
+                "90"
+              ],
+              [
+                "Total",
+                "180",
+                "180"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Day",
+              "Sold",
+              "Avg"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "30",
+                "30"
+              ],
+              [
+                "2 Apr",
+                "60",
+                "45"
+              ],
+              [
+                "3 Apr",
+                "blank",
+                "45"
+              ],
+              [
+                "4 Apr",
+                "90",
+                "75"
+              ],
+              [
+                "5 Apr",
+                "blank",
+                "90"
+              ],
+              [
+                "Total",
+                "180",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-012",
+      "topic": "a running total",
+      "title": "It goes on after the last sale",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Day",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30"
+            ],
+            [
+              "2 Apr",
+              "60"
+            ],
+            [
+              "4 Apr",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "Dates",
+          "cols": [
+            "Day"
+          ],
+          "rows": [
+            [
+              "1 Apr"
+            ],
+            [
+              "2 Apr"
+            ],
+            [
+              "3 Apr"
+            ],
+            [
+              "4 Apr"
+            ],
+            [
+              "5 Apr"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates 1 → * Sales, by Day"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Run = CALCULATE(",
+        "  [Sold],",
+        "  Dates[Day] <= MAX(Dates[Day])",
+        ")"
+      ],
+      "ask": "Nothing was sold after 4 April. In a table by Day, what is Run for 5 April?",
+      "right": "180",
+      "why": "The filter asks for every day up to 5 April and replaces the filter of the row. So the line goes on, flat, to the last day in Dates.",
+      "wrong": [
+        {
+          "text": "blank",
+          "code": [
+            "Run = IF([Sold], CALCULATE(",
+            "  [Sold],",
+            "  Dates[Day] <= MAX(Dates[Day])",
+            "))"
+          ],
+          "why": "blank needs a test such as IF([Sold], …). The running total does not ask whether the day has a sale.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Run"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30",
+              "30"
+            ],
+            [
+              "2 Apr",
+              "60",
+              "90"
+            ],
+            [
+              "4 Apr",
+              "90",
+              "180"
+            ],
+            [
+              "Total",
+              "180",
+              "180"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "90",
+          "code": [
+            "Run = CALCULATE(",
+            "  [Sold],",
+            "  DATESINPERIOD(Dates[Day],",
+            "    MAX(Dates[Day]), -2, DAY)",
+            ")"
+          ],
+          "why": "90 is the sum of the last two days.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Run"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30",
+              "30"
+            ],
+            [
+              "2 Apr",
+              "60",
+              "90"
+            ],
+            [
+              "3 Apr",
+              "blank",
+              "60"
+            ],
+            [
+              "4 Apr",
+              "90",
+              "90"
+            ],
+            [
+              "5 Apr",
+              "blank",
+              "90"
+            ],
+            [
+              "Total",
+              "180",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "from": 3,
+          "note": "For 5 April: MAX is worked out first, in the row. The filter then asks for all days up to it.",
+          "cols": [
+            "Day"
+          ],
+          "rows": [
+            [
+              "1 Apr"
+            ],
+            [
+              "2 Apr"
+            ],
+            [
+              "3 Apr"
+            ],
+            [
+              "4 Apr"
+            ],
+            [
+              "5 Apr"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Sold for all these days together.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Run"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30",
+              "30"
+            ],
+            [
+              "2 Apr",
+              "60",
+              "90"
+            ],
+            [
+              "3 Apr",
+              "blank",
+              "90"
+            ],
+            [
+              "4 Apr",
+              "90",
+              "180"
+            ],
+            [
+              "5 Apr",
+              "blank",
+              "180"
+            ],
+            [
+              "Total",
+              "180",
+              "180"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "only days with a sale",
+          "code": [
+            "Run = IF([Sold], CALCULATE(",
+            "  [Sold],",
+            "  Dates[Day] <= MAX(Dates[Day])",
+            "))"
+          ],
+          "say": "The flat end is gone, but 3 April too: a day in the middle without a sale.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Run"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30",
+              "30"
+            ],
+            [
+              "2 Apr",
+              "60",
+              "90"
+            ],
+            [
+              "4 Apr",
+              "90",
+              "180"
+            ],
+            [
+              "Total",
+              "180",
+              "180"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "up to the last sale",
+          "code": [
+            "Run =",
+            "VAR last = CALCULATE(",
+            "  MAX(Sales[Day]), ALL(Sales))",
+            "RETURN IF(",
+            "  MIN(Dates[Day]) <= last,",
+            "  CALCULATE([Sold], Dates[Day]",
+            "    <= MAX(Dates[Day])))"
+          ],
+          "say": "The line ends with the last sale, and 3 April keeps its number.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Run"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30",
+              "30"
+            ],
+            [
+              "2 Apr",
+              "60",
+              "90"
+            ],
+            [
+              "3 Apr",
+              "blank",
+              "90"
+            ],
+            [
+              "4 Apr",
+              "90",
+              "180"
+            ],
+            [
+              "Total",
+              "180",
+              "180"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "a total that grows from day to day",
+        "why": "MAX is worked out in the row, then the filter opens it to all days before.",
+        "first": [
+          "Run = CALCULATE(",
+          "  [Sold],"
+        ],
+        "last": [
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Day",
+            "Sold",
+            "Run"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30",
+              "30"
+            ],
+            [
+              "2 Apr",
+              "60",
+              "90"
+            ],
+            [
+              "3 Apr",
+              "blank",
+              "90"
+            ],
+            [
+              "4 Apr",
+              "90",
+              "180"
+            ],
+            [
+              "5 Apr",
+              "blank",
+              "180"
+            ],
+            [
+              "Total",
+              "180",
+              "180"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "Day",
+            "Sold",
+            "Run"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30",
+              "30"
+            ],
+            [
+              "2 Apr",
+              "60",
+              "60"
+            ],
+            [
+              "4 Apr",
+              "90",
+              "90"
+            ],
+            [
+              "Total",
+              "180",
+              "180"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "Dates[Day] <= MAX(Dates[Day])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Dates[Day] <= MAX(Sales[Day])"
+            ],
+            "why": "On a day without a sale MAX(Sales[Day]) is blank, and no day is before that."
+          },
+          {
+            "code": [
+              "Dates[Day] = MAX(Dates[Day])"
+            ],
+            "why": "This is only the day itself."
+          },
+          {
+            "code": [
+              "ALL(Dates[Day])"
+            ],
+            "why": "This takes the day away: every row shows all sales."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Day",
+              "Sold",
+              "Run"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "30",
+                "30"
+              ],
+              [
+                "2 Apr",
+                "60",
+                "90"
+              ],
+              [
+                "3 Apr",
+                "blank",
+                "90"
+              ],
+              [
+                "4 Apr",
+                "90",
+                "180"
+              ],
+              [
+                "5 Apr",
+                "blank",
+                "180"
+              ],
+              [
+                "Total",
+                "180",
+                "180"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Day",
+              "Sold",
+              "Run"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "30",
+                "30"
+              ],
+              [
+                "2 Apr",
+                "60",
+                "90"
+              ],
+              [
+                "4 Apr",
+                "90",
+                "180"
+              ],
+              [
+                "Total",
+                "180",
+                "180"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Day",
+              "Sold",
+              "Run"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "30",
+                "30"
+              ],
+              [
+                "2 Apr",
+                "60",
+                "60"
+              ],
+              [
+                "4 Apr",
+                "90",
+                "90"
+              ],
+              [
+                "Total",
+                "180",
+                "blank"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Day",
+              "Sold",
+              "Run"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "30",
+                "180"
+              ],
+              [
+                "2 Apr",
+                "60",
+                "180"
+              ],
+              [
+                "3 Apr",
+                "blank",
+                "180"
+              ],
+              [
+                "4 Apr",
+                "90",
+                "180"
+              ],
+              [
+                "5 Apr",
+                "blank",
+                "180"
+              ],
+              [
+                "Total",
+                "180",
+                "180"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dax-013",
+      "topic": "OFFSET",
+      "title": "One row back is not the last sale",
+      "data": [
+        {
+          "name": "Sales",
+          "cols": [
+            "Day",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30"
+            ],
+            [
+              "2 Apr",
+              "60"
+            ],
+            [
+              "4 Apr",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "Dates",
+          "cols": [
+            "Day"
+          ],
+          "rows": [
+            [
+              "1 Apr"
+            ],
+            [
+              "2 Apr"
+            ],
+            [
+              "3 Apr"
+            ],
+            [
+              "4 Apr"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "Dates 1 → * Sales, by Day"
+      ],
+      "given": [
+        "Sold = SUM(Sales[Eur])"
+      ],
+      "code": [
+        "Before = CALCULATE(",
+        "  [Sold],",
+        "  OFFSET(-1,",
+        "    ALLSELECTED(Dates[Day]),",
+        "    ORDERBY(Dates[Day]))",
+        ")"
+      ],
+      "ask": "In a table by Day, what is Before for 4 April?",
+      "right": "blank",
+      "why": "OFFSET goes one row back in the list of days. That is 3 April, and nothing was sold then. It does not look for the last sale.",
+      "wrong": [
+        {
+          "text": "60",
+          "code": [
+            "Before = CALCULATE(",
+            "  [Sold],",
+            "  OFFSET(-1, FILTER(",
+            "    ALLSELECTED(Dates[Day]),",
+            "    [Sold]),",
+            "    ORDERBY(Dates[Day]))",
+            ")"
+          ],
+          "why": "60 is the last sale before, on 2 April. For that the list may only have days with a sale.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Before"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30",
+              "blank"
+            ],
+            [
+              "2 Apr",
+              "60",
+              "30"
+            ],
+            [
+              "4 Apr",
+              "90",
+              "60"
+            ],
+            [
+              "Total",
+              "180",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "90",
+          "code": [
+            "Before = [Sold]"
+          ],
+          "why": "90 is 4 April itself.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Before"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30",
+              "30"
+            ],
+            [
+              "2 Apr",
+              "60",
+              "60"
+            ],
+            [
+              "4 Apr",
+              "90",
+              "90"
+            ],
+            [
+              "Total",
+              "180",
+              "180"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "from": 4,
+          "note": "The list: every day of Dates, in order.",
+          "cols": [
+            "Day"
+          ],
+          "rows": [
+            [
+              "1 Apr"
+            ],
+            [
+              "2 Apr"
+            ],
+            [
+              "3 Apr"
+            ],
+            [
+              "4 Apr"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "from": 3,
+          "note": "For 4 April: one row back is 3 April.",
+          "cols": [
+            "Day"
+          ],
+          "rows": [
+            [
+              "3 Apr"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "from": 2,
+          "note": "Sold on that day.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Before"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30",
+              "blank"
+            ],
+            [
+              "2 Apr",
+              "60",
+              "30"
+            ],
+            [
+              "3 Apr",
+              "blank",
+              "60"
+            ],
+            [
+              "4 Apr",
+              "90",
+              "blank"
+            ],
+            [
+              "Total",
+              "180",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "days with a sale",
+          "code": [
+            "Before = CALCULATE(",
+            "  [Sold],",
+            "  OFFSET(-1, FILTER(",
+            "    ALLSELECTED(Dates[Day]),",
+            "    [Sold]),",
+            "    ORDERBY(Dates[Day]))",
+            ")"
+          ],
+          "say": "FILTER leaves only days with a sale in the list, so one row back is the last sale.",
+          "cols": [
+            "Day",
+            "Sold",
+            "Before"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30",
+              "blank"
+            ],
+            [
+              "2 Apr",
+              "60",
+              "30"
+            ],
+            [
+              "4 Apr",
+              "90",
+              "60"
+            ],
+            [
+              "Total",
+              "180",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the sales of the day before",
+        "why": "PREVIOUSDAY gives the day before the one in the row.",
+        "first": [
+          "Before = CALCULATE(",
+          "  [Sold],"
+        ],
+        "last": [
+          ")"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Day",
+            "Sold",
+            "Before"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30",
+              "blank"
+            ],
+            [
+              "2 Apr",
+              "60",
+              "30"
+            ],
+            [
+              "3 Apr",
+              "blank",
+              "60"
+            ],
+            [
+              "4 Apr",
+              "90",
+              "blank"
+            ],
+            [
+              "Total",
+              "180",
+              "blank"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "Day",
+            "Sold",
+            "Before"
+          ],
+          "rows": [
+            [
+              "1 Apr",
+              "30",
+              "30"
+            ],
+            [
+              "2 Apr",
+              "60",
+              "60"
+            ],
+            [
+              "4 Apr",
+              "90",
+              "90"
+            ],
+            [
+              "Total",
+              "180",
+              "180"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "PREVIOUSDAY(Dates[Day])"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "DATESYTD(Dates[Day])"
+            ],
+            "why": "This is every day from 1 January to the one in the row."
+          },
+          {
+            "code": [
+              "DATEADD(Dates[Day], 1, DAY)"
+            ],
+            "why": "Plus 1 goes to the day after."
+          },
+          {
+            "code": [
+              "Dates[Day] < MAX(Dates[Day])"
+            ],
+            "why": "This is every day before, not only the last one."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Day",
+              "Sold",
+              "Before"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "30",
+                "blank"
+              ],
+              [
+                "2 Apr",
+                "60",
+                "30"
+              ],
+              [
+                "3 Apr",
+                "blank",
+                "60"
+              ],
+              [
+                "4 Apr",
+                "90",
+                "blank"
+              ],
+              [
+                "Total",
+                "180",
+                "blank"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Day",
+              "Sold",
+              "Before"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "30",
+                "30"
+              ],
+              [
+                "2 Apr",
+                "60",
+                "90"
+              ],
+              [
+                "3 Apr",
+                "blank",
+                "90"
+              ],
+              [
+                "4 Apr",
+                "90",
+                "180"
+              ],
+              [
+                "Total",
+                "180",
+                "180"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Day",
+              "Sold",
+              "Before"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "30",
+                "60"
+              ],
+              [
+                "2 Apr",
+                "60",
+                "blank"
+              ],
+              [
+                "3 Apr",
+                "blank",
+                "90"
+              ],
+              [
+                "4 Apr",
+                "90",
+                "blank"
+              ],
+              [
+                "Total",
+                "180",
+                "150"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Day",
+              "Sold",
+              "Before"
+            ],
+            "rows": [
+              [
+                "1 Apr",
+                "30",
+                "blank"
+              ],
+              [
+                "2 Apr",
+                "60",
+                "30"
+              ],
+              [
+                "3 Apr",
+                "blank",
+                "90"
+              ],
+              [
+                "4 Apr",
+                "90",
+                "90"
+              ],
+              [
+                "Total",
+                "180",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    }
+  ]
+}

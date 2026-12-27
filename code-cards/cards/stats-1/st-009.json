@@ -1,0 +1,58 @@
+{
+  "id": "st-009",
+  "topic": "a paired test",
+  "title": "The people differ, the change does not",
+  "setup": [
+    "diet <- tibble(who = c(\"Ada\", \"Ben\", \"Cem\", \"Dora\"), before = c(60, 75, 90, 105), after = c(58, 72, 88, 101))"
+  ],
+  "code": [
+    "t.test(diet$before, diet$after) |>",
+    "  tidy() |>",
+    "  transmute(p = round(p.value, 3))"
+  ],
+  "look": {
+    "2": "select(out, estimate, statistic, p.value) |> mutate(across(everything(), \\(x) round(x, 3)))"
+  },
+  "notes": {
+    "1": "Two groups that have nothing to do with each other: that is what t.test() believes.",
+    "2": "The test as a table.",
+    "3": "The loss of 2 to 4 kilos is lost between people of 60 and 105."
+  },
+  "ask": "Everybody has lost 2 to 4 kilos. Is p below 0.05?",
+  "answer": "if (out$p < 0.05) \"yes, clearly\" else if (out$p > 0.5) \"no, far from it\" else \"just about\"",
+  "why": "Each person was weighed twice. With paired = TRUE only the four changes are compared, and the differences between people drop out.",
+  "wrong": [
+    {
+      "code": [
+        "t.test(diet$before, diet$after,",
+        "    paired = TRUE) |>",
+        "  tidy() |>",
+        "  transmute(p = round(p.value, 3))"
+      ],
+      "why": "Yes needs paired = TRUE: p is about 0.01."
+    },
+    {
+      "code": [
+        "t.test(diet$before[1:2],",
+        "    diet$after[1:2],",
+        "    paired = TRUE) |>",
+        "  tidy() |>",
+        "  transmute(p = round(p.value, 3))"
+      ],
+      "why": "Just about is what two people alone give, even when paired: too few to say."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the same as a test of the changes",
+      "code": [
+        "t.test(",
+        "    diet$before - diet$after) |>",
+        "  tidy() |>",
+        "  transmute(p = round(p.value, 3),",
+        "    estimate)"
+      ],
+      "say": "A paired test is a test whether the mean change is zero."
+    }
+  ]
+}

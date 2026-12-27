@@ -1,0 +1,131 @@
+{
+  "id": "sql-006",
+  "topic": "HAVING + share",
+  "title": "100 % of what is left",
+  "setup": [
+    "sales <- tibble(shop = c(\"Bari\", \"Oslo\", \"Oslo\", \"Rome\"), eur = c(10, 40, 20, 30))"
+  ],
+  "order": [
+    "shop"
+  ],
+  "code": [
+    "SELECT shop, sum(eur) /",
+    "  sum(sum(eur)) OVER () AS share",
+    "FROM sales",
+    "GROUP BY shop",
+    "HAVING sum(eur) > 10"
+  ],
+  "ask": "What is share for Oslo?",
+  "answer": "out$share[out$shop == \"Oslo\"]",
+  "why": "HAVING runs before the window function. Bari is gone when the total is made, so it is 60 / 90.",
+  "steps": [
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "run": [
+        "FROM sales"
+      ],
+      "note": "100 euros altogether."
+    },
+    {
+      "lines": [
+        4,
+        4
+      ],
+      "run": [
+        "SELECT shop, sum(eur) FROM sales GROUP BY shop"
+      ],
+      "note": "Oslo has 60 of the 100."
+    },
+    {
+      "lines": [
+        5,
+        5
+      ],
+      "run": [
+        "SELECT shop, sum(eur) FROM sales GROUP BY shop HAVING sum(eur) > 10"
+      ],
+      "note": "Bari is gone, and 90 are left."
+    },
+    {
+      "lines": [
+        1,
+        2
+      ],
+      "note": "The shares add up to 1, as if Bari never sold anything."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT shop, sum(eur) /",
+        "  sum(sum(eur)) OVER () AS share",
+        "FROM sales",
+        "GROUP BY shop",
+        "QUALIFY sum(eur) > 10"
+      ],
+      "why": "0.6 is 60 of all 100. QUALIFY gives it: it drops Bari after the shares are made."
+    },
+    {
+      "code": [
+        "SELECT shop, sum(eur) /",
+        "  sum(sum(eur)) OVER (",
+        "    PARTITION BY shop) AS share",
+        "FROM sales",
+        "GROUP BY shop",
+        "HAVING sum(eur) > 10"
+      ],
+      "why": "1 is Oslo divided by itself, and that is PARTITION BY shop."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "drop it afterwards",
+      "code": [
+        "SELECT shop, sum(eur) /",
+        "  sum(sum(eur)) OVER () AS share",
+        "FROM sales",
+        "GROUP BY shop",
+        "QUALIFY sum(eur) > 10"
+      ],
+      "say": "The shares are of all sales, and they need not add up to 1."
+    }
+  ],
+  "write": {
+    "goal": "shares of all sales, only shops over 10",
+    "why": "QUALIFY waits until the shares are made.",
+    "code": [
+      "SELECT shop, sum(eur) /",
+      "  sum(sum(eur)) OVER () AS share",
+      "FROM sales",
+      "GROUP BY shop",
+      "QUALIFY sum(eur) > 10"
+    ],
+    "lines": [
+      5,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "HAVING sum(eur) > 10"
+        ],
+        "why": "Bari is gone before the shares are made."
+      },
+      {
+        "code": [
+          "WHERE eur > 10"
+        ],
+        "why": "WHERE belongs before GROUP BY, and it drops single sales, not shops."
+      },
+      {
+        "code": [
+          "WHERE sum(eur) > 10"
+        ],
+        "why": "WHERE belongs before GROUP BY, where no sum exists yet."
+      }
+    ]
+  }
+}

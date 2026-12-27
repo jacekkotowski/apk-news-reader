@@ -1,0 +1,69 @@
+{
+  "id": "chk-005",
+  "topic": "preconditions = ",
+  "title": "All of nothing passed",
+  "setup": [
+    "orders <- tibble(id = 1:3, state = c(\"Paid\", \"Paid\", \"Open\"), eur = c(5, -2, 0))"
+  ],
+  "code": [
+    "orders |>",
+    "  create_agent() |>",
+    "  col_vals_gt(eur, 0,",
+    "    preconditions = \\(d) d |>",
+    "      filter(state == \"paid\")) |>",
+    "  interrogate()"
+  ],
+  "notes": {
+    "5": "Only the paid orders have to be above 0. The precondition is applied before the check, and only for it."
+  },
+  "ask": "How many rows are checked?",
+  "answer": "out$validation_set$n[1]",
+  "why": "“Paid” has a capital letter, so nothing is left, and 0 of 0 rows fail. all_passed() says TRUE. An empty check looks like a good one, so look at the number of rows, not only at the result.",
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  create_agent() |>",
+        "  col_vals_gt(eur, 0,",
+        "    preconditions = \\(d) d |>",
+        "      filter(state == \"Paid\")) |>",
+        "  interrogate()"
+      ],
+      "why": "That is with \"Paid\"."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  create_agent() |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  interrogate()"
+      ],
+      "why": "That is without the precondition."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with \"Paid\"",
+      "code": [
+        "orders |>",
+        "  create_agent() |>",
+        "  col_vals_gt(eur, 0,",
+        "    preconditions = \\(d) d |>",
+        "      filter(state == \"Paid\")) |>",
+        "  interrogate()"
+      ],
+      "say": "One of the two fails, and that is order 2."
+    },
+    {
+      "label": "is every state known?",
+      "code": [
+        "orders |>",
+        "  create_agent() |>",
+        "  col_vals_in_set(state,",
+        "    c(\"Paid\", \"Open\")) |>",
+        "  interrogate()"
+      ],
+      "say": "With this check you hear of it when somebody starts to write “paid”."
+    }
+  ]
+}

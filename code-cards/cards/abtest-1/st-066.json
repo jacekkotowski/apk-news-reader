@@ -1,0 +1,72 @@
+{
+  "id": "st-066",
+  "topic": "prop.test(alternative = )",
+  "title": "The cheaper one may be a little worse",
+  "setup": [
+    "ab <- tibble(group = c(\"B\", \"A\"), parcels = 4000, on_time = c(3584, 3600))"
+  ],
+  "code": [
+    "ab |>",
+    "  with(prop.test(on_time,",
+    "    parcels,",
+    "    alternative = \"greater\")) |>",
+    "  tidy() |>",
+    "  transmute(",
+    "    more = 100 *",
+    "      (estimate1 - estimate2),",
+    "    low = 100 * conf.low)"
+  ],
+  "look": {
+    "5": "transmute(out, first = 100 * estimate1, second = 100 * estimate2, p.value)"
+  },
+  "notes": {
+    "1": "B is a cheaper parcel service: 89.6 % on time, A has 90 %. We take B if it is at most 2 points worse.",
+    "5": "p is 0.71. That says only that B is not better, and nobody has asked that.",
+    "9": "In points. The lower end is what counts."
+  },
+  "ask": "By how many points could B be worse, in the bad case?",
+  "answer": "round(-out$low, 1)",
+  "why": "At most 1.5 points, and 2 were allowed: take B. The usual test asks whether there is a difference, and “no significant difference” would be a poor reason for a change. Fix the limit before the start and compare it with the end of the range.",
+  "wrong": [
+    {
+      "code": [
+        "ab |>",
+        "  with(prop.test(on_time,",
+        "    parcels)) |>",
+        "  tidy() |>",
+        "  transmute(more = 100 *",
+        "    (estimate1 - estimate2))"
+      ],
+      "answer": "round(-out$more, 1)",
+      "why": "That is the measured difference."
+    },
+    {
+      "code": [
+        "ab |>",
+        "  with(prop.test(on_time / 10,",
+        "    parcels / 10,",
+        "    alternative = \"greater\")) |>",
+        "  tidy() |>",
+        "  transmute(low = 100 * conf.low)"
+      ],
+      "why": "That would be with 400 parcels: too few for the decision."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with 400 parcels",
+      "code": [
+        "ab |>",
+        "  with(prop.test(on_time / 10,",
+        "    parcels / 10,",
+        "    alternative = \"greater\")) |>",
+        "  tidy() |>",
+        "  transmute(",
+        "    more = 100 *",
+        "      (estimate1 - estimate2),",
+        "    low = 100 * conf.low)"
+      ],
+      "say": "The same shares, but B could be 4 points worse. Not proven."
+    }
+  ]
+}

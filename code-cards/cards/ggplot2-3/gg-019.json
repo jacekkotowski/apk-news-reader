@@ -1,0 +1,83 @@
+{
+  "id": "gg-019",
+  "topic": "geom_col() and several rows",
+  "title": "Two rows, one bar",
+  "setup": [
+    "sales <- tibble(shop = c(\"Oslo\", \"Oslo\", \"Rome\"), eur = c(3, 4, 5))"
+  ],
+  "code": [
+    "ggplot(sales, aes(shop, eur)) +",
+    "  geom_col()"
+  ],
+  "notes": {
+    "1": "The axis goes to 5, the largest number in the table.",
+    "2": "The two rows of Oslo are stacked, and the axis grows."
+  },
+  "ask": "How high is the bar of Oslo?",
+  "answer": "{ d <- get_layer_data(out); max(d$ymax[d$x == 1]) }",
+  "why": "geom_col() stacks all rows of a place: 3 + 4. Rows that a join has doubled make a higher bar, and nothing warns.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(sales, aes(shop, eur)) +",
+        "  stat_summary(fun = mean,",
+        "    geom = \"col\")"
+      ],
+      "why": "3.5 is the mean of the two rows. geom_col() knows nothing of a mean."
+    },
+    {
+      "code": [
+        "ggplot(sales, aes(shop, eur)) +",
+        "  geom_col(position = \"identity\",",
+        "    fill = NA, colour = \"black\")"
+      ],
+      "why": "4 is the larger row. With position = \"identity\" the two bars stand in each other."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the edges",
+      "code": [
+        "ggplot(sales, aes(shop, eur)) +",
+        "  geom_col(colour = \"white\")"
+      ],
+      "say": "A white edge shows how many rows a bar is made of."
+    },
+    {
+      "label": "the mean",
+      "code": [
+        "ggplot(sales, aes(shop, eur)) +",
+        "  stat_summary(fun = mean,",
+        "    geom = \"col\")"
+      ],
+      "say": "When you want the mean, say so. Now Rome is higher."
+    }
+  ],
+  "write": {
+    "goal": "a bar with the mean of each shop",
+    "why": "stat_summary() works out one number for each shop, so nothing is left to stack.",
+    "code": [
+      "ggplot(sales, aes(shop, eur)) +",
+      "  stat_summary(fun = mean,",
+      "    geom = \"col\")"
+    ],
+    "lines": [
+      2,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "geom_col()"
+        ],
+        "why": "This stacks the rows: 7 for Oslo."
+      },
+      {
+        "code": [
+          "geom_col(position = \"identity\")"
+        ],
+        "why": "The bars stand in each other, so only the larger row is seen, 4 for Oslo."
+      }
+    ]
+  }
+}

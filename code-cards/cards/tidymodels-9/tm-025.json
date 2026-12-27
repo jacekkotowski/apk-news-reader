@@ -1,0 +1,99 @@
+{
+  "id": "tm-025",
+  "topic": "last_fit()",
+  "title": "The last model has not seen everything",
+  "setup": [
+    "set.seed(1)",
+    "sales <- tibble(kg = c(1, 2, 3, 4, 5, 6), eur = c(11, 19, 32, 41, 48, 62))"
+  ],
+  "code": [
+    "linear_reg() |>",
+    "  last_fit(eur ~ kg,",
+    "    initial_split(sales)) |>",
+    "  extract_fit_engine() |>",
+    "  glance() |>",
+    "  select(nobs)"
+  ],
+  "notes": {
+    "1": "The kind of model.",
+    "3": "It fits on the training part and measures on the test part.",
+    "4": "The model that was fitted.",
+    "5": "One row about the model.",
+    "6": "nobs is the number of rows it has learned from."
+  },
+  "look": {
+    "1": "tibble(model = class(out)[1])",
+    "3": "select(collect_metrics(out), .metric, .estimate)",
+    "4": "select(tidy(out), term, estimate)",
+    "5": "select(out, r.squared, nobs)"
+  },
+  "ask": "sales has 6 rows. How many has the model inside the result learned from?",
+  "answer": "out$nobs",
+  "why": "last_fit() fits on the training rows, about three quarters, and tests on the others. Its model is for the report. For daily use fit once more on all rows.",
+  "wrong": [
+    {
+      "code": [
+        "linear_reg() |>",
+        "  fit(eur ~ kg, data = sales) |>",
+        "  extract_fit_engine() |>",
+        "  glance() |>",
+        "  select(nobs)"
+      ],
+      "why": "6 is fit() with all rows, but then no row is left to test on."
+    },
+    {
+      "code": [
+        "linear_reg() |>",
+        "  fit(eur ~ kg, data = testing(",
+        "    initial_split(sales))) |>",
+        "  extract_fit_engine() |>",
+        "  glance() |>",
+        "  select(nobs)"
+      ],
+      "why": "2 are the rows of the test. They are only for measuring."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "collect_metrics()",
+      "code": [
+        "linear_reg() |>",
+        "  last_fit(eur ~ kg,",
+        "    initial_split(sales)) |>",
+        "  collect_metrics() |>",
+        "  select(.metric, .estimate)"
+      ],
+      "say": "The error on the rows that were kept. This number goes into the report, the model of all rows into daily use."
+    }
+  ],
+  "write": {
+    "goal": "the model for daily use: all 6 rows",
+    "why": "After the test is done, no row has to be kept back any more.",
+    "code": [
+      "linear_reg() |>",
+      "  fit(eur ~ kg, data = sales) |>",
+      "  extract_fit_engine() |>",
+      "  glance() |>",
+      "  select(nobs)"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "last_fit(eur ~ kg,",
+          "  initial_split(sales))"
+        ],
+        "why": "This fits on the 4 training rows only."
+      },
+      {
+        "code": [
+          "fit(eur ~ kg, head(sales, 4))"
+        ],
+        "why": "These are 4 rows too."
+      }
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "id": "txt-032",
+  "topic": "[A-Za-z] and Łódź",
+  "title": "What is left of Łódź",
+  "setup": [
+    "shops <- tibble(city = c(\"Łódź\", \"Gdynia 2\"))"
+  ],
+  "code": [
+    "shops |>",
+    "  mutate(city = str_remove_all(",
+    "    city, \"[^A-Za-z]\"))"
+  ],
+  "notes": {
+    "3": "Ł, ó and ź are not between A and z."
+  },
+  "ask": "The code should keep only letters. What does it make of Łódź?",
+  "answer": "out$city[1]",
+  "why": "[A-Za-z] are the 26 English letters. \"\\\\p{L}\" is any letter of any language, and \"\\\\P{L}\" anything else.",
+  "wrong": [
+    {
+      "code": [
+        "shops |>",
+        "  mutate(city = str_remove_all(",
+        "    city, \"\\\\P{L}\"))"
+      ],
+      "why": "Łódź needs \"\\\\P{L}\", everything that is no letter."
+    },
+    {
+      "code": [
+        "shops |>",
+        "  mutate(city = city |>",
+        "    stringi::stri_trans_general(",
+        "      \"Latin-ASCII\") |>",
+        "    str_remove_all(\"[^A-Za-z]\"))"
+      ],
+      "why": "Lodz needs the letters changed to English ones first."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a join on names",
+      "code": [
+        "tibble(city = \"Łódź\", eur = 5) |>",
+        "  mutate(key = city |>",
+        "    stringi::stri_trans_general(",
+        "      \"Latin-ASCII; Lower\"))"
+      ],
+      "say": "When one source writes Łódź and the other Lodz, make a key like this on both sides."
+    }
+  ],
+  "write": {
+    "goal": "the names without digits and spaces",
+    "why": "\\\\P{L} is everything that is no letter.",
+    "code": [
+      "shops |>",
+      "  mutate(",
+      "    city = str_remove_all(city,",
+      "      \"\\\\P{L}\")",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "city = str_remove_all(city,",
+          "  \"[^A-Za-z]\")"
+        ],
+        "why": "This also removes Ł, ó and ź."
+      },
+      {
+        "code": [
+          "city = str_remove(city, \"\\\\d\")"
+        ],
+        "why": "The space stays: “Gdynia ”."
+      }
+    ]
+  }
+}

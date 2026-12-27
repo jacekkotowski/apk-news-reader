@@ -1,0 +1,96 @@
+{
+  "id": "mov-005",
+  "topic": "slide_dbl + NA",
+  "title": "One gap, three holes",
+  "setup": [
+    "temps <- tibble(day = 1:5, temp = c(10, NA, 30, 40, 50))"
+  ],
+  "code": [
+    "temps |>",
+    "  mutate(avg = slide_dbl(",
+    "    temp, mean, .before = 2",
+    "  ))"
+  ],
+  "ask": "How many values of avg are missing?",
+  "answer": "sum(is.na(out$avg))",
+  "why": "Day 2 is in three windows: its own and those of days 3 and 4. Each of them becomes NA. In a 7-day average one gap makes seven.",
+  "notes": {
+    "1": "Day 2 was not measured.",
+    "4": "Days 3 and 4 were measured, and still they have no average."
+  },
+  "wrong": [
+    {
+      "code": [
+        "temps |>",
+        "  mutate(avg = slide_dbl(",
+        "    temp, mean, na.rm = TRUE,",
+        "    .before = 2",
+        "  ))"
+      ],
+      "why": "None is missing with na.rm = TRUE. slide_dbl() hands it on to mean()."
+    },
+    {
+      "code": [
+        "temps |>",
+        "  mutate(avg = slide_dbl(",
+        "    temp, mean, .before = 0",
+        "  ))"
+      ],
+      "why": "One is the gap itself. A window of a single day does not spread it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "na.rm",
+      "code": [
+        "temps |>",
+        "  mutate(avg = slide_dbl(",
+        "    temp, mean, na.rm = TRUE,",
+        "    .before = 2",
+        "  ))"
+      ],
+      "say": "No hole any more, but days 2, 3 and 4 are averages of fewer values, and nothing shows it."
+    },
+    {
+      "label": "how many values",
+      "code": [
+        "temps |>",
+        "  mutate(n = slide_dbl(",
+        "    temp, \\(x) sum(!is.na(x)),",
+        "    .before = 2",
+        "  ))"
+      ],
+      "say": "This tells how many values stand behind each average."
+    }
+  ],
+  "write": {
+    "goal": "the 3-day average without the missing value",
+    "why": "na.rm = TRUE goes on to mean(), .before = 2 makes three days.",
+    "code": [
+      "temps |>",
+      "  mutate(avg = slide_dbl(",
+      "    temp, mean,",
+      "    na.rm = TRUE,",
+      "    .before = 2",
+      "  ))"
+    ],
+    "lines": [
+      4,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          ".before = 3"
+        ],
+        "why": "With the day itself this makes four days."
+      },
+      {
+        "code": [
+          ".complete = TRUE"
+        ],
+        "why": ".complete asks for full windows. With .before = 2 it takes away days 1 and 2, and a gap inside does not matter to it."
+      }
+    ]
+  }
+}

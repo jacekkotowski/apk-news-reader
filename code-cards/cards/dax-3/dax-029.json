@@ -1,0 +1,134 @@
+{
+ "id": "dax-029",
+ "topic": "PREVIOUSMONTH in a quarter",
+ "title": "The month before the first day",
+ "setup": [
+  "Sales <- tibble(Day = as.Date(c(\"2026-01-10\", \"2026-02-10\", \"2026-03-10\", \"2026-04-10\", \"2026-05-10\")), Eur = c(10, 20, 30, 5, 6))",
+  "Dates <- tibble(Day = seq(as.Date(\"2026-01-01\"), as.Date(\"2026-12-31\"), \"day\"), Quarter = paste0(\"2026-Q\", (as.integer(format(Day, \"%m\")) + 2) %/% 3))"
+ ],
+ "relations": [
+  {
+   "from": "Dates[Day]",
+   "to": "Sales[Day]"
+  }
+ ],
+ "measures": [
+  "Sold = SUM(Sales[Eur])"
+ ],
+ "visual": {
+  "by": [
+   "Dates[Quarter]"
+  ],
+  "show": [
+   "Sold"
+  ]
+ },
+ "code": [
+  "Prev = CALCULATE(",
+  "  [Sold],",
+  "  PREVIOUSMONTH(Dates[Day])",
+  ")"
+ ],
+ "ask": "Sales from January to May were 10, 20, 30, 5 and 6. In a table by Quarter, what is Prev for 2026-Q2?",
+ "answer": "out$Prev[out$Quarter == \"2026-Q2\"]",
+ "why": "PREVIOUSMONTH looks at the first day of the row, 1 April, and gives the month before it: March alone.",
+ "steps": [
+  {
+   "lines": [
+    3,
+    3
+   ],
+   "run": [
+    "EVALUATE",
+    "CALCULATETABLE(",
+    "  VAR d = PREVIOUSMONTH(Dates[Day])",
+    "  RETURN ROW(\"First\", MINX(d, Dates[Day]), \"Last\", MAXX(d, Dates[Day]), \"Days\", COUNTROWS(d)),",
+    "  Dates[Quarter] = \"2026-Q2\")"
+   ],
+   "note": "For 2026-Q2: one month, not three."
+  },
+  {
+   "lines": [
+    2,
+    2
+   ],
+   "note": "Sold in that month."
+  }
+ ],
+ "wrong": [
+  {
+   "code": [
+    "Prev = CALCULATE(",
+    "  [Sold],",
+    "  PREVIOUSQUARTER(Dates[Day])",
+    ")"
+   ],
+   "why": "60 is the whole first quarter: PREVIOUSQUARTER."
+  },
+  {
+   "code": [
+    "Prev = CALCULATE(",
+    "  [Sold],",
+    "  DATEADD(Dates[Day], -1, MONTH)",
+    ")"
+   ],
+   "why": "41 is March to May. DATEADD moves all three months of the row one month back."
+  }
+ ],
+ "whatif": [
+  {
+   "label": "DATEADD",
+   "code": [
+    "Prev = CALCULATE(",
+    "  [Sold],",
+    "  DATEADD(Dates[Day], -1, MONTH)",
+    ")"
+   ],
+   "say": "The three months of the row, each moved back. In a table by month both give the same."
+  },
+  {
+   "label": "PREVIOUSQUARTER",
+   "code": [
+    "Prev = CALCULATE(",
+    "  [Sold],",
+    "  PREVIOUSQUARTER(Dates[Day])",
+    ")"
+   ],
+   "say": "The quarter before. This is the one that a table by quarter needs."
+  }
+ ],
+ "write": {
+  "goal": "the sales of the quarter before",
+  "why": "The name of the function has to fit the rows of the table.",
+  "code": [
+   "Prev = CALCULATE(",
+   "  [Sold],",
+   "  PREVIOUSQUARTER(Dates[Day])",
+   ")"
+  ],
+  "lines": [
+   3,
+   3
+  ],
+  "wrong": [
+   {
+    "code": [
+     "PREVIOUSMONTH(Dates[Day])"
+    ],
+    "why": "This is only the last month of the quarter before."
+   },
+   {
+    "code": [
+     "DATEADD(Dates[Day], -1, MONTH)"
+    ],
+    "why": "This moves the three months by one."
+   },
+   {
+    "code": [
+     "DATESQTD(Dates[Day])"
+    ],
+    "why": "This is the row's own quarter."
+   }
+  ]
+ }
+}

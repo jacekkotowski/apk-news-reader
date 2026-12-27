@@ -1,0 +1,99 @@
+{
+  "id": "dax-014",
+  "topic": "two fact tables, no relationship",
+  "title": "The same number in every row",
+  "setup": [
+    "Sales <- tibble(Item = c(\"tea\", \"jam\", \"soap\"), Eur = c(30, 10, 5))",
+    "Product <- tibble(Item = c(\"tea\", \"jam\", \"soap\"), Kind = c(\"food\", \"food\", \"home\"))",
+    "Budget <- tibble(Kind = c(\"food\", \"home\", \"toys\"), Plan = c(80, 10, 5))"
+  ],
+  "relations": [
+    {
+      "from": "Product[Item]",
+      "to": "Sales[Item]"
+    }
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Product[Kind]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "Planned =",
+    "SUM(Budget[Plan])"
+  ],
+  "ask": "Budget has no relationship. In a table by Product[Kind], what is Planned for home?",
+  "answer": "out$Planned[out$Kind == \"home\"]",
+  "why": "The filter Kind = home stands on Product and has no way to Budget, so all plans are added up: 80 + 10 + 5. The same number in every row is the sign of a missing relationship.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "run": [
+        "EVALUATE",
+        "CALCULATETABLE(Budget, Product[Kind] = \"home\")",
+        "ORDER BY Budget[Kind]"
+      ],
+      "note": "For home: the filter stands on Product and has no way to Budget. All its rows are left."
+    },
+    {
+      "lines": [
+        1,
+        1
+      ],
+      "note": "So every row shows the whole budget."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Planned = CALCULATE(",
+        "  SUM(Budget[Plan]),",
+        "  TREATAS(",
+        "    VALUES(Product[Kind]),",
+        "    Budget[Kind]",
+        "  )",
+        ")"
+      ],
+      "why": "10 is the plan of home. The two columns have the same name, but DAX does not connect them by itself."
+    },
+    {
+      "code": [
+        "Planned = CALCULATE(",
+        "  SUM(Budget[Plan]),",
+        "  TREATAS(",
+        "    ALL(Product[Kind]),",
+        "    Budget[Kind]",
+        "  )",
+        ")"
+      ],
+      "why": "90 leaves toys out. Without a relationship nothing compares Budget with the products."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "by Budget[Kind]",
+      "code": [
+        "Planned =",
+        "SUM(Budget[Plan])"
+      ],
+      "visual": {
+        "by": [
+          "Budget[Kind]"
+        ],
+        "show": [
+          "Sold"
+        ]
+      },
+      "say": "Now Planned is right, but Sold is the same in every row: the filter has no way to Sales either."
+    }
+  ]
+}

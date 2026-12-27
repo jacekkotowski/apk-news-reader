@@ -1,0 +1,64 @@
+{
+  "id": "lf-022",
+  "topic": "addLegend() and missing values",
+  "title": "One row more",
+  "setup": [
+    "shops <- tribble(~lat, ~lng, ~type,",
+    "  41.9, 12.5, \"food\",",
+    "  46.9, 7.4, \"toys\",",
+    "  59.9, 10.8, NA)"
+  ],
+  "code": [
+    "leaflet(shops) |>",
+    "  addTiles() |>",
+    "  addLegend(values = ~type,",
+    "    pal = colorFactor(\"Set1\",",
+    "      shops$type))"
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "2": "The background.",
+    "5": "The missing type has its own row, NA, in grey."
+  },
+  "ask": "Two types and one gap. How many rows does the legend have?",
+  "answer": "length(out$x$calls[[2]]$args[[1]]$labels) + !is.null(out$x$calls[[2]]$args[[1]]$na_color)",
+  "why": "A gap in values adds the row NA. Give values without the gap to lose it, or na.label = \"unknown\" to say what it is.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addLegend(",
+        "    values = na.omit(shops$type),",
+        "    pal = colorFactor(\"Set1\",",
+        "      shops$type))"
+      ],
+      "why": "2 needs values without the gap: na.omit()."
+    },
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addLegend(values = \"food\",",
+        "    pal = colorFactor(\"Set1\",",
+        "      shops$type))"
+      ],
+      "why": "1 is a legend for one value."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "na.label",
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addLegend(values = ~type,",
+        "    pal = colorFactor(\"Set1\",",
+        "      shops$type),",
+        "    na.label = \"unknown\",",
+        "    title = \"Type\")"
+      ],
+      "say": "An honest name for the gap, and a title."
+    }
+  ]
+}

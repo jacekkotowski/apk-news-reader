@@ -1,0 +1,80 @@
+{
+  "id": "tm-125",
+  "topic": "step_collapse_cart()",
+  "title": "Rare is not the same as alike",
+  "setup": [],
+  "code": [
+    "mtcars |>",
+    "  mutate(carb = factor(carb)) |>",
+    "  recipe(mpg ~ carb, data = _) |>",
+    "  step_collapse_cart(carb,",
+    "    outcome = vars(mpg)) |>",
+    "  prep() |> bake(NULL) |>",
+    "  summarise(cars = n(),",
+    "    mpg = mean(mpg), .by = carb)"
+  ],
+  "look": {
+    "1": "tibble(cars = nrow(out))",
+    "2": "summarise(out, cars = n(), mpg = round(mean(mpg), 1), .by = carb)",
+    "5": "tibble(steps = length(out$steps))",
+    "6": "head(out, 4)"
+  },
+  "notes": {
+    "2": "6 and 8 are one car each, with 19.7 and 15 miles.",
+    "5": "A small tree puts values together that have a similar outcome. The step is in the package embed.",
+    "8": "The 8 is now with the 4, both about 15 miles. The 6 is with the 3."
+  },
+  "ask": "carb has six values. How many groups are left?",
+  "answer": "nrow(out)",
+  "why": "step_other() puts together what is rare, even if one value is very good and the other very bad. step_collapse_cart() puts together what behaves alike. It looks at the outcome, so it belongs in a workflow.",
+  "wrong": [
+    {
+      "code": [
+        "mtcars |>",
+        "  mutate(carb = factor(carb)) |>",
+        "  recipe(mpg ~ carb, data = _) |>",
+        "  step_other(carb) |>",
+        "  prep() |> bake(NULL) |>",
+        "  summarise(cars = n(),",
+        "    mpg = mean(mpg), .by = carb)"
+      ],
+      "why": "This is step_other(): the frequent ones, and one group for the rest."
+    },
+    {
+      "code": [
+        "mtcars |>",
+        "  count(carb)"
+      ],
+      "why": "6 are the values before the step."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "who is with whom",
+      "code": [
+        "mtcars |>",
+        "  mutate(carb = factor(carb)) |>",
+        "  recipe(mpg ~ carb, data = _) |>",
+        "  step_collapse_cart(carb,",
+        "    outcome = vars(mpg)) |>",
+        "  prep() |>",
+        "  tidy(1) |>",
+        "  select(old, new)"
+      ],
+      "say": "The values that are put together."
+    },
+    {
+      "label": "step_other()",
+      "code": [
+        "mtcars |>",
+        "  mutate(carb = factor(carb)) |>",
+        "  recipe(mpg ~ carb, data = _) |>",
+        "  step_other(carb) |>",
+        "  prep() |> bake(NULL) |>",
+        "  summarise(cars = n(),",
+        "    mpg = mean(mpg), .by = carb)"
+      ],
+      "say": "The two single cars are one group, whatever their mpg."
+    }
+  ]
+}

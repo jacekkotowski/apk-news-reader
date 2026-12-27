@@ -1,0 +1,59 @@
+{
+  "id": "st-004",
+  "topic": "an interaction",
+  "title": "The effect at age zero",
+  "setup": [
+    "runs <- tibble(age = rep(c(20, 40), 4), coach = rep(c(0, 1), each = 4), km = c(9, 9, 11, 11, 13, 17, 15, 19))"
+  ],
+  "code": [
+    "lm(km ~ age * coach, runs) |>",
+    "  tidy() |>",
+    "  select(term, estimate)"
+  ],
+  "look": {
+    "2": "select(out, term, estimate, p.value) |> mutate(across(-term, \\(x) round(x, 3)))"
+  },
+  "notes": {
+    "1": "The effect of a coach may change with age.",
+    "2": "Broom turns the model into a table: one row for each coefficient.",
+    "3": "coach alone is the effect where age is 0. age:coach is what each year adds to it: 0.2."
+  },
+  "ask": "With a coach they run 4 km more at 20, and 8 more at 40. What is the estimate for coach?",
+  "answer": "round(out$estimate[out$term == \"coach\"], 2)",
+  "why": "With an interaction in the model, coach is no mean effect any more. It is the effect at age 0, where nobody runs. Centre age, and it becomes the effect at the mean age.",
+  "wrong": [
+    {
+      "code": [
+        "lm(km ~ age + coach, runs) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "why": "6 is the mean effect, from the model without the interaction."
+    },
+    {
+      "code": [
+        "runs |>",
+        "  mutate(age = age - 20) |>",
+        "  lm(km ~ age * coach,",
+        "    data = _) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "why": "4 is the effect at 20: then 0 has to mean 20 years."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "centred",
+      "code": [
+        "runs |>",
+        "  mutate(age = age - mean(age)) |>",
+        "  lm(km ~ age * coach,",
+        "    data = _) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "say": "At the mean age, 30, the effect is 6. The interaction has not changed."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "tm-090",
+  "topic": "mase()",
+  "title": "Worse than yesterday",
+  "setup": [
+    "sales <- tibble(day = 1:5, eur = c(50, 52, 53, 55, 56), .pred = c(52, 54, 55, 57, 58))"
+  ],
+  "code": [
+    "sales |>",
+    "  mase(eur, .pred)"
+  ],
+  "notes": {
+    "1": "Every forecast is 2 euros too high. That sounds good: 4 %.",
+    "2": "The error divided by the error of “the same as yesterday”, which is 1.5 here."
+  },
+  "ask": "Is the forecast worth it? What does mase() say?",
+  "answer": "round(out$.estimate, 2)",
+  "why": "Over 1 means: saying “the same as yesterday” would be better. A series that moves slowly is easy to predict, so a small error or a high R² proves nothing.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mae(eur, .pred)"
+      ],
+      "why": "2 is the error in euros."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  mape(eur, .pred)"
+      ],
+      "why": "3.77 is the error in percent."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "yesterday as a forecast",
+      "code": [
+        "sales |>",
+        "  mutate(.pred = lag(eur)) |>",
+        "  mae(eur, .pred)"
+      ],
+      "say": "This simple rule has an error of 1.5."
+    },
+    {
+      "label": "R²",
+      "code": [
+        "sales |>",
+        "  rsq(eur, .pred)"
+      ],
+      "say": "A perfect 1, because the forecast goes up and down with the sales."
+    }
+  ]
+}

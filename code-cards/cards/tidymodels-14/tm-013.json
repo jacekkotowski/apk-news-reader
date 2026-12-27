@@ -1,0 +1,82 @@
+{
+  "id": "tm-013",
+  "topic": "rsq()",
+  "title": "Twice too big and still 1",
+  "setup": [
+    "forecast <- tibble(eur = c(1, 2, 3), .pred = c(2, 4, 6))"
+  ],
+  "code": [
+    "forecast |>",
+    "  rsq(eur, .pred)"
+  ],
+  "notes": {
+    "1": "eur is the truth, .pred the forecast.",
+    "2": "A perfect score for a forecast that is never right."
+  },
+  "ask": "Every forecast is twice too big. What does rsq() say?",
+  "answer": "out$.estimate",
+  "why": "rsq() is the squared correlation. It asks if the points lie on a line, not if they lie on the right line.",
+  "wrong": [
+    {
+      "code": [
+        "forecast |>",
+        "  rsq_trad(eur, .pred)"
+      ],
+      "why": "-6 is rsq_trad(): 1 minus 14 / 2, the squared errors over the squares around the mean. Below 0 the mean of eur would be the better forecast."
+    },
+    {
+      "code": [
+        "forecast |>",
+        "  ccc(eur, .pred)"
+      ],
+      "why": "0.44 is ccc(). It counts both: how straight the line is, and how far it is from the right one."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "100 euros too much",
+      "code": [
+        "forecast |>",
+        "  mutate(.pred = eur + 100) |>",
+        "  rsq(eur, .pred)"
+      ],
+      "say": "Still 1. So look at an error in euros too."
+    },
+    {
+      "label": "rmse()",
+      "code": [
+        "forecast |>",
+        "  rmse(eur, .pred)"
+      ],
+      "say": "The error in euros. Here it is as large as the sales themselves."
+    }
+  ],
+  "write": {
+    "goal": "is it better than the mean? (below 0: no)",
+    "why": "rsq_trad() compares the squared errors with those of the mean.",
+    "code": [
+      "forecast |>",
+      "  rsq_trad(eur, .pred)"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "rsq(eur, .pred)"
+        ],
+        "why": "This is the correlation, which does not see that all numbers are too big."
+      },
+      {
+        "code": [
+          "rsq_trad(.pred, eur)"
+        ],
+        "why": "The truth comes first. Here the order matters."
+      },
+      {
+        "code": [
+          "ccc(eur, .pred)"
+        ],
+        "why": "This is between -1 and 1 and does not compare with the mean."
+      }
+    ]
+  }
+}

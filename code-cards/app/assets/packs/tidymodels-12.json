@@ -1,0 +1,2085 @@
+{
+  "format": 2,
+  "id": "tidymodels-12",
+  "lang": "tidymodels",
+  "title": "12 · Tricks that save hours",
+  "subject": "Tidymodels",
+  "about": "Free candidates, better grids, lightgbm, early stopping, the error a forest gives for nothing, and work on many cores.",
+  "rules": [
+    "trees of a boosted model and penalty of glmnet cost nothing: one fit gives all smaller ones. grid_hybrid() uses it.",
+    "grid_space_filling() gives every candidate its own value. A regular grid repeats itself.",
+    "lightgbm: min_n = 20 is too much for small tables, and num_leaves = 31 is stronger than tree_depth.",
+    "stop_iter needs validation = 0.2 in set_engine(), or it watches the training rows.",
+    "mirai::daemons(4) before tune_grid() uses four cores, with the same numbers after set.seed().",
+    "Workers do not know your variables: mtry = !!my_mtry."
+  ],
+  "cards": [
+    {
+      "id": "tm-220",
+      "topic": "submodels: min_grid()",
+      "title": "Six candidates, two fits",
+      "data": [],
+      "code": [
+        "boost_tree(\"regression\",",
+        "    trees = tune(),",
+        "    learn_rate = tune()) |>",
+        "  set_engine(\"xgboost\") |>",
+        "  min_grid(expand_grid(",
+        "    trees = c(100, 500, 1000),",
+        "    learn_rate = c(0.01, 0.1))) |>",
+        "  select(trees, learn_rate)"
+      ],
+      "ask": "The grid has 6 candidates. How many models are fitted in each fold?",
+      "right": "2",
+      "why": "A boosted model of 1000 trees contains the one of 500 trees. The same holds for penalty in glmnet: one fit gives all values. So try many trees and many penalties, they are free. Each new learn_rate costs a fit.",
+      "wrong": [
+        {
+          "text": "6",
+          "code": [
+            "expand_grid(",
+            "  trees = c(100, 500, 1000),",
+            "  learn_rate = c(0.01, 0.1))"
+          ],
+          "why": "6 are the rows of the grid.",
+          "cols": [
+            "trees",
+            "learn_rate"
+          ],
+          "rows": [
+            [
+              "100",
+              "0.01"
+            ],
+            [
+              "100",
+              "0.1"
+            ],
+            [
+              "500",
+              "0.01"
+            ],
+            [
+              "500",
+              "0.1"
+            ],
+            [
+              "1000",
+              "0.01"
+            ],
+            [
+              "1000",
+              "0.1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "rand_forest(\"regression\",",
+            "    trees = tune()) |>",
+            "  min_grid(tibble(",
+            "    trees = c(100, 500, 1000))) |>",
+            "  select(trees)"
+          ],
+          "why": "3 is a random forest: there each number of trees is a fit of its own.",
+          "cols": [
+            "trees"
+          ],
+          "rows": [
+            [
+              "100"
+            ],
+            [
+              "500"
+            ],
+            [
+              "1000"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "engine",
+            "mode"
+          ],
+          "rows": [
+            [
+              "xgboost",
+              "regression"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "engine",
+            "mode"
+          ],
+          "rows": [
+            [
+              "xgboost",
+              "regression"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "min_grid() shows what tune_grid() really fits. The rest is read off from the larger model.",
+          "cols": [
+            "trees",
+            "learn_rate",
+            ".submodels"
+          ],
+          "rows": [
+            [
+              "1000",
+              "0.01",
+              "100 500"
+            ],
+            [
+              "1000",
+              "0.1",
+              "100 500"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            "trees",
+            "learn_rate"
+          ],
+          "rows": [
+            [
+              "1000",
+              "0.01"
+            ],
+            [
+              "1000",
+              "0.1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a random forest",
+          "code": [
+            "rand_forest(\"regression\",",
+            "    trees = tune()) |>",
+            "  min_grid(tibble(",
+            "    trees = c(100, 500, 1000))) |>",
+            "  select(trees)"
+          ],
+          "say": "No submodels in ranger: three fits. Do not tune its trees, take 1000.",
+          "cols": [
+            "trees"
+          ],
+          "rows": [
+            [
+              "100"
+            ],
+            [
+              "500"
+            ],
+            [
+              "1000"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-221",
+      "topic": "grid_hybrid()",
+      "title": "Two hundred for the price of ten",
+      "data": [],
+      "code": [
+        "boost_tree(\"regression\",",
+        "    trees = tune(),",
+        "    min_n = tune(),",
+        "    learn_rate = tune()) |>",
+        "  set_engine(\"xgboost\") |>",
+        "  min_grid(grid_hybrid(",
+        "    trees(),min_n(),learn_rate(),",
+        "    reg_parameters = \"trees\",",
+        "    sfd_size = 10,",
+        "    reg_levels = 20)) |>",
+        "  summarise(fits = n())"
+      ],
+      "ask": "10 pairs times 20 numbers of trees are 200 candidates. How many fits in each fold?",
+      "right": "10",
+      "why": "An ordinary space-filling grid never takes a value twice, so there is nothing to share and 200 candidates are 200 fits. grid_hybrid() crosses it with a regular grid for the one parameter that is free. It is new in dials 1.4.5.",
+      "wrong": [
+        {
+          "text": "200",
+          "code": [
+            "boost_tree(\"regression\",",
+            "    trees = tune(),",
+            "    min_n = tune(),",
+            "    learn_rate = tune()) |>",
+            "  set_engine(\"xgboost\") |>",
+            "  min_grid(grid_space_filling(",
+            "    trees(),min_n(),learn_rate(),",
+            "    size = 200)) |>",
+            "  summarise(fits = n())"
+          ],
+          "why": "200 is grid_space_filling() with 200 candidates.",
+          "cols": [
+            "fits"
+          ],
+          "rows": [
+            [
+              "200"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "20",
+          "code": [
+            "tibble(fits = 20)"
+          ],
+          "why": "20 is the number of different trees. They are the free part.",
+          "cols": [
+            "fits"
+          ],
+          "rows": [
+            [
+              "20"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "engine",
+            "mode"
+          ],
+          "rows": [
+            [
+              "xgboost",
+              "regression"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "engine",
+            "mode"
+          ],
+          "rows": [
+            [
+              "xgboost",
+              "regression"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "Ten pairs of min_n and learn_rate, spread out well, each with 20 numbers of trees.",
+          "cols": [
+            "trees",
+            "min_n",
+            "learn_rate",
+            "submodels"
+          ],
+          "rows": [
+            [
+              "2000",
+              "2",
+              "0",
+              "19"
+            ],
+            [
+              "2000",
+              "6",
+              "0",
+              "19"
+            ],
+            [
+              "2000",
+              "10",
+              "0",
+              "19"
+            ],
+            [
+              "2000",
+              "14",
+              "0",
+              "19"
+            ],
+            [
+              "2000",
+              "18",
+              "0.01",
+              "19"
+            ],
+            [
+              "2000",
+              "23",
+              "0",
+              "19"
+            ],
+            [
+              "2000",
+              "27",
+              "0",
+              "19"
+            ],
+            [
+              "2000",
+              "31",
+              "0.1",
+              "19"
+            ],
+            [
+              "2000",
+              "35",
+              "0",
+              "19"
+            ],
+            [
+              "2000",
+              "40",
+              "0",
+              "19"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 11,
+          "note": "",
+          "cols": [
+            "fits"
+          ],
+          "rows": [
+            [
+              "10"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "grid_space_filling()",
+          "code": [
+            "boost_tree(\"regression\",",
+            "    trees = tune(),",
+            "    min_n = tune(),",
+            "    learn_rate = tune()) |>",
+            "  set_engine(\"xgboost\") |>",
+            "  min_grid(grid_space_filling(",
+            "    trees(),min_n(),learn_rate(),",
+            "    size = 200)) |>",
+            "  summarise(fits = n())"
+          ],
+          "say": "The same number of candidates, twenty times the work.",
+          "cols": [
+            "fits"
+          ],
+          "rows": [
+            [
+              "200"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-222",
+      "topic": "grid_space_filling()",
+      "title": "Twenty-five tries, five values",
+      "data": [],
+      "code": [
+        "grid_regular(",
+        "  penalty(), mixture(),",
+        "  levels = 5) |>",
+        "  summarise(candidates = n(),",
+        "    penalties =",
+        "      n_distinct(penalty))"
+      ],
+      "ask": "25 candidates. How many different penalties do you get to know?",
+      "right": "5",
+      "why": "If only the penalty matters, a regular grid tries the same five values five times. A space-filling grid gives every candidate a value of its own, so you see 25. It is the default of tune_grid() when you only say grid = 25.",
+      "wrong": [
+        {
+          "text": "25",
+          "code": [
+            "grid_space_filling(",
+            "  penalty(), mixture(),",
+            "  size = 25) |>",
+            "  summarise(candidates = n(),",
+            "    penalties =",
+            "      n_distinct(penalty))"
+          ],
+          "why": "25 is grid_space_filling().",
+          "cols": [
+            "candidates",
+            "penalties"
+          ],
+          "rows": [
+            [
+              "25",
+              "25"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "10",
+          "code": [
+            "tibble(penalties = 10)"
+          ],
+          "why": "10 is five and five, not five times five.",
+          "cols": [
+            "penalties"
+          ],
+          "rows": [
+            [
+              "10"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "note": "Five penalties, each with five mixtures.",
+          "cols": [
+            "penalty",
+            "mixture"
+          ],
+          "rows": [
+            [
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "0.25"
+            ],
+            [
+              "0",
+              "0.25"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "candidates",
+            "penalties"
+          ],
+          "rows": [
+            [
+              "25",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "grid_space_filling()",
+          "code": [
+            "grid_space_filling(",
+            "  penalty(), mixture(),",
+            "  size = 25) |>",
+            "  summarise(candidates = n(),",
+            "    penalties =",
+            "      n_distinct(penalty))"
+          ],
+          "say": "The same price, five times as many values. For one free parameter, like penalty in glmnet, the regular grid can still be cheaper.",
+          "cols": [
+            "candidates",
+            "penalties"
+          ],
+          "rows": [
+            [
+              "25",
+              "25"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-223",
+      "topic": "the range of learn_rate()",
+      "title": "Seven of ten go nowhere",
+      "data": [],
+      "code": [
+        "learn_rate() |>",
+        "  grid_regular(levels = 10) |>",
+        "  transmute(",
+        "    power = log10(learn_rate),",
+        "    learned = round(1 - (1 -",
+        "      learn_rate)^1000, 2)) |>",
+        "  filter(learned >= 0.5)"
+      ],
+      "ask": "Ten learning rates from the default range. How many go at least half the way with 1000 trees?",
+      "right": "3",
+      "why": "With 10^-6 a thousand trees have hardly left the mean. Most of this grid is thrown away. Give a range yourself: learn_rate(c(-3, -0.5)). parsnip uses this one for xgboost when you only say grid = 10, but learn_rate() alone does not know the engine.",
+      "wrong": [
+        {
+          "text": "10",
+          "code": [
+            "learn_rate(c(-3, -0.5)) |>",
+            "  grid_regular(levels = 10) |>",
+            "  transmute(",
+            "    power = log10(learn_rate),",
+            "    learned = round(1 - (1 -",
+            "      learn_rate)^1000, 2)) |>",
+            "  filter(learned >= 0.5)"
+          ],
+          "why": "10 needs a better range.",
+          "cols": [
+            "power",
+            "learned"
+          ],
+          "rows": [
+            [
+              "-3",
+              "0.63"
+            ],
+            [
+              "-2.72",
+              "0.85"
+            ],
+            [
+              "-2.44",
+              "0.97"
+            ],
+            [
+              "-2.17",
+              "1"
+            ],
+            [
+              "-1.89",
+              "1"
+            ],
+            [
+              "-1.61",
+              "1"
+            ],
+            [
+              "-1.33",
+              "1"
+            ],
+            [
+              "-1.06",
+              "1"
+            ],
+            [
+              "-0.78",
+              "1"
+            ],
+            [
+              "-0.5",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "6",
+          "code": [
+            "learn_rate() |>",
+            "  grid_regular(levels = 10) |>",
+            "  filter(learn_rate >= 1e-6)"
+          ],
+          "why": "10^-5 with 1000 trees goes one percent of the way.",
+          "cols": [
+            "learn_rate"
+          ],
+          "rows": [
+            [
+              "0"
+            ],
+            [
+              "0"
+            ],
+            [
+              "0"
+            ],
+            [
+              "0"
+            ],
+            [
+              "0.01"
+            ],
+            [
+              "0.1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "In powers of ten: from 10^-10 to 10^-1.",
+          "cols": [
+            "from",
+            "to"
+          ],
+          "rows": [
+            [
+              "-10",
+              "-1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "power"
+          ],
+          "rows": [
+            [
+              "-10"
+            ],
+            [
+              "-9"
+            ],
+            [
+              "-8"
+            ],
+            [
+              "-7"
+            ],
+            [
+              "-6"
+            ],
+            [
+              "-5"
+            ],
+            [
+              "-4"
+            ],
+            [
+              "-3"
+            ],
+            [
+              "-2"
+            ],
+            [
+              "-1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "learned: how much of the way to the data 1000 trees go. Each tree goes learn_rate of what is left.",
+          "cols": [
+            "power",
+            "learned"
+          ],
+          "rows": [
+            [
+              "-10",
+              "0"
+            ],
+            [
+              "-9",
+              "0"
+            ],
+            [
+              "-8",
+              "0"
+            ],
+            [
+              "-7",
+              "0"
+            ],
+            [
+              "-6",
+              "0"
+            ],
+            [
+              "-5",
+              "0.01"
+            ],
+            [
+              "-4",
+              "0.1"
+            ],
+            [
+              "-3",
+              "0.63"
+            ],
+            [
+              "-2",
+              "1"
+            ],
+            [
+              "-1",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "power",
+            "learned"
+          ],
+          "rows": [
+            [
+              "-3",
+              "0.63"
+            ],
+            [
+              "-2",
+              "1"
+            ],
+            [
+              "-1",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "learn_rate(c(-3, -0.5))",
+          "code": [
+            "learn_rate(c(-3, -0.5)) |>",
+            "  grid_regular(levels = 5) |>",
+            "  transmute(",
+            "    power = log10(learn_rate),",
+            "    learned = round(1 - (1 -",
+            "      learn_rate)^1000, 2))"
+          ],
+          "say": "Every candidate gets somewhere.",
+          "cols": [
+            "power",
+            "learned"
+          ],
+          "rows": [
+            [
+              "-3",
+              "0.63"
+            ],
+            [
+              "-2.38",
+              "0.99"
+            ],
+            [
+              "-1.75",
+              "1"
+            ],
+            [
+              "-1.12",
+              "1"
+            ],
+            [
+              "-0.5",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-224",
+      "topic": "lightgbm and small tables",
+      "title": "One number for every car",
+      "data": [],
+      "code": [
+        "boost_tree(\"regression\") |>",
+        "  set_engine(\"lightgbm\") |>",
+        "  fit(mpg ~ wt + hp, mtcars) |>",
+        "  augment(mtcars) |>",
+        "  summarise(cars = n(),",
+        "    values = n_distinct(.pred))"
+      ],
+      "ask": "lightgbm learns from 32 cars. How many different predictions come out?",
+      "right": "1",
+      "why": "By default lightgbm wants 20 rows in every leaf (min_n = 20). 32 cars cannot be cut into two parts of 20, so there is no split at all. The same happens in small groups and small folds. Lower min_n, or tune it, when the table is small.",
+      "wrong": [
+        {
+          "text": "20",
+          "code": [
+            "boost_tree(\"regression\",",
+            "    min_n = 5) |>",
+            "  set_engine(\"lightgbm\") |>",
+            "  fit(mpg ~ wt + hp, mtcars) |>",
+            "  augment(mtcars) |>",
+            "  summarise(cars = n(),",
+            "    values = n_distinct(.pred))"
+          ],
+          "why": "This needs min_n = 5.",
+          "cols": [
+            "cars",
+            "values"
+          ],
+          "rows": [
+            [
+              "32",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "30",
+          "code": [
+            "boost_tree(\"regression\") |>",
+            "  set_engine(\"xgboost\") |>",
+            "  fit(mpg ~ wt + hp, mtcars) |>",
+            "  augment(mtcars) |>",
+            "  summarise(cars = n(),",
+            "    values = n_distinct(.pred))"
+          ],
+          "why": "This is xgboost: its min_n is 1.",
+          "cols": [
+            "cars",
+            "values"
+          ],
+          "rows": [
+            [
+              "32",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "engine",
+            "mode"
+          ],
+          "rows": [
+            [
+              "xgboost",
+              "regression"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "The package bonsai brings this engine to parsnip.",
+          "cols": [
+            "engine",
+            "mode"
+          ],
+          "rows": [
+            [
+              "lightgbm",
+              "regression"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "No warning and no message.",
+          "words": "a fitted model"
+        },
+        {
+          "line": 4,
+          "note": ".pred is the mean of all cars, in each row.",
+          "cols": [
+            "mpg",
+            "wt",
+            "hp",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "21",
+              "2.62",
+              "110",
+              "20.09"
+            ],
+            [
+              "21",
+              "2.88",
+              "110",
+              "20.09"
+            ],
+            [
+              "22.8",
+              "2.32",
+              "93",
+              "20.09"
+            ],
+            [
+              "21.4",
+              "3.21",
+              "110",
+              "20.09"
+            ],
+            [
+              "18.7",
+              "3.44",
+              "175",
+              "20.09"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "cars",
+            "values"
+          ],
+          "rows": [
+            [
+              "32",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "min_n = 5",
+          "code": [
+            "boost_tree(\"regression\",",
+            "    min_n = 5) |>",
+            "  set_engine(\"lightgbm\") |>",
+            "  fit(mpg ~ wt + hp, mtcars) |>",
+            "  augment(mtcars) |>",
+            "  summarise(cars = n(),",
+            "    values = n_distinct(.pred))"
+          ],
+          "say": "Now it learns.",
+          "cols": [
+            "cars",
+            "values"
+          ],
+          "rows": [
+            [
+              "32",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-225",
+      "topic": "tree_depth in lightgbm",
+      "title": "Deeper, but not larger",
+      "data": [],
+      "code": [
+        "tibble(x = runif(500),",
+        "    y = rnorm(500)) |>",
+        "  fit(boost_tree(\"regression\",",
+        "      trees = 1, min_n = 1,",
+        "      tree_depth = 20) |>",
+        "    set_engine(\"lightgbm\"),",
+        "    y ~ x, data = _) |>",
+        "  augment(tibble(",
+        "    x = (1:9999) / 10000)) |>",
+        "  summarise(leaves =",
+        "    n_distinct(.pred))"
+      ],
+      "ask": "One tree with 20 levels, on 500 rows. How many leaves does it get?",
+      "right": "31",
+      "why": "lightgbm grows leaf by leaf and stops at num_leaves = 31, whatever tree_depth says. So tree_depth from 5 up changes next to nothing, and tuning it is lost time. Tune num_leaves in set_engine(): num_leaves = tune().",
+      "wrong": [
+        {
+          "text": "166",
+          "code": [
+            "tibble(x = runif(500),",
+            "    y = rnorm(500)) |>",
+            "  fit(boost_tree(\"regression\",",
+            "      trees = 1, min_n = 1,",
+            "      tree_depth = 20) |>",
+            "    set_engine(\"lightgbm\",",
+            "      num_leaves = 200),",
+            "    y ~ x, data = _) |>",
+            "  augment(tibble(",
+            "    x = (1:9999) / 10000)) |>",
+            "  summarise(leaves =",
+            "    n_distinct(.pred))"
+          ],
+          "why": "This needs num_leaves = 200.",
+          "cols": [
+            "leaves"
+          ],
+          "rows": [
+            [
+              "166"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "10",
+          "code": [
+            "tibble(x = runif(500),",
+            "    y = rnorm(500)) |>",
+            "  fit(boost_tree(\"regression\",",
+            "      trees = 1, min_n = 1,",
+            "      tree_depth = 4) |>",
+            "    set_engine(\"lightgbm\"),",
+            "    y ~ x, data = _) |>",
+            "  augment(tibble(",
+            "    x = (1:9999) / 10000)) |>",
+            "  summarise(leaves =",
+            "    n_distinct(.pred))"
+          ],
+          "why": "This is tree_depth = 4: at most 2^4 leaves.",
+          "cols": [
+            "leaves"
+          ],
+          "rows": [
+            [
+              "10"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "500 rows of pure chance: a tree can cut as long as it is allowed to.",
+          "cols": [
+            "rows",
+            "columns"
+          ],
+          "rows": [
+            [
+              "500",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "One tree. Leaves of one row are allowed, and 20 levels.",
+          "cols": [
+            "engine"
+          ],
+          "rows": [
+            [
+              "lightgbm"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "",
+          "cols": [
+            "rows"
+          ],
+          "rows": [
+            [
+              "9999"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 11,
+          "note": "Each leaf gives one prediction, so the different predictions are the leaves.",
+          "cols": [
+            "leaves"
+          ],
+          "rows": [
+            [
+              "31"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "num_leaves = 200",
+          "code": [
+            "tibble(x = runif(500),",
+            "    y = rnorm(500)) |>",
+            "  fit(boost_tree(\"regression\",",
+            "      trees = 1, min_n = 1,",
+            "      tree_depth = 20) |>",
+            "    set_engine(\"lightgbm\",",
+            "      num_leaves = 200),",
+            "    y ~ x, data = _) |>",
+            "  augment(tibble(",
+            "    x = (1:9999) / 10000)) |>",
+            "  summarise(leaves =",
+            "    n_distinct(.pred))"
+          ],
+          "say": "Now the tree is allowed to grow.",
+          "cols": [
+            "leaves"
+          ],
+          "rows": [
+            [
+              "166"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-226",
+      "topic": "stop_iter without a validation set",
+      "title": "It watches the wrong rows",
+      "data": [],
+      "code": [
+        "tibble(x = runif(300, 0, 10),",
+        "    y = 5 * sin(x) +",
+        "      rnorm(300, sd = 2)) |>",
+        "  fit(boost_tree(\"regression\",",
+        "      trees = 2000,",
+        "      stop_iter = 10) |>",
+        "    set_engine(\"xgboost\"),",
+        "    y ~ x, data = _) |>",
+        "  extract_fit_engine() |>",
+        "  xgboost::xgb.attributes() |>",
+        "  as_tibble()"
+      ],
+      "ask": "The noise is 2. Why does the engine believe in an rmse far below 2?",
+      "right": "it watches the training rows",
+      "why": "Without validation = the engine watches the rows it learns from, and there each tree helps, so it goes on for hundreds of trees. With validation = 0.2 in set_engine() it puts a fifth aside, stops after a few trees, and you need not tune trees at all.",
+      "wrong": [
+        {
+          "text": "it found the wave",
+          "code": [
+            "tibble(x = \"it found the wave\")"
+          ],
+          "why": "The wave explains everything but the noise of 2. Below that it learns the noise.",
+          "cols": [
+            "x"
+          ],
+          "rows": [
+            [
+              "it found the wave"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "it stopped too early",
+          "code": [
+            "tibble(x = \"it stopped too early\")"
+          ],
+          "why": "It went on far too long: look at best_iteration.",
+          "cols": [
+            "x"
+          ],
+          "rows": [
+            [
+              "it stopped too early"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "note": "A wave with noise: no model can be better than about 2.",
+          "cols": [
+            "rows",
+            "columns"
+          ],
+          "rows": [
+            [
+              "300",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "stop_iter = 10: stop when ten trees in a row bring nothing.",
+          "cols": [
+            "engine"
+          ],
+          "rows": [
+            [
+              "xgboost"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "",
+          "cols": [
+            "value"
+          ],
+          "rows": [
+            [
+              "the model of xgboost itself"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "",
+          "cols": [
+            "best_iteration",
+            "best_score"
+          ],
+          "rows": [
+            [
+              "510",
+              "0.78"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 11,
+          "note": "best_score is the rmse the engine has watched.",
+          "cols": [
+            "best_iteration",
+            "best_score"
+          ],
+          "rows": [
+            [
+              "510",
+              "0.78"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "validation = 0.2",
+          "code": [
+            "tibble(x = runif(300, 0, 10),",
+            "    y = 5 * sin(x) +",
+            "      rnorm(300, sd = 2)) |>",
+            "  fit(boost_tree(\"regression\",",
+            "      trees = 2000,",
+            "      stop_iter = 10) |>",
+            "    set_engine(\"xgboost\",",
+            "      validation = 0.2),",
+            "    y ~ x, data = _) |>",
+            "  extract_fit_engine() |>",
+            "  xgboost::xgb.attributes() |>",
+            "  as_tibble()"
+          ],
+          "say": "It stops early, and the rmse is an honest one.",
+          "cols": [
+            "best_iteration",
+            "best_score"
+          ],
+          "rows": [
+            [
+              "5",
+              "2.57"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-227",
+      "topic": "out-of-bag error of a forest",
+      "title": "One fit instead of ten",
+      "data": [],
+      "code": [
+        "rand_forest(\"regression\",",
+        "    trees = 1000) |>",
+        "  fit(mpg ~ ., mtcars) |>",
+        "  extract_fit_engine() |>",
+        "  pluck(\"prediction.error\") |>",
+        "  tibble(error = _)"
+      ],
+      "ask": "How many miles per gallon is the forest off, on cars its trees have not seen?",
+      "right": "2.4",
+      "why": "prediction.error is the mean of the squares, so take the root to compare it with an rmse. Ten folds give about the same number for ten times the work. Good for a quick look at mtry or min_n. With several rows for one person it is too good: then take folds by group.",
+      "wrong": [
+        {
+          "text": "5.6",
+          "code": [
+            "rand_forest(\"regression\",",
+            "    trees = 1000) |>",
+            "  fit(mpg ~ ., mtcars) |>",
+            "  extract_fit_engine() |>",
+            "  pluck(\"prediction.error\") |>",
+            "  tibble(error = _)"
+          ],
+          "why": "This is the error in squared miles. Take the root.",
+          "cols": [
+            "error"
+          ],
+          "rows": [
+            [
+              "5.56"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1.2",
+          "code": [
+            "rand_forest(\"regression\",",
+            "    trees = 1000) |>",
+            "  fit(mpg ~ ., mtcars) |>",
+            "  augment(mtcars) |>",
+            "  rmse(mpg, .pred)"
+          ],
+          "why": "This is the error on cars the trees know, much too good.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "standard",
+              "1.2"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "engine",
+            "mode"
+          ],
+          "rows": [
+            [
+              "ranger",
+              "regression"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Each tree learns from a random part of the cars. The others are “out of the bag” for this tree.",
+          "cols": [
+            "engine"
+          ],
+          "rows": [
+            [
+              "ranger"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "ranger lets every tree predict the cars it has not seen, and gives the error for free.",
+          "cols": [
+            "trees",
+            "prediction.error"
+          ],
+          "rows": [
+            [
+              "1000",
+              "5.56"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "prediction.error"
+          ],
+          "rows": [
+            [
+              "5.56"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "error"
+          ],
+          "rows": [
+            [
+              "5.56"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "ten folds",
+          "code": [
+            "rand_forest(\"regression\",",
+            "    trees = 1000) |>",
+            "  fit_resamples(mpg ~ .,",
+            "    vfold_cv(mtcars, 10),",
+            "    metrics = metric_set(rmse)) |>",
+            "  collect_metrics() |>",
+            "  select(.metric, mean, n)"
+          ],
+          "say": "Ten more fits for nearly the same answer.",
+          "cols": [
+            ".metric",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "2.47",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-229",
+      "topic": "select_by_pct_loss()",
+      "title": "A little worse, twenty times faster",
+      "data": [],
+      "code": [
+        "rand_forest(\"regression\",",
+        "    trees = tune()) |>",
+        "  tune_grid(mpg ~ .,",
+        "    vfold_cv(mtcars, 5),",
+        "    grid = tibble(trees =",
+        "      c(5, 20, 100, 500, 2000)),",
+        "    metrics = metric_set(rmse)) |>",
+        "  select_by_pct_loss(trees,",
+        "    metric = \"rmse\", limit = 5) |>",
+        "  select(trees)"
+      ],
+      "ask": "At most 5 % worse than the best. How many trees are enough?",
+      "right": "100",
+      "why": "You choose the price in percent, and get the cheapest model within it. The std. error rule asks what the folds can tell apart, this one asks what you are willing to lose. Name the column in the direction of “simple”: trees, but desc(penalty).",
+      "wrong": [
+        {
+          "text": "2000",
+          "code": [
+            "rand_forest(\"regression\",",
+            "    trees = tune()) |>",
+            "  tune_grid(mpg ~ .,",
+            "    vfold_cv(mtcars, 5),",
+            "    grid = tibble(trees =",
+            "      c(5, 20, 100, 500, 2000)),",
+            "    metrics = metric_set(rmse)) |>",
+            "  select_best(metric = \"rmse\") |>",
+            "  select(trees)"
+          ],
+          "why": "2000 has the best mean: twenty times the work for 0.03 less rmse.",
+          "cols": [
+            "trees"
+          ],
+          "rows": [
+            [
+              "2000"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "5",
+          "code": [
+            "tibble(trees = 5)"
+          ],
+          "why": "5 is the cheapest, but more than 5 % worse than the best.",
+          "cols": [
+            "trees"
+          ],
+          "rows": [
+            [
+              "5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "engine",
+            "mode"
+          ],
+          "rows": [
+            [
+              "ranger",
+              "regression"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "Above a hundred trees not much happens any more.",
+          "cols": [
+            "trees",
+            "mean",
+            "std_err"
+          ],
+          "rows": [
+            [
+              "5",
+              "2.72",
+              "0.27"
+            ],
+            [
+              "20",
+              "2.72",
+              "0.54"
+            ],
+            [
+              "100",
+              "2.45",
+              "0.51"
+            ],
+            [
+              "500",
+              "2.48",
+              "0.47"
+            ],
+            [
+              "2000",
+              "2.42",
+              "0.48"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "limit = 5: at most 5 % worse than the best. trees: of those take the smallest number.",
+          "cols": [
+            "trees"
+          ],
+          "rows": [
+            [
+              "100"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "",
+          "cols": [
+            "trees"
+          ],
+          "rows": [
+            [
+              "100"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "limit = 1",
+          "code": [
+            "rand_forest(\"regression\",",
+            "    trees = tune()) |>",
+            "  tune_grid(mpg ~ .,",
+            "    vfold_cv(mtcars, 5),",
+            "    grid = tibble(trees =",
+            "      c(5, 20, 100, 500, 2000)),",
+            "    metrics = metric_set(rmse)) |>",
+            "  select_by_pct_loss(trees,",
+            "    metric = \"rmse\", limit = 1) |>",
+            "  select(trees)"
+          ],
+          "say": "Now only the best one is left. How much you are willing to lose decides.",
+          "cols": [
+            "trees"
+          ],
+          "rows": [
+            [
+              "2000"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-228",
+      "topic": "workers do not know your session",
+      "title": "The worker has an empty desk",
+      "data": [
+        {
+          "name": "limits",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "100"
+            ],
+            [
+              "B",
+              "250"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "mirai::mirai(max(limits$eur)) |>",
+        "  mirai::collect_mirai() |>",
+        "  as.character() |>",
+        "  tibble(answer = _)"
+      ],
+      "ask": "The table limits is in your session. What does the worker answer?",
+      "right": "object not found",
+      "why": "A worker starts empty: your tables and numbers are not there. In tune it looks like this: mtry = my_mtry runs well alone, and with workers “All models failed”. Write mtry = !!my_mtry, then the number itself travels.",
+      "wrong": [
+        {
+          "text": "250",
+          "code": [
+            "mirai::mirai(max(limits$eur),",
+            "    limits = limits) |>",
+            "  mirai::collect_mirai() |>",
+            "  as.character() |>",
+            "  tibble(answer = _)"
+          ],
+          "why": "250 needs the table in the parcel: limits = limits.",
+          "cols": [
+            "answer"
+          ],
+          "rows": [
+            [
+              "250"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "-Inf",
+          "code": [
+            "tibble(answer = \"-Inf\")"
+          ],
+          "why": "-Inf is max() of an empty column. Here there is no table at all.",
+          "cols": [
+            "answer"
+          ],
+          "rows": [
+            [
+              "-Inf"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "mirai() gives the work to another R on the same computer. tune uses it for the folds after mirai::daemons(4).",
+          "cols": [
+            "value"
+          ],
+          "rows": [
+            [
+              "a mirai: the answer comes later"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Wait for the answer.",
+          "cols": [
+            "value"
+          ],
+          "rows": [
+            [
+              "Error: object 'limits' not found"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "value"
+          ],
+          "rows": [
+            [
+              "Error: object 'limits' not found"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "answer"
+          ],
+          "rows": [
+            [
+              "Error: object 'limits' not found"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "limits = limits",
+          "code": [
+            "mirai::mirai(max(limits$eur),",
+            "    limits = limits) |>",
+            "  mirai::collect_mirai() |>",
+            "  as.character() |>",
+            "  tibble(answer = _)"
+          ],
+          "say": "Now the worker has what it needs.",
+          "cols": [
+            "answer"
+          ],
+          "rows": [
+            [
+              "250"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

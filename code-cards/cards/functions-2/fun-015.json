@@ -1,0 +1,52 @@
+{
+  "id": "fun-015",
+  "topic": "expect_setequal()",
+  "title": "Paid twice, and nobody noticed",
+  "setup": [],
+  "code": [
+    "test_that(\"each order once\", {",
+    "  ids <- c(1, 2, 2, 3)",
+    "  expect_setequal(ids, 1:3)",
+    "  expect_length(ids, 3)",
+    "})"
+  ],
+  "notes": {
+    "5": "Two checks on the same ids. Order 2 is there twice."
+  },
+  "ask": "What does the first check say, expect_setequal()?",
+  "answer": "out$result[1]",
+  "why": "A set knows only whether something is there, not how often. expect_setequal() is right when the order of the rows does not matter, and blind for duplicates. Add expect_length(), or compare sort(ids). And a check that fails does not stop the test: the others are still made.",
+  "wrong": [
+    {
+      "code": [
+        "test_that(\"each order once\", {",
+        "  ids <- c(1, 2, 2, 3)",
+        "  expect_equal(sort(ids), 1:3)",
+        "  expect_length(ids, 3)",
+        "})"
+      ],
+      "why": "That is expect_equal(sort(ids), 1:3)."
+    },
+    {
+      "code": [
+        "test_that(\"each order once\", {",
+        "  ids <- c(1, 2, 2, 3)",
+        "  expect_setequal(id, 1:3)",
+        "})"
+      ],
+      "why": "It would stop at a name that does not exist."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "sort() and expect_equal()",
+      "code": [
+        "test_that(\"each order once\", {",
+        "  ids <- c(1, 2, 2, 3)",
+        "  expect_equal(sort(ids), 1:3)",
+        "})"
+      ],
+      "say": "One check for both. 1:3 are whole numbers and ids are not, and expect_equal() does not mind."
+    }
+  ]
+}

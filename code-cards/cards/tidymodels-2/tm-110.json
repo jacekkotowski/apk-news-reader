@@ -1,0 +1,94 @@
+{
+  "id": "tm-110",
+  "topic": "prep() a second time",
+  "title": "Prepped twice, learned once",
+  "setup": [
+    "old <- tibble(kg = c(1, 3))",
+    "now <- tibble(kg = c(10, 30))"
+  ],
+  "code": [
+    "recipe(~ kg, data = old) |>",
+    "  step_center(kg) |>",
+    "  prep() |>",
+    "  prep(training = now) |>",
+    "  bake(tibble(kg = 20))"
+  ],
+  "look": {
+    "2": "tibble(steps = length(out$steps))",
+    "3": "select(tidy(out, 1), terms, value)",
+    "4": "select(tidy(out, 1), terms, value)"
+  },
+  "notes": {
+    "3": "The mean of the old rows is 2.",
+    "4": "New training rows are given, but the mean is still 2."
+  },
+  "ask": "The mean of the new rows is 20. What does the recipe make of 20 kg?",
+  "answer": "out$kg",
+  "why": "A trained step is not trained again: prep() keeps what it knows and only warns. With fresh = TRUE it forgets and learns from the new rows. A model that is trained again each month needs this.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ kg, data = old) |>",
+        "  step_center(kg) |>",
+        "  prep() |>",
+        "  prep(training = now,",
+        "    fresh = TRUE) |>",
+        "  bake(tibble(kg = 20))"
+      ],
+      "why": "0 needs fresh = TRUE."
+    },
+    {
+      "code": [
+        "recipe(~ kg, data = old) |>",
+        "  prep() |>",
+        "  bake(tibble(kg = 20))"
+      ],
+      "why": "20 would be no centering at all."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "fresh = TRUE",
+      "code": [
+        "recipe(~ kg, data = old) |>",
+        "  step_center(kg) |>",
+        "  prep() |>",
+        "  prep(training = now,",
+        "    fresh = TRUE) |>",
+        "  tidy(1) |>",
+        "  select(terms, value)"
+      ],
+      "say": "Now the step has the mean of the new rows."
+    }
+  ],
+  "write": {
+    "goal": "20 kg against the mean of the new rows",
+    "why": "fresh = TRUE throws away what was learned before.",
+    "code": [
+      "recipe(~ kg, data = old) |>",
+      "  step_center(kg) |>",
+      "  prep() |>",
+      "  prep(training = now,",
+      "    fresh = TRUE) |>",
+      "  bake(tibble(kg = 20))"
+    ],
+    "lines": [
+      4,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "prep(training = now)"
+        ],
+        "why": "The rows are new, but the old mean stays."
+      },
+      {
+        "code": [
+          "step_center(kg)"
+        ],
+        "why": "A step that is added now has not learned yet."
+      }
+    ]
+  }
+}

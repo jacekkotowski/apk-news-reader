@@ -1,0 +1,83 @@
+{
+  "id": "gg-011",
+  "topic": "I() in annotate()",
+  "title": "A place in the panel, not in the data",
+  "setup": [
+    "sales <- tibble(kg = c(100, 150, 200), eur = c(5, 9, 8))"
+  ],
+  "code": [
+    "ggplot(sales, aes(kg, eur)) +",
+    "  geom_point(size = 3) +",
+    "  annotate(\"text\", label = \"2025\",",
+    "    x = I(0.1), y = I(0.9))"
+  ],
+  "notes": {
+    "1": "The x scale goes from 100 to 200, with a small margin.",
+    "2": "The three points.",
+    "4": "I(0.1) is 10 % of the width of the panel. The scales do not see it."
+  },
+  "ask": "Without the small margin: at which number does the x axis begin?",
+  "answer": "min(get_panel_scales(out)$x$get_limits())",
+  "why": "I() says: this is no number of the data but a share of the panel. The scales leave it alone, so the axis still begins at 100. New in 3.5.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(sales, aes(kg, eur)) +",
+        "  geom_point(size = 3) +",
+        "  annotate(\"text\", label = \"2025\",",
+        "    x = 0.1, y = 0.9)"
+      ],
+      "why": "0.1 is a weight when I() is missing. Then both axes stretch to reach it."
+    },
+    {
+      "code": [
+        "ggplot(sales, aes(kg, eur)) +",
+        "  geom_point(size = 3) +",
+        "  expand_limits(x = 0)"
+      ],
+      "why": "0 is not there unless you ask for it. Only bars and areas bring their zero with them."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without I()",
+      "code": [
+        "ggplot(sales, aes(kg, eur)) +",
+        "  geom_point(size = 3) +",
+        "  annotate(\"text\", label = \"2025\",",
+        "    x = 0.1, y = 0.9)"
+      ],
+      "say": "The text stands at 0.1 kg, and the points are pushed into a corner."
+    }
+  ],
+  "write": {
+    "goal": "2025 at the top left, the axes as they are",
+    "why": "Both places are shares of the panel, so the text stays there with any data.",
+    "code": [
+      "ggplot(sales, aes(kg, eur)) +",
+      "  geom_point(size = 3) +",
+      "  annotate(\"text\", label = \"2025\",",
+      "    x = I(0.1),",
+      "    y = I(0.9)",
+      "  )"
+    ],
+    "lines": [
+      4,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "x = 0.1"
+        ],
+        "why": "Without I() this is a weight of 0.1 kg, and the axis stretches to it."
+      },
+      {
+        "code": [
+          "y = 0.9"
+        ],
+        "why": "Without I() this is a price of 0.9, below all points."
+      }
+    ]
+  }
+}

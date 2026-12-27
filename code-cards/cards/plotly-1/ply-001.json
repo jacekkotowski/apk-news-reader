@@ -1,0 +1,77 @@
+{
+  "id": "ply-001",
+  "topic": "color = \"red\"",
+  "title": "Red is a value here, not a colour",
+  "setup": [
+    "sales <- tibble(kg = c(1, 2, 3), eur = c(2, 5, 4))"
+  ],
+  "code": [
+    "plot_ly(sales,",
+    "    x = ~kg, y = ~eur) |>",
+    "  add_markers(color = \"red\")"
+  ],
+  "notes": {
+    "2": "Nothing says yet what to draw, so plotly guesses: points.",
+    "3": "The points get a colour, but not the one that is written here."
+  },
+  "ask": "Which colour do the points have?",
+  "answer": "colour(out)",
+  "why": "color = takes data, as aes() does in ggplot2. \"red\" is one value for all rows, and it gets a colour of plotly’s own palette. I(\"red\") says: take it as it is.",
+  "wrong": [
+    {
+      "code": [
+        "plot_ly(sales,",
+        "    x = ~kg, y = ~eur) |>",
+        "  add_markers(color = I(\"red\"))"
+      ],
+      "why": "red needs I(): the value itself, no palette."
+    },
+    {
+      "code": [
+        "plot_ly(sales,",
+        "    x = ~kg, y = ~eur) |>",
+        "  add_markers()"
+      ],
+      "why": "blue is the first colour of plotly.js, when no color is given."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "marker = list()",
+      "code": [
+        "plot_ly(sales,",
+        "    x = ~kg, y = ~eur) |>",
+        "  add_markers(marker =",
+        "    list(color = \"red\"))"
+      ],
+      "say": "Inside marker the words go to plotly.js as they are, so \"red\" is the colour red there."
+    }
+  ],
+  "write": {
+    "goal": "red points",
+    "why": "I() keeps plotly from looking the value up in a palette.",
+    "code": [
+      "plot_ly(sales,",
+      "    x = ~kg, y = ~eur) |>",
+      "  add_markers(color = I(\"red\"))"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "add_markers(color = \"red\")"
+        ],
+        "why": "This is a value, and plotly gives it a colour of its palette."
+      },
+      {
+        "code": [
+          "add_markers(color = ~\"red\")"
+        ],
+        "why": "With ~ it is a value too, the same one for each row."
+      }
+    ]
+  }
+}

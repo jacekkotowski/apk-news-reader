@@ -1,0 +1,85 @@
+{
+  "id": "tm-210",
+  "topic": "step_umap() with an outcome",
+  "title": "Clouds of pure chance",
+  "setup": [
+    "set.seed(5)"
+  ],
+  "code": [
+    "replicate(4, rnorm(100)) |>",
+    "  data.frame(ill = gl(2, 50)) |>",
+    "  recipe(ill ~ ., data = _) |>",
+    "  step_umap(all_predictors(),",
+    "    outcome = vars(ill)) |>",
+    "  prep() |> bake(NULL) |>",
+    "  glm(ill ~ ., binomial,",
+    "    data = _) |>",
+    "  augment() |>",
+    "  summarise(right = round(mean(",
+    "    (.fitted > 0) == (ill == 2)",
+    "    ), 1))"
+  ],
+  "look": {
+    "1": "tibble(rows = nrow(out), columns = ncol(out))",
+    "2": "summarise(out, people = n(), .by = ill)",
+    "3": "select(summary(out), variable, role)",
+    "5": "tibble(steps = length(out$steps))",
+    "6": "summarise(out, people = n(), .by = ill)",
+    "8": "tibble(terms = names(coef(out)))",
+    "9": "tibble(rows = nrow(out))"
+  },
+  "notes": {
+    "2": "Four columns of pure chance, 50 ill and 50 healthy people. Nobody can tell them apart.",
+    "5": "The map puts similar rows close together. It was also told who is ill.",
+    "8": "A plain logistic model on the two columns of the map."
+  },
+  "ask": "The four columns are pure chance. Which share of the 100 people does the model get right?",
+  "answer": "out$right",
+  "why": "With outcome = the step pulls equal answers together, whatever the columns say. The clouds look like a discovery and prove nothing. Put the step into a workflow and judge it on folds, or draw the map without outcome =.",
+  "wrong": [
+    {
+      "code": [
+        "replicate(4, rnorm(100)) |>",
+        "  data.frame(ill = gl(2, 50)) |>",
+        "  recipe(ill ~ ., data = _) |>",
+        "  step_umap(all_predictors()) |>",
+        "  prep() |> bake(NULL) |>",
+        "  glm(ill ~ ., binomial,",
+        "    data = _) |>",
+        "  augment() |>",
+        "  summarise(right = round(mean(",
+        "    (.fitted > 0) == (ill == 2)",
+        "    ), 1))"
+      ],
+      "answer": "out$right",
+      "why": "0.5 is the map that was not told who is ill. That is a coin."
+    },
+    {
+      "code": [
+        "tibble(right = 1)"
+      ],
+      "answer": "out$right",
+      "why": "1 would be everybody. The two clouds still touch."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "judged on ten folds",
+      "code": [
+        "data.frame(ill = gl(2, 50),",
+        "    replicate(4, rnorm(100))) |>",
+        "  (\\(d) recipe(ill ~ ., d) |>",
+        "    step_umap(all_predictors(),",
+        "      outcome = vars(ill)) |>",
+        "    workflow(logistic_reg()) |>",
+        "    fit_resamples(",
+        "      vfold_cv(d)))() |>",
+        "  collect_metrics() |>",
+        "  filter(.metric == \"accuracy\") |>",
+        "  select(right = mean) |>",
+        "  round(1)"
+      ],
+      "say": "People the map has not seen: a coin again."
+    }
+  ]
+}

@@ -1,0 +1,4118 @@
+{
+  "format": 2,
+  "id": "naniar",
+  "lang": "tidymodels",
+  "title": "Missing values with naniar",
+  "subject": "Tidyverse",
+  "about": "Where the gaps are, what they tell, and what filling them does.",
+  "rules": [
+    "Only NA is missing: look for “n/a”, “-” and -99 first.",
+    "Many small gaps cost most of the rows in drop_na().",
+    "Look at the gaps by shop, by week and by page.",
+    "A gap can be a signal: give it a column.",
+    "nabular() before you fill, never after.",
+    "mcar_test() cannot see what is missing."
+  ],
+  "pictures": [
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='48.1' y='7.5' width='191.6' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='48.1' y='7.5' width='191.6' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M48.1 124.6H239.6M48.1 95H239.6M48.1 65.5H239.6M48.1 35.9H239.6M68.9 145.6V7.5M120.2 145.6V7.5M171.6 145.6V7.5M222.9 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M48.1 139.3H239.6M48.1 109.8H239.6M48.1 80.2H239.6M48.1 50.7H239.6M48.1 21.1H239.6M94.6 145.6V7.5M145.9 145.6V7.5M197.2 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><rect x='56.8' y='137.9' width='5.8' height='1.5' style='stroke:none;fill:#F8766D'/><rect x='62.6' y='137.9' width='5.8' height='1.5' style='stroke:none;fill:#F8766D'/><rect x='68.4' y='134.9' width='5.8' height='4.4' style='stroke:none;fill:#F8766D'/><rect x='74.2' y='137.9' width='5.8' height='1.5' style='stroke:none;fill:#F8766D'/><rect x='80' y='134.9' width='5.8' height='4.4' style='stroke:none;fill:#F8766D'/><rect x='85.8' y='124.6' width='5.8' height='14.8' style='stroke:none;fill:#F8766D'/><rect x='91.6' y='132' width='5.8' height='7.4' style='stroke:none;fill:#F8766D'/><rect x='97.4' y='134.9' width='5.8' height='4.4' style='stroke:none;fill:#F8766D'/><rect x='103.2' y='132' width='5.8' height='7.4' style='stroke:none;fill:#F8766D'/><rect x='109' y='137.9' width='5.8' height='1.5' style='stroke:none;fill:#F8766D'/><rect x='114.8' y='129' width='5.8' height='10.3' style='stroke:none;fill:#F8766D'/><rect x='120.6' y='130.5' width='5.8' height='8.9' style='stroke:none;fill:#F8766D'/><rect x='126.4' y='132' width='5.8' height='7.4' style='stroke:none;fill:#F8766D'/><rect x='132.2' y='134.9' width='5.8' height='4.4' style='stroke:none;fill:#F8766D'/><rect x='138' y='134.9' width='5.8' height='4.4' style='stroke:none;fill:#F8766D'/><rect x='143.8' y='13.8' width='5.8' height='7.4' style='stroke:none;fill:#F8766D'/><rect x='149.6' y='136.4' width='5.8' height='3' style='stroke:none;fill:#F8766D'/><rect x='155.4' y='132' width='5.8' height='7.4' style='stroke:none;fill:#F8766D'/><rect x='161.2' y='133.4' width='5.8' height='5.9' style='stroke:none;fill:#F8766D'/><rect x='167.1' y='129' width='5.8' height='10.3' style='stroke:none;fill:#F8766D'/><rect x='172.9' y='134.9' width='5.8' height='4.4' style='stroke:none;fill:#F8766D'/><rect x='178.7' y='130.5' width='5.8' height='8.9' style='stroke:none;fill:#F8766D'/><rect x='184.5' y='130.5' width='5.8' height='8.9' style='stroke:none;fill:#F8766D'/><rect x='190.3' y='129' width='5.8' height='10.3' style='stroke:none;fill:#F8766D'/><rect x='196.1' y='130.5' width='5.8' height='8.9' style='stroke:none;fill:#F8766D'/><rect x='201.9' y='134.9' width='5.8' height='4.4' style='stroke:none;fill:#F8766D'/><rect x='207.7' y='136.4' width='5.8' height='3' style='stroke:none;fill:#F8766D'/><rect x='213.5' y='136.4' width='5.8' height='3' style='stroke:none;fill:#F8766D'/><rect x='219.3' y='134.9' width='5.8' height='4.4' style='stroke:none;fill:#F8766D'/><rect x='225.1' y='136.4' width='5.8' height='3' style='stroke:none;fill:#F8766D'/><rect x='56.8' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='62.6' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='68.4' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='74.2' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='80' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='85.8' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='91.6' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='97.4' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='103.2' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='109' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='114.8' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='120.6' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='126.4' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='132.2' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='138' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='143.8' y='21.1' width='5.8' height='118.2' style='stroke:none;fill:#00BFC4'/><rect x='149.6' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='155.4' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='161.2' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='167.1' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='172.9' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='178.7' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='184.5' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='190.3' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='196.1' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='201.9' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='207.7' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='213.5' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='219.3' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><rect x='225.1' y='139.3' width='5.8' height='0' style='stroke:none;fill:#00BFC4'/><\/g><text x='41.3' y='144.6' text-anchor='end' style='fill:#4D4D4D'>0<\/text><text x='41.3' y='115' text-anchor='end' style='fill:#4D4D4D'>20<\/text><text x='41.3' y='85.4' text-anchor='end' style='fill:#4D4D4D'>40<\/text><text x='41.3' y='55.9' text-anchor='end' style='fill:#4D4D4D'>60<\/text><text x='41.3' y='26.3' text-anchor='end' style='fill:#4D4D4D'>80<\/text><path d='M44.3 139.3H48.1M44.3 109.8H48.1M44.3 80.2H48.1M44.3 50.7H48.1M44.3 21.1H48.1M94.6 149.4V145.6M145.9 149.4V145.6M197.2 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='94.6' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>75<\/text><text x='145.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>100<\/text><text x='197.2' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>125<\/text><text x='143.8' y='179.7' text-anchor='middle'>eur<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>count<\/text><rect x='254.6' y='41.5' width='66' height='70.2' style='stroke:none;fill:#FFFFFF'/><text x='262' y='60.7'>eur_NA<\/text><rect x='262' y='69.6' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><rect x='263' y='70.6' width='15.3' height='15.3' style='stroke:none;fill:#F8766D'/><rect x='262' y='86.9' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><rect x='263' y='87.9' width='15.3' height='15.3' style='stroke:none;fill:#00BFC4'/><text x='286.8' y='83.4'>!NA<\/text><text x='286.8' y='100.7'>NA<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke:none;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='39.9' y='37.8' width='206.8' height='121.6'/><\/clipPath><\/defs><g clip-path='url(#c2)'><path d='M39.9 140.1H246.8M39.9 112.4H246.8M39.9 84.8H246.8M39.9 57.1H246.8M46.9 159.4V37.8M95.1 159.4V37.8M143.3 159.4V37.8M191.6 159.4V37.8M239.8 159.4V37.8' style='stroke-width:0.5;stroke:#EBEBEB;stroke-linecap:butt'/><path d='M39.9 153.9H246.8M39.9 126.2H246.8M39.9 98.6H246.8M39.9 70.9H246.8M39.9 43.3H246.8M71 159.4V37.8M119.2 159.4V37.8M167.4 159.4V37.8M215.7 159.4V37.8' style='stroke-width:1.1;stroke:#EBEBEB;stroke-linecap:butt'/><rect x='49.3' y='153.9' width='43.4' height='0' style='stroke-width:1.1;stroke:#FFFFFF;stroke-linecap:butt;stroke-linejoin:miter;fill:#333333'/><rect x='49.3' y='43.3' width='43.4' height='110.6' style='stroke-width:1.1;stroke:#FFFFFF;stroke-linecap:butt;stroke-linejoin:miter;fill:#CCCCCC'/><rect x='97.5' y='153.9' width='43.4' height='0' style='stroke-width:1.1;stroke:#FFFFFF;stroke-linecap:butt;stroke-linejoin:miter;fill:#333333'/><rect x='97.5' y='43.3' width='43.4' height='110.6' style='stroke-width:1.1;stroke:#FFFFFF;stroke-linecap:butt;stroke-linejoin:miter;fill:#CCCCCC'/><rect x='145.8' y='74.9' width='43.4' height='79' style='stroke-width:1.1;stroke:#FFFFFF;stroke-linecap:butt;stroke-linejoin:miter;fill:#333333'/><rect x='145.8' y='43.3' width='43.4' height='31.6' style='stroke-width:1.1;stroke:#FFFFFF;stroke-linecap:butt;stroke-linejoin:miter;fill:#CCCCCC'/><rect x='194' y='153.9' width='43.4' height='0' style='stroke-width:1.1;stroke:#FFFFFF;stroke-linecap:butt;stroke-linejoin:miter;fill:#333333'/><rect x='194' y='43.3' width='43.4' height='110.6' style='stroke-width:1.1;stroke:#FFFFFF;stroke-linecap:butt;stroke-linejoin:miter;fill:#CCCCCC'/><\/g><text x='35' y='156.9' text-anchor='end' style='font-size:8.8px;fill:#4D4D4D'>0.00<\/text><text x='35' y='129.3' text-anchor='end' style='font-size:8.8px;fill:#4D4D4D'>0.25<\/text><text x='35' y='101.6' text-anchor='end' style='font-size:8.8px;fill:#4D4D4D'>0.50<\/text><text x='35' y='74' text-anchor='end' style='font-size:8.8px;fill:#4D4D4D'>0.75<\/text><text x='35' y='46.3' text-anchor='end' style='font-size:8.8px;fill:#4D4D4D'>1.00<\/text><text x='71' y='170.4' text-anchor='middle' style='font-size:8.8px;fill:#4D4D4D'>1<\/text><text x='119.2' y='170.4' text-anchor='middle' style='font-size:8.8px;fill:#4D4D4D'>2<\/text><text x='167.4' y='170.4' text-anchor='middle' style='font-size:8.8px;fill:#4D4D4D'>3<\/text><text x='215.7' y='170.4' text-anchor='middle' style='font-size:8.8px;fill:#4D4D4D'>4<\/text><text x='143.3' y='182.4' text-anchor='middle' style='font-size:11px'>Span<\/text><text transform='translate(13.1,98.6) rotate(-90)' text-anchor='middle' style='font-size:11px'>Proportion Missing<\/text><rect x='263.9' y='89.6' width='15.9' height='15.9' style='stroke-width:1.1;stroke:#FFFFFF;stroke-linecap:butt;stroke-linejoin:miter;fill:#CCCCCC'/><rect x='263.9' y='106.9' width='15.9' height='15.9' style='stroke-width:1.1;stroke:#FFFFFF;stroke-linecap:butt;stroke-linejoin:miter;fill:#333333'/><text x='286' y='100.6' style='font-size:8.8px'>Present<\/text><text x='286' y='117.9' style='font-size:8.8px'>Missing<\/text><text x='39.9' y='30.2' style='font-size:11px'>Over a repeating span of 7<\/text><text x='39.9' y='14.6' style='font-size:13.2px'>Proportion of missing values<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='48.1' y='7.5' width='272.5' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='48.1' y='7.5' width='272.5' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M48.1 112H320.5M48.1 66.3H320.5M48.1 20.6H320.5M98.2 145.6V7.5M182.2 145.6V7.5M266.2 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M48.1 134.8H320.5M48.1 89.1H320.5M48.1 43.4H320.5M56.2 145.6V7.5M140.2 145.6V7.5M224.2 145.6V7.5M308.1 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M98.2 89.1h0M152.8 80h0M140.2 82.3h0M207.4 50.3h0M207.4 80h0M85.6 112h0M131.8 73.1h0M203.2 96h0M215.8 66.3h0M186.4 77.7h0M182.2 68.6h0M190.6 57.1h0M194.8 68.6h0M274.6 48h0M266.2 41.1h0M85.6 82.3h0M127.6 96h0M115 64h0M60.4 116.5h0M89.8 89.1h0M81.4 82.3h0M115 82.3h0M253.6 59.4h0M207.4 66.3h0M199 64h0M152.8 100.5h0M148.6 105.1h0M98.2 112h0M169.6 61.7h0M123.4 100.5h0M140.2 91.4h0M106.6 89.1h0M203.2 54.9h0M106.6 102.8h0M127.6 82.3h0M253.6 66.3h0M98.2 82.3h0M199 61.7h0M161.2 64h0M123.4 82.3h0M68.8 105.1h0M81.4 139.3h0M136 102.8h0M115 105.1h0M110.8 102.8h0M308.1 13.8h0M270.4 66.3h0M173.8 80h0M110.8 93.7h0M89.8 98.2h0M127.6 93.7h0M68.8 102.8h0M81.4 114.2h0M249.4 48h0M131.8 105.1h0M190.6 86.8h0M148.6 118.8h0M81.4 84.5h0M186.4 73.1h0M194.8 118.8h0M98.2 73.1h0M98.2 116.5h0M245.2 77.7h0M220 102.8h0M152.8 102.8h0M60.4 114.2h0M110.8 118.8h0M182.2 89.1h0M215.8 34.3h0M60.4 134.8h0M123.4 45.7h0M165.4 73.1h0M119.2 91.4h0M136 89.1h0M131.8 109.7h0M102.4 123.4h0M228.4 20.6h0M110.8 80h0M207.4 36.6h0M140.2 75.4h0M64.6 86.8h0M157 105.1h0M77.2 93.7h0M136 68.6h0M140.2 84.5h0M77.2 114.2h0M94 98.2h0M94 112h0M224.2 98.2h0M110.8 125.7h0M173.8 98.2h0' style='stroke-width:6.4;stroke:#000000'/><\/g><text x='41.3' y='140' text-anchor='end' style='fill:#4D4D4D'>40<\/text><text x='41.3' y='94.3' text-anchor='end' style='fill:#4D4D4D'>60<\/text><text x='41.3' y='48.6' text-anchor='end' style='fill:#4D4D4D'>80<\/text><path d='M44.3 134.8H48.1M44.3 89.1H48.1M44.3 43.4H48.1M56.2 149.4V145.6M140.2 149.4V145.6M224.2 149.4V145.6M308.1 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='56.2' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>20<\/text><text x='140.2' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>40<\/text><text x='224.2' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>60<\/text><text x='308.1' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>80<\/text><text x='184.3' y='179.7' text-anchor='middle'>age<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>eur<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='48.1' y='7.5' width='137.2' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='48.1' y='7.5' width='137.2' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M48.1 141.8H185.3M48.1 101.1H185.3M48.1 60.5H185.3M48.1 19.9H185.3M73.3 145.6V7.5M115.6 145.6V7.5M157.9 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M48.1 121.4H185.3M48.1 80.8H185.3M48.1 40.2H185.3M52.2 145.6V7.5M94.5 145.6V7.5M136.8 145.6V7.5M179.1 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M73.3 80.8h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M153.7 136h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M100.8 72.7h0M94.5 74.7h0M128.3 46.3h0M128.3 72.7h0M67 101.1h0M90.2 66.6h0M126.2 86.9h0M132.6 60.5h0M117.7 70.6h0M115.6 62.5h0M119.9 52.4h0M122 62.5h0M162.2 44.2h0M157.9 38.1h0M67 74.7h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M141 134.7h0M166.4 136.1h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M88.1 86.9h0M81.8 58.5h0M54.3 105.2h0M69.1 80.8h0M64.9 74.7h0M81.8 74.7h0M151.6 54.4h0M128.3 60.5h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M168.5 139.1h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M124.1 58.5h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M147.3 138.2h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M100.8 91h0M98.7 95h0M73.3 101.1h0M109.3 56.4h0M86 91h0M94.5 82.8h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M164.3 139.3h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M77.6 80.8h0M126.2 50.3h0M77.6 93h0M88.1 74.7h0M151.6 60.5h0M73.3 74.7h0M124.1 56.4h0M105 58.5h0M86 74.7h0M58.5 95h0M64.9 125.5h0M92.4 93h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M153.7 138h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M81.8 95h0M79.7 93h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M164.3 137.4h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M179.1 13.8h0M160 60.5h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M168.5 134.4h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M111.4 72.7h0M79.7 84.9h0M69.1 88.9h0M88.1 84.9h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M155.8 139h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M58.5 93h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M153.7 139.3h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M64.9 103.2h0M149.5 44.2h0M90.2 95h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M149.5 134.6h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M119.9 78.8h0M98.7 107.2h0M64.9 76.7h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M149.5 139.3h0M149.5 135.2h0M166.4 136.2h0M174.8 137.2h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M117.7 66.6h0M122 107.2h0M73.3 66.6h0M73.3 105.2h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M151.6 137h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M147.3 70.6h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M151.6 137.9h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M134.7 93h0M100.8 93h0M54.3 103.2h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M172.7 136.8h0M157.9 136.6h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M79.7 107.2h0M115.6 80.8h0M132.6 32h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M168.5 134.4h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M54.3 121.4h0M86 42.2h0M107.2 66.6h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M157.9 135.5h0M162.2 137h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M83.9 82.8h0M92.4 80.8h0M90.2 99.1h0M75.4 111.3h0M138.9 19.9h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M149.5 139.2h0M138.9 136.1h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M79.7 72.7h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M143.1 138.7h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M128.3 34.1h0M94.5 68.6h0M56.4 78.8h0M102.9 95h0M62.8 84.9h0M92.4 62.5h0M94.5 76.7h0M62.8 103.2h0M71.2 88.9h0M71.2 101.1h0' style='stroke-width:4.7;stroke:#00BFC4'/><path d='M168.5 138.8h0M141 137.3h0M155.8 134.8h0' style='stroke-width:4.7;stroke:#F8766D'/><path d='M136.8 88.9h0M79.7 113.3h0M111.4 88.9h0' style='stroke-width:4.7;stroke:#00BFC4'/><\/g><text x='41.3' y='126.6' text-anchor='end' style='fill:#4D4D4D'>40<\/text><text x='41.3' y='86' text-anchor='end' style='fill:#4D4D4D'>60<\/text><text x='41.3' y='45.4' text-anchor='end' style='fill:#4D4D4D'>80<\/text><path d='M44.3 121.4H48.1M44.3 80.8H48.1M44.3 40.2H48.1M52.2 149.4V145.6M94.5 149.4V145.6M136.8 149.4V145.6M179.1 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='52.2' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>20<\/text><text x='94.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>40<\/text><text x='136.8' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>60<\/text><text x='179.1' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>80<\/text><text x='116.7' y='179.7' text-anchor='middle'>age<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>eur<\/text><rect x='200.2' y='41.5' width='120.3' height='70.2' style='stroke:none;fill:#FFFFFF'/><text x='207.7' y='60.7'>missing<\/text><rect x='207.7' y='69.6' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><path d='M216.4 78.3h0' style='stroke-width:4.7;stroke:#F8766D'/><rect x='207.7' y='86.9' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><path d='M216.4 95.5h0' style='stroke-width:4.7;stroke:#00BFC4'/><text x='232.5' y='83.4'>Missing<\/text><text x='232.5' y='100.7'>Not Missing<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke:none;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='36.2' y='5.5' width='226.7' height='152.1'/><\/clipPath><\/defs><g clip-path='url(#c2)'><path d='M36.2 116.1H262.9M36.2 47H262.9M78.7 157.6V5.5M149.6 157.6V5.5M220.4 157.6V5.5' style='stroke-width:1.1;stroke:#EBEBEB;stroke-linecap:butt'/><rect x='43.3' y='81.5' width='70.8' height='69.1' style='stroke:none;fill:#440154'/><rect x='43.3' y='12.4' width='70.8' height='69.1' style='stroke:none;fill:#440154'/><rect x='114.2' y='12.4' width='70.8' height='69.1' style='stroke:none;fill:#FDE725'/><rect x='114.2' y='81.5' width='70.8' height='69.1' style='stroke:none;fill:#440154'/><rect x='185' y='81.5' width='70.8' height='69.1' style='stroke:none;fill:#440154'/><rect x='185' y='12.4' width='70.8' height='69.1' style='stroke:none;fill:#440154'/><\/g><text x='31.3' y='119.1' text-anchor='end' style='font-size:8.8px;fill:#4D4D4D'>eur<\/text><text x='31.3' y='50' text-anchor='end' style='font-size:8.8px;fill:#4D4D4D'>tip<\/text><text transform='translate(83,166.8) rotate(-45)' text-anchor='end' style='font-size:8.8px;fill:#4D4D4D'>A<\/text><text transform='translate(153.9,166.8) rotate(-45)' text-anchor='end' style='font-size:8.8px;fill:#4D4D4D'>B<\/text><text transform='translate(224.7,166.8) rotate(-45)' text-anchor='end' style='font-size:8.8px;fill:#4D4D4D'>C<\/text><text x='149.6' y='182.4' text-anchor='middle' style='font-size:11px'>shop<\/text><text transform='translate(13.1,81.5) rotate(-90)' text-anchor='middle' style='font-size:11px'>variable<\/text><text x='279.4' y='39.4' style='font-size:11px'>% Miss<\/text><image width='17.3' height='86.4' x='279.4' y='45.9' preserveAspectRatio='none' href='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAEsCAYAAAACUNnVAAAA+0lEQVQ4jYWRy5UDIQwEC+Wy+YflKEa9B0BIGDwXnj6l7h6b5/MncxxziVGh+UilRdjTZ8Qj7NFq26wE9vS2Ya5ZbbPeyjDHJhJwngWyznq7nVm4/VykQKXteiGaBOqtUirGhdIXtdGOGAxYSapd2vWDJRWy79ouRAdEKh6CmJEtBwJGQpZKmXUkOFRESYuYqcCwtVH1JzzqrB2QfHbgmE9bZ3XbqsDOVeQIh8cLct3ekOP2JnVN+uaht6R71RGVhZ9i6KCiS1I/xdAlqYvy7+vbsiLjVhgebXjsi/WwRatbP6kIQ15mqkjnAmGaI2GSh8r3hXajuIjZQJx/AdKV/hU8EBoAAAAASUVORK5CYII='/><path d='M293.2 132.2H296.7M293.2 110.6H296.7M293.2 89.1H296.7M293.2 67.6H296.7M293.2 46H296.7M282.8 132.2H279.4M282.8 110.6H279.4M282.8 89.1H279.4M282.8 67.6H279.4M282.8 46H279.4' style='stroke-width:0.4;stroke:#FFFFFF;stroke-linecap:butt'/><text x='302.1' y='135.2' style='font-size:8.8px'>0<\/text><text x='302.1' y='113.7' style='font-size:8.8px'>25<\/text><text x='302.1' y='92.2' style='font-size:8.8px'>50<\/text><text x='302.1' y='70.6' style='font-size:8.8px'>75<\/text><text x='302.1' y='49.1' style='font-size:8.8px'>100<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke:none;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='32.8' y='53.3' width='289.7' height='92'/><\/clipPath><\/defs><g clip-path='url(#c2)'><path d='M32.8 67.4H322.5M32.8 88.3H322.5M32.8 109.3H322.5M32.8 130.2H322.5' style='stroke-width:0.5;stroke:#EBEBEB;stroke-linecap:butt'/><path d='M32.8 57H322.5M32.8 77.9H322.5M32.8 98.8H322.5M32.8 119.7H322.5M32.8 140.6H322.5M60.8 145.3V53.3M107.6 145.3V53.3M154.3 145.3V53.3M201 145.3V53.3M247.8 145.3V53.3M294.5 145.3V53.3' style='stroke-width:1.1;stroke:#EBEBEB;stroke-linecap:butt'/><rect x='37.5' y='57.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='57.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='57.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='57.5' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='57.5' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='57.5' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='58.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='58.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='58.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='58.6' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='58.6' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='58.6' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='59.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='59.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='59.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='59.6' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='59.6' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='59.6' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='60.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='60.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='60.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='60.6' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='60.6' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='60.6' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='61.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='61.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='61.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='61.7' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='61.7' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='61.7' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='62.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='62.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='62.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='62.7' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='62.7' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='62.7' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='63.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='63.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='63.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='63.8' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='63.8' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='63.8' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='64.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='64.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='64.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='64.8' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='64.8' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='64.8' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='65.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='65.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='65.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='65.9' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='65.9' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='65.9' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='66.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='66.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='66.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='66.9' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='66.9' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='66.9' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='68' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='68' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='68' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='68' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='68' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='68' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='69' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='69' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='69' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='69' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='69' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='69' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='70.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='70.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='70.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='70.1' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='70.1' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='70.1' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='71.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='71.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='71.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='71.1' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='71.1' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='71.1' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='72.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='72.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='72.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='72.2' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='72.2' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='72.2' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='73.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='73.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='73.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='73.2' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='73.2' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='73.2' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='74.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='74.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='74.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='74.2' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='74.2' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='74.2' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='75.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='75.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='75.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='75.3' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='75.3' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='75.3' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='76.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='76.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='76.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='76.3' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='76.3' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='76.3' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='77.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='77.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='77.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='77.4' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='224.4' y='77.4' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='271.1' y='77.4' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='37.5' y='78.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='78.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='78.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='78.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='78.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='78.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='79.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='79.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='79.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='79.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='79.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='79.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='80.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='80.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='80.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='80.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='80.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='80.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='81.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='81.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='81.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='81.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='81.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='81.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='82.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='82.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='82.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='82.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='82.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='82.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='83.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='83.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='83.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='83.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='83.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='83.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='84.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='84.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='84.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='84.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='84.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='84.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='85.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='85.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='85.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='85.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='85.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='85.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='86.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='86.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='86.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='86.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='86.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='86.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='87.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='87.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='87.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='87.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='87.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='87.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='88.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='88.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='88.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='88.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='88.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='88.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='89.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='89.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='89.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='89.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='89.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='89.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='91' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='91' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='91' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='91' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='91' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='91' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='92' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='92' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='92' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='92' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='92' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='92' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='93.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='93.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='93.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='93.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='93.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='93.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='94.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='94.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='94.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='94.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='94.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='94.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='95.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='95.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='95.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='95.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='95.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='95.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='96.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='96.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='96.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='96.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='96.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='96.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='97.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='97.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='97.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='97.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='97.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='97.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='98.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='98.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='98.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='98.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='98.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='98.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='99.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='99.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='99.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='99.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='99.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='99.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='100.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='100.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='100.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='100.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='100.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='100.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='101.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='101.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='101.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='101.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='101.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='101.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='102.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='102.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='102.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='102.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='102.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='102.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='103.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='103.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='103.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='103.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='103.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='103.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='104.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='104.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='104.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='104.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='104.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='104.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='105.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='105.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='105.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='105.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='105.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='105.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='106.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='106.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='106.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='106.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='106.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='106.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='107.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='107.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='107.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='107.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='107.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='107.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='108.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='108.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='108.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='108.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='108.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='108.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='109.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='109.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='109.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='109.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='109.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='109.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='110.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='110.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='110.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='110.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='110.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='110.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='111.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='111.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='111.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='111.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='111.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='111.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='112.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='112.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='112.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='112.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='112.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='112.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='114' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='114' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='114' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='114' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='114' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='114' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='115' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='115' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='115' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='115' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='115' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='115' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='116' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='116' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='116' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='116' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='116' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='116' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='117.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='117.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='117.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='117.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='117.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='117.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='118.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='118.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='118.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='118.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='118.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='118.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='119.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='119.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='119.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='119.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='119.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='119.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='120.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='120.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='120.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='120.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='120.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='120.2' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='121.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='121.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='121.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='121.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='121.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='121.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='122.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='122.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='122.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='122.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='122.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='122.3' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='123.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='123.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='123.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='123.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='123.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='123.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='124.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='124.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='124.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='124.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='124.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='124.4' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='125.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='125.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='125.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='125.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='125.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='125.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='126.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='126.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='126.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='126.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='126.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='126.5' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='127.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='127.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='127.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='127.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='127.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='127.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='128.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='128.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='128.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='128.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='128.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='128.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='129.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='129.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='129.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='129.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='129.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='129.6' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='130.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='130.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='130.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='130.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='130.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='130.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='131.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='131.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='131.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='131.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='131.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='131.7' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='132.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='132.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='132.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='132.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='132.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='132.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='133.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='133.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='133.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='133.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='133.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='133.8' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='134.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='134.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='134.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='134.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='134.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='134.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='135.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='135.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='135.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='135.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='135.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='135.9' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='137' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='137' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='130.9' y='137' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='137' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='137' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='137' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='138' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='138' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='130.9' y='138' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='138' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='138' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='138' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='139.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='139.1' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='130.9' y='139.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='139.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='139.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='139.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='37.5' y='140.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='84.2' y='140.1' width='46.7' height='1' style='stroke:none;fill:#333333'/><rect x='130.9' y='140.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='177.7' y='140.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='224.4' y='140.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><rect x='271.1' y='140.1' width='46.7' height='1' style='stroke:none;fill:#CCCCCC'/><\/g><text transform='translate(60.8,48.4) rotate(-45)' style='font-size:8.8px;fill:#4D4D4D'>q1 (0%)<\/text><text transform='translate(107.6,48.4) rotate(-45)' style='font-size:8.8px;fill:#4D4D4D'>q2 (4%)<\/text><text transform='translate(154.3,48.4) rotate(-45)' style='font-size:8.8px;fill:#4D4D4D'>q3 (0%)<\/text><text transform='translate(201,48.4) rotate(-45)' style='font-size:8.8px;fill:#4D4D4D'>q4 (25%)<\/text><text transform='translate(247.8,48.4) rotate(-45)' style='font-size:8.8px;fill:#4D4D4D'>q5 (25%)<\/text><text transform='translate(294.5,48.4) rotate(-45)' style='font-size:8.8px;fill:#4D4D4D'>q6 (25%)<\/text><text x='27.9' y='60' text-anchor='end' style='font-size:8.8px;fill:#4D4D4D'>0<\/text><text x='27.9' y='81' text-anchor='end' style='font-size:8.8px;fill:#4D4D4D'>20<\/text><text x='27.9' y='101.9' text-anchor='end' style='font-size:8.8px;fill:#4D4D4D'>40<\/text><text x='27.9' y='122.8' text-anchor='end' style='font-size:8.8px;fill:#4D4D4D'>60<\/text><text x='27.9' y='143.7' text-anchor='end' style='font-size:8.8px;fill:#4D4D4D'>80<\/text><text transform='translate(13.1,99.3) rotate(-90)' text-anchor='middle' style='font-size:11px'>Observations<\/text><rect x='122.6' y='162' width='16.7' height='16.7' style='stroke:none;fill:#333333'/><rect x='182.9' y='162' width='16.7' height='16.7' style='stroke:none;fill:#CCCCCC'/><text x='145.1' y='168.7' style='font-size:8.8px'>Missing <\/text><text x='145.1' y='178.2' style='font-size:8.8px'>(13.1%)<\/text><text x='205.4' y='168.7' style='font-size:8.8px'>Present <\/text><text x='205.4' y='178.2' style='font-size:8.8px'>(86.9%)<\/text><\/svg>"
+  ],
+  "cards": [
+    {
+      "id": "nan-001",
+      "topic": "miss_scan_count()",
+      "title": "Nothing is missing, it says",
+      "data": [
+        {
+          "name": "clients",
+          "cols": [
+            "id",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome"
+            ],
+            [
+              "2",
+              "n/a"
+            ],
+            [
+              "3",
+              ""
+            ],
+            [
+              "4",
+              "Oslo"
+            ],
+            [
+              "5",
+              "-"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "clients |>",
+        "  miss_var_summary() |>",
+        "  filter(variable == \"city\")"
+      ],
+      "ask": "Three clients gave no city. How many does R count as missing?",
+      "right": "0",
+      "why": "Only NA is missing for R. “n/a”, an empty text and “-” are texts like any other. miss_scan_count() looks for them, with a pattern for each: ^ is the start and $ the end, otherwise “-” is also found in “Stratford-upon-Avon”.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "clients |>",
+            "  replace_with_na(list(city =",
+            "    c(\"n/a\", \"\", \"-\"))) |>",
+            "  miss_var_summary() |>",
+            "  filter(variable == \"city\")"
+          ],
+          "why": "That is after replace_with_na().",
+          "cols": [
+            "variable",
+            "n_miss",
+            "pct_miss"
+          ],
+          "rows": [
+            [
+              "city",
+              "3",
+              "60"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "clients |>",
+            "  mutate(city =",
+            "    na_if(city, \"n/a\")) |>",
+            "  miss_var_summary() |>",
+            "  filter(variable == \"city\")"
+          ],
+          "why": "That is after na_if(), which takes one text.",
+          "cols": [
+            "variable",
+            "n_miss",
+            "pct_miss"
+          ],
+          "rows": [
+            [
+              "city",
+              "1",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome"
+            ],
+            [
+              "2",
+              "n/a"
+            ],
+            [
+              "3",
+              ""
+            ],
+            [
+              "4",
+              "Oslo"
+            ],
+            [
+              "5",
+              "-"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "One row for each column: how many values are missing, and what share.",
+          "cols": [
+            "variable",
+            "n_miss",
+            "pct_miss"
+          ],
+          "rows": [
+            [
+              "id",
+              "0",
+              "0"
+            ],
+            [
+              "city",
+              "0",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "variable",
+            "n_miss",
+            "pct_miss"
+          ],
+          "rows": [
+            [
+              "city",
+              "0",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "look for them",
+          "code": [
+            "clients |>",
+            "  miss_scan_count(list(",
+            "    \"^n/a$\", \"^$\", \"^-$\"))"
+          ],
+          "say": "Three in city. Do this once with every new file.",
+          "cols": [
+            "Variable",
+            "n"
+          ],
+          "rows": [
+            [
+              "id",
+              "0"
+            ],
+            [
+              "city",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "turn them into NA",
+          "code": [
+            "clients |>",
+            "  replace_with_na(list(city =",
+            "    c(\"n/a\", \"\", \"-\")))"
+          ],
+          "say": "The names in the list are the columns. The others stay as they are.",
+          "cols": [
+            "id",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome"
+            ],
+            [
+              "2",
+              "NA"
+            ],
+            [
+              "3",
+              "NA"
+            ],
+            [
+              "4",
+              "Oslo"
+            ],
+            [
+              "5",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the share of clients without a city",
+        "why": "First NA, then count.",
+        "first": [
+          "clients |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "variable",
+            "n_miss",
+            "pct_miss"
+          ],
+          "rows": [
+            [
+              "city",
+              "3",
+              "60"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "id",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome"
+            ],
+            [
+              "2",
+              "n/a"
+            ],
+            [
+              "3",
+              ""
+            ],
+            [
+              "4",
+              "Oslo"
+            ],
+            [
+              "5",
+              "-"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "replace_with_na(list(city =",
+              "  c(\"n/a\", \"\", \"-\")))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "miss_var_summary()"
+            ],
+            "why": "It would find no NA in the texts."
+          },
+          {
+            "code": [
+              "filter(variable == \"city\")"
+            ],
+            "why": "There is no column variable yet."
+          },
+          {
+            "code": [
+              "drop_na(city)"
+            ],
+            "why": "Then nobody is left to be counted."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id",
+              "city"
+            ],
+            "rows": [
+              [
+                "1",
+                "Rome"
+              ],
+              [
+                "2",
+                "NA"
+              ],
+              [
+                "3",
+                "NA"
+              ],
+              [
+                "4",
+                "Oslo"
+              ],
+              [
+                "5",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "variable",
+              "n_miss",
+              "pct_miss"
+            ],
+            "rows": [
+              [
+                "city",
+                "3",
+                "60"
+              ],
+              [
+                "id",
+                "0",
+                "0"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "variable",
+              "n_miss",
+              "pct_miss"
+            ],
+            "rows": [
+              [
+                "city",
+                "3",
+                "60"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column city"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column variable"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "city"
+            ],
+            "rows": [
+              [
+                "1",
+                "Rome"
+              ],
+              [
+                "4",
+                "Oslo"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "variable",
+              "n_miss",
+              "pct_miss"
+            ],
+            "rows": [
+              [
+                "id",
+                "0",
+                "0"
+              ],
+              [
+                "city",
+                "0",
+                "0"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column variable"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "city"
+            ],
+            "rows": [
+              [
+                "1",
+                "Rome"
+              ],
+              [
+                "2",
+                "n/a"
+              ],
+              [
+                "3",
+                ""
+              ],
+              [
+                "4",
+                "Oslo"
+              ],
+              [
+                "5",
+                "-"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "nan-002",
+      "topic": "common_na_numbers",
+      "title": "Nobody is 66",
+      "data": [
+        {
+          "name": "clients",
+          "cols": [
+            "id",
+            "age"
+          ],
+          "rows": [
+            [
+              "1",
+              "34"
+            ],
+            [
+              "2",
+              "66"
+            ],
+            [
+              "3",
+              "-99"
+            ],
+            [
+              "4",
+              "51"
+            ],
+            [
+              "5",
+              "77"
+            ],
+            [
+              "6",
+              "88"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "clients |>",
+        "  replace_with_na_all(",
+        "    ~ .x %in%",
+        "      common_na_numbers) |>",
+        "  summarise(n = n_complete(age))"
+      ],
+      "ask": "One client has the age -99. How many ages are left?",
+      "right": "2",
+      "why": "The list has -9, -99, -999, -9999 and 9999, but also 66, 77 and 88, which questionnaires use. For an age those are real people. So never apply it to all columns: name the column and the number.",
+      "wrong": [
+        {
+          "text": "5",
+          "code": [
+            "clients |>",
+            "  replace_with_na(",
+            "    list(age = -99)) |>",
+            "  summarise(n = n_complete(age))"
+          ],
+          "why": "That is with the one number that means “missing” here.",
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "6",
+          "code": [
+            "clients |>",
+            "  summarise(n = n_complete(age))"
+          ],
+          "why": "For R, -99 is an age.",
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "6"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "age"
+          ],
+          "rows": [
+            [
+              "1",
+              "34"
+            ],
+            [
+              "2",
+              "66"
+            ],
+            [
+              "3",
+              "-99"
+            ],
+            [
+              "4",
+              "51"
+            ],
+            [
+              "5",
+              "77"
+            ],
+            [
+              "6",
+              "88"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "naniar brings a list of numbers that often stand for “missing”.",
+          "cols": [
+            "id",
+            "age"
+          ],
+          "rows": [
+            [
+              "1",
+              "34"
+            ],
+            [
+              "2",
+              "NA"
+            ],
+            [
+              "3",
+              "NA"
+            ],
+            [
+              "4",
+              "51"
+            ],
+            [
+              "5",
+              "NA"
+            ],
+            [
+              "6",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "what is in the list?",
+          "code": [
+            "tibble(",
+            "  number = common_na_numbers)"
+          ],
+          "say": "Eight numbers. common_na_strings is the same for texts.",
+          "cols": [
+            "number"
+          ],
+          "rows": [
+            [
+              "-9"
+            ],
+            [
+              "-99"
+            ],
+            [
+              "-999"
+            ],
+            [
+              "-9999"
+            ],
+            [
+              "9999"
+            ],
+            [
+              "66"
+            ],
+            [
+              "77"
+            ],
+            [
+              "88"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "only -99, only in age",
+          "code": [
+            "clients |>",
+            "  replace_with_na(",
+            "    list(age = -99))"
+          ],
+          "say": "One NA, and everybody else keeps the age.",
+          "cols": [
+            "id",
+            "age"
+          ],
+          "rows": [
+            [
+              "1",
+              "34"
+            ],
+            [
+              "2",
+              "66"
+            ],
+            [
+              "3",
+              "NA"
+            ],
+            [
+              "4",
+              "51"
+            ],
+            [
+              "5",
+              "77"
+            ],
+            [
+              "6",
+              "88"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "nan-003",
+      "topic": "prop_miss_case()",
+      "title": "Ten percent here, ten percent there",
+      "data": [],
+      "model": [
+        "answers: q1, q2, q3, q4, q5, q6, q7, q8, q9, q10; 200 rows, one for each client; each question has 20 gaps"
+      ],
+      "code": [
+        "answers |>",
+        "  summarise(",
+        "    values =",
+        "      prop_miss(pick(q1:q10)),",
+        "    clients = prop_miss_case(",
+        "      pick(q1:q10)))"
+      ],
+      "ask": "10 % of the values are missing. What share of the clients does drop_na() throw away?",
+      "right": "0.64",
+      "why": "Each question loses other clients, so the gaps add up: with ten columns 1 - 0.9^10 is about 65 %. lm() and most models do this drop silently. Drop only by the columns that you use, or fill the gaps in the recipe.",
+      "wrong": [
+        {
+          "text": "0.1",
+          "code": [
+            "answers |>",
+            "  summarise(clients =",
+            "    prop_miss(pick(q1:q10)))"
+          ],
+          "why": "That is the share of the values.",
+          "cols": [
+            "clients"
+          ],
+          "rows": [
+            [
+              "0.1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.28",
+          "code": [
+            "answers |>",
+            "  summarise(clients =",
+            "    prop_miss_case(pick(q1:q3)))"
+          ],
+          "why": "That is what drop_na(q1:q3) costs, with only three questions.",
+          "cols": [
+            "clients"
+          ],
+          "rows": [
+            [
+              "0.28"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Four of the ten questions.",
+          "cols": [
+            "variable",
+            "n_miss",
+            "pct_miss"
+          ],
+          "rows": [
+            [
+              "q1",
+              "20",
+              "10"
+            ],
+            [
+              "q2",
+              "20",
+              "10"
+            ],
+            [
+              "q3",
+              "20",
+              "10"
+            ],
+            [
+              "q4",
+              "20",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "The share of missing values, and the share of clients with at least one.",
+          "cols": [
+            "values",
+            "clients"
+          ],
+          "rows": [
+            [
+              "0.1",
+              "0.64"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "how many gaps has a client?",
+          "code": [
+            "answers |>",
+            "  miss_case_table() |>",
+            "  select(gaps = n_miss_in_case,",
+            "    clients = n_cases)"
+          ],
+          "say": "Most have only one or two. It is a pity to lose nine good answers for one.",
+          "cols": [
+            "gaps",
+            "clients"
+          ],
+          "rows": [
+            [
+              "0",
+              "72"
+            ],
+            [
+              "1",
+              "77"
+            ],
+            [
+              "2",
+              "33"
+            ],
+            [
+              "3",
+              "16"
+            ],
+            [
+              "4",
+              "1"
+            ],
+            [
+              "5",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "only three questions",
+          "code": [
+            "answers |>",
+            "  summarise(clients =",
+            "    prop_miss_case(pick(q1:q3)))"
+          ],
+          "say": "Name the columns that the question needs.",
+          "cols": [
+            "clients"
+          ],
+          "rows": [
+            [
+              "0.28"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "nan-004",
+      "topic": "nabular()",
+      "title": "The gap tells more than the number",
+      "data": [],
+      "model": [
+        "clients: phone, left; 300 rows, phone is NA when a client gave no number; left is 1 when the client is gone after a year"
+      ],
+      "code": [
+        "clients |>",
+        "  nabular(only_miss = TRUE) |>",
+        "  summarise(left = mean(left),",
+        "    n = n(),",
+        "    .by = phone_NA)"
+      ],
+      "ask": "What share of the clients without a phone number left?",
+      "right": "0.43",
+      "why": "Perhaps those who give no number did not plan to stay. drop_na() or filling in a value would have thrown that away. So look at the gaps first, and give the model a column for them: step_indicate_na() in a recipe.",
+      "wrong": [
+        {
+          "text": "0.15",
+          "code": [
+            "clients |>",
+            "  drop_na(phone) |>",
+            "  summarise(left = mean(left))"
+          ],
+          "why": "Those are the clients with a number, the ones that drop_na() leaves.",
+          "cols": [
+            "left"
+          ],
+          "rows": [
+            [
+              "0.15"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.23",
+          "code": [
+            "clients |>",
+            "  summarise(left = mean(left))"
+          ],
+          "why": "That is the mean of all.",
+          "cols": [
+            "left"
+          ],
+          "rows": [
+            [
+              "0.23"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "phone",
+            "left",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "0",
+              "179"
+            ],
+            [
+              "yes",
+              "1",
+              "31"
+            ],
+            [
+              "NA",
+              "0",
+              "51"
+            ],
+            [
+              "NA",
+              "1",
+              "39"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "A column phone_NA that says whether phone is missing: “NA” or “!NA”.",
+          "cols": [
+            "phone",
+            "phone_NA",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "!NA",
+              "210"
+            ],
+            [
+              "NA",
+              "NA",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "phone_NA",
+            "left",
+            "n"
+          ],
+          "rows": [
+            [
+              "!NA",
+              "0.15",
+              "210"
+            ],
+            [
+              "NA",
+              "0.43",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without naniar",
+          "code": [
+            "clients |>",
+            "  group_by(",
+            "    none = is.na(phone)) |>",
+            "  summarise(left = mean(left))"
+          ],
+          "say": "For one column is.na() is enough. nabular() does it for all of them.",
+          "cols": [
+            "none",
+            "left"
+          ],
+          "rows": [
+            [
+              "FALSE",
+              "0.15"
+            ],
+            [
+              "TRUE",
+              "0.43"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "nan-005",
+      "topic": "nabular() before impute_mean()",
+      "title": "The gap that never was",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "NA"
+            ],
+            [
+              "3",
+              "14"
+            ],
+            [
+              "4",
+              "NA"
+            ],
+            [
+              "5",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(eur =",
+        "    impute_mean(eur)) |>",
+        "  nabular() |>",
+        "  count(eur_NA)"
+      ],
+      "ask": "On how many days does the shadow say that eur was missing?",
+      "right": "0",
+      "why": "After the filling nothing is missing any more, and nobody can see which values are invented. Make the shadow first. Then every chart and every model can tell the measured from the filled.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "sales |>",
+            "  nabular() |>",
+            "  mutate(eur =",
+            "    impute_mean(eur)) |>",
+            "  count(eur_NA)"
+          ],
+          "why": "That is with the shadow made first.",
+          "cols": [
+            "eur_NA",
+            "n"
+          ],
+          "rows": [
+            [
+              "!NA",
+              "3"
+            ],
+            [
+              "NA",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "sales |>",
+            "  nabular() |>",
+            "  drop_na(eur) |>",
+            "  count(eur_NA)"
+          ],
+          "why": "Three days were measured.",
+          "cols": [
+            "eur_NA",
+            "n"
+          ],
+          "rows": [
+            [
+              "!NA",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "NA"
+            ],
+            [
+              "3",
+              "14"
+            ],
+            [
+              "4",
+              "NA"
+            ],
+            [
+              "5",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Two days get the mean of the others.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "12"
+            ],
+            [
+              "3",
+              "14"
+            ],
+            [
+              "4",
+              "12"
+            ],
+            [
+              "5",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Now the shadow is made: which values are missing?",
+          "cols": [
+            "day",
+            "eur",
+            "day_NA",
+            "eur_NA"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "!NA",
+              "!NA"
+            ],
+            [
+              "2",
+              "12",
+              "!NA",
+              "!NA"
+            ],
+            [
+              "3",
+              "14",
+              "!NA",
+              "!NA"
+            ],
+            [
+              "4",
+              "12",
+              "!NA",
+              "!NA"
+            ],
+            [
+              "5",
+              "12",
+              "!NA",
+              "!NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "eur_NA",
+            "n"
+          ],
+          "rows": [
+            [
+              "!NA",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the shadow first",
+          "code": [
+            "sales |>",
+            "  nabular() |>",
+            "  mutate(eur =",
+            "    impute_mean(eur))"
+          ],
+          "say": "Each filled value has its “NA” beside it.",
+          "cols": [
+            "day",
+            "eur",
+            "day_NA",
+            "eur_NA"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "!NA",
+              "!NA"
+            ],
+            [
+              "2",
+              "12",
+              "!NA",
+              "NA"
+            ],
+            [
+              "3",
+              "14",
+              "!NA",
+              "!NA"
+            ],
+            [
+              "4",
+              "12",
+              "!NA",
+              "NA"
+            ],
+            [
+              "5",
+              "12",
+              "!NA",
+              "!NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "filled, and marked where",
+        "why": "First the shadow, then the filling.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "day",
+            "eur",
+            "day_NA",
+            "eur_NA"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "!NA",
+              "!NA"
+            ],
+            [
+              "3",
+              "14",
+              "!NA",
+              "!NA"
+            ],
+            [
+              "5",
+              "12",
+              "!NA",
+              "!NA"
+            ],
+            [
+              "2",
+              "12",
+              "!NA",
+              "NA"
+            ],
+            [
+              "4",
+              "12",
+              "!NA",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "NA"
+            ],
+            [
+              "3",
+              "14"
+            ],
+            [
+              "4",
+              "NA"
+            ],
+            [
+              "5",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "nabular()"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(eur =",
+              "  impute_mean(eur))"
+            ],
+            "why": "Then the shadow would find no gap."
+          },
+          {
+            "code": [
+              "arrange(eur_NA)"
+            ],
+            "why": "There is no column eur_NA yet."
+          },
+          {
+            "code": [
+              "drop_na(eur)"
+            ],
+            "why": "The days without a value would be gone."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "day_NA",
+              "eur_NA"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "2",
+                "NA",
+                "!NA",
+                "NA"
+              ],
+              [
+                "3",
+                "14",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "4",
+                "NA",
+                "!NA",
+                "NA"
+              ],
+              [
+                "5",
+                "12",
+                "!NA",
+                "!NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "day_NA",
+              "eur_NA"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "2",
+                "12",
+                "!NA",
+                "NA"
+              ],
+              [
+                "3",
+                "14",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "4",
+                "12",
+                "!NA",
+                "NA"
+              ],
+              [
+                "5",
+                "12",
+                "!NA",
+                "!NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "eur",
+              "day_NA",
+              "eur_NA"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "3",
+                "14",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "5",
+                "12",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "2",
+                "12",
+                "!NA",
+                "NA"
+              ],
+              [
+                "4",
+                "12",
+                "!NA",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "day_NA",
+              "eur_NA"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "2",
+                "12",
+                "!NA",
+                "NA"
+              ],
+              [
+                "3",
+                "14",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "4",
+                "12",
+                "!NA",
+                "NA"
+              ],
+              [
+                "5",
+                "12",
+                "!NA",
+                "!NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "day_NA",
+              "eur_NA"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "3",
+                "14",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "5",
+                "12",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "2",
+                "NA",
+                "!NA",
+                "NA"
+              ],
+              [
+                "4",
+                "NA",
+                "!NA",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              2
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "eur",
+              "day_NA",
+              "eur_NA"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "3",
+                "14",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "5",
+                "12",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "2",
+                "12",
+                "!NA",
+                "NA"
+              ],
+              [
+                "4",
+                "12",
+                "!NA",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              2
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "day_NA",
+              "eur_NA"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "3",
+                "14",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "5",
+                "12",
+                "!NA",
+                "!NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "day_NA",
+              "eur_NA"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "3",
+                "14",
+                "!NA",
+                "!NA"
+              ],
+              [
+                "5",
+                "12",
+                "!NA",
+                "!NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "10"
+              ],
+              [
+                "2",
+                "12"
+              ],
+              [
+                "3",
+                "14"
+              ],
+              [
+                "4",
+                "12"
+              ],
+              [
+                "5",
+                "12"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column eur_NA"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "10"
+              ],
+              [
+                "3",
+                "14"
+              ],
+              [
+                "5",
+                "12"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "nan-006",
+      "topic": "impute_mean()",
+      "title": "Everybody becomes average",
+      "data": [],
+      "model": [
+        "clients: shop, eur; 200 rows, one for each client of two shops, 80 without eur"
+      ],
+      "code": [
+        "clients |>",
+        "  mutate(eur =",
+        "    impute_mean(eur)) |>",
+        "  summarise(sd = sd(eur))"
+      ],
+      "ask": "The clients scatter by 22 €. What is the scatter after the filling?",
+      "right": "17",
+      "why": "80 clients now have exactly the same value, right in the middle. The scatter is too small, so every standard error is too small as well, and the difference between the shops shrinks. For a forecast it is often good enough, for a statement about differences it is not.",
+      "wrong": [
+        {
+          "text": "22",
+          "code": [
+            "clients |>",
+            "  summarise(sd =",
+            "    sd(eur, na.rm = TRUE))"
+          ],
+          "why": "That is the scatter of the measured values.",
+          "cols": [
+            "sd"
+          ],
+          "rows": [
+            [
+              "21.75"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "21",
+          "code": [
+            "clients |>",
+            "  mutate(eur = impute_mean(eur),",
+            "    .by = shop) |>",
+            "  summarise(sd = sd(eur))"
+          ],
+          "why": "That is with the mean of each shop.",
+          "cols": [
+            "sd"
+          ],
+          "rows": [
+            [
+              "20.59"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The clients of A spend about 80 €, those of B about 120 €.",
+          "cols": [
+            "shop",
+            "gaps",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "42",
+              "80.86"
+            ],
+            [
+              "B",
+              "38",
+              "118.32"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The gaps are filled with one number for both shops, about 100 €. The shops have moved together.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "88.99"
+            ],
+            [
+              "B",
+              "111.44"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "sd"
+          ],
+          "rows": [
+            [
+              "16.82"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the mean of each shop",
+          "code": [
+            "clients |>",
+            "  mutate(eur = impute_mean(eur),",
+            "    .by = shop) |>",
+            "  summarise(sd = sd(eur),",
+            "    eur = mean(eur), .by = shop)"
+          ],
+          "say": "The shops keep their distance. Inside a shop the scatter is still too small.",
+          "cols": [
+            "shop",
+            "sd",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "8.35",
+              "80.86"
+            ],
+            [
+              "B",
+              "8.6",
+              "118.32"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "drawn",
+          "code": [
+            "clients |>",
+            "  nabular() |>",
+            "  mutate(eur =",
+            "    impute_mean(eur)) |>",
+            "  ggplot(aes(eur,",
+            "    fill = eur_NA)) +",
+            "  geom_histogram(bins = 30)"
+          ],
+          "say": "A tower where nobody was measured.",
+          "svg": 1
+        }
+      ]
+    },
+    {
+      "id": "nan-007",
+      "topic": "mcar_test()",
+      "title": "The rich do not answer",
+      "data": [],
+      "model": [
+        "clients: age, income; 200 rows, nobody above 115 has told the income"
+      ],
+      "code": [
+        "clients |>",
+        "  mcar_test() |>",
+        "  select(p.value)"
+      ],
+      "ask": "Only the rich are missing. What p-value does the test for chance give?",
+      "right": "0.81",
+      "why": "A large p-value: it sees nothing wrong, and the mean is still 8 too low. The test compares only what you have: is the age of the silent ones different? What the missing income itself would be, no test can see. So a small p-value is a warning, a large one proves nothing.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "clients |>",
+            "  mutate(income = if_else(",
+            "    age > 55, NA, income)) |>",
+            "  mcar_test() |>",
+            "  select(p.value)"
+          ],
+          "why": "That is when the older ones do not answer: the age is known, so the test can see it.",
+          "cols": [
+            "p.value"
+          ],
+          "rows": [
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.66",
+          "code": [
+            "clients |>",
+            "  drop_na() |>",
+            "  lm(income ~ age, data = _) |>",
+            "  glance() |>",
+            "  select(p.value)"
+          ],
+          "why": "That asks whether income depends on age.",
+          "cols": [
+            "p.value"
+          ],
+          "rows": [
+            [
+              "0.66"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The true mean is 101.",
+          "cols": [
+            "gaps",
+            "income"
+          ],
+          "rows": [
+            [
+              "46",
+              "93.18"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "The question of the test: are the values missing by pure chance?",
+          "cols": [
+            "statistic",
+            "df",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "0.06",
+              "1",
+              "0.81"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "p.value"
+          ],
+          "rows": [
+            [
+              "0.81"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the older ones are silent",
+          "code": [
+            "clients |>",
+            "  mutate(income = if_else(",
+            "    age > 55, NA, income)) |>",
+            "  mcar_test() |>",
+            "  select(statistic, p.value)"
+          ],
+          "say": "Now the p-value is 0: not by chance.",
+          "cols": [
+            "statistic",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "30.31",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "nan-008",
+      "topic": "miss_var_span()",
+      "title": "One hole or many small ones?",
+      "data": [],
+      "model": [
+        "sales: day, eur; 28 rows, four weeks, from Monday"
+      ],
+      "code": [
+        "sales |>",
+        "  miss_var_span(eur,",
+        "    span_every = 7) |>",
+        "  select(week = span_counter,",
+        "    n_miss, n_in_span)"
+      ],
+      "ask": "How many days are missing in the worst week?",
+      "right": "5",
+      "why": "Scattered gaps can be filled from their neighbours. A hole of five days cannot: a mean or a straight line through it is invented. The summary for the whole column looks the same for both. The rows have to be sorted by time, and a day without a row is not counted.",
+      "wrong": [
+        {
+          "text": "1.25",
+          "code": [
+            "sales |>",
+            "  miss_var_summary() |>",
+            "  filter(variable == \"eur\") |>",
+            "  mutate(n_miss = n_miss / 4)"
+          ],
+          "why": "That is the mean of the four weeks.",
+          "cols": [
+            "variable",
+            "n_miss",
+            "pct_miss"
+          ],
+          "rows": [
+            [
+              "eur",
+              "1.25",
+              "17.9"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "sales |>",
+            "  miss_var_span(eur,",
+            "    span_every = 7) |>",
+            "  filter(span_counter == 3) |>",
+            "  select(n_miss = n_complete)"
+          ],
+          "why": "Those are the days that are there.",
+          "cols": [
+            "n_miss"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "18 % of the days are missing.",
+          "cols": [
+            "variable",
+            "n_miss",
+            "pct_miss"
+          ],
+          "rows": [
+            [
+              "eur",
+              "5",
+              "17.9"
+            ],
+            [
+              "day",
+              "0",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The same count for every seven rows.",
+          "cols": [
+            "span_counter",
+            "n_miss",
+            "n_in_span"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "7"
+            ],
+            [
+              "2",
+              "0",
+              "7"
+            ],
+            [
+              "3",
+              "5",
+              "7"
+            ],
+            [
+              "4",
+              "0",
+              "7"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "week",
+            "n_miss",
+            "n_in_span"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "7"
+            ],
+            [
+              "2",
+              "0",
+              "7"
+            ],
+            [
+              "3",
+              "5",
+              "7"
+            ],
+            [
+              "4",
+              "0",
+              "7"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "drawn",
+          "code": [
+            "sales |>",
+            "  gg_miss_span(eur,",
+            "    span_every = 7)"
+          ],
+          "say": "One bar for each week.",
+          "svg": 2
+        },
+        {
+          "label": "how long is each hole?",
+          "code": [
+            "sales |>",
+            "  miss_var_run(eur)"
+          ],
+          "say": "14 days with values, 5 without, 9 with. One hole, not five.",
+          "cols": [
+            "run_length",
+            "is_na"
+          ],
+          "rows": [
+            [
+              "14",
+              "complete"
+            ],
+            [
+              "5",
+              "missing"
+            ],
+            [
+              "9",
+              "complete"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "nan-009",
+      "topic": "geom_miss_point()",
+      "title": "The points that ggplot leaves out",
+      "data": [],
+      "model": [
+        "clients: age, eur; 120 rows, one for each client"
+      ],
+      "code": [
+        "clients |>",
+        "  ggplot(aes(age, eur)) +",
+        "  geom_miss_point()"
+      ],
+      "ask": "From which age on is eur missing?",
+      "right": "61",
+      "why": "geom_point() leaves them out and says it in a warning that nobody reads. Here you see at once that only older clients are missing. So the curve above 60 stands on the few who answered.",
+      "wrong": [
+        {
+          "text": "21",
+          "code": [
+            "clients |>",
+            "  ggplot(aes(age, eur)) +",
+            "  geom_point()"
+          ],
+          "why": "That is the youngest client of all.",
+          "svg": 3
+        },
+        {
+          "text": "80",
+          "code": [
+            "clients |>",
+            "  drop_na() |>",
+            "  ggplot(aes(age, eur)) +",
+            "  geom_point()"
+          ],
+          "why": "That is the oldest client who told eur.",
+          "svg": 3
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "variable",
+            "n_miss",
+            "pct_miss"
+          ],
+          "rows": [
+            [
+              "eur",
+              "29",
+              "24.2"
+            ],
+            [
+              "age",
+              "0",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The missing values stand below the others, at their age.",
+          "svg": 4
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with geom_point()",
+          "code": [
+            "clients |>",
+            "  ggplot(aes(age, eur)) +",
+            "  geom_point()"
+          ],
+          "say": "The right side looks a little thin. That is all you see.",
+          "svg": 3
+        }
+      ]
+    },
+    {
+      "id": "nan-010",
+      "topic": "group_by() |> miss_var_summary()",
+      "title": "Which shop is silent?",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "eur",
+            "tip"
+          ],
+          "rows": [
+            [
+              "A",
+              "5",
+              "1"
+            ],
+            [
+              "A",
+              "7",
+              "0"
+            ],
+            [
+              "B",
+              "6",
+              "NA"
+            ],
+            [
+              "B",
+              "4",
+              "NA"
+            ],
+            [
+              "C",
+              "8",
+              "2"
+            ],
+            [
+              "C",
+              "3",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  group_by(shop) |>",
+        "  miss_var_summary() |>",
+        "  filter(variable == \"tip\")"
+      ],
+      "ask": "A third of the tips is missing. What percent is missing in shop B?",
+      "right": "100",
+      "why": "All gaps come from one shop: its till does not send the tips. That is no matter of statistics, it is a phone call. Always look at the gaps by source, by month and by version before you fill anything.",
+      "wrong": [
+        {
+          "text": "33",
+          "code": [
+            "sales |>",
+            "  miss_var_summary() |>",
+            "  filter(variable == \"tip\")"
+          ],
+          "why": "That is the share in all shops together.",
+          "cols": [
+            "variable",
+            "n_miss",
+            "pct_miss"
+          ],
+          "rows": [
+            [
+              "tip",
+              "2",
+              "33.3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "sales |>",
+            "  replace_na(list(tip = 0)) |>",
+            "  group_by(shop) |>",
+            "  miss_var_summary() |>",
+            "  filter(variable == \"tip\")"
+          ],
+          "why": "That is after replace_na(tip = 0), which turns “the till sends nothing” into “no tips”.",
+          "cols": [
+            "shop",
+            "variable",
+            "n_miss",
+            "pct_miss"
+          ],
+          "rows": [
+            [
+              "A",
+              "tip",
+              "0",
+              "0"
+            ],
+            [
+              "B",
+              "tip",
+              "0",
+              "0"
+            ],
+            [
+              "C",
+              "tip",
+              "0",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": [
+            "shop"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "shop",
+            "eur",
+            "tip"
+          ],
+          "rows": [
+            [
+              "A",
+              "5",
+              "1"
+            ],
+            [
+              "A",
+              "7",
+              "0"
+            ],
+            [
+              "B",
+              "6",
+              "NA"
+            ],
+            [
+              "B",
+              "4",
+              "NA"
+            ],
+            [
+              "C",
+              "8",
+              "2"
+            ],
+            [
+              "C",
+              "3",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "shop",
+            "eur",
+            "tip"
+          ],
+          "rows": [
+            [
+              "A",
+              "5",
+              "1"
+            ],
+            [
+              "A",
+              "7",
+              "0"
+            ],
+            [
+              "B",
+              "6",
+              "NA"
+            ],
+            [
+              "B",
+              "4",
+              "NA"
+            ],
+            [
+              "C",
+              "8",
+              "2"
+            ],
+            [
+              "C",
+              "3",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": [
+            "shop"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "One row for each column of each shop.",
+          "cols": [
+            "shop",
+            "variable",
+            "n_miss",
+            "pct_miss"
+          ],
+          "rows": [
+            [
+              "A",
+              "eur",
+              "0",
+              "0"
+            ],
+            [
+              "A",
+              "tip",
+              "0",
+              "0"
+            ],
+            [
+              "B",
+              "tip",
+              "2",
+              "100"
+            ],
+            [
+              "B",
+              "eur",
+              "0",
+              "0"
+            ],
+            [
+              "C",
+              "eur",
+              "0",
+              "0"
+            ],
+            [
+              "C",
+              "tip",
+              "0",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": [
+            "shop"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "shop",
+            "variable",
+            "n_miss",
+            "pct_miss"
+          ],
+          "rows": [
+            [
+              "A",
+              "tip",
+              "0",
+              "0"
+            ],
+            [
+              "B",
+              "tip",
+              "2",
+              "100"
+            ],
+            [
+              "C",
+              "tip",
+              "0",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": [
+            "shop"
+          ]
+        }
+      ],
+      "whatif": [
+        {
+          "label": "drawn",
+          "code": [
+            "sales |>",
+            "  gg_miss_fct(fct = shop)"
+          ],
+          "say": "One column for each shop. With forty shops and thirty columns this is how you find the broken ones.",
+          "svg": 5
+        }
+      ],
+      "write": {
+        "goal": "the missing tips of each shop",
+        "why": "miss_var_summary() follows group_by(). It has no .by.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "shop",
+            "variable",
+            "n_miss",
+            "pct_miss"
+          ],
+          "rows": [
+            [
+              "A",
+              "tip",
+              "0",
+              "0"
+            ],
+            [
+              "B",
+              "tip",
+              "2",
+              "100"
+            ],
+            [
+              "C",
+              "tip",
+              "0",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "shop",
+            "eur",
+            "tip"
+          ],
+          "rows": [
+            [
+              "A",
+              "5",
+              "1"
+            ],
+            [
+              "A",
+              "7",
+              "0"
+            ],
+            [
+              "B",
+              "6",
+              "NA"
+            ],
+            [
+              "B",
+              "4",
+              "NA"
+            ],
+            [
+              "C",
+              "8",
+              "2"
+            ],
+            [
+              "C",
+              "3",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "group_by(shop)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "miss_var_summary()"
+            ],
+            "why": "That would be one number for all shops."
+          },
+          {
+            "code": [
+              "filter(variable == \"tip\")"
+            ],
+            "why": "There is no column variable yet."
+          },
+          {
+            "code": [
+              "drop_na(tip)"
+            ],
+            "why": "That throws away what you want to count."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur",
+              "tip"
+            ],
+            "rows": [
+              [
+                "A",
+                "5",
+                "1"
+              ],
+              [
+                "A",
+                "7",
+                "0"
+              ],
+              [
+                "B",
+                "6",
+                "NA"
+              ],
+              [
+                "B",
+                "4",
+                "NA"
+              ],
+              [
+                "C",
+                "8",
+                "2"
+              ],
+              [
+                "C",
+                "3",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": [
+              "shop"
+            ]
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "variable",
+              "n_miss",
+              "pct_miss"
+            ],
+            "rows": [
+              [
+                "A",
+                "eur",
+                "0",
+                "0"
+              ],
+              [
+                "A",
+                "tip",
+                "0",
+                "0"
+              ],
+              [
+                "B",
+                "tip",
+                "2",
+                "100"
+              ],
+              [
+                "B",
+                "eur",
+                "0",
+                "0"
+              ],
+              [
+                "C",
+                "eur",
+                "0",
+                "0"
+              ],
+              [
+                "C",
+                "tip",
+                "0",
+                "0"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true,
+              true
+            ],
+            "groups": [
+              "shop"
+            ]
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "variable",
+              "n_miss",
+              "pct_miss"
+            ],
+            "rows": [
+              [
+                "A",
+                "tip",
+                "0",
+                "0"
+              ],
+              [
+                "B",
+                "tip",
+                "2",
+                "100"
+              ],
+              [
+                "C",
+                "tip",
+                "0",
+                "0"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true,
+              true
+            ],
+            "groups": [
+              "shop"
+            ]
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column tip"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column variable"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur",
+              "tip"
+            ],
+            "rows": [
+              [
+                "A",
+                "5",
+                "1"
+              ],
+              [
+                "A",
+                "7",
+                "0"
+              ],
+              [
+                "C",
+                "8",
+                "2"
+              ],
+              [
+                "C",
+                "3",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": [
+              "shop"
+            ]
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "variable",
+              "n_miss",
+              "pct_miss"
+            ],
+            "rows": [
+              [
+                "tip",
+                "2",
+                "33.3"
+              ],
+              [
+                "shop",
+                "0",
+                "0"
+              ],
+              [
+                "eur",
+                "0",
+                "0"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column variable"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur",
+              "tip"
+            ],
+            "rows": [
+              [
+                "A",
+                "5",
+                "1"
+              ],
+              [
+                "A",
+                "7",
+                "0"
+              ],
+              [
+                "C",
+                "8",
+                "2"
+              ],
+              [
+                "C",
+                "3",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "nan-011",
+      "topic": "miss_case_table()",
+      "title": "They left on page two",
+      "data": [],
+      "model": [
+        "answers: q1, q2, q3, q4, q5, q6; 80 rows, one for each client; q1 to q3 are on page 1, q4 to q6 on page 2"
+      ],
+      "code": [
+        "answers |>",
+        "  miss_case_table() |>",
+        "  select(gaps = n_miss_in_case,",
+        "    clients = n_cases)"
+      ],
+      "ask": "How many gaps do most of the incomplete clients have?",
+      "right": "3",
+      "why": "Three gaps together, for 20 clients: they stopped after page 1. Gaps by chance would give ones and twos. These clients are not “missing answers”, they are another group, and the first page has to be judged with them, the second without.",
+      "wrong": [
+        {
+          "text": "0.8",
+          "code": [
+            "answers |>",
+            "  summarise(gaps =",
+            "    mean(n_miss_row(pick(q1:q6))))"
+          ],
+          "why": "That is the mean of all clients. Nobody has 0.8 gaps.",
+          "cols": [
+            "gaps"
+          ],
+          "rows": [
+            [
+              "0.79"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "answers |>",
+            "  filter(is.na(q2)) |>",
+            "  miss_case_table()"
+          ],
+          "why": "The three who skipped q2 have one gap.",
+          "cols": [
+            "n_miss_in_case",
+            "n_cases",
+            "pct_cases"
+          ],
+          "rows": [
+            [
+              "1",
+              "3",
+              "100"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Three questions with the same share of gaps: a first hint.",
+          "cols": [
+            "variable",
+            "n_miss",
+            "pct_miss"
+          ],
+          "rows": [
+            [
+              "q4",
+              "20",
+              "25"
+            ],
+            [
+              "q5",
+              "20",
+              "25"
+            ],
+            [
+              "q6",
+              "20",
+              "25"
+            ],
+            [
+              "q2",
+              "3",
+              "3.75"
+            ],
+            [
+              "q1",
+              "0",
+              "0"
+            ],
+            [
+              "q3",
+              "0",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "How many clients have no gap, how many one, and so on.",
+          "cols": [
+            "n_miss_in_case",
+            "n_cases"
+          ],
+          "rows": [
+            [
+              "0",
+              "57"
+            ],
+            [
+              "1",
+              "3"
+            ],
+            [
+              "3",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "gaps",
+            "clients"
+          ],
+          "rows": [
+            [
+              "0",
+              "57"
+            ],
+            [
+              "1",
+              "3"
+            ],
+            [
+              "3",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "drawn",
+          "code": [
+            "answers |>",
+            "  vis_miss(cluster = TRUE)"
+          ],
+          "say": "One line for each client, sorted so that equal gaps stand together. A block means: they are missing together.",
+          "svg": 6
+        }
+      ]
+    },
+    {
+      "id": "nan-012",
+      "topic": "add_n_miss()",
+      "title": "The happiest client answered once",
+      "data": [
+        {
+          "name": "answers",
+          "cols": [
+            "id",
+            "q1",
+            "q2",
+            "q3"
+          ],
+          "rows": [
+            [
+              "1",
+              "4",
+              "5",
+              "5"
+            ],
+            [
+              "2",
+              "5",
+              "4",
+              "4"
+            ],
+            [
+              "3",
+              "5",
+              "NA",
+              "NA"
+            ],
+            [
+              "4",
+              "3",
+              "3",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "answers |>",
+        "  add_n_miss(q1:q3) |>",
+        "  mutate(score = rowMeans(",
+        "    pick(q1:q3), na.rm = TRUE)) |>",
+        "  slice_max(score) |>",
+        "  select(id, n_miss_vars, score)"
+      ],
+      "ask": "Which client has the highest score?",
+      "right": "3",
+      "why": "One single 5 beats three good answers, because na.rm = TRUE does not care how much is missing. Decide beforehand how many answers a score needs, count the gaps with add_n_miss() and leave out the others.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "answers |>",
+            "  add_n_miss(q1:q3) |>",
+            "  mutate(score = rowMeans(",
+            "    pick(q1:q3), na.rm = TRUE)) |>",
+            "  filter(n_miss_vars <= 1) |>",
+            "  slice_max(score) |>",
+            "  select(id, n_miss_vars, score)"
+          ],
+          "why": "That is with at least two answers.",
+          "cols": [
+            "id",
+            "n_miss_vars",
+            "score"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "4.67"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "answers |>",
+            "  mutate(score = rowMeans(",
+            "    pick(q1:q3))) |>",
+            "  slice_min(score)"
+          ],
+          "why": "That is the lowest score of those who answered everything.",
+          "cols": [
+            "id",
+            "q1",
+            "q2",
+            "q3",
+            "score"
+          ],
+          "rows": [
+            [
+              "2",
+              "5",
+              "4",
+              "4",
+              "4.33"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "q1",
+            "q2",
+            "q3"
+          ],
+          "rows": [
+            [
+              "1",
+              "4",
+              "5",
+              "5"
+            ],
+            [
+              "2",
+              "5",
+              "4",
+              "4"
+            ],
+            [
+              "3",
+              "5",
+              "NA",
+              "NA"
+            ],
+            [
+              "4",
+              "3",
+              "3",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "How many of the three questions each client skipped.",
+          "cols": [
+            "id",
+            "q1",
+            "q2",
+            "q3",
+            "n_miss_vars"
+          ],
+          "rows": [
+            [
+              "1",
+              "4",
+              "5",
+              "5",
+              "0"
+            ],
+            [
+              "2",
+              "5",
+              "4",
+              "4",
+              "0"
+            ],
+            [
+              "3",
+              "5",
+              "NA",
+              "NA",
+              "2"
+            ],
+            [
+              "4",
+              "3",
+              "3",
+              "NA",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "na.rm = TRUE takes the mean of what is there.",
+          "cols": [
+            "id",
+            "n_miss_vars",
+            "score"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "4.67"
+            ],
+            [
+              "2",
+              "0",
+              "4.33"
+            ],
+            [
+              "3",
+              "2",
+              "5"
+            ],
+            [
+              "4",
+              "1",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "id",
+            "n_miss_vars",
+            "score"
+          ],
+          "rows": [
+            [
+              "3",
+              "2",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "id",
+            "n_miss_vars",
+            "score"
+          ],
+          "rows": [
+            [
+              "3",
+              "2",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "at least two answers",
+          "code": [
+            "answers |>",
+            "  add_n_miss(q1:q3) |>",
+            "  mutate(score = rowMeans(",
+            "    pick(q1:q3), na.rm = TRUE)) |>",
+            "  filter(n_miss_vars <= 1) |>",
+            "  select(id, n_miss_vars, score)"
+          ],
+          "say": "Client 3 has no score now.",
+          "cols": [
+            "id",
+            "n_miss_vars",
+            "score"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "4.67"
+            ],
+            [
+              "2",
+              "0",
+              "4.33"
+            ],
+            [
+              "4",
+              "1",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "without na.rm",
+          "code": [
+            "answers |>",
+            "  mutate(score = rowMeans(",
+            "    pick(q1:q3))) |>",
+            "  select(id, score)"
+          ],
+          "say": "One gap, and there is no score at all. That is the other extreme.",
+          "cols": [
+            "id",
+            "score"
+          ],
+          "rows": [
+            [
+              "1",
+              "4.67"
+            ],
+            [
+              "2",
+              "4.33"
+            ],
+            [
+              "3",
+              "NA"
+            ],
+            [
+              "4",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "gg-006",
+  "topic": "error bars on dodged bars",
+  "title": "Beside the middle of the bar",
+  "setup": [
+    "sales <- tibble(shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\"), item = c(\"jam\", \"tea\", \"jam\", \"tea\"), eur = c(3, 5, 4, 6), low = c(2, 4, 3, 5), high = c(4, 6, 5, 7))"
+  ],
+  "code": [
+    "ggplot(sales,",
+    "  aes(shop, eur, fill = item)) +",
+    "  geom_col(position = \"dodge\",",
+    "    width = 0.8) +",
+    "  geom_errorbar(aes(",
+    "    ymin = low, ymax = high),",
+    "    position = \"dodge\",",
+    "    width = 0.2)"
+  ],
+  "notes": {
+    "2": "Oslo is at 1, Rome at 2.",
+    "4": "Two bars share a place that is 0.8 wide, so the first one stands at 1 - 0.2.",
+    "8": "Two error bars share a place that is only 0.2 wide, so the first one stands at 1 - 0.05."
+  },
+  "ask": "The first bar (jam in Oslo) stands at x = 0.8. At what x is its error bar?",
+  "answer": "get_layer_data(out, 2)$x[1]",
+  "why": "dodge divides the width of its own layer. The error bars share 0.2, the bars 0.8, so the error bars move less and miss the middle.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(shop, eur, fill = item)) +",
+        "  geom_col(position = \"dodge\",",
+        "    width = 0.8) +",
+        "  geom_errorbar(aes(",
+        "    ymin = low, ymax = high),",
+        "    position =",
+        "      position_dodge(0.8),",
+        "    width = 0.2)"
+      ],
+      "why": "0.8 would be the middle of the bar. For that the error bars have to move like the bars: position_dodge(0.8)."
+    },
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(shop, eur, fill = item)) +",
+        "  geom_col(position = \"dodge\",",
+        "    width = 0.8) +",
+        "  geom_errorbar(aes(",
+        "    ymin = low, ymax = high),",
+        "    width = 0.2)"
+      ],
+      "why": "1 is the middle of the shop, without dodge."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "position_dodge(0.8)",
+      "code": [
+        "ggplot(sales,",
+        "  aes(shop, eur, fill = item)) +",
+        "  geom_col(position = \"dodge\",",
+        "    width = 0.8) +",
+        "  geom_errorbar(aes(",
+        "    ymin = low, ymax = high),",
+        "    position =",
+        "      position_dodge(0.8),",
+        "    width = 0.2)"
+      ],
+      "say": "0.8 is the width of the bars, so both layers move by the same step."
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "txt-004",
+  "topic": "str_detect() and NA",
+  "title": "The note that nobody wrote",
+  "setup": [
+    "orders <- tibble(id = 1:4, note = c(\"late\", \"ok\", NA, \"late, lost\"))"
+  ],
+  "code": [
+    "orders |>",
+    "  filter(",
+    "    !str_detect(note, \"late\"))"
+  ],
+  "notes": {
+    "3": "For the missing note the answer is NA, and filter() keeps only TRUE."
+  },
+  "ask": "How many orders are left?",
+  "answer": "nrow(out)",
+  "why": "str_detect() of a missing text is NA, and so is its opposite. The order without a note is not late as far as we know, but it disappears without a word.",
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  filter_out(",
+        "    str_detect(note, \"late\"))"
+      ],
+      "why": "2 needs filter_out() or \"| is.na(note)\": both keep the order without a note."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  filter(is.na(note) |",
+        "    note != \"late\")"
+      ],
+      "why": "3 would compare the whole text, and \"late, lost\" is not \"late\"."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "str_detect(negate = TRUE)",
+      "code": [
+        "orders |>",
+        "  filter(str_detect(note, \"late\",",
+        "    negate = TRUE))"
+      ],
+      "say": "It only turns the pattern round. A missing text is still NA."
+    },
+    {
+      "label": "coalesce()",
+      "code": [
+        "orders |>",
+        "  mutate(late = coalesce(",
+        "    str_detect(note, \"late\"),",
+        "    FALSE))"
+      ],
+      "say": "Say once what a missing note means, and every row has an answer."
+    }
+  ],
+  "write": {
+    "goal": "orders that are not known to be late",
+    "why": "filter_out() removes only the rows where the answer is TRUE.",
+    "code": [
+      "orders |>",
+      "  filter_out(",
+      "    str_detect(note, \"late\")",
+      "  )"
+    ],
+    "lines": [
+      2,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "filter(!str_detect(note, \"late\"))"
+        ],
+        "why": "This also loses the order without a note."
+      },
+      {
+        "code": [
+          "filter(note != \"late\")"
+        ],
+        "why": "This keeps \"late, lost\" and loses the missing note."
+      }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "id": "pq-005",
+  "topic": "dates and a culture",
+  "title": "Half of the dates look right",
+  "setup": [
+    "runs <- tibble(km = c(5, 8), day = c(\"03/04/2026\", \"13/04/2026\"))"
+  ],
+  "code": [
+    "let",
+    "  Typed =",
+    "    Table.TransformColumnTypes(",
+    "      runs, {\"day\", type date},",
+    "      \"en-US\")",
+    "in Typed"
+  ],
+  "notes": {
+    "5": "There is no month 13, so the second one is an Error. The first is wrong and looks fine."
+  },
+  "ask": "The runs were on 3 and 13 April. What is day for the first one?",
+  "answer": "as.character(out$day[1])",
+  "why": "en-US reads the month first. An Error like the one in the second row is lucky: it shows that the first row is wrong too.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Typed =",
+        "    Table.TransformColumnTypes(",
+        "      runs, {\"day\", type date},",
+        "      \"en-GB\")",
+        "in Typed"
+      ],
+      "answer": "format(out$day[1], \"%-d %b %Y\")",
+      "why": "This needs \"en-GB\", or any other culture with the day first."
+    },
+    {
+      "code": [
+        "let",
+        "  Typed =",
+        "    Table.TransformColumnTypes(",
+        "      runs, {\"day\", type text},",
+        "      \"en-US\")",
+        "in Typed"
+      ],
+      "why": "This is the text as it was. type text changes nothing."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "only the good rows",
+      "code": [
+        "let",
+        "  Typed =",
+        "    Table.TransformColumnTypes(",
+        "      runs, {\"day\", type date},",
+        "      \"en-US\"),",
+        "  Ok = Table.RemoveRowsWithErrors(",
+        "    Typed)",
+        "in Ok"
+      ],
+      "say": "The worst way: the Error is gone, and the wrong date stays."
+    }
+  ],
+  "write": {
+    "goal": "both days in April",
+    "why": "en-GB reads the day first.",
+    "code": [
+      "let",
+      "  Typed =",
+      "    Table.TransformColumnTypes(",
+      "      runs, {\"day\", type date},",
+      "      \"en-GB\"",
+      "    )",
+      "in Typed"
+    ],
+    "lines": [
+      5,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "\"en-US\""
+        ],
+        "why": "en-US reads the month first."
+      },
+      {
+        "code": [
+          "\"ja-JP\""
+        ],
+        "why": "Japan writes the year first and the day last."
+      }
+    ]
+  }
+}

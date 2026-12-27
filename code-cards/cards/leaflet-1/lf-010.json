@@ -1,0 +1,69 @@
+{
+  "id": "lf-010",
+  "topic": "leafletOptions(zoomControl)",
+  "title": "No buttons is not no zoom",
+  "setup": [
+    "shops <- tribble(~city, ~lat, ~lng, ~eur,",
+    "  \"Rome\", 41.9, 12.5, 10,",
+    "  \"Bern\", 46.9, 7.4, 40,",
+    "  \"Oslo\", 59.9, 10.8, 90)"
+  ],
+  "touch": [
+    {
+      "zoom": 5
+    }
+  ],
+  "code": [
+    "leaflet(shops, options =",
+    "  leafletOptions(",
+    "    zoomControl = FALSE)) |>",
+    "  addTiles() |>",
+    "  addCircleMarkers()"
+  ],
+  "notes": {
+    "2": "The two buttons go away.",
+    "3": "The background.",
+    "4": "With two fingers, or a double tap, the reader still gets to zoom 5.",
+    "5": "So near that all three shops are outside the picture."
+  },
+  "ask": "The reader zooms in with two fingers, to 5. Where is the map then?",
+  "answer": "facts(out)$zoom",
+  "why": "zoomControl only takes the buttons away. To hold a map still set minZoom and maxZoom to the same number, and dragging = FALSE.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shops, options =",
+        "  leafletOptions(",
+        "    minZoom = 3, maxZoom = 3)) |>",
+        "  addTiles() |>",
+        "  addCircleMarkers()"
+      ],
+      "why": "3 needs limits: minZoom = 3, maxZoom = 3."
+    },
+    {
+      "code": [
+        "leaflet(shops, options =",
+        "  leafletOptions(",
+        "    minZoom = 1, maxZoom = 1)) |>",
+        "  addTiles() |>",
+        "  addCircleMarkers()"
+      ],
+      "why": "1 needs both limits at 1."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "in a report that scrolls",
+      "code": [
+        "leaflet(shops, options =",
+        "  leafletOptions(",
+        "    minZoom = 3, maxZoom = 3,",
+        "    zoomControl = FALSE,",
+        "    dragging = FALSE)) |>",
+        "  addTiles() |>",
+        "  addCircleMarkers()"
+      ],
+      "say": "A map that stays as it is. On a phone a finger can scroll past it."
+    }
+  ]
+}

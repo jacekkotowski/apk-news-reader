@@ -1,0 +1,82 @@
+{
+  "id": "tm-133",
+  "topic": "summarise_by_time()",
+  "title": "The week begins on Sunday",
+  "setup": [
+    "sales <- tibble(day = as.Date(\"2026-03-06\") + 0:4, eur = c(10, 10, 50, 10, 10))"
+  ],
+  "code": [
+    "sales |>",
+    "  summarise_by_time(day,",
+    "    .by = \"week\",",
+    "    eur = sum(eur))"
+  ],
+  "notes": {
+    "1": "6 March is a Friday, 8 March the Sunday with 50.",
+    "4": "Both labels are Sundays."
+  },
+  "ask": "Friday, Saturday and Sunday are one weekend here. What is the total of the first week?",
+  "answer": "out$eur[1]",
+  "why": "For timetk a week begins on Sunday, so the 50 of Sunday goes to the next week. .week_start = 1 begins on Monday, as in Europe. floor_date() of lubridate has the same default.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  summarise_by_time(day,",
+        "    .by = \"week\",",
+        "    .week_start = 1,",
+        "    eur = sum(eur))"
+      ],
+      "why": "70 needs .week_start = 1."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  summarise(eur = sum(eur))"
+      ],
+      "why": "90 is the total of all days."
+    }
+  ],
+  "whatif": [
+    {
+      "label": ".week_start = 1",
+      "code": [
+        "sales |>",
+        "  summarise_by_time(day,",
+        "    .by = \"week\",",
+        "    .week_start = 1,",
+        "    eur = sum(eur))"
+      ],
+      "say": "The labels are Mondays, and Sunday belongs to the week before."
+    }
+  ],
+  "write": {
+    "goal": "the totals of weeks from Monday to Sunday",
+    "why": "1 is Monday, 7 is Sunday, the default.",
+    "code": [
+      "sales |>",
+      "  summarise_by_time(day,",
+      "    .by = \"week\",",
+      "    .week_start = 1,",
+      "    eur = sum(eur))"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          ".by = \"month\","
+        ],
+        "why": "A month is no week."
+      },
+      {
+        "code": [
+          ".week_start = 7,"
+        ],
+        "why": "This is Sunday, as without it."
+      }
+    ]
+  }
+}

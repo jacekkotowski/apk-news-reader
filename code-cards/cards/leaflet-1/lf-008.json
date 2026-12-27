@@ -1,0 +1,98 @@
+{
+  "id": "lf-008",
+  "topic": "hideGroup()",
+  "title": "Off, but not gone",
+  "setup": [
+    "shops <- tribble(~city, ~lat, ~lng, ~eur,",
+    "  \"Rome\", 41.9, 12.5, 10,",
+    "  \"Bern\", 46.9, 7.4, 40,",
+    "  \"Oslo\", 59.9, 10.8, 90)"
+  ],
+  "code": [
+    "leaflet(shops) |>",
+    "  addTiles() |>",
+    "  addMarkers(group = \"Shops\") |>",
+    "  addLayersControl(",
+    "    overlayGroups = \"Shops\") |>",
+    "  hideGroup(\"Shops\")"
+  ],
+  "touch": [
+    {
+      "open": 1
+    }
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "2": "The background.",
+    "3": "Three shops in one group.",
+    "5": "A square box for the group. It is on.",
+    "6": "The group is off, and the box can bring it back."
+  },
+  "ask": "How many pins does the map show when it opens?",
+  "answer": "facts(out)$seen",
+  "why": "hideGroup() switches a group off at the start. The rows still travel with the page: anybody can tick the box, or read the data in the file. To hide data, filter it.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addMarkers(group = \"Shops\") |>",
+        "  addLayersControl(",
+        "    overlayGroups = \"Shops\")"
+      ],
+      "why": "3 is the control without hideGroup(): every overlay starts switched on."
+    },
+    {
+      "code": [
+        "shops |>",
+        "  filter(eur > 50) |>",
+        "  leaflet() |>",
+        "  addTiles() |>",
+        "  addMarkers(group = \"Shops\")"
+      ],
+      "why": "1 is a filter. These rows are really gone from the page."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "tapped by the reader",
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addMarkers(group = \"Shops\") |>",
+        "  addLayersControl(",
+        "    overlayGroups = \"Shops\") |>",
+        "  hideGroup(\"Shops\")"
+      ],
+      "touch": [
+        {
+          "open": 1
+        },
+        {
+          "tap": "Shops"
+        }
+      ],
+      "say": "One tap on the box, and the shops are back."
+    }
+  ],
+  "write": {
+    "goal": "shops that start switched off",
+    "why": "The group is named in three places, with the same letters.",
+    "lines": [
+      3,
+      6
+    ],
+    "early": {
+      "5": "",
+      "6": "There is no such group yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "addMarkers()"
+        ],
+        "why": "Without a group the box and hideGroup() have nothing to switch."
+      }
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "id": "dat-032",
+  "topic": "pmin() and pmax() with days",
+  "title": "The nights in May",
+  "setup": [
+    "stays <- tibble(id = 1:3, from = as.Date(c(\"2026-04-28\", \"2026-05-10\", \"2026-06-02\")), to = as.Date(c(\"2026-05-03\", \"2026-05-12\", \"2026-06-05\")))"
+  ],
+  "code": [
+    "stays |>",
+    "  mutate(n = as.numeric(",
+    "    pmin(to, \"2026-06-01\") -",
+    "    pmax(from, \"2026-05-01\"))) |>",
+    "  summarise(n = sum(n))"
+  ],
+  "notes": {
+    "4": "The first stay is cut to its 2 nights in May. The third has -1: it lies after May.",
+    "5": "2 + 2 - 1."
+  },
+  "ask": "The nights in May are 2 and 2. What does the code add up to?",
+  "answer": "out$n",
+  "why": "Cut each stay at both ends of the month. A stay outside of it gives a number below 0, and that takes nights away from the others. Put pmax(n, 0) round it.",
+  "wrong": [
+    {
+      "code": [
+        "stays |>",
+        "  mutate(n = pmax(0, as.numeric(",
+        "    pmin(to, \"2026-06-01\") -",
+        "    pmax(from, \"2026-05-01\")))) |>",
+        "  summarise(n = sum(n))"
+      ],
+      "why": "4 needs pmax(0, …) for the stay in June."
+    },
+    {
+      "code": [
+        "stays |>",
+        "  filter(month(from) == 5) |>",
+        "  summarise(n = sum(",
+        "    as.numeric(to - from)))"
+      ],
+      "why": "2 counts only stays that begin in May."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "all nights of all stays",
+      "code": [
+        "stays |>",
+        "  mutate(n =",
+        "    as.numeric(to - from))"
+      ],
+      "say": "Without cutting, 3 nights of April would count for May."
+    },
+    {
+      "label": "max() in place of pmax()",
+      "code": [
+        "stays |>",
+        "  mutate(",
+        "    a = max(from, to),",
+        "    b = pmax(from, to),",
+        "    .keep = \"none\")"
+      ],
+      "say": "max() gives one day for all rows. pmax() goes row by row."
+    }
+  ],
+  "write": {
+    "goal": "each stay and its nights in May",
+    "why": "Cut at both ends, and never below 0.",
+    "code": [
+      "stays |>",
+      "  mutate(",
+      "    from = pmax(from, \"2026-05-01\"),",
+      "    to = pmin(to, \"2026-06-01\"),",
+      "    n = as.numeric(to - from),",
+      "    n = pmax(n, 0),",
+      "    .keep = \"unused\"",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "from = pmin(from, \"2026-05-01\"),"
+        ],
+        "why": "pmin() takes the earlier day, so the nights before May stay in."
+      }
+    ]
+  }
+}

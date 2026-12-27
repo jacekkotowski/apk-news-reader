@@ -1,0 +1,91 @@
+{
+  "id": "tm-225",
+  "topic": "tree_depth in lightgbm",
+  "title": "Deeper, but not larger",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "tibble(x = runif(500),",
+    "    y = rnorm(500)) |>",
+    "  fit(boost_tree(\"regression\",",
+    "      trees = 1, min_n = 1,",
+    "      tree_depth = 20) |>",
+    "    set_engine(\"lightgbm\"),",
+    "    y ~ x, data = _) |>",
+    "  augment(tibble(",
+    "    x = (1:9999) / 10000)) |>",
+    "  summarise(leaves =",
+    "    n_distinct(.pred))"
+  ],
+  "look": {
+    "2": "tibble(rows = nrow(out), columns = ncol(out))",
+    "7": "tibble(engine = out$spec$engine)",
+    "9": "tibble(rows = nrow(out))"
+  },
+  "notes": {
+    "2": "500 rows of pure chance: a tree can cut as long as it is allowed to.",
+    "7": "One tree. Leaves of one row are allowed, and 20 levels.",
+    "11": "Each leaf gives one prediction, so the different predictions are the leaves."
+  },
+  "ask": "One tree with 20 levels, on 500 rows. How many leaves does it get?",
+  "answer": "out$leaves",
+  "why": "lightgbm grows leaf by leaf and stops at num_leaves = 31, whatever tree_depth says. So tree_depth from 5 up changes next to nothing, and tuning it is lost time. Tune num_leaves in set_engine(): num_leaves = tune().",
+  "wrong": [
+    {
+      "code": [
+        "tibble(x = runif(500),",
+        "    y = rnorm(500)) |>",
+        "  fit(boost_tree(\"regression\",",
+        "      trees = 1, min_n = 1,",
+        "      tree_depth = 20) |>",
+        "    set_engine(\"lightgbm\",",
+        "      num_leaves = 200),",
+        "    y ~ x, data = _) |>",
+        "  augment(tibble(",
+        "    x = (1:9999) / 10000)) |>",
+        "  summarise(leaves =",
+        "    n_distinct(.pred))"
+      ],
+      "answer": "out$leaves",
+      "why": "This needs num_leaves = 200."
+    },
+    {
+      "code": [
+        "tibble(x = runif(500),",
+        "    y = rnorm(500)) |>",
+        "  fit(boost_tree(\"regression\",",
+        "      trees = 1, min_n = 1,",
+        "      tree_depth = 4) |>",
+        "    set_engine(\"lightgbm\"),",
+        "    y ~ x, data = _) |>",
+        "  augment(tibble(",
+        "    x = (1:9999) / 10000)) |>",
+        "  summarise(leaves =",
+        "    n_distinct(.pred))"
+      ],
+      "answer": "out$leaves",
+      "why": "This is tree_depth = 4: at most 2^4 leaves."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "num_leaves = 200",
+      "code": [
+        "tibble(x = runif(500),",
+        "    y = rnorm(500)) |>",
+        "  fit(boost_tree(\"regression\",",
+        "      trees = 1, min_n = 1,",
+        "      tree_depth = 20) |>",
+        "    set_engine(\"lightgbm\",",
+        "      num_leaves = 200),",
+        "    y ~ x, data = _) |>",
+        "  augment(tibble(",
+        "    x = (1:9999) / 10000)) |>",
+        "  summarise(leaves =",
+        "    n_distinct(.pred))"
+      ],
+      "say": "Now the tree is allowed to grow."
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "tm-177",
+  "topic": "importance on training rows",
+  "title": "Pure luck is important",
+  "setup": [
+    "set.seed(1)",
+    "old <- tibble(luck = 1:4, eur = c(10, 40, 20, 50))"
+  ],
+  "code": [
+    "rpart::rpart(eur ~ luck, old,",
+    "    minsplit = 2, cp = 0) |>",
+    "  explain(old[\"luck\"], old$eur,",
+    "    verbose = FALSE) |>",
+    "  model_parts(",
+    "    type = \"difference\") |>",
+    "  filter(permutation == 0) |>",
+    "  select(variable, dropout_loss)"
+  ],
+  "look": {
+    "2": "tibble(luck = 1:4, prediction = predict(out))",
+    "4": "tibble(model = class(out$model), rows = nrow(out$data))",
+    "6": "as_tibble(out) |> filter(permutation == 0) |> select(variable, dropout_loss)",
+    "7": "select(out, variable, permutation, dropout_loss)"
+  },
+  "notes": {
+    "2": "The tree knows each of the four rows by heart."
+  },
+  "ask": "luck says nothing about new rows. Which importance does it get here?",
+  "answer": "round(out$dropout_loss[out$variable == \"luck\"])",
+  "why": "Importance says what the model uses, not what is true. On its own training rows an overfitted model needs its noise. Give explain() the test rows: a column that helps only at home is worth nothing there.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(loss = 0)"
+      ],
+      "answer": "out$loss",
+      "why": "Near to 0 is what an honest measure on new rows would give."
+    },
+    {
+      "code": [
+        "old |>",
+        "  summarise(loss = sd(eur))"
+      ],
+      "answer": "round(out$loss)",
+      "why": "18 is the spread of the outcome."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "on new rows",
+      "code": [
+        "rpart::rpart(eur ~ luck, old,",
+        "    minsplit = 2, cp = 0) |>",
+        "  explain(old[\"luck\"],",
+        "    c(50, 20, 40, 10),",
+        "    verbose = FALSE) |>",
+        "  model_parts(",
+        "    type = \"difference\") |>",
+        "  filter(permutation == 0) |>",
+        "  select(variable, dropout_loss)"
+      ],
+      "say": "Four other rows with the same luck. Shuffling does no harm there, it even helps."
+    }
+  ]
+}

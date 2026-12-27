@@ -1,0 +1,51 @@
+{
+  "id": "dat-007",
+  "topic": "dmy() and mdy()",
+  "title": "April or March?",
+  "setup": [
+    "log <- tibble(txt = c(\"03/04/2026\", \"25/04/2026\"))"
+  ],
+  "code": [
+    "log |>",
+    "  mutate(",
+    "    day = mdy(txt, quiet = TRUE),",
+    "    month = month(day))"
+  ],
+  "notes": {
+    "4": "03/04 reads as 4 March, and 25/04 cannot be read: there is no month 25."
+  },
+  "ask": "The file is European, day first. Which month does the first row get?",
+  "answer": "out$month[1]",
+  "why": "Both orders are possible for 03/04, so nothing warns. The gap in the second row is the only sign: count the NAs after every reading of dates.",
+  "wrong": [
+    {
+      "code": [
+        "log |>",
+        "  mutate(",
+        "    day = dmy(txt, quiet = TRUE),",
+        "    month = month(day))"
+      ],
+      "why": "4 needs dmy(): day, month, year."
+    },
+    {
+      "code": [
+        "log |>",
+        "  mutate(",
+        "    day = ymd(txt, quiet = TRUE),",
+        "    month = month(day))"
+      ],
+      "why": "NA would be ymd(): 2026 cannot be a day."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a date in ISO form",
+      "code": [
+        "log |>",
+        "  mutate(day = dmy(txt),",
+        "    iso = format(day, \"%Y-%m-%d\"))"
+      ],
+      "say": "Year first, then month, then day: nobody can read it wrongly, and as a text it sorts rightly."
+    }
+  ]
+}

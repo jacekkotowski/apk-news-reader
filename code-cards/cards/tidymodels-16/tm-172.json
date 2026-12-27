@@ -1,0 +1,88 @@
+{
+  "id": "tm-172",
+  "topic": "correlated columns in model_parts()",
+  "title": "Its friend does the work",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "rand_forest(\"regression\",",
+    "    \"ranger\") |>",
+    "  fit(mpg ~ wt + disp, mtcars) |>",
+    "  explain_tidymodels(",
+    "    select(mtcars, wt, disp),",
+    "    mtcars$mpg,",
+    "    verbose = FALSE) |>",
+    "  model_parts(",
+    "    type = \"difference\") |>",
+    "  filter(permutation == 0,",
+    "    variable == \"wt\") |>",
+    "  select(variable, dropout_loss)"
+  ],
+  "look": {
+    "2": "tibble(engine = out$engine)",
+    "3": "tibble(trees = out$fit$num.trees)",
+    "7": "tibble(model = class(out$model)[1], rows = nrow(out$data))",
+    "9": "as_tibble(out) |> filter(permutation == 0) |> select(variable, dropout_loss)",
+    "11": "select(out, variable, permutation, dropout_loss)"
+  },
+  "notes": {
+    "3": "wt is the weight, disp the size of the engine. Heavy cars have big engines.",
+    "9": "Both columns get about the same."
+  },
+  "ask": "Beside qsec, the weight is worth 4.7 miles. How much is it worth beside disp?",
+  "answer": "round(out$dropout_loss, 1)",
+  "why": "When wt is shuffled, the forest still has disp, which says nearly the same. So two strong twins look weak, both of them. Do not drop columns by this list. Shuffle the twins together: variable_groups.",
+  "wrong": [
+    {
+      "code": [
+        "rand_forest(\"regression\",",
+        "    \"ranger\") |>",
+        "  fit(mpg ~ wt + qsec, mtcars) |>",
+        "  explain_tidymodels(",
+        "    select(mtcars, wt, qsec),",
+        "    mtcars$mpg,",
+        "    verbose = FALSE) |>",
+        "  model_parts(",
+        "    type = \"difference\") |>",
+        "  filter(permutation == 0,",
+        "    variable == \"wt\") |>",
+        "  select(variable, dropout_loss)"
+      ],
+      "answer": "round(out$dropout_loss, 1)",
+      "why": "4.7 is the weight beside qsec, which says something else."
+    },
+    {
+      "code": [
+        "tibble(dropout_loss = 0)"
+      ],
+      "answer": "out$dropout_loss",
+      "why": "0 would be a column that the forest does not use at all."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "variable_groups",
+      "code": [
+        "rand_forest(\"regression\",",
+        "    \"ranger\") |>",
+        "  fit(mpg ~ wt + disp + qsec,",
+        "    mtcars) |>",
+        "  explain_tidymodels(",
+        "    select(mtcars, wt, disp,",
+        "      qsec),",
+        "    mtcars$mpg,",
+        "    verbose = FALSE) |>",
+        "  model_parts(",
+        "    type = \"difference\",",
+        "    variable_groups = list(",
+        "      size = c(\"wt\", \"disp\"),",
+        "      time = \"qsec\")) |>",
+        "  as_tibble() |>",
+        "  filter(permutation == 0) |>",
+        "  select(variable, dropout_loss)"
+      ],
+      "say": "Weight and engine shuffled together: now you see what the size is worth."
+    }
+  ]
+}

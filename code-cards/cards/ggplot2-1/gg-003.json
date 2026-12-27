@@ -1,0 +1,81 @@
+{
+  "id": "gg-003",
+  "topic": "scale_y_log10() and coord_transform()",
+  "title": "First the logs, then the mean",
+  "setup": [
+    "sales <- tibble(shop = \"Oslo\", eur = c(1, 10, 1000))"
+  ],
+  "code": [
+    "ggplot(sales, aes(shop, eur)) +",
+    "  geom_point() +",
+    "  stat_summary(fun = mean,",
+    "    geom = \"point\", size = 5) +",
+    "  scale_y_log10()"
+  ],
+  "notes": {
+    "1": "Only the axes.",
+    "2": "The three rows.",
+    "4": "Their mean is 337.",
+    "5": "Now the mean is worked out from the logs: 0, 1 and 3."
+  },
+  "ask": "The big point is the mean. Where on the axis is it?",
+  "answer": "{ s <- get_panel_scales(out)$y; s$get_transformation()$inverse(get_layer_data(out, 2)$y) }",
+  "why": "A scale changes the numbers before the mean is worked out. The logs are 0, 1 and 3, their mean is 1.33, and 10^1.33 is 21.54.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(sales, aes(shop, eur)) +",
+        "  geom_point() +",
+        "  stat_summary(fun = mean,",
+        "    geom = \"point\", size = 5) +",
+        "  coord_transform(y = \"log10\")"
+      ],
+      "why": "337 is the mean of the numbers. For that the logs have to come last: coord_transform()."
+    },
+    {
+      "code": [
+        "ggplot(sales, aes(shop, eur)) +",
+        "  geom_point() +",
+        "  stat_summary(fun = median,",
+        "    geom = \"point\", size = 5) +",
+        "  scale_y_log10()"
+      ],
+      "why": "10 is the median. Only the median is the same before and after the logs."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "coord_transform()",
+      "code": [
+        "ggplot(sales, aes(shop, eur)) +",
+        "  geom_point() +",
+        "  stat_summary(fun = mean,",
+        "    geom = \"point\", size = 5) +",
+        "  coord_transform(y = \"log10\")"
+      ],
+      "say": "The mean is worked out first, then everything is drawn on a log axis. Before 4.0 this was coord_trans()."
+    }
+  ],
+  "write": {
+    "goal": "the mean of the numbers on a log axis",
+    "why": "coord_transform() works after the mean, scale_y_log10() before it.",
+    "code": [
+      "ggplot(sales, aes(shop, eur)) +",
+      "  geom_point() +",
+      "  stat_summary(fun = mean,",
+      "    geom = \"point\", size = 5) +",
+      "  coord_transform(y = \"log10\")"
+    ],
+    "early": {
+      "4": "The layers are drawn in this order. The rows come first, so that the mean lies over them."
+    },
+    "wrong": [
+      {
+        "code": [
+          "scale_y_log10()"
+        ],
+        "why": "This takes the logs before the mean: 21.54, not 337."
+      }
+    ]
+  }
+}

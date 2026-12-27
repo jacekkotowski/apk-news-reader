@@ -1,0 +1,4495 @@
+{
+  "format": 1,
+  "id": "forcats",
+  "lang": "R",
+  "title": "Factors",
+  "subject": "Tidyverse",
+  "about": "Order, rare levels, and the numbers behind the names (forcats).",
+  "rules": [
+    "as.numeric() of a factor gives the number of the level. Go through as.character() first.",
+    "filter() removes rows, not levels. fct_drop() removes the empty ones.",
+    "fct_infreq() orders by the number of rows, fct_reorder() by a value: its median, unless you say otherwise.",
+    "ifelse() turns a factor into numbers. if_else() does not."
+  ],
+  "cards": [
+    {
+      "id": "fct-001",
+      "topic": "factor + as.numeric",
+      "title": "The number behind the year",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "year",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2024",
+              "5"
+            ],
+            [
+              "2026",
+              "6"
+            ],
+            [
+              "2024",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(n = as.numeric(year))"
+      ],
+      "ask": "year is a factor. What is n in the second row (2026)?",
+      "right": "2",
+      "why": "A factor stores the number of its level, and as.numeric() gives that number: 2024 is level 1, 2026 is level 2. R does not warn.",
+      "wrong": [
+        {
+          "text": "2026",
+          "code": [
+            "sales |>",
+            "  mutate(n = as.numeric(",
+            "    as.character(year)",
+            "  ))"
+          ],
+          "why": "2026 comes out when the factor is made text first.",
+          "cols": [
+            "year",
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "2024",
+              "5",
+              "2024"
+            ],
+            [
+              "2026",
+              "6",
+              "2026"
+            ],
+            [
+              "2024",
+              "7",
+              "2024"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "sales |>",
+            "  mutate(n = as.numeric(",
+            "    fct_rev(year)",
+            "  ))"
+          ],
+          "why": "1 would need the levels the other way round, with 2026 first.",
+          "cols": [
+            "year",
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "2024",
+              "5",
+              "2"
+            ],
+            [
+              "2026",
+              "6",
+              "1"
+            ],
+            [
+              "2024",
+              "7",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "year looks like a number here, but it is a factor with two levels, 2024 and 2026.",
+          "cols": [
+            "year",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2024",
+              "5"
+            ],
+            [
+              "2026",
+              "6"
+            ],
+            [
+              "2024",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Any average or difference made from n is nonsense.",
+          "cols": [
+            "year",
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "2024",
+              "5",
+              "1"
+            ],
+            [
+              "2026",
+              "6",
+              "2"
+            ],
+            [
+              "2024",
+              "7",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "text first",
+          "code": [
+            "sales |>",
+            "  mutate(n = as.numeric(",
+            "    as.character(year)",
+            "  ))"
+          ],
+          "say": "as.character() gives what you read, and as.numeric() makes the number of it.",
+          "cols": [
+            "year",
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "2024",
+              "5",
+              "2024"
+            ],
+            [
+              "2026",
+              "6",
+              "2026"
+            ],
+            [
+              "2024",
+              "7",
+              "2024"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "three years",
+          "code": [
+            "tibble(",
+            "  year = factor(2024:2026),",
+            "  n = as.numeric(year)",
+            ")"
+          ],
+          "say": "The numbers are always 1, 2, 3 in the order of the levels, whatever the levels are called.",
+          "cols": [
+            "year",
+            "n"
+          ],
+          "rows": [
+            [
+              "2024",
+              "1"
+            ],
+            [
+              "2025",
+              "2"
+            ],
+            [
+              "2026",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "year as text, and the year after it",
+        "why": "As text the year is 2024 again, so as.numeric() can read it.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "year",
+            "eur",
+            "end"
+          ],
+          "rows": [
+            [
+              "2024",
+              "5",
+              "2025"
+            ],
+            [
+              "2026",
+              "6",
+              "2027"
+            ],
+            [
+              "2024",
+              "7",
+              "2025"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(year =",
+              "  as.character(year))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(end = as.numeric(year) + 1)"
+            ],
+            "why": "year is still a factor here, so this counts from the numbers of its levels."
+          },
+          {
+            "code": [
+              "mutate(year = fct_inorder(year))"
+            ],
+            "why": "This changes the order of the levels. year stays a factor."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "year",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2024",
+                "5"
+              ],
+              [
+                "2026",
+                "6"
+              ],
+              [
+                "2024",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "year",
+              "eur",
+              "end"
+            ],
+            "rows": [
+              [
+                "2024",
+                "5",
+                "2025"
+              ],
+              [
+                "2026",
+                "6",
+                "2027"
+              ],
+              [
+                "2024",
+                "7",
+                "2025"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "year",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2024",
+                "5"
+              ],
+              [
+                "2026",
+                "6"
+              ],
+              [
+                "2024",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "year",
+              "eur",
+              "end"
+            ],
+            "rows": [
+              [
+                "2024",
+                "5",
+                "2"
+              ],
+              [
+                "2026",
+                "6",
+                "3"
+              ],
+              [
+                "2024",
+                "7",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "year",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2024",
+                "5"
+              ],
+              [
+                "2026",
+                "6"
+              ],
+              [
+                "2024",
+                "7"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fct-002",
+      "topic": "factor + count",
+      "title": "The city that is gone but not forgotten",
+      "data": [
+        {
+          "name": "trips",
+          "cols": [
+            "city",
+            "days"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "2"
+            ],
+            [
+              "Rome",
+              "4"
+            ],
+            [
+              "Lima",
+              "3"
+            ],
+            [
+              "Rome",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "trips |>",
+        "  filter(city != \"Rome\") |>",
+        "  count(city, .drop = FALSE)"
+      ],
+      "ask": "city is a factor. How many rows come out?",
+      "right": "3",
+      "why": "filter() removes the rows of Rome, but not the level. .drop = FALSE counts every level, so Rome comes out with 0.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "trips |>",
+            "  filter(city != \"Rome\") |>",
+            "  count(city)"
+          ],
+          "why": "Two is count() without .drop = FALSE. It shows only the levels that have rows.",
+          "cols": [
+            "city",
+            "n"
+          ],
+          "rows": [
+            [
+              "Lima",
+              "1"
+            ],
+            [
+              "Oslo",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "trips |>",
+            "  filter(city != \"Rome\") |>",
+            "  count()"
+          ],
+          "why": "One row is count() without a column: all rows together.",
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "city is a factor with three levels.",
+          "cols": [
+            "city",
+            "days"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "2"
+            ],
+            [
+              "Rome",
+              "4"
+            ],
+            [
+              "Lima",
+              "3"
+            ],
+            [
+              "Rome",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Rome is out of the table, but still a level of city.",
+          "cols": [
+            "city",
+            "days"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "2"
+            ],
+            [
+              "Lima",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "An axis or a legend made from this column shows Rome too.",
+          "cols": [
+            "city",
+            "n"
+          ],
+          "rows": [
+            [
+              "Lima",
+              "1"
+            ],
+            [
+              "Oslo",
+              "1"
+            ],
+            [
+              "Rome",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "drop the level",
+          "code": [
+            "trips |>",
+            "  filter(city != \"Rome\") |>",
+            "  mutate(city = fct_drop(city)) |>",
+            "  count(city, .drop = FALSE)"
+          ],
+          "say": "fct_drop() takes away the levels without rows. Now Rome is really gone.",
+          "cols": [
+            "city",
+            "n"
+          ],
+          "rows": [
+            [
+              "Lima",
+              "1"
+            ],
+            [
+              "Oslo",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "the level is good to have",
+          "code": [
+            "trips |>",
+            "  filter(days > 2) |>",
+            "  count(city, .drop = FALSE)"
+          ],
+          "say": "In a report the 0 is often what you want: nobody stayed in Oslo longer than two days.",
+          "cols": [
+            "city",
+            "n"
+          ],
+          "rows": [
+            [
+              "Lima",
+              "1"
+            ],
+            [
+              "Oslo",
+              "0"
+            ],
+            [
+              "Rome",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "trips over 2 days per city, 0 where there are none",
+        "why": ".drop = FALSE keeps Oslo in the list, although filter() removed its only trip.",
+        "first": [
+          "trips |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "city",
+            "n"
+          ],
+          "rows": [
+            [
+              "Lima",
+              "1"
+            ],
+            [
+              "Oslo",
+              "0"
+            ],
+            [
+              "Rome",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "filter(days > 2)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "count(city, .drop = FALSE)"
+            ],
+            "why": "After count() there is no column days left to filter by."
+          },
+          {
+            "code": [
+              "count(city)"
+            ],
+            "why": "count() alone shows only cities that still have a row, and Oslo has none."
+          },
+          {
+            "code": [
+              "mutate(city = fct_drop(city))"
+            ],
+            "why": "This is what removes the cities without rows."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "city",
+              "days"
+            ],
+            "rows": [
+              [
+                "Rome",
+                "4"
+              ],
+              [
+                "Lima",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "city",
+              "n"
+            ],
+            "rows": [
+              [
+                "Lima",
+                "1"
+              ],
+              [
+                "Oslo",
+                "0"
+              ],
+              [
+                "Rome",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city",
+              "n"
+            ],
+            "rows": [
+              [
+                "Lima",
+                "1"
+              ],
+              [
+                "Rome",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city",
+              "days"
+            ],
+            "rows": [
+              [
+                "Rome",
+                "4"
+              ],
+              [
+                "Lima",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city",
+              "n"
+            ],
+            "rows": [
+              [
+                "Lima",
+                "1"
+              ],
+              [
+                "Oslo",
+                "1"
+              ],
+              [
+                "Rome",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city",
+              "n"
+            ],
+            "rows": [
+              [
+                "Lima",
+                "1"
+              ],
+              [
+                "Oslo",
+                "1"
+              ],
+              [
+                "Rome",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city",
+              "days"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "2"
+              ],
+              [
+                "Rome",
+                "4"
+              ],
+              [
+                "Lima",
+                "3"
+              ],
+              [
+                "Rome",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fct-003",
+      "topic": "fct_infreq",
+      "title": "Most rows or most sold?",
+      "data": [
+        {
+          "name": "sold",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "jam",
+              "20"
+            ],
+            [
+              "tea",
+              "1"
+            ],
+            [
+              "tea",
+              "1"
+            ],
+            [
+              "tea",
+              "1"
+            ],
+            [
+              "jam",
+              "30"
+            ],
+            [
+              "milk",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sold |>",
+        "  count(item = fct_infreq(item),",
+        "    wt = eur)"
+      ],
+      "ask": "Which item is in the first row?",
+      "right": "tea",
+      "why": "fct_infreq() puts the item with the most rows first, and tea has three. That count() adds up eur changes the numbers, not the order.",
+      "wrong": [
+        {
+          "text": "milk",
+          "code": [
+            "sold |>",
+            "  count(",
+            "    item = fct_infreq(item, eur),",
+            "    wt = eur",
+            "  )"
+          ],
+          "why": "milk is first when eur is given to fct_infreq() as well. Then the total decides.",
+          "cols": [
+            "item",
+            "n"
+          ],
+          "rows": [
+            [
+              "milk",
+              "90"
+            ],
+            [
+              "jam",
+              "50"
+            ],
+            [
+              "tea",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "jam",
+          "code": [
+            "sold |>",
+            "  count(item, wt = eur)"
+          ],
+          "why": "jam is first by the alphabet, which is the order without fct_infreq().",
+          "cols": [
+            "item",
+            "n"
+          ],
+          "rows": [
+            [
+              "jam",
+              "50"
+            ],
+            [
+              "milk",
+              "90"
+            ],
+            [
+              "tea",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "tea was sold three times, one at a time.",
+          "cols": [
+            "item",
+            "eur"
+          ],
+          "rows": [
+            [
+              "jam",
+              "20"
+            ],
+            [
+              "tea",
+              "1"
+            ],
+            [
+              "tea",
+              "1"
+            ],
+            [
+              "tea",
+              "1"
+            ],
+            [
+              "jam",
+              "30"
+            ],
+            [
+              "milk",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The smallest total stands on top.",
+          "cols": [
+            "item",
+            "n"
+          ],
+          "rows": [
+            [
+              "tea",
+              "3"
+            ],
+            [
+              "jam",
+              "50"
+            ],
+            [
+              "milk",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with weights",
+          "code": [
+            "sold |>",
+            "  count(",
+            "    item = fct_infreq(item, eur),",
+            "    wt = eur",
+            "  )"
+          ],
+          "say": "The second argument is the weight: milk 90, jam 50, tea 3.",
+          "cols": [
+            "item",
+            "n"
+          ],
+          "rows": [
+            [
+              "milk",
+              "90"
+            ],
+            [
+              "jam",
+              "50"
+            ],
+            [
+              "tea",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "as in the data",
+          "code": [
+            "sold |>",
+            "  count(item = fct_inorder(item),",
+            "    wt = eur)"
+          ],
+          "say": "fct_inorder() keeps the order in which the items first appear.",
+          "cols": [
+            "item",
+            "n"
+          ],
+          "rows": [
+            [
+              "jam",
+              "50"
+            ],
+            [
+              "tea",
+              "3"
+            ],
+            [
+              "milk",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the total of each item, the most sold first",
+        "why": "With eur as weight the levels are ordered by the totals, and count() keeps that order.",
+        "first": [
+          "sold |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "item",
+            "n"
+          ],
+          "rows": [
+            [
+              "milk",
+              "90"
+            ],
+            [
+              "jam",
+              "50"
+            ],
+            [
+              "tea",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(item =",
+              "  fct_infreq(item, eur))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "count(item, wt = eur)"
+            ],
+            "why": "After count() the euros are in n, and the rows are sorted by the alphabet."
+          },
+          {
+            "code": [
+              "mutate(item = fct_infreq(item))"
+            ],
+            "why": "Without the weight the number of rows decides, and tea is first."
+          },
+          {
+            "code": [
+              "mutate(item = fct_inorder(item))"
+            ],
+            "why": "This keeps the order of the data: jam, tea, milk."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "item",
+              "eur"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20"
+              ],
+              [
+                "tea",
+                "1"
+              ],
+              [
+                "tea",
+                "1"
+              ],
+              [
+                "tea",
+                "1"
+              ],
+              [
+                "jam",
+                "30"
+              ],
+              [
+                "milk",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "item",
+              "n"
+            ],
+            "rows": [
+              [
+                "milk",
+                "90"
+              ],
+              [
+                "jam",
+                "50"
+              ],
+              [
+                "tea",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "eur"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20"
+              ],
+              [
+                "tea",
+                "1"
+              ],
+              [
+                "tea",
+                "1"
+              ],
+              [
+                "tea",
+                "1"
+              ],
+              [
+                "jam",
+                "30"
+              ],
+              [
+                "milk",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "eur"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20"
+              ],
+              [
+                "tea",
+                "1"
+              ],
+              [
+                "tea",
+                "1"
+              ],
+              [
+                "tea",
+                "1"
+              ],
+              [
+                "jam",
+                "30"
+              ],
+              [
+                "milk",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "n"
+            ],
+            "rows": [
+              [
+                "jam",
+                "50"
+              ],
+              [
+                "milk",
+                "90"
+              ],
+              [
+                "tea",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "eur"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20"
+              ],
+              [
+                "tea",
+                "1"
+              ],
+              [
+                "tea",
+                "1"
+              ],
+              [
+                "tea",
+                "1"
+              ],
+              [
+                "jam",
+                "30"
+              ],
+              [
+                "milk",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "eur"
+            ],
+            "rows": [
+              [
+                "jam",
+                "20"
+              ],
+              [
+                "tea",
+                "1"
+              ],
+              [
+                "tea",
+                "1"
+              ],
+              [
+                "tea",
+                "1"
+              ],
+              [
+                "jam",
+                "30"
+              ],
+              [
+                "milk",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fct-004",
+      "topic": "fct_reorder",
+      "title": "The middle value decides",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "30"
+            ],
+            [
+              "B",
+              "1"
+            ],
+            [
+              "B",
+              "2"
+            ],
+            [
+              "B",
+              "90"
+            ],
+            [
+              "C",
+              "5"
+            ],
+            [
+              "C",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(",
+        "    shop = fct_reorder(shop, eur)",
+        "  ) |>",
+        "  count(shop, wt = eur)"
+      ],
+      "ask": "Which shop is in the first row?",
+      "right": "B",
+      "why": "fct_reorder() goes by the median of each shop, the smallest first: B 2, C 10, A 30. The one big sale of B does not count for the order.",
+      "wrong": [
+        {
+          "text": "C",
+          "code": [
+            "sales |>",
+            "  mutate(shop = fct_reorder(",
+            "    shop, eur, sum",
+            "  )) |>",
+            "  count(shop, wt = eur)"
+          ],
+          "why": "C is first when sum is named as the function: 20 is the smallest total.",
+          "cols": [
+            "shop",
+            "n"
+          ],
+          "rows": [
+            [
+              "C",
+              "20"
+            ],
+            [
+              "A",
+              "30"
+            ],
+            [
+              "B",
+              "93"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "A",
+          "code": [
+            "sales |>",
+            "  count(shop, wt = eur)"
+          ],
+          "why": "A is first by the alphabet, without any fct_reorder().",
+          "cols": [
+            "shop",
+            "n"
+          ],
+          "rows": [
+            [
+              "A",
+              "30"
+            ],
+            [
+              "B",
+              "93"
+            ],
+            [
+              "C",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "B has one very good sale.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "30"
+            ],
+            [
+              "B",
+              "1"
+            ],
+            [
+              "B",
+              "2"
+            ],
+            [
+              "B",
+              "90"
+            ],
+            [
+              "C",
+              "5"
+            ],
+            [
+              "C",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "No row has moved. Only the order of the levels is new.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "30"
+            ],
+            [
+              "B",
+              "1"
+            ],
+            [
+              "B",
+              "2"
+            ],
+            [
+              "B",
+              "90"
+            ],
+            [
+              "C",
+              "5"
+            ],
+            [
+              "C",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "The largest total is on top, although the smallest should be there.",
+          "cols": [
+            "shop",
+            "n"
+          ],
+          "rows": [
+            [
+              "B",
+              "93"
+            ],
+            [
+              "C",
+              "20"
+            ],
+            [
+              "A",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "by the total",
+          "code": [
+            "sales |>",
+            "  mutate(shop = fct_reorder(",
+            "    shop, eur, sum",
+            "  )) |>",
+            "  count(shop, wt = eur)"
+          ],
+          "say": "Now the order fits the numbers: 20, 30, 93. In a bar chart of totals this is the one you need.",
+          "cols": [
+            "shop",
+            "n"
+          ],
+          "rows": [
+            [
+              "C",
+              "20"
+            ],
+            [
+              "A",
+              "30"
+            ],
+            [
+              "B",
+              "93"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "the other way round",
+          "code": [
+            "sales |>",
+            "  mutate(shop = fct_reorder(",
+            "    shop, eur, sum, .desc = TRUE",
+            "  )) |>",
+            "  count(shop, wt = eur)"
+          ],
+          "say": ".desc = TRUE puts the largest first.",
+          "cols": [
+            "shop",
+            "n"
+          ],
+          "rows": [
+            [
+              "B",
+              "93"
+            ],
+            [
+              "A",
+              "30"
+            ],
+            [
+              "C",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the total of each shop, the largest first",
+        "why": "sum makes the totals decide, and .desc turns the order round.",
+        "first": [
+          "sales |>",
+          "  mutate(shop = fct_reorder(",
+          "    shop, eur,"
+        ],
+        "last": [
+          "  )) |>",
+          "  count(shop, wt = eur)"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "shop",
+            "n"
+          ],
+          "rows": [
+            [
+              "B",
+              "93"
+            ],
+            [
+              "A",
+              "30"
+            ],
+            [
+              "C",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              ".fun = sum"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              ".desc = TRUE"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              ".fun = median"
+            ],
+            "why": "The median is used anyway. For the totals it has to be the sum."
+          },
+          {
+            "code": [
+              ".fun = length"
+            ],
+            "why": "length counts the sales of a shop, not the money."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "n"
+            ],
+            "rows": [
+              [
+                "C",
+                "20"
+              ],
+              [
+                "A",
+                "30"
+              ],
+              [
+                "B",
+                "93"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "n"
+            ],
+            "rows": [
+              [
+                "B",
+                "93"
+              ],
+              [
+                "A",
+                "30"
+              ],
+              [
+                "C",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": ".fun is given twice"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": ".fun is given twice"
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "n"
+            ],
+            "rows": [
+              [
+                "A",
+                "30"
+              ],
+              [
+                "C",
+                "20"
+              ],
+              [
+                "B",
+                "93"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "n"
+            ],
+            "rows": [
+              [
+                "B",
+                "93"
+              ],
+              [
+                "A",
+                "30"
+              ],
+              [
+                "C",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "n"
+            ],
+            "rows": [
+              [
+                "A",
+                "30"
+              ],
+              [
+                "C",
+                "20"
+              ],
+              [
+                "B",
+                "93"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "n"
+            ],
+            "rows": [
+              [
+                "B",
+                "93"
+              ],
+              [
+                "C",
+                "20"
+              ],
+              [
+                "A",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "n"
+            ],
+            "rows": [
+              [
+                "B",
+                "93"
+              ],
+              [
+                "C",
+                "20"
+              ],
+              [
+                "A",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "n"
+            ],
+            "rows": [
+              [
+                "A",
+                "30"
+              ],
+              [
+                "C",
+                "20"
+              ],
+              [
+                "B",
+                "93"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fct-005",
+      "topic": "fct_lump_n",
+      "title": "Two places, three winners",
+      "data": [
+        {
+          "name": "sold",
+          "cols": [
+            "item"
+          ],
+          "rows": [
+            [
+              "milk"
+            ],
+            [
+              "tea"
+            ],
+            [
+              "jam"
+            ],
+            [
+              "milk"
+            ],
+            [
+              "jam"
+            ],
+            [
+              "rice"
+            ],
+            [
+              "tea"
+            ],
+            [
+              "milk"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sold |>",
+        "  count(",
+        "    item = fct_lump_n(item, n = 2)",
+        "  )"
+      ],
+      "ask": "How many rows come out?",
+      "right": "4",
+      "why": "jam and tea share the second place, and fct_lump_n() keeps both. With milk that makes three, and only rice becomes Other.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "sold |>",
+            "  count(item = fct_lump_n(",
+            "    item, 2, ties.method = \"first\"",
+            "  ))"
+          ],
+          "why": "Three needs ties.method = \"first\". Then the first of the equal ones, jam, gets the place alone.",
+          "cols": [
+            "item",
+            "n"
+          ],
+          "rows": [
+            [
+              "jam",
+              "2"
+            ],
+            [
+              "milk",
+              "3"
+            ],
+            [
+              "Other",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "sold |>",
+            "  count(item, sort = TRUE) |>",
+            "  slice_head(n = 2)"
+          ],
+          "why": "Two is what slice_head() leaves. It throws the rest away, fct_lump_n() adds it up as Other.",
+          "cols": [
+            "item",
+            "n"
+          ],
+          "rows": [
+            [
+              "milk",
+              "3"
+            ],
+            [
+              "jam",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "milk 3 times, tea and jam twice, rice once.",
+          "cols": [
+            "item"
+          ],
+          "rows": [
+            [
+              "milk"
+            ],
+            [
+              "tea"
+            ],
+            [
+              "jam"
+            ],
+            [
+              "milk"
+            ],
+            [
+              "jam"
+            ],
+            [
+              "rice"
+            ],
+            [
+              "tea"
+            ],
+            [
+              "milk"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "You asked for two and got three, plus Other.",
+          "cols": [
+            "item",
+            "n"
+          ],
+          "rows": [
+            [
+              "jam",
+              "2"
+            ],
+            [
+              "milk",
+              "3"
+            ],
+            [
+              "tea",
+              "2"
+            ],
+            [
+              "Other",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a rule without ties",
+          "code": [
+            "sold |>",
+            "  count(",
+            "    item = fct_lump_min(item, 3)",
+            "  )"
+          ],
+          "say": "Here an item needs three rows to stay. Nobody can share a place.",
+          "cols": [
+            "item",
+            "n"
+          ],
+          "rows": [
+            [
+              "milk",
+              "3"
+            ],
+            [
+              "Other",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "milk, and all other items together",
+        "why": "First the rare items get one name, then count() adds them up.",
+        "first": [
+          "sold |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "item",
+            "n"
+          ],
+          "rows": [
+            [
+              "milk",
+              "3"
+            ],
+            [
+              "Other",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(item =",
+              "  fct_lump_n(item, n = 1))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "count(item)"
+            ],
+            "why": "After count() every item has one row, so there is no most frequent one any more."
+          },
+          {
+            "code": [
+              "mutate(item =",
+              "  fct_lump_n(item, n = 2))"
+            ],
+            "why": "The second place is shared, so jam and tea stay too."
+          },
+          {
+            "code": [
+              "filter(item == \"milk\")"
+            ],
+            "why": "This throws the other items away instead of adding them up."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "item"
+            ],
+            "rows": [
+              [
+                "milk"
+              ],
+              [
+                "Other"
+              ],
+              [
+                "Other"
+              ],
+              [
+                "milk"
+              ],
+              [
+                "Other"
+              ],
+              [
+                "Other"
+              ],
+              [
+                "Other"
+              ],
+              [
+                "milk"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "item",
+              "n"
+            ],
+            "rows": [
+              [
+                "milk",
+                "3"
+              ],
+              [
+                "Other",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item"
+            ],
+            "rows": [
+              [
+                "milk"
+              ],
+              [
+                "Other"
+              ],
+              [
+                "Other"
+              ],
+              [
+                "milk"
+              ],
+              [
+                "Other"
+              ],
+              [
+                "Other"
+              ],
+              [
+                "Other"
+              ],
+              [
+                "milk"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item"
+            ],
+            "rows": [
+              [
+                "milk"
+              ],
+              [
+                "milk"
+              ],
+              [
+                "milk"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item",
+              "n"
+            ],
+            "rows": [
+              [
+                "jam",
+                "2"
+              ],
+              [
+                "milk",
+                "3"
+              ],
+              [
+                "rice",
+                "1"
+              ],
+              [
+                "tea",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item"
+            ],
+            "rows": [
+              [
+                "milk"
+              ],
+              [
+                "tea"
+              ],
+              [
+                "jam"
+              ],
+              [
+                "milk"
+              ],
+              [
+                "jam"
+              ],
+              [
+                "Other"
+              ],
+              [
+                "tea"
+              ],
+              [
+                "milk"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "item"
+            ],
+            "rows": [
+              [
+                "milk"
+              ],
+              [
+                "milk"
+              ],
+              [
+                "milk"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fct-006",
+      "topic": "factor + ifelse",
+      "title": "Rome is 2",
+      "data": [
+        {
+          "name": "people",
+          "cols": [
+            "name",
+            "city"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "Rome"
+            ],
+            [
+              "Bo",
+              "NA"
+            ],
+            [
+              "Cy",
+              "Lima"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "people |>",
+        "  mutate(city = ifelse(",
+        "    is.na(city), \"none\", city",
+        "  ))"
+      ],
+      "ask": "city is a factor. What is city for Ana now?",
+      "right": "2",
+      "why": "ifelse() from base R takes the numbers behind the levels: Lima is 1, Rome is 2. R does not warn.",
+      "wrong": [
+        {
+          "text": "Rome",
+          "code": [
+            "people |>",
+            "  mutate(city = if_else(",
+            "    is.na(city), \"none\", city",
+            "  ))"
+          ],
+          "why": "Rome stays Rome with if_else() from dplyr. One underscore makes the difference.",
+          "cols": [
+            "name",
+            "city"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "Rome"
+            ],
+            [
+              "Bo",
+              "none"
+            ],
+            [
+              "Cy",
+              "Lima"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "none",
+          "code": [
+            "people |>",
+            "  mutate(city = ifelse(",
+            "    is.na(city), city, \"none\"",
+            "  ))"
+          ],
+          "why": "none is for a missing city. Ana would get it if the last two arguments were swapped.",
+          "cols": [
+            "name",
+            "city"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "none"
+            ],
+            [
+              "Bo",
+              "NA"
+            ],
+            [
+              "Cy",
+              "none"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The city of Bo is not known.",
+          "cols": [
+            "name",
+            "city"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "Rome"
+            ],
+            [
+              "Bo",
+              "NA"
+            ],
+            [
+              "Cy",
+              "Lima"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The gap is filled, and the two good values are lost.",
+          "cols": [
+            "name",
+            "city"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "2"
+            ],
+            [
+              "Bo",
+              "none"
+            ],
+            [
+              "Cy",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "if_else",
+          "code": [
+            "people |>",
+            "  mutate(city = if_else(",
+            "    is.na(city), \"none\", city",
+            "  ))"
+          ],
+          "say": "if_else() looks at both types first, and a text and a factor become text.",
+          "cols": [
+            "name",
+            "city"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "Rome"
+            ],
+            [
+              "Bo",
+              "none"
+            ],
+            [
+              "Cy",
+              "Lima"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "a level for the gap",
+          "code": [
+            "people |>",
+            "  mutate(",
+            "    city = fct_na_value_to_level(",
+            "      city, \"none\")",
+            "  )"
+          ],
+          "say": "This adds none as a level, and city stays a factor.",
+          "cols": [
+            "name",
+            "city"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "Rome"
+            ],
+            [
+              "Bo",
+              "none"
+            ],
+            [
+              "Cy",
+              "Lima"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "how many people per city, NA counted as none",
+        "why": "The gap gets a name of its own, and the other levels stay as they are.",
+        "first": [
+          "people |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "city",
+            "n"
+          ],
+          "rows": [
+            [
+              "Lima",
+              "1"
+            ],
+            [
+              "Rome",
+              "1"
+            ],
+            [
+              "none",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(city =",
+              "  fct_na_value_to_level(",
+              "    city, \"none\"))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "count(city)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(city = ifelse(",
+              "  is.na(city), \"none\", city))"
+            ],
+            "why": "ifelse() turns Lima and Rome into 1 and 2."
+          },
+          {
+            "code": [
+              "drop_na(city)"
+            ],
+            "why": "This throws Bo away instead of counting the unknown city."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "name",
+              "city"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "Rome"
+              ],
+              [
+                "Bo",
+                "none"
+              ],
+              [
+                "Cy",
+                "Lima"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "city",
+              "n"
+            ],
+            "rows": [
+              [
+                "Lima",
+                "1"
+              ],
+              [
+                "Rome",
+                "1"
+              ],
+              [
+                "none",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "city"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "2"
+              ],
+              [
+                "Bo",
+                "3"
+              ],
+              [
+                "Cy",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "city"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "Rome"
+              ],
+              [
+                "Bo",
+                "none"
+              ],
+              [
+                "Cy",
+                "Lima"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "city",
+              "n"
+            ],
+            "rows": [
+              [
+                "Lima",
+                "1"
+              ],
+              [
+                "Rome",
+                "1"
+              ],
+              [
+                "NA",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "city",
+              "n"
+            ],
+            "rows": [
+              [
+                "Lima",
+                "1"
+              ],
+              [
+                "Rome",
+                "1"
+              ],
+              [
+                "none",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city",
+              "n"
+            ],
+            "rows": [
+              [
+                "1",
+                "1"
+              ],
+              [
+                "2",
+                "1"
+              ],
+              [
+                "none",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "city",
+              "n"
+            ],
+            "rows": [
+              [
+                "Lima",
+                "1"
+              ],
+              [
+                "Rome",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "city"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "2"
+              ],
+              [
+                "Bo",
+                "none"
+              ],
+              [
+                "Cy",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "city"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "Rome"
+              ],
+              [
+                "Cy",
+                "Lima"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fct-007",
+      "topic": "cut",
+      "title": "Zero points, no level",
+      "data": [
+        {
+          "name": "tests",
+          "cols": [
+            "name",
+            "score"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "0"
+            ],
+            [
+              "Bo",
+              "50"
+            ],
+            [
+              "Cy",
+              "100"
+            ],
+            [
+              "Dee",
+              "100"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "tests |>",
+        "  mutate(level = cut(",
+        "    score, c(0, 50, 100),",
+        "    labels = c(\"low\", \"high\")",
+        "  ))"
+      ],
+      "ask": "How many people get a level?",
+      "right": "3",
+      "why": "cut() leaves out the lower end of each interval: over 0 up to 50, over 50 up to 100. The score 0 of Ana is in none of them. R does not warn.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "tests |>",
+            "  mutate(level = cut(",
+            "    score, c(0, 50, 100),",
+            "    labels = c(\"low\", \"high\"),",
+            "    include.lowest = TRUE",
+            "  ))"
+          ],
+          "why": "Four needs include.lowest = TRUE. Then the first interval has its 0 too.",
+          "cols": [
+            "name",
+            "score",
+            "level"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "0",
+              "low"
+            ],
+            [
+              "Bo",
+              "50",
+              "low"
+            ],
+            [
+              "Cy",
+              "100",
+              "high"
+            ],
+            [
+              "Dee",
+              "100",
+              "high"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "tests |>",
+            "  mutate(level = cut(",
+            "    score, c(0, 50, 100),",
+            "    labels = c(\"low\", \"high\"),",
+            "    right = FALSE",
+            "  ))"
+          ],
+          "why": "Two is right = FALSE. Then the upper ends are left out, and Cy and Dee with 100 get nothing.",
+          "cols": [
+            "name",
+            "score",
+            "level"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "0",
+              "low"
+            ],
+            [
+              "Bo",
+              "50",
+              "high"
+            ],
+            [
+              "Cy",
+              "100",
+              "NA"
+            ],
+            [
+              "Dee",
+              "100",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Ana has 0, Bo has exactly 50.",
+          "cols": [
+            "name",
+            "score"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "0"
+            ],
+            [
+              "Bo",
+              "50"
+            ],
+            [
+              "Cy",
+              "100"
+            ],
+            [
+              "Dee",
+              "100"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "Bo is low, because the upper end counts. Ana has no level.",
+          "cols": [
+            "name",
+            "score",
+            "level"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "0",
+              "NA"
+            ],
+            [
+              "Bo",
+              "50",
+              "low"
+            ],
+            [
+              "Cy",
+              "100",
+              "high"
+            ],
+            [
+              "Dee",
+              "100",
+              "high"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "include.lowest",
+          "code": [
+            "tests |>",
+            "  mutate(level = cut(",
+            "    score, c(0, 50, 100),",
+            "    labels = c(\"low\", \"high\"),",
+            "    include.lowest = TRUE",
+            "  ))"
+          ],
+          "say": "Everybody has a level.",
+          "cols": [
+            "name",
+            "score",
+            "level"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "0",
+              "low"
+            ],
+            [
+              "Bo",
+              "50",
+              "low"
+            ],
+            [
+              "Cy",
+              "100",
+              "high"
+            ],
+            [
+              "Dee",
+              "100",
+              "high"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "open ends",
+          "code": [
+            "tests |>",
+            "  mutate(level = cut(",
+            "    score, c(-Inf, 50, Inf),",
+            "    labels = c(\"low\", \"high\")",
+            "  ))"
+          ],
+          "say": "With -Inf and Inf no score can fall outside, not even one over 100.",
+          "cols": [
+            "name",
+            "score",
+            "level"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "0",
+              "low"
+            ],
+            [
+              "Bo",
+              "50",
+              "low"
+            ],
+            [
+              "Cy",
+              "100",
+              "high"
+            ],
+            [
+              "Dee",
+              "100",
+              "high"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "low up to 50, high above it, nobody left out",
+        "why": "labels names the two intervals, include.lowest gives the 0 to the first.",
+        "first": [
+          "tests |>",
+          "  mutate(level = cut(",
+          "    score, c(0, 50, 100),"
+        ],
+        "last": [
+          "  ))"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "name",
+            "score",
+            "level"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "0",
+              "low"
+            ],
+            [
+              "Bo",
+              "50",
+              "low"
+            ],
+            [
+              "Cy",
+              "100",
+              "high"
+            ],
+            [
+              "Dee",
+              "100",
+              "high"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "labels = c(\"low\", \"high\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "include.lowest = TRUE"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "right = FALSE"
+            ],
+            "why": "With right = FALSE the 50 of Bo belongs to the upper interval."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "name",
+              "score",
+              "level"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "0",
+                "NA"
+              ],
+              [
+                "Bo",
+                "50",
+                "low"
+              ],
+              [
+                "Cy",
+                "100",
+                "high"
+              ],
+              [
+                "Dee",
+                "100",
+                "high"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "name",
+              "score",
+              "level"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "0",
+                "low"
+              ],
+              [
+                "Bo",
+                "50",
+                "low"
+              ],
+              [
+                "Cy",
+                "100",
+                "high"
+              ],
+              [
+                "Dee",
+                "100",
+                "high"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "score",
+              "level"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "0",
+                "low"
+              ],
+              [
+                "Bo",
+                "50",
+                "high"
+              ],
+              [
+                "Cy",
+                "100",
+                "NA"
+              ],
+              [
+                "Dee",
+                "100",
+                "NA"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "name",
+              "score",
+              "level"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "0",
+                "[0,50]"
+              ],
+              [
+                "Bo",
+                "50",
+                "[0,50]"
+              ],
+              [
+                "Cy",
+                "100",
+                "(50,100]"
+              ],
+              [
+                "Dee",
+                "100",
+                "(50,100]"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "name",
+              "score",
+              "level"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "0",
+                "low"
+              ],
+              [
+                "Bo",
+                "50",
+                "low"
+              ],
+              [
+                "Cy",
+                "100",
+                "high"
+              ],
+              [
+                "Dee",
+                "100",
+                "high"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "score",
+              "level"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "0",
+                "[0,50)"
+              ],
+              [
+                "Bo",
+                "50",
+                "[50,100]"
+              ],
+              [
+                "Cy",
+                "100",
+                "[50,100]"
+              ],
+              [
+                "Dee",
+                "100",
+                "[50,100]"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "score",
+              "level"
+            ],
+            "rows": [
+              [
+                "Ana",
+                "0",
+                "[0,50)"
+              ],
+              [
+                "Bo",
+                "50",
+                "[50,100)"
+              ],
+              [
+                "Cy",
+                "100",
+                "NA"
+              ],
+              [
+                "Dee",
+                "100",
+                "NA"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fct-008",
+      "topic": "ordered",
+      "title": "Is L more than M?",
+      "data": [
+        {
+          "name": "shirts",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [
+            [
+              "S",
+              "4"
+            ],
+            [
+              "M",
+              "9"
+            ],
+            [
+              "L",
+              "6"
+            ],
+            [
+              "XL",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "shirts |>",
+        "  filter(size > \"M\") |>",
+        "  summarise(sold = sum(sold))"
+      ],
+      "ask": "size is text. What is sold?",
+      "right": "5",
+      "why": "Text is compared by the alphabet. S and XL come after M, and L comes before it: 4 + 1.",
+      "wrong": [
+        {
+          "text": "7",
+          "code": [
+            "shirts |>",
+            "  mutate(size = ordered(size,",
+            "    c(\"S\", \"M\", \"L\", \"XL\"))) |>",
+            "  filter(size > \"M\") |>",
+            "  summarise(sold = sum(sold))"
+          ],
+          "why": "Seven is L and XL. For that R must know the order of the sizes: ordered().",
+          "cols": [
+            "sold"
+          ],
+          "rows": [
+            [
+              "7"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "16",
+          "code": [
+            "shirts |>",
+            "  mutate(size = ordered(size,",
+            "    c(\"S\", \"M\", \"L\", \"XL\"))) |>",
+            "  filter(size >= \"M\") |>",
+            "  summarise(sold = sum(sold))"
+          ],
+          "why": "Sixteen is M and everything larger, with ordered sizes and >=.",
+          "cols": [
+            "sold"
+          ],
+          "rows": [
+            [
+              "16"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "For us the sizes have an order. For R they are only words.",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [
+            [
+              "S",
+              "4"
+            ],
+            [
+              "M",
+              "9"
+            ],
+            [
+              "L",
+              "6"
+            ],
+            [
+              "XL",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "S stays and L is gone.",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [
+            [
+              "S",
+              "4"
+            ],
+            [
+              "XL",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "sold"
+          ],
+          "rows": [
+            [
+              "5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "ordered sizes",
+          "code": [
+            "shirts |>",
+            "  mutate(size = ordered(size,",
+            "    c(\"S\", \"M\", \"L\", \"XL\"))) |>",
+            "  filter(size > \"M\")"
+          ],
+          "say": "Now > means larger. max(size) and sorting follow the same order.",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [
+            [
+              "L",
+              "6"
+            ],
+            [
+              "XL",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "sorted",
+          "code": [
+            "shirts |>",
+            "  arrange(size)"
+          ],
+          "say": "Sorting text has the same fault: L comes first.",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [
+            [
+              "L",
+              "6"
+            ],
+            [
+              "M",
+              "9"
+            ],
+            [
+              "S",
+              "4"
+            ],
+            [
+              "XL",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "how many shirts larger than M were sold",
+        "why": "ordered() tells R the order, then > keeps L and XL: 6 + 1.",
+        "first": [
+          "shirts |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "sold"
+          ],
+          "rows": [
+            [
+              "7"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(size = ordered(size,",
+              "  c(\"S\", \"M\", \"L\", \"XL\")))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "filter(size > \"M\")"
+            ],
+            "why": "size is still text here, and > goes by the alphabet."
+          },
+          {
+            "code": [
+              "summarise(sold = sum(sold))"
+            ],
+            "why": "This adds up all sizes, S and M too."
+          },
+          {
+            "code": [
+              "filter(size >= \"M\")"
+            ],
+            "why": ">= keeps M as well."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "size",
+              "sold"
+            ],
+            "rows": [
+              [
+                "S",
+                "4"
+              ],
+              [
+                "M",
+                "9"
+              ],
+              [
+                "L",
+                "6"
+              ],
+              [
+                "XL",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "size",
+              "sold"
+            ],
+            "rows": [
+              [
+                "L",
+                "6"
+              ],
+              [
+                "XL",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "sold"
+            ],
+            "rows": [
+              [
+                "7"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "sold"
+            ],
+            "rows": [
+              [
+                "L",
+                "6"
+              ],
+              [
+                "XL",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "sold"
+            ],
+            "rows": [
+              [
+                "20"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "sold"
+            ],
+            "rows": [
+              [
+                "M",
+                "9"
+              ],
+              [
+                "L",
+                "6"
+              ],
+              [
+                "XL",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "sold"
+            ],
+            "rows": [
+              [
+                "S",
+                "4"
+              ],
+              [
+                "XL",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "sold"
+            ],
+            "rows": [
+              [
+                "20"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size",
+              "sold"
+            ],
+            "rows": [
+              [
+                "S",
+                "4"
+              ],
+              [
+                "M",
+                "9"
+              ],
+              [
+                "XL",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    }
+  ]
+}

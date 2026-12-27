@@ -1,0 +1,110 @@
+{
+  "id": "dax-003",
+  "topic": "VAR and CALCULATE",
+  "title": "A variable is worked out once",
+  "setup": [
+    "Sales <- tibble(Shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\"), Item = c(\"tea\", \"jam\", \"tea\", \"jam\"), Eur = c(10, 20, 5, 15))"
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Sales[Item]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "Tea =",
+    "VAR s = [Sold]",
+    "RETURN CALCULATE(",
+    "  s,",
+    "  Sales[Item] = \"tea\"",
+    ")"
+  ],
+  "ask": "In a table by Item, what is Tea for jam?",
+  "answer": "out$Tea[out$Item == \"jam\"]",
+  "why": "s is worked out where VAR stands, in the row jam: 35. After that it is a plain number, and CALCULATE cannot change it.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "run": [
+        "Tea = [Sold]"
+      ],
+      "note": "s is ready before CALCULATE begins: one number for each row of the report."
+    },
+    {
+      "lines": [
+        3,
+        6
+      ],
+      "note": "The filter changes nothing. s is a number now, not a measure."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Tea = CALCULATE(",
+        "  [Sold],",
+        "  Sales[Item] = \"tea\"",
+        ")"
+      ],
+      "why": "15 are the tea sales. For that CALCULATE needs the measure itself, not a number that is ready."
+    },
+    {
+      "code": [
+        "Tea = CALCULATE(",
+        "  [Sold],",
+        "  KEEPFILTERS(Sales[Item] = \"tea\")",
+        ")"
+      ],
+      "why": "blank would need a measure that looks for jam and tea at once. s looks for nothing any more."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a filter in a variable",
+      "code": [
+        "Tea =",
+        "VAR f = TREATAS(",
+        "  {\"tea\"}, Sales[Item])",
+        "RETURN CALCULATE([Sold], f)"
+      ],
+      "say": "A variable can hold a table too. CALCULATE takes it as a filter, and [Sold] is worked out inside."
+    }
+  ],
+  "write": {
+    "goal": "the share of each item in all sales",
+    "why": "The total is worked out once, without filters. RETURN then divides by a number that is ready.",
+    "code": [
+      "Share =",
+      "VAR a = CALCULATE(",
+      "  [Sold], ALL(Sales))",
+      "RETURN DIVIDE([Sold], a)"
+    ],
+    "lines": [
+      2,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "VAR a = [Sold]"
+        ],
+        "why": "Here a is the row itself, so every share is 1."
+      },
+      {
+        "code": [
+          "VAR a = CALCULATE(",
+          "  [Sold], VALUES(Sales))"
+        ],
+        "why": "VALUES gives the sales of the row, so every share is 1."
+      }
+    ]
+  }
+}

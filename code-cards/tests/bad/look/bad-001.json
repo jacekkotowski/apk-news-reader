@@ -1,0 +1,66 @@
+{
+ "id": "bad-001",
+ "topic": "summarise",
+ "title": "One row per what?",
+ "setup": [
+  "sales <- tibble(store = c(\"A\", \"A\", \"B\"), amount = c(10, 30, 20))"
+ ],
+ "code": [
+  "sales |>",
+  "  group_by(store) |>",
+  "  summarise(total = sum(amount))"
+ ],
+ "ask": "How many rows are left?",
+ "answer": "nrow(out)",
+ "why": "summarise() gives one row per group. There are two stores, A and B.",
+ "notes": {
+  "1": "The table as it is.",
+  "2": "Still three rows, now in two groups.",
+  "3": "Each group became one row. Columns you did not name, like amount, are gone."
+ },
+ "wrong": [
+  {
+   "code": [
+    "sales |>",
+    "  group_by(store) |>",
+    "  mutate(total = sum(amount))"
+   ],
+   "why": "Three rows is what mutate() gives: it adds a column and keeps every row."
+  },
+  {
+   "code": [
+    "sales |>",
+    "  summarise(total = sum(amount))"
+   ],
+   "why": "One row is the answer without group_by(): the whole table is one group."
+  }
+ ],
+ "whatif": [
+  {
+   "label": "add a count",
+   "code": [
+    "sales |>",
+    "  group_by(store) |>",
+    "  summarise(",
+    "    total = sum(amount),",
+    "    n = n()",
+    "  )"
+   ],
+   "say": "n() counts the rows in each group."
+  },
+  {
+   "label": ".by instead of group_by",
+   "code": [
+    "sales |>",
+    "  summarise(",
+    "    total = sum(amount),",
+    "    .by = store",
+    "  )"
+   ],
+   "say": ".by groups for this one step only, so there is no group to remove afterwards."
+  }
+ ],
+ "look": {
+  "2": "stop(\"no such part\")"
+ }
+}

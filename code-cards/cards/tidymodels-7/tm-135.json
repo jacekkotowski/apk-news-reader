@@ -1,0 +1,64 @@
+{
+  "id": "tm-135",
+  "topic": "time_series_cv()",
+  "title": "The first slice is the last one",
+  "setup": [
+    "start <- tibble(day = as.Date(\"2026-01-01\"))"
+  ],
+  "code": [
+    "start |>",
+    "  reframe(day = day + 0:29) |>",
+    "  time_series_cv(day,",
+    "    initial = 10, assess = 5,",
+    "    skip = 5) |>",
+    "  tk_time_series_cv_plan() |>",
+    "  filter(.id == \"Slice1\",",
+    "    .key == \"testing\") |>",
+    "  slice(1)"
+  ],
+  "look": {
+    "2": "tibble(days = nrow(out), first = min(out$day), last = max(out$day))",
+    "5": "tibble(id = out$id, train = map_int(out$splits, \\(s) nrow(training(s))), test = map_int(out$splits, \\(s) nrow(testing(s))))",
+    "6": "summarise(filter(out, .key == \"testing\"), from = min(day), to = max(day), .by = .id)"
+  },
+  "notes": {
+    "2": "30 days of January.",
+    "5": "Ten days to train, the next five to test.",
+    "6": "The tests of all slices. They go back in time."
+  },
+  "ask": "On which day of January does the test of the first slice begin?",
+  "answer": "as.integer(format(out$day, \"%d\"))",
+  "why": "timetk starts with the newest days and goes back. Slice1 is the most recent, and slice_limit keeps the newest ones. In rsample, sliding_window() starts with the oldest. If you plot a score by slice, time runs backwards.",
+  "wrong": [
+    {
+      "code": [
+        "start |>",
+        "  reframe(day = day + 0:29) |>",
+        "  slice(11)"
+      ],
+      "why": "11 is Slice4, the oldest window: it learns from day 1 to 10."
+    },
+    {
+      "code": [
+        "start |>",
+        "  reframe(day = day + 0:29) |>",
+        "  slice(16)"
+      ],
+      "why": "16 is where the test of Slice3 begins."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without skip",
+      "code": [
+        "start |>",
+        "  reframe(day = day + 0:29) |>",
+        "  time_series_cv(day,",
+        "    initial = 10, assess = 5) |>",
+        "  as_tibble() |>",
+        "  summarise(slices = n())"
+      ],
+      "say": "By default the window moves by one day, so nearly the same test comes again and again."
+    }
+  ]
+}

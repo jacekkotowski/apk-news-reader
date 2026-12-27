@@ -1,0 +1,58 @@
+{
+  "id": "tm-197",
+  "topic": "predict() far away",
+  "title": "Nobody belongs to none",
+  "setup": [
+    "set.seed(1)",
+    "shops <- tibble(eur = c(1, 2, 9, 10))"
+  ],
+  "code": [
+    "k_means(num_clusters = 2) |>",
+    "  fit(~ eur, shops) |>",
+    "  predict(tibble(eur = 1000))"
+  ],
+  "look": {
+    "1": "tibble(model = class(out)[1], clusters = 2)",
+    "2": "extract_centroids(out)"
+  },
+  "notes": {
+    "2": "The small shops and the large shops."
+  },
+  "ask": "A new shop sells for 1000. Which cluster does it get?",
+  "answer": "as.character(out$.pred_cluster)",
+  "why": "A new row gets the nearest centre, however far that is. There is no “something else” and no warning. Work out the distance to the centre too, and look at the rows that are far away.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(.pred_cluster =",
+        "    NA_character_)"
+      ],
+      "answer": "out$.pred_cluster",
+      "why": "NA would be honest, but predict() always gives a cluster."
+    },
+    {
+      "code": [
+        "k_means(num_clusters = 3) |>",
+        "  fit(~ eur,",
+        "    add_row(shops, eur = 1000)) |>",
+        "  extract_centroids() |>",
+        "  slice_max(eur)"
+      ],
+      "answer": "\"Cluster_3\"",
+      "why": "A third cluster needs a new fit with this shop in it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "how far is it?",
+      "code": [
+        "k_means(num_clusters = 2) |>",
+        "  fit(~ eur, shops) |>",
+        "  extract_centroids() |>",
+        "  mutate(distance =",
+        "    abs(eur - 1000))"
+      ],
+      "say": "The nearest centre is 990 away. The shops of that cluster are 0.5 away."
+    }
+  ]
+}

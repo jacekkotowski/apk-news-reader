@@ -1,0 +1,81 @@
+{
+  "id": "st-018",
+  "topic": "k in s()",
+  "title": "The season that vanished",
+  "setup": [
+    "set.seed(1)",
+    "months <- tibble(month = 1:72, sold = round(100 + 0.3 * month + 30 * sin(2 * pi * month / 12) + rnorm(72, 0, 6)))"
+  ],
+  "long": {
+    "months": "six years, each with a high and a low season"
+  },
+  "code": [
+    "gam(sold ~ s(month),",
+    "    data = months) |>",
+    "  tidy() |>",
+    "  select(term, edf)"
+  ],
+  "look": {
+    "2": "curve_of(out, months, \"month\", \"sold\", point = 1.8)",
+    "3": "select(out, term, edf, p.value)"
+  },
+  "notes": {
+    "2": "k is the room that a curve has. If you say nothing it is 10, too little for twelve turns."
+  },
+  "ask": "Sales go up and down each year, for six years. How bent is the curve with the default k?",
+  "answer": "round(out$edf, 1)",
+  "why": "Six years have twelve turns. With k = 10 no curve can follow them, so the model draws a straight line instead. An edf of 1 looks harmless, and nothing warns you. k.check() tells it: a p-value near 0 means that something is left over.",
+  "wrong": [
+    {
+      "code": [
+        "gam(sold ~ s(month, k = 30),",
+        "    data = months) |>",
+        "  tidy() |>",
+        "  select(term, edf)"
+      ],
+      "why": "That needs k = 30. Then the curve follows each season."
+    },
+    {
+      "code": [
+        "gam(sold ~ s(month, fx = TRUE),",
+        "    data = months) |>",
+        "  tidy() |>",
+        "  select(term, edf)"
+      ],
+      "why": "9 is k - 1, the most that is possible. The penalty makes it less."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "k.check()",
+      "code": [
+        "gam(sold ~ s(month),",
+        "    data = months) |>",
+        "  k.check() |>",
+        "  as_tibble()"
+      ],
+      "say": "k-index far below 1 and a p-value of 0: the errors of neighbouring months are alike. Double k and look again."
+    },
+    {
+      "label": "more room",
+      "code": [
+        "tibble(k = c(5, 10, 20, 30, 40))|>",
+        "  mutate(edf = map_dbl(k, \\(k)",
+        "    gam(sold ~ s(month, k = k),",
+        "      data = months) |>",
+        "      tidy() |> pull(edf)))"
+      ],
+      "say": "From 30 on more room changes little. A k that is too large costs only time, because the penalty takes back what is not needed."
+    },
+    {
+      "label": "k = 30, drawn",
+      "code": [
+        "ggplot(months, aes(month, sold)) +",
+        "  geom_point() +",
+        "  geom_smooth(method = \"gam\",",
+        "    formula = y ~ s(x, k = 30))"
+      ],
+      "say": "Now it goes with each year."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "tm-155",
+  "topic": "msd()",
+  "title": "Always too high, says a minus",
+  "setup": [
+    "tests <- tibble(eur = c(10, 20, 30, 40), .pred = c(14, 26, 33, 47))"
+  ],
+  "code": [
+    "tests |>",
+    "  msd(eur, .pred)"
+  ],
+  "notes": {
+    "1": "Every prediction is too high.",
+    "2": "The mean of truth minus prediction."
+  },
+  "ask": "The predictions are 5 too high on average. What does msd() say?",
+  "answer": "out$.estimate",
+  "why": "yardstick takes truth minus estimate, so “too high” is a negative number. rmse() and mae() have no sign: they cannot tell a model that is always too high from one that is sometimes too high and sometimes too low. The first is easy to repair.",
+  "wrong": [
+    {
+      "code": [
+        "tests |>",
+        "  mae(eur, .pred)"
+      ],
+      "why": "5 is mae(): how far off, without a direction."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  mutate(.pred = .pred - 5) |>",
+        "  msd(eur, .pred)"
+      ],
+      "why": "0 is msd() after 5 is taken away from each prediction."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "repaired",
+      "code": [
+        "tests |>",
+        "  mutate(.pred = .pred - 5) |>",
+        "  mae(eur, .pred)"
+      ],
+      "say": "What is left when the direction is gone. Learn the 5 on other rows than the test."
+    }
+  ]
+}

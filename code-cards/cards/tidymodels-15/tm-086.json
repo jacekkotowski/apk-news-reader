@@ -1,0 +1,91 @@
+{
+  "id": "tm-086",
+  "topic": "conf_mat()",
+  "title": "Which corner are the missed ones?",
+  "setup": [
+    "tests <- tibble(ill = factor(c(\"yes\", \"yes\", \"no\", \"no\"), c(\"yes\", \"no\")), guess = factor(c(\"yes\", \"no\", \"yes\", \"no\"), c(\"yes\", \"no\")), n = c(8, 2, 5, 85))"
+  ],
+  "code": [
+    "tests |>",
+    "  uncount(n) |>",
+    "  conf_mat(ill, guess) |>",
+    "  tidy() |>",
+    "  filter(name == \"cell_1_2\")"
+  ],
+  "look": {
+    "2": "count(out, ill, guess)",
+    "3": "as_tibble(out$table)"
+  },
+  "notes": {
+    "3": "A table with the guesses in rows and the truth in columns.",
+    "4": "cell_1_2 is row 1, column 2.",
+    "5": "Guess yes, truth no."
+  },
+  "ask": "You look for the ill people that were missed. Which number does the code give?",
+  "answer": "out$value",
+  "why": "yardstick has the guess in the rows and the truth in the columns. Many books and Python have it the other way round. Read the names, not the corner.",
+  "wrong": [
+    {
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  conf_mat(ill, guess) |>",
+        "  tidy() |>",
+        "  filter(name == \"cell_2_1\")"
+      ],
+      "why": "2 is cell_2_1: guess no, truth yes."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  conf_mat(ill, guess) |>",
+        "  tidy() |>",
+        "  filter(name == \"cell_1_1\")"
+      ],
+      "why": "8 are the ill people that were found."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with names",
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  count(ill, guess) |>",
+        "  filter(ill == \"yes\",",
+        "    guess == \"no\")"
+      ],
+      "say": "count() needs no corner: you ask for what you mean."
+    }
+  ],
+  "write": {
+    "goal": "the ill people that were missed",
+    "why": "Row 2 is guess no, column 1 is truth yes.",
+    "code": [
+      "tests |>",
+      "  uncount(n) |>",
+      "  conf_mat(ill, guess) |>",
+      "  tidy() |>",
+      "  filter(name == \"cell_2_1\")"
+    ],
+    "lines": [
+      5,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "filter(name == \"cell_1_2\")"
+        ],
+        "why": "These are the false alarms."
+      },
+      {
+        "code": [
+          "filter(name == \"cell_2_2\")"
+        ],
+        "why": "These are the healthy ones that were left alone."
+      }
+    ]
+  }
+}

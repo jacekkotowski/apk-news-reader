@@ -1,0 +1,75 @@
+{
+  "id": "lf-023",
+  "topic": "awesomeIcons()",
+  "title": "A colour with a short list",
+  "setup": [
+    "shops <- tribble(~city, ~lat, ~lng, ~eur,",
+    "  \"Rome\", 41.9, 12.5, 10,",
+    "  \"Bern\", 46.9, 7.4, 40,",
+    "  \"Oslo\", 59.9, 10.8, 90)"
+  ],
+  "code": [
+    "leaflet(shops) |>",
+    "  addTiles() |>",
+    "  addAwesomeMarkers(icon =",
+    "    awesomeIcons(markerColor =",
+    "      ifelse(shops$eur > 50,",
+    "        \"green\", \"red\")))"
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "2": "The background.",
+    "6": "One colour for each row, in the order of the table."
+  },
+  "ask": "How many pins are red?",
+  "answer": "sum(out$x$calls[[2]]$args[[3]]$markerColor == \"red\")",
+  "why": "The icon is made from a vector with one colour a row: 10 and 40 are not over 50. The colours are a fixed list, such as red, orange, green, blue and purple, because each is a picture.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addAwesomeMarkers(icon =",
+        "    awesomeIcons(markerColor =",
+        "      ifelse(shops$eur > 5,",
+        "        \"green\", \"red\")))"
+      ],
+      "why": "0 needs a limit that all of them pass."
+    },
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addAwesomeMarkers(icon =",
+        "    awesomeIcons(markerColor =",
+        "      ifelse(shops$eur > 20,",
+        "        \"green\", \"red\")))"
+      ],
+      "why": "1 needs a limit between 10 and 40."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "any colour you like",
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addAwesomeMarkers(",
+        "    icon = awesomeIcons(",
+        "      markerColor = \"#ff8800\"))"
+      ],
+      "say": "No pin has this name, so you get the first picture of the set, a red one. R does not warn."
+    },
+    {
+      "label": "circles take every colour",
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addCircleMarkers(",
+        "    color = \"#ff8800\",",
+        "    fillOpacity = 0.8)"
+      ],
+      "say": "With many points circles are lighter for the browser too."
+    }
+  ]
+}

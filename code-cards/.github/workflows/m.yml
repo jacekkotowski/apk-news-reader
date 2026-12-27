@@ -1,0 +1,21 @@
+# Every query of the Power Query cards, run again in the engine of the Power Query SDK. It needs Windows, so no other test can do it.
+# Red: a query has no result yet, or Power Query now gives another one. The log then holds the new files; bash cards/dax.sh m fetches them.
+name: m
+on:
+  push:
+    paths: ['cards/pq-*/**', 'cards/m.ps1', 'cards/m.pq', '.github/workflows/m.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  m:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Run every query
+        shell: powershell
+        run: |
+          $files = Get-ChildItem cards/pq-*/results.json | Resolve-Path -Relative
+          ./cards/m.ps1 @files

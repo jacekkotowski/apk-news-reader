@@ -1,0 +1,93 @@
+{
+  "id": "tv-056",
+  "topic": "na_if()",
+  "title": "-9 is no answer",
+  "setup": [
+    "survey <- tibble(name = c(\"Ana\", \"Bo\", \"Cy\"), score = c(5, -9, 7))"
+  ],
+  "code": [
+    "survey |>",
+    "  mutate(",
+    "    score = na_if(score, -9)",
+    "  ) |>",
+    "  summarise(mean = mean(score))"
+  ],
+  "notes": {
+    "4": "The code for “no answer” is now a real gap."
+  },
+  "ask": "In this survey -9 means no answer. What is mean?",
+  "answer": "as.character(out$mean)",
+  "why": "na_if() has made an honest gap, and mean() does not pass over a gap by itself. Say na.rm = TRUE, and count how many are missing.",
+  "wrong": [
+    {
+      "code": [
+        "survey |>",
+        "  mutate(",
+        "    score = na_if(score, -9)",
+        "  ) |>",
+        "  summarise(mean = mean(score,",
+        "    na.rm = TRUE))"
+      ],
+      "why": "6 needs na.rm = TRUE."
+    },
+    {
+      "code": [
+        "survey |>",
+        "  summarise(mean = mean(score))"
+      ],
+      "why": "1 is what you get when -9 is taken for a score. No warning."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "two codes",
+      "code": [
+        "survey |>",
+        "  mutate(score = replace_values(",
+        "    score, c(-9, -1) ~ NA))"
+      ],
+      "say": "na_if() takes one code. replace_values(), new in dplyr 1.2, takes many."
+    },
+    {
+      "label": "how many answered",
+      "code": [
+        "survey |>",
+        "  mutate(score = na_if(score, -9)",
+        "  ) |>",
+        "  summarise(",
+        "    answers = sum(!is.na(score)),",
+        "    mean = mean(score,",
+        "      na.rm = TRUE))"
+      ],
+      "say": "A mean without its number of answers hides the gap again."
+    }
+  ],
+  "write": {
+    "goal": "the scores, with a gap for no answer",
+    "why": "The code -9 becomes a gap, the other scores stay.",
+    "code": [
+      "survey |>",
+      "  mutate(",
+      "    score = na_if(score, -9)",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "score = coalesce(score, 0)"
+        ],
+        "why": "coalesce() fills gaps. Here a gap has to be made."
+      },
+      {
+        "code": [
+          "score = pmax(score, 0)"
+        ],
+        "why": "Now it looks as if Bo had scored 0."
+      }
+    ]
+  }
+}

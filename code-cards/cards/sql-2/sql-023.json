@@ -1,0 +1,75 @@
+{
+  "id": "sql-023",
+  "topic": "ntile()",
+  "title": "Same mark, another group",
+  "setup": [
+    "exam <- tibble(id = 1:5, mark = c(4, 5, 8, 8, 9))"
+  ],
+  "order": [
+    "id"
+  ],
+  "code": [
+    "SELECT id, mark,",
+    "  ntile(2) OVER (",
+    "    ORDER BY mark, id",
+    "  ) AS half",
+    "FROM exam"
+  ],
+  "ask": "Two people have an 8. In which halves are they, 3 and 4?",
+  "answer": "paste(out$half[3], \"and\", out$half[4])",
+  "why": "ntile() counts rows and never looks at ties. The groups are as equal as possible, and the first ones get the rows that are left over.",
+  "steps": [
+    {
+      "lines": [
+        5,
+        5
+      ],
+      "run": [
+        "FROM exam"
+      ],
+      "note": "3 and 4 have the same mark."
+    },
+    {
+      "lines": [
+        1,
+        4
+      ],
+      "note": "Five rows in two groups: three in the first, two in the second."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT id, mark,",
+        "  CASE WHEN percent_rank() OVER (",
+        "    ORDER BY mark) <= 0.5",
+        "    THEN 1 ELSE 2 END AS half",
+        "FROM exam"
+      ],
+      "why": "1 and 1 comes from percent_rank(), which gives equal marks an equal place."
+    },
+    {
+      "code": [
+        "SELECT id, mark,",
+        "  CASE WHEN cume_dist() OVER (",
+        "    ORDER BY mark) <= 0.5",
+        "    THEN 1 ELSE 2 END AS half",
+        "FROM exam"
+      ],
+      "why": "2 and 2 comes from cume_dist(): the share of marks up to 8 is 80 %."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "more groups than rows",
+      "code": [
+        "SELECT id, mark,",
+        "  ntile(10) OVER (",
+        "    ORDER BY mark, id",
+        "  ) AS tenth",
+        "FROM exam"
+      ],
+      "say": "With five rows only the groups 1 to 5 exist. The best one is in group 5, not 10."
+    }
+  ]
+}

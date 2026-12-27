@@ -1,0 +1,102 @@
+{
+  "id": "dax-008",
+  "topic": "CALCULATE inside CALCULATE",
+  "title": "The inner filter wins",
+  "setup": [
+    "Sales <- tibble(Shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\"), Item = c(\"tea\", \"jam\", \"tea\", \"jam\"), Eur = c(10, 20, 5, 15))"
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Sales[Shop]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "X = CALCULATE(",
+    "  CALCULATE([Sold],",
+    "    Sales[Item] = \"tea\"),",
+    "  Sales[Item] = \"jam\"",
+    ")"
+  ],
+  "ask": "In a table by Shop, what is X for Oslo?",
+  "answer": "out$X[out$Shop == \"Oslo\"]",
+  "why": "The outer filter comes first, the inner one after it. Both are on Item, so tea takes the place of jam: 10.",
+  "steps": [
+    {
+      "lines": [
+        4,
+        4
+      ],
+      "run": [
+        "X = CALCULATE([Sold], Sales[Item] = \"jam\")"
+      ],
+      "note": "The outer CALCULATE filters first. From here on only jam counts."
+    },
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "run": [
+        "EVALUATE",
+        "FILTER(ALL(Sales[Item]), Sales[Item] = \"tea\")"
+      ],
+      "note": "The inner one has a filter on the same column. It takes the place of jam."
+    },
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "note": "So Sold sees only tea."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "X = CALCULATE([Sold],",
+        "  Sales[Item] = \"jam\"",
+        ")"
+      ],
+      "why": "20 is jam in Oslo. The outer filter is there first, but it does not last."
+    },
+    {
+      "code": [
+        "X = CALCULATE([Sold],",
+        "  Sales[Item] = \"tea\",",
+        "  Sales[Item] = \"jam\"",
+        ")"
+      ],
+      "why": "blank needs both filters at the same time. That happens inside one CALCULATE, not in two."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "KEEPFILTERS inside",
+      "code": [
+        "X = CALCULATE(",
+        "  CALCULATE([Sold], KEEPFILTERS(",
+        "    Sales[Item] = \"tea\")),",
+        "  Sales[Item] = \"jam\"",
+        ")"
+      ],
+      "say": "Now tea is added to jam, and no sale is both."
+    },
+    {
+      "label": "another column",
+      "code": [
+        "X = CALCULATE(",
+        "  CALCULATE([Sold],",
+        "    Sales[Item] = \"tea\"),",
+        "  Sales[Shop] = \"Rome\"",
+        ")"
+      ],
+      "say": "The filters are on two columns, so both stay: tea in Rome, in every row."
+    }
+  ]
+}

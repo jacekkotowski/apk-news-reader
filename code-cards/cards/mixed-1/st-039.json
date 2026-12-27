@@ -1,0 +1,74 @@
+{
+  "id": "st-039",
+  "topic": "mean(price), .by = shop",
+  "title": "Dear shops sell more, dear weeks less",
+  "setup": [
+    "set.seed(4)",
+    "weeks <- tibble(shop = rep(1:6, each = 12), price = round(rep(6:11, each = 12) + rnorm(72, 0, 0.6), 1), sold = round(rep(c(50, 62, 70, 83, 90, 104), each = 12) - 5 * (price - rep(6:11, each = 12)) + rnorm(72, 0, 3)))"
+  ],
+  "long": {
+    "weeks": "12 weeks of 6 shops"
+  },
+  "code": [
+    "weeks |>",
+    "  mutate(.by = shop,",
+    "    usual = mean(price),",
+    "    change = price - usual) |>",
+    "  lmer(sold ~ usual + change +",
+    "    (1 | shop), data = _) |>",
+    "  tidy(effects = \"fixed\") |>",
+    "  select(term, estimate)"
+  ],
+  "look": {
+    "1": "ggplot(weeks, aes(price, sold, group = shop)) + geom_point() + geom_smooth(method = \"lm\", formula = y ~ x, se = FALSE)",
+    "4": "slice_head(out, n = 1, by = shop)",
+    "6": "tidy(out, effects = \"fixed\") |> select(term, estimate, std.error)",
+    "7": "select(out, any_of(c(\"term\", \"estimate\", \"std.error\")))"
+  },
+  "notes": {
+    "1": "Each line is a shop. Inside a shop a higher price sells less.",
+    "4": "usual is the price of the shop, change what it does this week."
+  },
+  "ask": "A shop raises its price by 1 €. How many pieces more or less will it sell?",
+  "answer": "round(out$estimate[out$term == \"change\"], 1)",
+  "why": "The dear shops stand in good places and sell more. That is between shops. Inside a shop one € costs almost 4 pieces. One column price mixes both questions, two columns answer each one. A plan for a price needs change, not usual.",
+  "wrong": [
+    {
+      "code": [
+        "lm(sold ~ price,",
+        "    data = weeks) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "answer": "round(out$estimate[2], 1)",
+      "why": "lm() says 10 more for each €: raise all prices! It compares dear shops with cheap ones."
+    },
+    {
+      "code": [
+        "weeks |>",
+        "  mutate(.by = shop,",
+        "    usual = mean(price),",
+        "    change = price - usual) |>",
+        "  lmer(sold ~ usual + change +",
+        "    (1 | shop), data = _) |>",
+        "  tidy(effects = \"fixed\") |>",
+        "  filter(term == \"usual\") |>",
+        "  select(estimate, std.error)"
+      ],
+      "answer": "round(out$estimate, 1)",
+      "why": "That is between shops: what a shop sells more whose usual price is 1 € higher."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "(1 | shop) alone",
+      "code": [
+        "lmer(sold ~ price + (1 | shop),",
+        "    data = weeks) |>",
+        "  tidy(effects = \"fixed\") |>",
+        "  select(term, estimate)"
+      ],
+      "say": "Near the truth here, because the shops have many weeks. But it is a mix of both, and with few weeks it leans towards the comparison between shops."
+    }
+  ]
+}

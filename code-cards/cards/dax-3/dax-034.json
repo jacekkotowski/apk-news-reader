@@ -1,0 +1,131 @@
+{
+ "id": "dax-034",
+ "topic": "new clients",
+ "title": "Every client is new again",
+ "setup": [
+  "Sales <- tibble(Client = c(\"Ana\", \"Ana\", \"Bo\", \"Bo\", \"Cy\"), Day = as.Date(c(\"2026-01-10\", \"2026-02-05\", \"2026-02-20\", \"2026-03-03\", \"2026-03-15\")))",
+  "Dates <- tibble(Day = seq(as.Date(\"2026-01-01\"), as.Date(\"2026-03-31\"), \"day\"), Month = format(Day, \"%Y-%m\"))"
+ ],
+ "relations": [
+  {
+   "from": "Dates[Day]",
+   "to": "Sales[Day]"
+  }
+ ],
+ "measures": [
+  "Clients = DISTINCTCOUNT(Sales[Client])"
+ ],
+ "visual": {
+  "by": [
+   "Dates[Month]"
+  ],
+  "show": [
+   "Clients"
+  ]
+ },
+ "code": [
+  "New = COUNTROWS(FILTER(",
+  "  VALUES(Sales[Client]),",
+  "  CALCULATE(MIN(Sales[Day]))",
+  "    >= MIN(Dates[Day])",
+  "))"
+ ],
+ "ask": "Ana first bought in January, Bo in February. In a table by Month, what is New for 2026-02?",
+ "answer": "out$New[out$Month == \"2026-02\"]",
+ "why": "MIN sees only the sales of February. There the first day of Ana is 5 February, so she counts as new again.",
+ "steps": [
+  {
+   "lines": [
+    3,
+    3
+   ],
+   "run": [
+    "EVALUATE",
+    "CALCULATETABLE(",
+    "  ADDCOLUMNS(VALUES(Sales[Client]), \"First\", CALCULATE(MIN(Sales[Day]))),",
+    "  Dates[Month] = \"2026-02\")",
+    "ORDER BY Sales[Client]"
+   ],
+   "note": "For 2026-02: the first day of each client in this month."
+  },
+  {
+   "lines": [
+    1,
+    4
+   ],
+   "note": "Every client of the month passes, so New is the same as Clients."
+  }
+ ],
+ "wrong": [
+  {
+   "code": [
+    "New = COUNTROWS(FILTER(",
+    "  VALUES(Sales[Client]),",
+    "  CALCULATE(MIN(Sales[Day]),",
+    "    REMOVEFILTERS(Dates))",
+    "    >= MIN(Dates[Day])",
+    "))"
+   ],
+   "why": "1 is right: only Bo is new. For that the first day has to be looked for in all months."
+  },
+  {
+   "code": [
+    "New = COUNTROWS(",
+    "  ALL(Sales[Client])",
+    ")"
+   ],
+   "why": "3 are all clients of all months."
+  }
+ ],
+ "whatif": [
+  {
+   "label": "look at all months",
+   "code": [
+    "New = COUNTROWS(FILTER(",
+    "  VALUES(Sales[Client]),",
+    "  CALCULATE(MIN(Sales[Day]),",
+    "    REMOVEFILTERS(Dates))",
+    "    >= MIN(Dates[Day])",
+    "))"
+   ],
+   "say": "Now it is the very first day of each client. The new ones of all months add up to the total."
+  }
+ ],
+ "write": {
+  "goal": "the clients who bought for the first time",
+  "why": "REMOVEFILTERS opens all months, the client stays.",
+  "code": [
+   "New = COUNTROWS(FILTER(",
+   "  VALUES(Sales[Client]),",
+   "  CALCULATE(",
+   "    MIN(Sales[Day]),",
+   "    REMOVEFILTERS(Dates)",
+   "  ) >= MIN(Dates[Day])",
+   "))"
+  ],
+  "lines": [
+   5,
+   5
+  ],
+  "wrong": [
+   {
+    "code": [
+     "ALL(Sales)"
+    ],
+    "why": "This takes the client away too: the first sale of all, for everybody."
+   },
+   {
+    "code": [
+     "KEEPFILTERS(Dates)"
+    ],
+    "why": "The month stays, so every client is new again."
+   },
+   {
+    "code": [
+     "ALL(Dates[Day])"
+    ],
+    "why": "The filter stands on Month, and that one stays."
+   }
+  ]
+ }
+}

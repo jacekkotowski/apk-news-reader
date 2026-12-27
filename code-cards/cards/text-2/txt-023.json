@@ -1,0 +1,76 @@
+{
+  "id": "txt-023",
+  "topic": "^ and $ for a check",
+  "title": "Too long, and still good",
+  "setup": [
+    "people <- tibble(id = 1:3, zip = c(\"00-950\", \"100-9500\", \"950\"))"
+  ],
+  "code": [
+    "people |>",
+    "  filter(str_detect(",
+    "    zip, \"\\\\d{2}-\\\\d{3}\"))"
+  ],
+  "notes": {
+    "3": "In 100-9500 there is a part that fits: 00-950."
+  },
+  "ask": "A Polish postcode is two digits, a line, three digits. How many pass this check?",
+  "answer": "nrow(out)",
+  "why": "str_detect() is TRUE as soon as some part of the text fits. A check of the whole text needs ^ at the start and $ at the end.",
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  filter(str_detect(",
+        "    zip, \"^\\\\d{2}-\\\\d{3}$\"))"
+      ],
+      "why": "1 needs ^ and $."
+    },
+    {
+      "code": [
+        "people |>",
+        "  filter(str_detect(zip, \"\\\\d\"))"
+      ],
+      "why": "3 only asks for a digit."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "which are wrong?",
+      "code": [
+        "people |>",
+        "  filter(!str_detect(",
+        "    zip, \"^\\\\d{2}-\\\\d{3}$\"))"
+      ],
+      "say": "A check is most useful turned round: show me what does not fit."
+    }
+  ],
+  "write": {
+    "goal": "the people with a wrong postcode",
+    "why": "The whole text has to fit, and ! turns the answer round.",
+    "code": [
+      "people |>",
+      "  filter(",
+      "    !str_detect(zip,",
+      "      \"^\\\\d{2}-\\\\d{3}$\")",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "!str_detect(zip, \"\\\\d{2}-\\\\d{3}\")"
+        ],
+        "why": "Without ^ and $ 100-9500 passes."
+      },
+      {
+        "code": [
+          "str_length(zip) < 6"
+        ],
+        "why": "This finds only the ones that are too short."
+      }
+    ]
+  }
+}

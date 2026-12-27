@@ -1,0 +1,87 @@
+{
+  "id": "txt-024",
+  "topic": "str_extract(\"\\\\d+\")",
+  "title": "Twelve boxes?",
+  "setup": [
+    "log <- tibble(note = c(\"Order 12: 3 boxes\", \"Order 13: 5 boxes\"))"
+  ],
+  "code": [
+    "log |>",
+    "  mutate(n = as.numeric(",
+    "    str_extract(note, \"\\\\d+\")))"
+  ],
+  "notes": {
+    "3": "The first number of each text is that of the order."
+  },
+  "ask": "How many boxes does the code read in the first note?",
+  "answer": "out$n[1]",
+  "why": "str_extract() takes the first place that fits. Say what stands beside the number: \"\\\\d+(?= box)\" is a number with “ box” after it, and only the number comes out.",
+  "wrong": [
+    {
+      "code": [
+        "log |>",
+        "  mutate(n = as.numeric(",
+        "    str_extract(",
+        "      note, \"\\\\d+(?= box)\")))"
+      ],
+      "why": "3 needs the word beside it: (?= box)."
+    },
+    {
+      "code": [
+        "log |>",
+        "  mutate(n = as.numeric(",
+        "    str_remove_all(note, \"\\\\D\")))"
+      ],
+      "why": "123 are all digits glued together."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "str_extract_all()",
+      "code": [
+        "log |>",
+        "  mutate(n = str_extract_all(",
+        "    note, \"\\\\d+\"))"
+      ],
+      "say": "All numbers of the text, as a list in the cell."
+    },
+    {
+      "label": "the number after a word",
+      "code": [
+        "log |>",
+        "  mutate(id = str_extract(",
+        "    note, \"(?<=Order )\\\\d+\"))"
+      ],
+      "say": "(?<=…) looks to the left, (?=…) to the right."
+    }
+  ],
+  "write": {
+    "goal": "each note and its number of boxes",
+    "why": "(?= box) wants the word after the number, and does not take it along.",
+    "code": [
+      "log |>",
+      "  mutate(",
+      "    n = str_extract(note,",
+      "      \"\\\\d+(?= box)\")",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "n = str_extract(note, \"\\\\d+\")"
+        ],
+        "why": "This takes the first number, that of the order."
+      },
+      {
+        "code": [
+          "n = str_extract(note, \"\\\\d+ box\")"
+        ],
+        "why": "The word comes along: “3 box”."
+      }
+    ]
+  }
+}

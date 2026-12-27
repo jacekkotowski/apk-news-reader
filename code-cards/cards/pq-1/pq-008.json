@@ -1,0 +1,87 @@
+{
+  "id": "pq-008",
+  "topic": "Number.Round()",
+  "title": "Half goes to the even one",
+  "setup": [
+    "marks <- tibble(name = c(\"Ada\", \"Ben\"), pts = c(1.5, 2.5))"
+  ],
+  "code": [
+    "let",
+    "  Whole = Table.AddColumn(marks,",
+    "    \"r\", each Number.Round([pts]))",
+    "in Whole"
+  ],
+  "notes": {
+    "3": "1.5 goes up to 2, 2.5 goes down to 2."
+  },
+  "ask": "What is r for 1.5 and for 2.5?",
+  "answer": "paste(out$r, collapse = \" and \")",
+  "why": "A half goes to the nearest even number, as in R. ROUND() in Excel and in DAX gives 2 and 3.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Whole = Table.AddColumn(marks,",
+        "    \"r\", each Number.Round([pts],",
+        "    0, RoundingMode.AwayFromZero))",
+        "in Whole"
+      ],
+      "why": "2 and 3 needs RoundingMode.AwayFromZero, the way of Excel."
+    },
+    {
+      "code": [
+        "let",
+        "  Whole = Table.AddColumn(marks,",
+        "    \"r\", each",
+        "      Number.RoundDown([pts]))",
+        "in Whole"
+      ],
+      "why": "1 and 2 is Number.RoundDown()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "Int64.Type",
+      "code": [
+        "let",
+        "  Whole =",
+        "    Table.TransformColumnTypes(",
+        "      marks, {\"pts\", Int64.Type})",
+        "in Whole"
+      ],
+      "say": "The type Whole Number rounds in the same way, and the old value is gone."
+    }
+  ],
+  "write": {
+    "goal": "the marks rounded as in Excel",
+    "why": "AwayFromZero sends every half away from zero, so 2.5 becomes 3.",
+    "code": [
+      "let",
+      "  Whole = Table.AddColumn(marks,",
+      "    \"r\", each Number.Round([pts],",
+      "    0, RoundingMode.AwayFromZero))",
+      "in Whole"
+    ],
+    "lines": [
+      2,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Whole = Table.AddColumn(marks,",
+          "  \"r\", each Number.Round([pts]))"
+        ],
+        "why": "This sends a half to the even number."
+      },
+      {
+        "code": [
+          "Whole = Table.AddColumn(marks,",
+          "  \"r\", each",
+          "    Number.RoundDown([pts]))"
+        ],
+        "why": "This cuts off whatever stands after the point."
+      }
+    ]
+  }
+}

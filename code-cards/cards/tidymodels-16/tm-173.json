@@ -1,0 +1,85 @@
+{
+  "id": "tm-173",
+  "topic": "predict_parts() and its order",
+  "title": "Who gets the ten?",
+  "setup": [
+    "flats <- tibble(new = c(0, 0, 1, 1), big = c(0, 1, 0, 1), eur = c(0, 0, 0, 10))"
+  ],
+  "code": [
+    "lm(eur ~ new * big, flats) |>",
+    "  explain(flats[1:2], flats$eur,",
+    "    verbose = FALSE) |>",
+    "  predict_parts(flats[4, 1:2],",
+    "    order = c(\"new\", \"big\")) |>",
+    "  as_tibble() |>",
+    "  select(variable, contribution)"
+  ],
+  "look": {
+    "1": "select(tidy(out), term, estimate)",
+    "3": "tibble(model = class(out$model), rows = nrow(out$data))",
+    "5": "as_tibble(out) |> select(variable, contribution)",
+    "6": "select(out, variable, contribution, sign)"
+  },
+  "notes": {
+    "1": "Only a flat that is new and big costs 10. Neither alone brings anything.",
+    "5": "It starts with the mean, 2.5, and then adds one column after the other."
+  },
+  "ask": "The last flat is new and big. How much does big get?",
+  "answer": "out$contribution[out$variable == \"big = 1\"]",
+  "why": "The two work only together, so the one that is added last gets the larger part. In the other order new would get 5. Never tell a story from one order: type = \"shap\" takes the mean of many.",
+  "wrong": [
+    {
+      "code": [
+        "lm(eur ~ new * big, flats) |>",
+        "  explain(flats[1:2], flats$eur,",
+        "    verbose = FALSE) |>",
+        "  predict_parts(flats[4, 1:2],",
+        "    order = c(\"big\", \"new\")) |>",
+        "  as_tibble() |>",
+        "  select(variable, contribution)"
+      ],
+      "answer": "out$contribution[out$variable == \"big = 1\"]",
+      "why": "2.5 is big when it comes first."
+    },
+    {
+      "code": [
+        "flats |>",
+        "  filter(new == 1) |>",
+        "  summarise(",
+        "    contribution = diff(eur))"
+      ],
+      "answer": "out$contribution",
+      "why": "10 is what big brings to a new flat. The explanation starts from the mean of all."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the other order",
+      "code": [
+        "lm(eur ~ new * big, flats) |>",
+        "  explain(flats[1:2], flats$eur,",
+        "    verbose = FALSE) |>",
+        "  predict_parts(flats[4, 1:2],",
+        "    order = c(\"big\", \"new\")) |>",
+        "  as_tibble() |>",
+        "  select(variable, contribution)"
+      ],
+      "say": "The same flat, the same price, and another story."
+    },
+    {
+      "label": "type = \"shap\"",
+      "code": [
+        "lm(eur ~ new * big, flats) |>",
+        "  explain(flats[1:2], flats$eur,",
+        "    verbose = FALSE) |>",
+        "  predict_parts(flats[4, 1:2],",
+        "    type = \"shap\") |>",
+        "  as_tibble() |>",
+        "  summarise(contribution =",
+        "    mean(contribution),",
+        "    .by = variable)"
+      ],
+      "say": "The mean over the orders shares it fairly, or nearly: the orders are drawn by chance."
+    }
+  ]
+}

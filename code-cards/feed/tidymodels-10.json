@@ -1,0 +1,1415 @@
+{
+  "format": 2,
+  "id": "tidymodels-10",
+  "lang": "tidymodels",
+  "title": "10 · Many models at once",
+  "subject": "Tidymodels",
+  "about": "Workflow sets: every recipe with every model, one ranking. Racing: the poor ones stop early.",
+  "rules": [
+    "workflow_set() crosses every recipe with every model. cross = FALSE takes them in pairs.",
+    "rank_results(select_best = TRUE): one line for each workflow, not for each candidate.",
+    "The first metric in metric_set() decides the ranking. Name it: rank_metric = \"rmse\".",
+    "tune_race_anova() stops poor candidates after three folds. It needs more than three.",
+    "The means of stopped candidates come from few folds. Do not compare them."
+  ],
+  "cards": [
+    {
+      "id": "tm-141",
+      "topic": "workflow_set(cross = FALSE)",
+      "title": "Each recipe with its own model",
+      "data": [],
+      "code": [
+        "workflow_set(",
+        "    list(line = mpg ~ wt,",
+        "      all = mpg ~ .),",
+        "    list(lm = linear_reg(),",
+        "      tree = decision_tree(",
+        "        \"regression\"))) |>",
+        "  as_tibble() |>",
+        "  select(wflow_id)"
+      ],
+      "ask": "Two formulas and two models. How many workflows does the set have?",
+      "right": "4",
+      "why": "By default every formula or recipe meets every model. With five recipes and six models that is 30, each times folds times grid. cross = FALSE takes them in pairs, first with first: normalized data for the model that needs it.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "workflow_set(",
+            "    list(line = mpg ~ wt,",
+            "      all = mpg ~ .),",
+            "    list(lm = linear_reg(),",
+            "      tree = decision_tree(",
+            "        \"regression\")),",
+            "    cross = FALSE) |>",
+            "  as_tibble() |>",
+            "  select(wflow_id)"
+          ],
+          "why": "2 needs cross = FALSE.",
+          "cols": [
+            "wflow_id"
+          ],
+          "rows": [
+            [
+              "line_lm"
+            ],
+            [
+              "all_tree"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "tibble(wflow_id = c(\"line_all_lm\",",
+            "  \"line_all_tree\", \"lm_tree\"))"
+          ],
+          "why": "3 would be a model for each list. A workflow has one formula and one model.",
+          "cols": [
+            "wflow_id"
+          ],
+          "rows": [
+            [
+              "line_all_lm"
+            ],
+            [
+              "line_all_tree"
+            ],
+            [
+              "lm_tree"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 6,
+          "note": "The names are made from both lists: formula_model.",
+          "cols": [
+            "wflow_id"
+          ],
+          "rows": [
+            [
+              "line_lm"
+            ],
+            [
+              "line_tree"
+            ],
+            [
+              "all_lm"
+            ],
+            [
+              "all_tree"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "wflow_id"
+          ],
+          "rows": [
+            [
+              "line_lm"
+            ],
+            [
+              "line_tree"
+            ],
+            [
+              "all_lm"
+            ],
+            [
+              "all_tree"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            "wflow_id"
+          ],
+          "rows": [
+            [
+              "line_lm"
+            ],
+            [
+              "line_tree"
+            ],
+            [
+              "all_lm"
+            ],
+            [
+              "all_tree"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "cross = FALSE",
+          "code": [
+            "workflow_set(",
+            "    list(line = mpg ~ wt,",
+            "      all = mpg ~ .),",
+            "    list(lm = linear_reg(),",
+            "      tree = decision_tree(",
+            "        \"regression\")),",
+            "    cross = FALSE) |>",
+            "  as_tibble() |>",
+            "  select(wflow_id)"
+          ],
+          "say": "The first with the first, the second with the second.",
+          "cols": [
+            "wflow_id"
+          ],
+          "rows": [
+            [
+              "line_lm"
+            ],
+            [
+              "all_tree"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-142",
+      "topic": "rank_results()",
+      "title": "Four workflows, six ranks",
+      "data": [],
+      "code": [
+        "workflow_set(",
+        "    list(wt = mpg ~ wt,",
+        "      all = mpg ~ .),",
+        "    list(lm = linear_reg(),",
+        "      tree = decision_tree(",
+        "        \"regression\",",
+        "        tree_depth = tune()))) |>",
+        "  workflow_map(grid = 2,",
+        "    resamples = vfold_cv(mtcars),",
+        "    metrics = metric_set(rmse)) |>",
+        "  rank_results() |>",
+        "  select(rank, wflow_id, mean)"
+      ],
+      "ask": "Four workflows are compared. How many rows does the ranking have?",
+      "right": "6",
+      "why": "Every candidate of the tuning has its own rank. So “rank 2” may be the same tree with another depth. select_best = TRUE leaves the best one of each workflow, and that is the comparison you want.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "workflow_set(",
+            "    list(wt = mpg ~ wt,",
+            "      all = mpg ~ .),",
+            "    list(lm = linear_reg(),",
+            "      tree = decision_tree(",
+            "        \"regression\",",
+            "        tree_depth = tune()))) |>",
+            "  workflow_map(grid = 2,",
+            "    resamples = vfold_cv(mtcars),",
+            "    metrics = metric_set(rmse)) |>",
+            "  rank_results(",
+            "    select_best = TRUE) |>",
+            "  select(rank, wflow_id, mean)"
+          ],
+          "why": "4 needs select_best = TRUE.",
+          "cols": [
+            "rank",
+            "wflow_id",
+            "mean"
+          ],
+          "rows": [
+            [
+              "1",
+              "wt_lm",
+              "3.04"
+            ],
+            [
+              "2",
+              "all_lm",
+              "3.43"
+            ],
+            [
+              "3",
+              "wt_tree",
+              "3.97"
+            ],
+            [
+              "4",
+              "all_tree",
+              "4.02"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "8",
+          "code": [
+            "tibble(rank = 1:8)"
+          ],
+          "why": "8 would be two candidates for each of the four. A line has no setting to try.",
+          "cols": [
+            "rank"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "3"
+            ],
+            [
+              "4"
+            ],
+            [
+              "5"
+            ],
+            [
+              "6"
+            ],
+            [
+              "7"
+            ],
+            [
+              "8"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 7,
+          "note": "Two formulas times two models.",
+          "cols": [
+            "wflow_id"
+          ],
+          "rows": [
+            [
+              "wt_lm"
+            ],
+            [
+              "wt_tree"
+            ],
+            [
+              "all_lm"
+            ],
+            [
+              "all_tree"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "A line has nothing to tune, a tree has two candidates.",
+          "cols": [
+            "wflow_id",
+            "candidates"
+          ],
+          "rows": [
+            [
+              "all_lm",
+              "1"
+            ],
+            [
+              "all_tree",
+              "2"
+            ],
+            [
+              "wt_lm",
+              "1"
+            ],
+            [
+              "wt_tree",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 11,
+          "note": "",
+          "cols": [
+            "rank",
+            "wflow_id",
+            "mean",
+            "std_err"
+          ],
+          "rows": [
+            [
+              "1",
+              "wt_lm",
+              "3.04",
+              "0.46"
+            ],
+            [
+              "2",
+              "all_lm",
+              "3.43",
+              "0.38"
+            ],
+            [
+              "3",
+              "wt_tree",
+              "3.97",
+              "0.48"
+            ],
+            [
+              "4",
+              "all_tree",
+              "4.02",
+              "0.44"
+            ],
+            [
+              "5",
+              "wt_tree",
+              "4.23",
+              "0.46"
+            ],
+            [
+              "6",
+              "all_tree",
+              "4.34",
+              "0.51"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "The same workflow comes back with other settings.",
+          "cols": [
+            "rank",
+            "wflow_id",
+            "mean"
+          ],
+          "rows": [
+            [
+              "1",
+              "wt_lm",
+              "3.04"
+            ],
+            [
+              "2",
+              "all_lm",
+              "3.43"
+            ],
+            [
+              "3",
+              "wt_tree",
+              "3.97"
+            ],
+            [
+              "4",
+              "all_tree",
+              "4.02"
+            ],
+            [
+              "5",
+              "wt_tree",
+              "4.23"
+            ],
+            [
+              "6",
+              "all_tree",
+              "4.34"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "select_best = TRUE",
+          "code": [
+            "workflow_set(",
+            "    list(wt = mpg ~ wt,",
+            "      all = mpg ~ .),",
+            "    list(lm = linear_reg(),",
+            "      tree = decision_tree(",
+            "        \"regression\",",
+            "        tree_depth = tune()))) |>",
+            "  workflow_map(grid = 2,",
+            "    resamples = vfold_cv(mtcars),",
+            "    metrics = metric_set(rmse)) |>",
+            "  rank_results(",
+            "    select_best = TRUE) |>",
+            "  select(rank, wflow_id, mean)"
+          ],
+          "say": "One row for each workflow, the best candidate.",
+          "cols": [
+            "rank",
+            "wflow_id",
+            "mean"
+          ],
+          "rows": [
+            [
+              "1",
+              "wt_lm",
+              "3.04"
+            ],
+            [
+              "2",
+              "all_lm",
+              "3.43"
+            ],
+            [
+              "3",
+              "wt_tree",
+              "3.97"
+            ],
+            [
+              "4",
+              "all_tree",
+              "4.02"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-143",
+      "topic": "rank_results() and the first metric",
+      "title": "First place with the largest error",
+      "data": [],
+      "code": [
+        "workflow_set(",
+        "    list(wt = mpg ~ wt,",
+        "      hp = mpg ~ hp,",
+        "      all = mpg ~ .),",
+        "    list(lm = linear_reg())) |>",
+        "  workflow_map(\"fit_resamples\",",
+        "    resamples = vfold_cv(mtcars),",
+        "    metrics =",
+        "      metric_set(rsq, rmse)) |>",
+        "  rank_results() |>",
+        "  select(rank, wflow_id,",
+        "    .metric, mean)"
+      ],
+      "ask": "You look at the rmse. Which error has the winner, at rank 1?",
+      "right": "3.95",
+      "why": "The first metric in metric_set() makes the order, here rsq. By rmse the winner is the last one. In a fold of three cars R² is mostly noise anyway. Say what you mean: rank_results(rank_metric = \"rmse\").",
+      "wrong": [
+        {
+          "text": "3.04",
+          "code": [
+            "workflow_set(",
+            "    list(wt = mpg ~ wt,",
+            "      hp = mpg ~ hp,",
+            "      all = mpg ~ .),",
+            "    list(lm = linear_reg())) |>",
+            "  workflow_map(\"fit_resamples\",",
+            "    resamples = vfold_cv(mtcars),",
+            "    metrics =",
+            "      metric_set(rsq, rmse)) |>",
+            "  rank_results(\"rmse\") |>",
+            "  select(rank, wflow_id, .metric,",
+            "    mean)"
+          ],
+          "why": "3.04 needs rank_metric = \"rmse\". That is the model with wt.",
+          "cols": [
+            "rank",
+            "wflow_id",
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "1",
+              "wt_lm",
+              "rmse",
+              "3.04"
+            ],
+            [
+              "1",
+              "wt_lm",
+              "rsq",
+              "0.82"
+            ],
+            [
+              "2",
+              "all_lm",
+              "rmse",
+              "3.43"
+            ],
+            [
+              "2",
+              "all_lm",
+              "rsq",
+              "0.72"
+            ],
+            [
+              "3",
+              "hp_lm",
+              "rmse",
+              "3.95"
+            ],
+            [
+              "3",
+              "hp_lm",
+              "rsq",
+              "0.85"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3.43",
+          "code": [
+            "workflow_set(",
+            "    list(all = mpg ~ .),",
+            "    list(lm = linear_reg())) |>",
+            "  workflow_map(\"fit_resamples\",",
+            "    resamples = vfold_cv(mtcars),",
+            "    metrics = metric_set(rmse)) |>",
+            "  rank_results() |>",
+            "  select(rank, wflow_id, mean)"
+          ],
+          "why": "3.43 is the model with all columns.",
+          "cols": [
+            "rank",
+            "wflow_id",
+            "mean"
+          ],
+          "rows": [
+            [
+              "1",
+              "all_lm",
+              "3.43"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "wflow_id"
+          ],
+          "rows": [
+            [
+              "wt_lm"
+            ],
+            [
+              "hp_lm"
+            ],
+            [
+              "all_lm"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "Three workflows, two metrics.",
+          "cols": [
+            "wflow_id",
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "wt_lm",
+              "rmse",
+              "3.04"
+            ],
+            [
+              "wt_lm",
+              "rsq",
+              "0.82"
+            ],
+            [
+              "hp_lm",
+              "rmse",
+              "3.95"
+            ],
+            [
+              "hp_lm",
+              "rsq",
+              "0.85"
+            ],
+            [
+              "all_lm",
+              "rmse",
+              "3.43"
+            ],
+            [
+              "all_lm",
+              "rsq",
+              "0.72"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "",
+          "cols": [
+            "rank",
+            "wflow_id",
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "1",
+              "hp_lm",
+              "rmse",
+              "3.95"
+            ],
+            [
+              "1",
+              "hp_lm",
+              "rsq",
+              "0.85"
+            ],
+            [
+              "2",
+              "wt_lm",
+              "rmse",
+              "3.04"
+            ],
+            [
+              "2",
+              "wt_lm",
+              "rsq",
+              "0.82"
+            ],
+            [
+              "3",
+              "all_lm",
+              "rmse",
+              "3.43"
+            ],
+            [
+              "3",
+              "all_lm",
+              "rsq",
+              "0.72"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "Both metrics of a workflow have the same rank.",
+          "cols": [
+            "rank",
+            "wflow_id",
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "1",
+              "hp_lm",
+              "rmse",
+              "3.95"
+            ],
+            [
+              "1",
+              "hp_lm",
+              "rsq",
+              "0.85"
+            ],
+            [
+              "2",
+              "wt_lm",
+              "rmse",
+              "3.04"
+            ],
+            [
+              "2",
+              "wt_lm",
+              "rsq",
+              "0.82"
+            ],
+            [
+              "3",
+              "all_lm",
+              "rmse",
+              "3.43"
+            ],
+            [
+              "3",
+              "all_lm",
+              "rsq",
+              "0.72"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "rank_metric = \"rmse\"",
+          "code": [
+            "workflow_set(",
+            "    list(wt = mpg ~ wt,",
+            "      hp = mpg ~ hp,",
+            "      all = mpg ~ .),",
+            "    list(lm = linear_reg())) |>",
+            "  workflow_map(\"fit_resamples\",",
+            "    resamples = vfold_cv(mtcars),",
+            "    metrics =",
+            "      metric_set(rsq, rmse)) |>",
+            "  rank_results(\"rmse\") |>",
+            "  select(rank, wflow_id, .metric,",
+            "    mean)"
+          ],
+          "say": "Now the ranks follow the error.",
+          "cols": [
+            "rank",
+            "wflow_id",
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "1",
+              "wt_lm",
+              "rmse",
+              "3.04"
+            ],
+            [
+              "1",
+              "wt_lm",
+              "rsq",
+              "0.82"
+            ],
+            [
+              "2",
+              "all_lm",
+              "rmse",
+              "3.43"
+            ],
+            [
+              "2",
+              "all_lm",
+              "rsq",
+              "0.72"
+            ],
+            [
+              "3",
+              "hp_lm",
+              "rmse",
+              "3.95"
+            ],
+            [
+              "3",
+              "hp_lm",
+              "rsq",
+              "0.85"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-144",
+      "topic": "leave_var_out_formulas()",
+      "title": "hp_lm is the model without hp",
+      "data": [],
+      "code": [
+        "leave_var_out_formulas(",
+        "    mpg ~ wt + hp + qsec,",
+        "    mtcars) |>",
+        "  workflow_set(",
+        "    list(lm = linear_reg())) |>",
+        "  workflow_map(\"fit_resamples\",",
+        "    resamples =",
+        "      vfold_cv(mtcars, 5),",
+        "    metrics = metric_set(rmse)) |>",
+        "  rank_results() |>",
+        "  select(rank, wflow_id, mean)"
+      ],
+      "ask": "hp_lm is at rank 1. Which columns does this model use?",
+      "right": "wt and qsec",
+      "why": "The name is the column that was left out. So the best result here comes without hp, and wt_lm is the worst because wt is missing. It is a quick answer to the question: what does each column bring?",
+      "wrong": [
+        {
+          "text": "only hp",
+          "code": [
+            "mtcars |>",
+            "  select(hp) |>",
+            "  slice(1)"
+          ],
+          "why": "Only hp would be mpg ~ hp. No formula here has a single column.",
+          "cols": [
+            "hp"
+          ],
+          "rows": [
+            [
+              "110"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "wt, hp and qsec",
+          "code": [
+            "mtcars |>",
+            "  select(wt, hp, qsec) |>",
+            "  slice(1)"
+          ],
+          "why": "All three are in the workflow called everything_lm.",
+          "cols": [
+            "wt",
+            "hp",
+            "qsec"
+          ],
+          "rows": [
+            [
+              "2.62",
+              "110",
+              "16.46"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "note": "Each name says what is missing in the formula.",
+          "cols": [
+            "name",
+            "formula"
+          ],
+          "rows": [
+            [
+              "wt",
+              "hp + qsec"
+            ],
+            [
+              "hp",
+              "wt + qsec"
+            ],
+            [
+              "qsec",
+              "wt + hp"
+            ],
+            [
+              "everything",
+              "wt + hp + qsec"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "wflow_id"
+          ],
+          "rows": [
+            [
+              "wt_lm"
+            ],
+            [
+              "hp_lm"
+            ],
+            [
+              "qsec_lm"
+            ],
+            [
+              "everything_lm"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "",
+          "cols": [
+            "wflow_id",
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "wt_lm",
+              "rmse",
+              "4.54"
+            ],
+            [
+              "hp_lm",
+              "rmse",
+              "2.72"
+            ],
+            [
+              "qsec_lm",
+              "rmse",
+              "2.77"
+            ],
+            [
+              "everything_lm",
+              "rmse",
+              "2.8"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "",
+          "cols": [
+            "rank",
+            "wflow_id",
+            "mean",
+            "std_err"
+          ],
+          "rows": [
+            [
+              "1",
+              "hp_lm",
+              "2.72",
+              "0.44"
+            ],
+            [
+              "2",
+              "qsec_lm",
+              "2.77",
+              "0.34"
+            ],
+            [
+              "3",
+              "everything_lm",
+              "2.8",
+              "0.35"
+            ],
+            [
+              "4",
+              "wt_lm",
+              "4.54",
+              "0.48"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 11,
+          "note": "Without wt the error is far bigger. The others hardly matter.",
+          "cols": [
+            "rank",
+            "wflow_id",
+            "mean"
+          ],
+          "rows": [
+            [
+              "1",
+              "hp_lm",
+              "2.72"
+            ],
+            [
+              "2",
+              "qsec_lm",
+              "2.77"
+            ],
+            [
+              "3",
+              "everything_lm",
+              "2.8"
+            ],
+            [
+              "4",
+              "wt_lm",
+              "4.54"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the formulas",
+          "code": [
+            "leave_var_out_formulas(",
+            "    mpg ~ wt + hp + qsec,",
+            "    mtcars) |>",
+            "  map_chr(\\(f) paste(",
+            "    all.vars(f)[-1],",
+            "    collapse = \" + \")) |>",
+            "  enframe()"
+          ],
+          "say": "The name on the left is missing on the right.",
+          "cols": [
+            "name",
+            "value"
+          ],
+          "rows": [
+            [
+              "wt",
+              "hp + qsec"
+            ],
+            [
+              "hp",
+              "wt + qsec"
+            ],
+            [
+              "qsec",
+              "wt + hp"
+            ],
+            [
+              "everything",
+              "wt + hp + qsec"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-145",
+      "topic": "tune_race_anova()",
+      "title": "The losers go home early",
+      "data": [],
+      "code": [
+        "decision_tree(\"regression\",",
+        "    min_n = tune()) |>",
+        "  tune_race_anova(mpg ~ .,",
+        "    vfold_cv(mtcars, 10),",
+        "    grid = tibble(min_n = c(2, 5,",
+        "      10, 15, 20, 25)),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics(",
+        "    all_configs = TRUE) |>",
+        "  summarise(fits = sum(n))"
+      ],
+      "ask": "Six candidates and ten folds would be 60 models. How many does the race fit?",
+      "right": "46",
+      "why": "Racing saves the most when many candidates are poor and folds are many. The means of the losers come from few folds, so do not compare them with the others: collect_metrics() alone hides them. A race needs more than three folds, or it stops at once.",
+      "wrong": [
+        {
+          "text": "60",
+          "code": [
+            "tibble(fits = 6 * 10)"
+          ],
+          "why": "60 is tune_grid(): every candidate on every fold.",
+          "cols": [
+            "fits"
+          ],
+          "rows": [
+            [
+              "60"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "18",
+          "code": [
+            "tibble(fits = 6 * 3)"
+          ],
+          "why": "18 are only the first three folds, before anybody may leave.",
+          "cols": [
+            "fits"
+          ],
+          "rows": [
+            [
+              "18"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "model",
+            "tuned"
+          ],
+          "rows": [
+            [
+              "decision_tree",
+              "min_n"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "After three folds the race begins: who is clearly worse than the best is not tried any more. From the package finetune.",
+          "cols": [
+            "folds"
+          ],
+          "rows": [
+            [
+              "10"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "n is the number of folds that each candidate has seen.",
+          "cols": [
+            "min_n",
+            "mean",
+            "n",
+            "std_err"
+          ],
+          "rows": [
+            [
+              "2",
+              "3.14",
+              "10",
+              "0.31"
+            ],
+            [
+              "5",
+              "3.24",
+              "10",
+              "0.31"
+            ],
+            [
+              "10",
+              "3.59",
+              "10",
+              "0.43"
+            ],
+            [
+              "15",
+              "4.02",
+              "8",
+              "0.46"
+            ],
+            [
+              "20",
+              "4.25",
+              "5",
+              "0.52"
+            ],
+            [
+              "25",
+              "4.41",
+              "3",
+              "0.88"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "",
+          "cols": [
+            "fits"
+          ],
+          "rows": [
+            [
+              "46"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "who is left",
+          "code": [
+            "decision_tree(\"regression\",",
+            "    min_n = tune()) |>",
+            "  tune_race_anova(mpg ~ .,",
+            "    vfold_cv(mtcars, 10),",
+            "    grid = tibble(min_n = c(2, 5,",
+            "      10, 15, 20, 25)),",
+            "    metrics = metric_set(rmse)) |>",
+            "  collect_metrics() |>",
+            "  select(min_n, mean, n)"
+          ],
+          "say": "Only those that have seen all ten folds.",
+          "cols": [
+            "min_n",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "2",
+              "3.14",
+              "10"
+            ],
+            [
+              "5",
+              "3.24",
+              "10"
+            ],
+            [
+              "10",
+              "3.59",
+              "10"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

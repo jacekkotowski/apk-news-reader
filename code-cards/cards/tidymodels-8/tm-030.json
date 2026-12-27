@@ -1,0 +1,69 @@
+{
+  "id": "tm-030",
+  "topic": "penalty and mixture",
+  "title": "Coefficients that are really zero",
+  "setup": [
+    "cars <- tibble(age = 1:5, km = c(9, 20, 28, 45, 48), doors = c(3, 5, 5, 3, 5), eur = c(20, 18, 15, 14, 11))"
+  ],
+  "code": [
+    "linear_reg(penalty = 1,",
+    "    mixture = 1) |>",
+    "  set_engine(\"glmnet\") |>",
+    "  fit(eur ~ ., cars) |>",
+    "  tidy() |>",
+    "  filter(estimate == 0)"
+  ],
+  "look": {
+    "2": "tibble(penalty = rlang::eval_tidy(out$args$penalty), mixture = rlang::eval_tidy(out$args$mixture))",
+    "3": "tibble(engine = out$engine)",
+    "5": "select(out, term, estimate)"
+  },
+  "notes": {
+    "2": "mixture = 1 is the lasso, mixture = 0 is ridge.",
+    "3": "glmnet does the work.",
+    "4": "Three columns to choose from.",
+    "5": "Age says it all, and the other two get nothing.",
+    "6": "Exactly zero, not only small."
+  },
+  "ask": "Three columns: age, km, doors. How many get a coefficient of exactly 0?",
+  "answer": "nrow(out)",
+  "why": "The lasso pays for every bit of a coefficient, so columns that add little go to zero. Ridge makes all of them smaller and keeps them. To choose columns, take mixture = 1.",
+  "wrong": [
+    {
+      "code": [
+        "linear_reg(penalty = 1,",
+        "    mixture = 0) |>",
+        "  set_engine(\"glmnet\") |>",
+        "  fit(eur ~ ., cars) |>",
+        "  tidy() |>",
+        "  filter(estimate == 0)"
+      ],
+      "why": "0 is ridge, mixture = 0: small, but never zero."
+    },
+    {
+      "code": [
+        "linear_reg(penalty = 9,",
+        "    mixture = 1) |>",
+        "  set_engine(\"glmnet\") |>",
+        "  fit(eur ~ ., cars) |>",
+        "  tidy() |>",
+        "  filter(estimate == 0)"
+      ],
+      "why": "3 comes with a penalty so great that only the mean is left."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "ridge",
+      "code": [
+        "linear_reg(penalty = 1,",
+        "    mixture = 0) |>",
+        "  set_engine(\"glmnet\") |>",
+        "  fit(eur ~ ., cars) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "say": "age and km say the same, and ridge shares the effect between them."
+    }
+  ]
+}

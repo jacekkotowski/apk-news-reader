@@ -1,0 +1,58 @@
+{
+  "id": "nan-009",
+  "topic": "geom_miss_point()",
+  "title": "The points that ggplot leaves out",
+  "setup": [
+    "set.seed(3)",
+    "clients <- tibble(age = round(runif(120, 20, 80)), eur = round(40 + age / 2 + rnorm(120, 0, 8))) |> mutate(eur = if_else(age > 60 & runif(120) < 0.7, NA, eur))"
+  ],
+  "long": {
+    "clients": "one for each client"
+  },
+  "code": [
+    "clients |>",
+    "  ggplot(aes(age, eur)) +",
+    "  geom_miss_point()"
+  ],
+  "look": {
+    "1": "miss_var_summary(out)"
+  },
+  "notes": {
+    "3": "The missing values stand below the others, at their age."
+  },
+  "ask": "From which age on is eur missing?",
+  "answer": "min(out$data$age[is.na(out$data$eur)])",
+  "why": "geom_point() leaves them out and says it in a warning that nobody reads. Here you see at once that only older clients are missing. So the curve above 60 stands on the few who answered.",
+  "wrong": [
+    {
+      "code": [
+        "clients |>",
+        "  ggplot(aes(age, eur)) +",
+        "  geom_point()"
+      ],
+      "answer": "min(out$data$age)",
+      "why": "That is the youngest client of all."
+    },
+    {
+      "code": [
+        "clients |>",
+        "  drop_na() |>",
+        "  ggplot(aes(age, eur)) +",
+        "  geom_point()"
+      ],
+      "answer": "max(out$data$age)",
+      "why": "That is the oldest client who told eur."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with geom_point()",
+      "code": [
+        "clients |>",
+        "  ggplot(aes(age, eur)) +",
+        "  geom_point()"
+      ],
+      "say": "The right side looks a little thin. That is all you see."
+    }
+  ]
+}

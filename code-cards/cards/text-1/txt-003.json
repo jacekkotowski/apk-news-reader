@@ -1,0 +1,86 @@
+{
+  "id": "txt-003",
+  "topic": "str_replace(\".\")",
+  "title": "A dot is any sign",
+  "setup": [
+    "prices <- tibble(item = c(\"tea\", \"rice\"), eur = c(\"12.50\", \"3.20\"))"
+  ],
+  "code": [
+    "prices |>",
+    "  mutate(eur =",
+    "    str_replace(eur, \".\", \",\"))"
+  ],
+  "notes": {
+    "3": "The first sign has gone, whatever it was."
+  },
+  "ask": "What becomes of 12.50?",
+  "answer": "out$eur[1]",
+  "why": "The second argument is a pattern, and in a pattern a dot stands for any sign. For a real dot write fixed(\".\") or \"\\\\.\". The same is true for ( ) [ ] + * ? ^ $ and |.",
+  "wrong": [
+    {
+      "code": [
+        "prices |>",
+        "  mutate(eur = str_replace(",
+        "    eur, fixed(\".\"), \",\"))"
+      ],
+      "why": "12,50 needs fixed(\".\")."
+    },
+    {
+      "code": [
+        "prices |>",
+        "  mutate(eur = str_replace_all(",
+        "    eur, \".\", \",\"))"
+      ],
+      "why": "Only commas: that is str_replace_all() with the same pattern."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "\"\\\\.\"",
+      "code": [
+        "prices |>",
+        "  mutate(eur = str_replace(",
+        "    eur, \"\\\\.\", \",\"))"
+      ],
+      "say": "The other way to say a real dot. In R it needs two backslashes."
+    },
+    {
+      "label": "a plus",
+      "code": [
+        "tibble(lang = c(\"C++\", \"C\")) |>",
+        "  filter(str_detect(",
+        "    lang, fixed(\"C+\")))"
+      ],
+      "say": "As a pattern \"C+\" is one or more C, and both rows would fit."
+    }
+  ],
+  "write": {
+    "goal": "the prices with a comma",
+    "why": "fixed() takes the dot as a dot.",
+    "code": [
+      "prices |>",
+      "  mutate(",
+      "    eur = str_replace(eur,",
+      "      fixed(\".\"), \",\")",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "eur = str_replace(eur, \".\", \",\")"
+        ],
+        "why": "Here the dot is any sign, so the first digit goes."
+      },
+      {
+        "code": [
+          "eur = str_remove(eur, \"\\\\.\")"
+        ],
+        "why": "This makes 1250 of 12.50."
+      }
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "id": "tv-011",
+  "topic": "min_rank",
+  "title": "The place after a tie",
+  "setup": [
+    "games <- tibble(name = c(\"Ada\", \"Ben\", \"Cy\", \"Dee\"), score = c(90, 80, 80, 70))"
+  ],
+  "code": [
+    "games |>",
+    "  mutate(",
+    "    rank = min_rank(desc(score))",
+    "  )"
+  ],
+  "ask": "What is rank for Dee, with 70 points?",
+  "answer": "out$rank[out$name == \"Dee\"]",
+  "why": "Three people scored more, so Dee is 4th. Ben and Cy share rank 2, and min_rank() skips rank 3, as in sport.",
+  "notes": {
+    "1": "Ben and Cy have the same score.",
+    "4": "1, 2, 2, 4. Every row stays: a window function adds a column."
+  },
+  "wrong": [
+    {
+      "code": [
+        "games |>",
+        "  mutate(",
+        "    rank = dense_rank(desc(score))",
+        "  )"
+      ],
+      "why": "Three is dense_rank(), which leaves no gap after a tie."
+    },
+    {
+      "code": [
+        "games |>",
+        "  mutate(",
+        "    rank = min_rank(score)",
+        "  )"
+      ],
+      "why": "One is the answer without desc(). Ranking starts from the smallest value, so the lowest score would come first."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "dense_rank",
+      "code": [
+        "games |>",
+        "  mutate(",
+        "    rank = dense_rank(desc(score))",
+        "  )"
+      ],
+      "say": "1, 2, 2, 3: the next place after a tie is the next number."
+    },
+    {
+      "label": "row_number",
+      "code": [
+        "games |>",
+        "  mutate(",
+        "    rank = row_number(desc(score))",
+        "  )"
+      ],
+      "say": "No ties at all: Ben gets 2 and Cy 3 only because Ben stands first in the table."
+    }
+  ],
+  "write": {
+    "goal": "places as in sport, with a gap after a tie",
+    "why": "desc() puts the highest score first. min_rank() gives Ben and Cy the same place and skips the next one.",
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "rank = dense_rank(desc(score))"
+        ],
+        "why": "dense_rank() leaves no gap after a tie."
+      },
+      {
+        "code": [
+          "rank = min_rank(score)"
+        ],
+        "why": "Without desc() the lowest score comes first."
+      }
+    ]
+  }
+}

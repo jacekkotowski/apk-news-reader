@@ -1,0 +1,67 @@
+{
+  "id": "tm-104",
+  "topic": "bins or a curve",
+  "title": "A stair, or one bend",
+  "setup": [],
+  "code": [
+    "recipe(mpg ~ hp, mtcars) |>",
+    "  step_discretize(hp,",
+    "    num_breaks = 4,",
+    "    min_unique = 4) |>",
+    "  workflow(linear_reg()) |>",
+    "  fit(mtcars) |>",
+    "  augment(mtcars) |>",
+    "  rmse(mpg, .pred)"
+  ],
+  "look": {
+    "1": "select(summary(out), variable, role)",
+    "4": "tibble(steps = length(out$steps))",
+    "5": "tibble(fitted = out$trained)",
+    "6": "transmute(tidy(out), term, estimate = round(estimate, 1))",
+    "7": "head(transmute(out, hp, mpg, .pred = round(.pred, 1)), 4)"
+  },
+  "notes": {
+    "6": "Four bins need four numbers.",
+    "7": "All cars of one bin have the same prediction."
+  },
+  "ask": "A straight line is wrong by 3.7 miles. By how much are four bins wrong?",
+  "answer": "round(out$.estimate, 1)",
+  "why": "Bins can follow a curve, but as a stair: where a car stands in its bin is thrown away. A natural spline is a smooth curve, and here it is closer with as many numbers.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(mpg ~ hp, mtcars) |>",
+        "  step_spline_natural(hp,",
+        "    deg_free = 3) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(mtcars) |>",
+        "  augment(mtcars) |>",
+        "  rmse(mpg, .pred)"
+      ],
+      "why": "This is a natural spline, also with four numbers."
+    },
+    {
+      "code": [
+        "mtcars |>",
+        "  mutate(.pred = mean(mpg)) |>",
+        "  rmse(mpg, .pred)"
+      ],
+      "why": "5.9 is the mean for every car."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_spline_natural()",
+      "code": [
+        "recipe(mpg ~ hp, mtcars) |>",
+        "  step_spline_natural(hp,",
+        "    deg_free = 3) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(mtcars) |>",
+        "  augment(mtcars) |>",
+        "  rmse(mpg, .pred)"
+      ],
+      "say": "As many numbers as the four bins, and a smaller error."
+    }
+  ]
+}

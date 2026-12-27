@@ -1,0 +1,2022 @@
+{
+  "format": 1,
+  "id": "idea-2",
+  "lang": "R",
+  "title": "Joins",
+  "subject": "Tidyverse",
+  "about": "Repeated keys, missing keys, and rows that get lost.",
+  "rules": [
+    "left_join() keeps every left row, inner_join() only those with a match.",
+    "A key that is repeated in both tables gives every combination.",
+    "NA matches NA, unless na_matches = \"never\"."
+  ],
+  "cards": [
+    {
+      "id": "tv-016",
+      "topic": "left_join",
+      "title": "A repeated right key",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "id",
+            "amount"
+          ],
+          "rows": [
+            [
+              "1",
+              "50"
+            ],
+            [
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "70"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "phones",
+          "cols": [
+            "id",
+            "phone"
+          ],
+          "rows": [
+            [
+              "1",
+              "home"
+            ],
+            [
+              "1",
+              "work"
+            ],
+            [
+              "2",
+              "home"
+            ],
+            [
+              "4",
+              "gym"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "orders |>",
+        "  left_join(phones, by = \"id\")"
+      ],
+      "ask": "How many rows does this join make?",
+      "right": "4",
+      "why": "Order 1 matches two phones. It makes two rows; orders 2 and 3 make one each, for 4 rows.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "orders |>",
+            "  inner_join(phones, by = \"id\")"
+          ],
+          "why": "inner_join() drops order 3. It gives 3 rows, not the 4 kept by left_join().",
+          "cols": [
+            "id",
+            "amount",
+            "phone"
+          ],
+          "rows": [
+            [
+              "1",
+              "50",
+              "home"
+            ],
+            [
+              "1",
+              "50",
+              "work"
+            ],
+            [
+              "2",
+              "20",
+              "home"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "5",
+          "code": [
+            "orders |>",
+            "  full_join(phones, by = \"id\")"
+          ],
+          "why": "full_join() also keeps phones that match no order. The phone of id 4 stays, so there are 5 rows.",
+          "cols": [
+            "id",
+            "amount",
+            "phone"
+          ],
+          "rows": [
+            [
+              "1",
+              "50",
+              "home"
+            ],
+            [
+              "1",
+              "50",
+              "work"
+            ],
+            [
+              "2",
+              "20",
+              "home"
+            ],
+            [
+              "3",
+              "70",
+              "NA"
+            ],
+            [
+              "4",
+              "NA",
+              "gym"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "amount"
+          ],
+          "rows": [
+            [
+              "1",
+              "50"
+            ],
+            [
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "70"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "id",
+            "amount",
+            "phone"
+          ],
+          "rows": [
+            [
+              "1",
+              "50",
+              "home"
+            ],
+            [
+              "1",
+              "50",
+              "work"
+            ],
+            [
+              "2",
+              "20",
+              "home"
+            ],
+            [
+              "3",
+              "70",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "keep one phone",
+          "code": [
+            "orders |>",
+            "  left_join(",
+            "    distinct(phones, id,",
+            "      .keep_all = TRUE),",
+            "    by = \"id\"",
+            "  )"
+          ],
+          "say": "distinct() keeps only the first phone of id 1. The join then gives 3 rows, one per order.",
+          "cols": [
+            "id",
+            "amount",
+            "phone"
+          ],
+          "rows": [
+            [
+              "1",
+              "50",
+              "home"
+            ],
+            [
+              "2",
+              "20",
+              "home"
+            ],
+            [
+              "3",
+              "70",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "every order, with all its phones",
+        "why": "left_join() keeps every order. Order 1 comes twice, and order 3 gets NA.",
+        "first": [
+          "orders |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "amount",
+            "phone"
+          ],
+          "rows": [
+            [
+              "1",
+              "50",
+              "home"
+            ],
+            [
+              "1",
+              "50",
+              "work"
+            ],
+            [
+              "2",
+              "20",
+              "home"
+            ],
+            [
+              "3",
+              "70",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "left_join(phones, by = \"id\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "inner_join(phones, by = \"id\")"
+            ],
+            "why": "inner_join() drops order 3, which has no phone."
+          },
+          {
+            "code": [
+              "full_join(phones, by = \"id\")"
+            ],
+            "why": "full_join() also keeps the phone of id 4, which belongs to no order."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "amount",
+              "phone"
+            ],
+            "rows": [
+              [
+                "1",
+                "50",
+                "home"
+              ],
+              [
+                "1",
+                "50",
+                "work"
+              ],
+              [
+                "2",
+                "20",
+                "home"
+              ],
+              [
+                "3",
+                "70",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "amount",
+              "phone"
+            ],
+            "rows": [
+              [
+                "1",
+                "50",
+                "home"
+              ],
+              [
+                "1",
+                "50",
+                "work"
+              ],
+              [
+                "2",
+                "20",
+                "home"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "amount",
+              "phone"
+            ],
+            "rows": [
+              [
+                "1",
+                "50",
+                "home"
+              ],
+              [
+                "1",
+                "50",
+                "work"
+              ],
+              [
+                "2",
+                "20",
+                "home"
+              ],
+              [
+                "3",
+                "70",
+                "NA"
+              ],
+              [
+                "4",
+                "NA",
+                "gym"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-017",
+      "topic": "inner_join",
+      "title": "The rows that disappear",
+      "data": [
+        {
+          "name": "customers",
+          "cols": [
+            "id",
+            "name"
+          ],
+          "rows": [
+            [
+              "1",
+              "A"
+            ],
+            [
+              "2",
+              "B"
+            ],
+            [
+              "3",
+              "C"
+            ],
+            [
+              "4",
+              "D"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "buyers",
+          "cols": [
+            "id",
+            "amount"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "customers |>",
+        "  inner_join(buyers, by = \"id\")"
+      ],
+      "ask": "How many customer rows survive?",
+      "right": "3",
+      "why": "Only ids 1, 2 and 3 are in both tables. Customer 4 has no buyer, so 3 rows remain.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "customers |>",
+            "  left_join(buyers, by = \"id\")"
+          ],
+          "why": "left_join() keeps customer 4, with no amount. That gives 4 rows instead of 3.",
+          "cols": [
+            "id",
+            "name",
+            "amount"
+          ],
+          "rows": [
+            [
+              "1",
+              "A",
+              "10"
+            ],
+            [
+              "2",
+              "B",
+              "20"
+            ],
+            [
+              "3",
+              "C",
+              "30"
+            ],
+            [
+              "4",
+              "D",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "customers |>",
+            "  anti_join(buyers, by = \"id\")"
+          ],
+          "why": "anti_join() keeps only ids absent from buyers. It gives 1 row, customer 4.",
+          "cols": [
+            "id",
+            "name"
+          ],
+          "rows": [
+            [
+              "4",
+              "D"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "name"
+          ],
+          "rows": [
+            [
+              "1",
+              "A"
+            ],
+            [
+              "2",
+              "B"
+            ],
+            [
+              "3",
+              "C"
+            ],
+            [
+              "4",
+              "D"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "id",
+            "name",
+            "amount"
+          ],
+          "rows": [
+            [
+              "1",
+              "A",
+              "10"
+            ],
+            [
+              "2",
+              "B",
+              "20"
+            ],
+            [
+              "3",
+              "C",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "keep unmatched customers",
+          "code": [
+            "customers |>",
+            "  left_join(buyers, by = \"id\")"
+          ],
+          "say": "The missing amount is NA. A left join keeps all 4 customers.",
+          "cols": [
+            "id",
+            "name",
+            "amount"
+          ],
+          "rows": [
+            [
+              "1",
+              "A",
+              "10"
+            ],
+            [
+              "2",
+              "B",
+              "20"
+            ],
+            [
+              "3",
+              "C",
+              "30"
+            ],
+            [
+              "4",
+              "D",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "only the customers who bought, and how much",
+        "why": "inner_join() keeps only the ids that are in both tables, and adds the amount.",
+        "first": [
+          "customers |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "name",
+            "amount"
+          ],
+          "rows": [
+            [
+              "1",
+              "A",
+              "10"
+            ],
+            [
+              "2",
+              "B",
+              "20"
+            ],
+            [
+              "3",
+              "C",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "inner_join(buyers, by = \"id\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "left_join(buyers, by = \"id\")"
+            ],
+            "why": "left_join() also keeps customer 4, who bought nothing."
+          },
+          {
+            "code": [
+              "semi_join(buyers, by = \"id\")"
+            ],
+            "why": "semi_join() keeps the right customers but adds no column."
+          },
+          {
+            "code": [
+              "anti_join(buyers, by = \"id\")"
+            ],
+            "why": "anti_join() keeps only the customers who are not in buyers."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "name",
+              "amount"
+            ],
+            "rows": [
+              [
+                "1",
+                "A",
+                "10"
+              ],
+              [
+                "2",
+                "B",
+                "20"
+              ],
+              [
+                "3",
+                "C",
+                "30"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "name",
+              "amount"
+            ],
+            "rows": [
+              [
+                "1",
+                "A",
+                "10"
+              ],
+              [
+                "2",
+                "B",
+                "20"
+              ],
+              [
+                "3",
+                "C",
+                "30"
+              ],
+              [
+                "4",
+                "D",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "name"
+            ],
+            "rows": [
+              [
+                "1",
+                "A"
+              ],
+              [
+                "2",
+                "B"
+              ],
+              [
+                "3",
+                "C"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "name"
+            ],
+            "rows": [
+              [
+                "4",
+                "D"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-018",
+      "topic": "many-to-many",
+      "title": "Both keys repeat",
+      "data": [
+        {
+          "name": "visits",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "notes",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "b"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "visits |>",
+        "  left_join(notes, by = \"id\",",
+        "    relationship = \"many-to-many\")"
+      ],
+      "ask": "How many rows does this join make?",
+      "right": "6",
+      "why": "For a, 2 visits meet 2 notes: 4 rows. For b, 1 visit meets 2 notes: 2 rows. The answer is 6.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "visits |>",
+            "  left_join(",
+            "    distinct(notes, id),",
+            "    by = \"id\"",
+            "  )"
+          ],
+          "why": "Making notes unique gives 1 note for a and 1 for b. It makes 3 rows, not 6.",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "notes |>",
+            "  right_join(",
+            "    distinct(visits, id),",
+            "    by = \"id\"",
+            "  )"
+          ],
+          "why": "With unique visits, a and b stand there once each. Each meets 2 notes, so there are 4 rows.",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "b"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "b"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "inner join",
+          "code": [
+            "visits |>",
+            "  inner_join(notes, by = \"id\",",
+            "    relationship = \"many-to-many\")"
+          ],
+          "say": "The repeated matches still make 6 rows. inner_join does not remove these matches.",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "b"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "every visit with every note of its id",
+        "why": "Each visit of a meets both notes of a. relationship says that you expect many matches on both sides, so R does not warn.",
+        "first": [
+          "visits |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "b"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "left_join(notes, by = \"id\",",
+              "  relationship = \"many-to-many\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "left_join(distinct(notes, id),",
+              "  by = \"id\")"
+            ],
+            "why": "distinct() leaves only one note for each id."
+          },
+          {
+            "code": [
+              "semi_join(notes, by = \"id\")"
+            ],
+            "why": "semi_join() only chooses visits. It never repeats one."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id"
+            ],
+            "rows": [
+              [
+                "a"
+              ],
+              [
+                "a"
+              ],
+              [
+                "a"
+              ],
+              [
+                "a"
+              ],
+              [
+                "b"
+              ],
+              [
+                "b"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id"
+            ],
+            "rows": [
+              [
+                "a"
+              ],
+              [
+                "a"
+              ],
+              [
+                "b"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id"
+            ],
+            "rows": [
+              [
+                "a"
+              ],
+              [
+                "a"
+              ],
+              [
+                "b"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-019",
+      "topic": "join direction",
+      "title": "Which unmatched rows stay?",
+      "data": [
+        {
+          "name": "left",
+          "cols": [
+            "id",
+            "name"
+          ],
+          "rows": [
+            [
+              "1",
+              "A"
+            ],
+            [
+              "2",
+              "B"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "right",
+          "cols": [
+            "id",
+            "score"
+          ],
+          "rows": [
+            [
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "left |>",
+        "  full_join(right, by = \"id\")"
+      ],
+      "ask": "How many rows come from this join?",
+      "right": "3",
+      "why": "Id 1 comes only from left, id 2 from both, and id 3 only from right. That is 3 rows.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "left |>",
+            "  left_join(right, by = \"id\")"
+          ],
+          "why": "left_join() drops id 3. It keeps only ids 1 and 2, so 2 rows remain.",
+          "cols": [
+            "id",
+            "name",
+            "score"
+          ],
+          "rows": [
+            [
+              "1",
+              "A",
+              "NA"
+            ],
+            [
+              "2",
+              "B",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "left |>",
+            "  inner_join(right, by = \"id\")"
+          ],
+          "why": "inner_join() keeps only the shared id 2. It gives 1 row.",
+          "cols": [
+            "id",
+            "name",
+            "score"
+          ],
+          "rows": [
+            [
+              "2",
+              "B",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "name"
+          ],
+          "rows": [
+            [
+              "1",
+              "A"
+            ],
+            [
+              "2",
+              "B"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "id",
+            "name",
+            "score"
+          ],
+          "rows": [
+            [
+              "1",
+              "A",
+              "NA"
+            ],
+            [
+              "2",
+              "B",
+              "20"
+            ],
+            [
+              "3",
+              "NA",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "keep right rows",
+          "code": [
+            "left |>",
+            "  right_join(right, by = \"id\")"
+          ],
+          "say": "right_join() keeps ids 2 and 3. It gives 2 rows.",
+          "cols": [
+            "id",
+            "name",
+            "score"
+          ],
+          "rows": [
+            [
+              "2",
+              "B",
+              "20"
+            ],
+            [
+              "3",
+              "NA",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "all ids, from left and from right",
+        "why": "full_join() keeps the ids of both tables and puts NA where something is missing.",
+        "first": [
+          "left |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "name",
+            "score"
+          ],
+          "rows": [
+            [
+              "1",
+              "A",
+              "NA"
+            ],
+            [
+              "2",
+              "B",
+              "20"
+            ],
+            [
+              "3",
+              "NA",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "full_join(right, by = \"id\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "left_join(right, by = \"id\")"
+            ],
+            "why": "left_join() drops id 3, which is only in right."
+          },
+          {
+            "code": [
+              "right_join(right, by = \"id\")"
+            ],
+            "why": "right_join() drops id 1, which is only in left."
+          },
+          {
+            "code": [
+              "inner_join(right, by = \"id\")"
+            ],
+            "why": "inner_join() keeps only id 2, which is in both."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "name",
+              "score"
+            ],
+            "rows": [
+              [
+                "1",
+                "A",
+                "NA"
+              ],
+              [
+                "2",
+                "B",
+                "20"
+              ],
+              [
+                "3",
+                "NA",
+                "30"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "name",
+              "score"
+            ],
+            "rows": [
+              [
+                "1",
+                "A",
+                "NA"
+              ],
+              [
+                "2",
+                "B",
+                "20"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "name",
+              "score"
+            ],
+            "rows": [
+              [
+                "2",
+                "B",
+                "20"
+              ],
+              [
+                "3",
+                "NA",
+                "30"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "name",
+              "score"
+            ],
+            "rows": [
+              [
+                "2",
+                "B",
+                "20"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv-020",
+      "topic": "NA joins",
+      "title": "Missing keys match",
+      "data": [
+        {
+          "name": "x",
+          "cols": [
+            "id",
+            "xvalue"
+          ],
+          "rows": [
+            [
+              "1",
+              "a"
+            ],
+            [
+              "NA",
+              "b"
+            ],
+            [
+              "NA",
+              "c"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "y",
+          "cols": [
+            "id",
+            "yvalue"
+          ],
+          "rows": [
+            [
+              "1",
+              "A"
+            ],
+            [
+              "NA",
+              "B"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "x |>",
+        "  inner_join(y, by = \"id\")"
+      ],
+      "ask": "How many rows does this join make?",
+      "right": "3",
+      "why": "In dplyr NA matches NA. Id 1 gives 1 row, and the 2 missing ids in x each match the missing id in y: 3 rows.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "x |>",
+            "  inner_join(y, by = \"id\",",
+            "    na_matches = \"never\")"
+          ],
+          "why": "With na_matches = \"never\" a missing id matches nothing. Only id 1 is left, 1 row.",
+          "cols": [
+            "id",
+            "xvalue",
+            "yvalue"
+          ],
+          "rows": [
+            [
+              "1",
+              "a",
+              "A"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "x |>",
+            "  distinct(id) |>",
+            "  inner_join(y, by = \"id\")"
+          ],
+          "why": "distinct() makes the 2 missing ids in x one row. Id 1 and one NA then match, 2 rows.",
+          "cols": [
+            "id",
+            "yvalue"
+          ],
+          "rows": [
+            [
+              "1",
+              "A"
+            ],
+            [
+              "NA",
+              "B"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "xvalue"
+          ],
+          "rows": [
+            [
+              "1",
+              "a"
+            ],
+            [
+              "NA",
+              "b"
+            ],
+            [
+              "NA",
+              "c"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "id",
+            "xvalue",
+            "yvalue"
+          ],
+          "rows": [
+            [
+              "1",
+              "a",
+              "A"
+            ],
+            [
+              "NA",
+              "b",
+              "B"
+            ],
+            [
+              "NA",
+              "c",
+              "B"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "NA matches nothing",
+          "code": [
+            "x |>",
+            "  left_join(y, by = \"id\",",
+            "    na_matches = \"never\")"
+          ],
+          "say": "A left join still keeps all 3 rows of x, but the missing ids no longer borrow B from y.",
+          "cols": [
+            "id",
+            "xvalue",
+            "yvalue"
+          ],
+          "rows": [
+            [
+              "1",
+              "a",
+              "A"
+            ],
+            [
+              "NA",
+              "b",
+              "NA"
+            ],
+            [
+              "NA",
+              "c",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the rows whose id is known in both tables",
+        "why": "In dplyr NA matches NA. na_matches = \"never\" stops that, and inner_join() drops the rows without a match.",
+        "first": [
+          "x |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "xvalue",
+            "yvalue"
+          ],
+          "rows": [
+            [
+              "1",
+              "a",
+              "A"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "inner_join(y, by = \"id\",",
+              "  na_matches = \"never\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "inner_join(y, by = \"id\")"
+            ],
+            "why": "The missing ids match each other, although nobody knows whether they are the same."
+          },
+          {
+            "code": [
+              "left_join(y, by = \"id\",",
+              "  na_matches = \"never\")"
+            ],
+            "why": "left_join() also keeps the rows of x that match nothing."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "xvalue",
+              "yvalue"
+            ],
+            "rows": [
+              [
+                "1",
+                "a",
+                "A"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "xvalue",
+              "yvalue"
+            ],
+            "rows": [
+              [
+                "1",
+                "a",
+                "A"
+              ],
+              [
+                "NA",
+                "b",
+                "B"
+              ],
+              [
+                "NA",
+                "c",
+                "B"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "xvalue",
+              "yvalue"
+            ],
+            "rows": [
+              [
+                "1",
+                "a",
+                "A"
+              ],
+              [
+                "NA",
+                "b",
+                "NA"
+              ],
+              [
+                "NA",
+                "c",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    }
+  ]
+}

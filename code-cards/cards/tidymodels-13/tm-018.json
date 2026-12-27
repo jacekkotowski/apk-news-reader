@@ -1,0 +1,109 @@
+{
+  "id": "tm-018",
+  "topic": "logistic_reg()",
+  "title": "More dose, and a minus sign",
+  "setup": [
+    "patients <- tibble(dose = 1:6, ill = factor(c(\"no\", \"no\", \"yes\", \"no\", \"yes\", \"yes\")))"
+  ],
+  "code": [
+    "patients |>",
+    "  mutate(ill = fct_rev(ill)) |>",
+    "  fit(logistic_reg(), ill ~ dose,",
+    "    data = _) |>",
+    "  tidy() |>",
+    "  select(term, estimate)"
+  ],
+  "notes": {
+    "1": "With more dose more people are ill.",
+    "2": "yes becomes the first level, as sens() and roc_auc() like it. The rows look the same.",
+    "4": "_ is the place of the table in R’s own pipe.",
+    "5": "tidy() makes a table of the model. The estimates are logs of odds.",
+    "6": "The estimate of dose is negative."
+  },
+  "look": {
+    "5": "select(out, term, estimate, p.value)"
+  },
+  "ask": "With more dose more people are ill. What is the estimate of dose?",
+  "answer": "out$estimate[2]",
+  "why": "A logistic model describes the second level. After fct_rev() that is no, and no becomes rarer with the dose. sens() and roc_auc() look at the first level.",
+  "wrong": [
+    {
+      "code": [
+        "patients |>",
+        "  fit(logistic_reg(), ill ~ dose,",
+        "    data = _) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "why": "1.21 comes without fct_rev(). Then yes is the second level."
+    },
+    {
+      "code": [
+        "patients |>",
+        "  mutate(ill = fct_rev(ill)) |>",
+        "  fit(logistic_reg(), ill ~ dose,",
+        "    data = _) |>",
+        "  tidy(exponentiate = TRUE) |>",
+        "  select(term, estimate)"
+      ],
+      "why": "0.3 is exp(-1.21), an odds ratio. That is tidy(exponentiate = TRUE)."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the probabilities",
+      "code": [
+        "patients |>",
+        "  mutate(ill = fct_rev(ill)) |>",
+        "  fit(logistic_reg(), ill ~ dose,",
+        "    data = _) |>",
+        "  predict(tibble(dose = 6),",
+        "    type = \"prob\")"
+      ],
+      "say": "These are right in both orders, because each column has the name of its level."
+    },
+    {
+      "label": "without fct_rev()",
+      "code": [
+        "patients |>",
+        "  fit(logistic_reg(), ill ~ dose,",
+        "    data = _) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "say": "The same model with all signs turned. So say which level a coefficient is about."
+    }
+  ],
+  "write": {
+    "goal": "the odds ratio of yes for one more dose",
+    "why": "yes is the second level, so the model describes it, and exponentiate = TRUE turns a log of odds into a ratio.",
+    "code": [
+      "patients |>",
+      "  fit(logistic_reg(), ill ~ dose,",
+      "    data = _) |>",
+      "  tidy(exponentiate = TRUE) |>",
+      "  select(term, estimate)"
+    ],
+    "lines": [
+      2,
+      4
+    ],
+    "early": {
+      "4": "Nothing is fitted yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(ill = fct_rev(ill))"
+        ],
+        "why": "Then the model describes no, and the ratio is turned round."
+      },
+      {
+        "code": [
+          "tidy()"
+        ],
+        "why": "This gives the log of the ratio, 1.21."
+      }
+    ]
+  }
+}

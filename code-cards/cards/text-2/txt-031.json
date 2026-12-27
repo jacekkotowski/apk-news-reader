@@ -1,0 +1,70 @@
+{
+  "id": "txt-031",
+  "topic": "separate_wider_regex()",
+  "title": "The code without a line",
+  "setup": [
+    "parts <- tibble(code = c(\"PL-204\", \"DE-7\", \"PL205\"))"
+  ],
+  "code": [
+    "parts |>",
+    "  separate_wider_regex(code, c(",
+    "    land = \"[A-Z]+\", \"-\",",
+    "    nr = \"\\\\d+\"),",
+    "    too_few = \"align_start\")"
+  ],
+  "notes": {
+    "5": "PL205 fits as far as PL. There is no line after it, so the rest is NA."
+  },
+  "ask": "How many numbers are missing?",
+  "answer": "sum(is.na(out$nr))",
+  "why": "The parts have to follow each other without a gap. Without too_few the code would stop at PL205. align_start keeps what fits, so count the missing ones, or the bad codes hide in your data.",
+  "wrong": [
+    {
+      "code": [
+        "parts |>",
+        "  separate_wider_regex(code, c(",
+        "    land = \"[A-Z]+\", \"-?\",",
+        "    nr = \"\\\\d+\"),",
+        "    too_few = \"align_start\")"
+      ],
+      "why": "0 needs \"-?\": the line may be there or not."
+    },
+    {
+      "code": [
+        "parts |>",
+        "  separate_wider_regex(code, c(",
+        "    land = \"[A-Z]+\", \"-\",",
+        "    nr = \"\\\\d{3}\"),",
+        "    too_few = \"align_start\")"
+      ],
+      "why": "2 is what three digits exactly would give: DE-7 has only one."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without too_few",
+      "code": [
+        "parts |>",
+        "  separate_wider_regex(code, c(",
+        "    land = \"[A-Z]+\", \"-\",",
+        "    nr = \"\\\\d+\"))"
+      ],
+      "stops": true,
+      "say": "It stops and says which rows do not fit. That is often what you want."
+    },
+    {
+      "label": "too_few = \"debug\"",
+      "code": [
+        "parts |>",
+        "  separate_wider_regex(code, c(",
+        "    land = \"[A-Z]+\", \"-\",",
+        "    nr = \"\\\\d+\"),",
+        "    too_few = \"debug\") |>",
+        "  suppressWarnings() |>",
+        "  filter(!code_ok) |>",
+        "  select(code, code_matches)"
+      ],
+      "say": "debug adds columns that say how far each text fits."
+    }
+  ]
+}

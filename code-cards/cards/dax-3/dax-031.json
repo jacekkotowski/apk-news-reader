@@ -1,0 +1,140 @@
+{
+ "id": "dax-031",
+ "topic": "DATESBETWEEN and a blank",
+ "title": "April is in March already",
+ "setup": [
+  "Sales <- tibble(Day = as.Date(c(\"2026-01-10\", \"2026-02-10\", \"2026-04-10\")), Eur = c(10, 20, 40))",
+  "Dates <- tibble(Day = seq(as.Date(\"2026-01-01\"), as.Date(\"2026-04-30\"), \"day\"), Month = format(Day, \"%Y-%m\"))"
+ ],
+ "relations": [
+  {
+   "from": "Dates[Day]",
+   "to": "Sales[Day]"
+  }
+ ],
+ "measures": [
+  "Sold = SUM(Sales[Eur])"
+ ],
+ "visual": {
+  "by": [
+   "Dates[Month]"
+  ],
+  "show": [
+   "Sold"
+  ]
+ },
+ "code": [
+  "Run = CALCULATE(",
+  "  [Sold],",
+  "  DATESBETWEEN(Dates[Day],",
+  "    BLANK(), MAX(Sales[Day]))",
+  ")"
+ ],
+ "ask": "Nothing was sold in March. In a table by Month, what is Run for 2026-03?",
+ "answer": "c(out$Run[out$Month == \"2026-03\"], NA)[1]",
+ "why": "In March MAX(Sales[Day]) is blank. A blank start means from the first day, but a blank end means up to the last one. So the 40 of April is in it.",
+ "steps": [
+  {
+   "lines": [
+    3,
+    4
+   ],
+   "run": [
+    "EVALUATE",
+    "CALCULATETABLE(",
+    "  VAR d = DATESBETWEEN(Dates[Day], BLANK(), MAX(Sales[Day]))",
+    "  RETURN ROW(\"First\", MINX(d, Dates[Day]), \"Last\", MAXX(d, Dates[Day]), \"Days\", COUNTROWS(d)),",
+    "  Dates[Month] = \"2026-03\")"
+   ],
+   "note": "For 2026-03: all days that Dates has."
+  },
+  {
+   "lines": [
+    2,
+    2
+   ],
+   "note": "Sold on those days."
+  }
+ ],
+ "wrong": [
+  {
+   "code": [
+    "Run = CALCULATE(",
+    "  [Sold],",
+    "  DATESBETWEEN(Dates[Day],",
+    "    BLANK(), MAX(Dates[Day]))",
+    ")"
+   ],
+   "why": "30 is right for a running total. It needs MAX(Dates[Day]), which is never blank."
+  },
+  {
+   "code": [
+    "Run = CALCULATE(",
+    "  [Sold],",
+    "  Dates[Day] <= MAX(Sales[Day])",
+    ")"
+   ],
+   "why": "blank is what <= gives: no day is before a blank."
+  }
+ ],
+ "whatif": [
+  {
+   "label": "MAX(Dates[Day])",
+   "code": [
+    "Run = CALCULATE(",
+    "  [Sold],",
+    "  DATESBETWEEN(Dates[Day],",
+    "    BLANK(), MAX(Dates[Day]))",
+    ")"
+   ],
+   "say": "Ask the date table for the end, not the sales."
+  },
+  {
+   "label": "Dates[Day] <= …",
+   "code": [
+    "Run = CALCULATE(",
+    "  [Sold],",
+    "  Dates[Day] <= MAX(Sales[Day])",
+    ")"
+   ],
+   "say": "The same blank, and now March has nothing at all."
+  }
+ ],
+ "write": {
+  "goal": "a running total, March too",
+  "why": "Every month has a last day in Dates, also without a sale.",
+  "code": [
+   "Run = CALCULATE(",
+   "  [Sold],",
+   "  DATESBETWEEN(Dates[Day],",
+   "    BLANK(),",
+   "    MAX(Dates[Day])",
+   "  )",
+   ")"
+  ],
+  "lines": [
+   5,
+   5
+  ],
+  "wrong": [
+   {
+    "code": [
+     "BLANK()"
+    ],
+    "why": "A blank end in every row: always all days."
+   },
+   {
+    "code": [
+     "MAX(Sales[Day])"
+    ],
+    "why": "In March this is blank, and a blank end means up to the last day."
+   },
+   {
+    "code": [
+     "MIN(Dates[Day])"
+    ],
+    "why": "This stops at the first day of the month."
+   }
+  ]
+ }
+}

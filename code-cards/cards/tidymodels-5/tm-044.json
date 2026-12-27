@@ -1,0 +1,92 @@
+{
+  "id": "tm-044",
+  "topic": "step_other()",
+  "title": "One of six is not rare",
+  "setup": [
+    "sales <- tibble(shop = c(\"A\", \"A\", \"A\", \"A\", \"B\", \"C\"))"
+  ],
+  "code": [
+    "recipe(~ shop, data = sales) |>",
+    "  step_other(shop) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL) |>",
+    "  count(shop)"
+  ],
+  "notes": {
+    "2": "It puts rare values together as “other”. Rare is, by default, under 5 % of the rows.",
+    "5": "B and C are 17 % each, so nothing happens."
+  },
+  "ask": "How many different shops are left?",
+  "answer": "nrow(out)",
+  "why": "threshold = 0.05 is a share of the training rows. For a number of rows write 1 or more: threshold = 2 means “at least two rows”.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ shop, data = sales) |>",
+        "  step_other(shop,",
+        "    threshold = 0.2) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  count(shop)"
+      ],
+      "why": "2 needs a higher threshold: 0.2."
+    },
+    {
+      "code": [
+        "recipe(~ shop, data = sales) |>",
+        "  step_other(shop,",
+        "    threshold = 0.2) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  filter(shop != \"other\") |>",
+        "  count(shop)"
+      ],
+      "why": "1 is A alone, without “other”."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a shop that is new",
+      "code": [
+        "recipe(~ shop, data = sales) |>",
+        "  step_other(shop,",
+        "    threshold = 2) |>",
+        "  prep() |>",
+        "  bake(new_data = tibble(",
+        "    shop = factor(c(\"A\", \"D\"))))"
+      ],
+      "say": "A shop never seen goes to “other” too, but only when there is an “other”."
+    }
+  ],
+  "write": {
+    "goal": "the rows of A and of all the others",
+    "why": "A threshold of 1 or more is a number of rows.",
+    "code": [
+      "recipe(~ shop, data = sales) |>",
+      "  step_other(shop,",
+      "    threshold = 2",
+      "  ) |>",
+      "  prep() |>",
+      "  bake(new_data = NULL) |>",
+      "  count(shop)"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "threshold = 0.05"
+        ],
+        "why": "A sixth is more than 5 %."
+      },
+      {
+        "code": [
+          "threshold = 1"
+        ],
+        "why": "Every shop has at least one row."
+      }
+    ]
+  }
+}

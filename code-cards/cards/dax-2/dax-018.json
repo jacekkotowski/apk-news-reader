@@ -1,0 +1,159 @@
+{
+  "id": "dax-018",
+  "topic": "TREATAS",
+  "title": "A relationship only for one measure",
+  "setup": [
+    "Sales <- tibble(Item = c(\"tea\", \"jam\", \"soap\"), Eur = c(30, 10, 5))",
+    "Product <- tibble(Item = c(\"tea\", \"jam\", \"soap\"), Kind = c(\"food\", \"food\", \"home\"))",
+    "Budget <- tibble(Kind = c(\"food\", \"home\", \"toys\"), Plan = c(80, 10, 5))"
+  ],
+  "relations": [
+    {
+      "from": "Product[Item]",
+      "to": "Sales[Item]"
+    }
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Product[Kind]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "Planned = CALCULATE(",
+    "  SUM(Budget[Plan]),",
+    "  TREATAS(",
+    "    VALUES(Product[Kind]),",
+    "    Budget[Kind]",
+    "  )",
+    ")"
+  ],
+  "ask": "There is no relationship to Budget. In a table by Product[Kind], what is Planned in the total?",
+  "answer": "out$Planned[out$Kind == \"Total\"]",
+  "why": "TREATAS takes the kinds it finds in Product and filters Budget with them. In the total these are food and home: 80 + 10. toys has no product, so its plan is left out.",
+  "steps": [
+    {
+      "lines": [
+        4,
+        4
+      ],
+      "run": [
+        "EVALUATE",
+        "VALUES(Product[Kind])",
+        "ORDER BY Product[Kind]"
+      ],
+      "note": "In the total: these are the kinds of the products."
+    },
+    {
+      "lines": [
+        3,
+        6
+      ],
+      "run": [
+        "EVALUATE",
+        "CALCULATETABLE(Budget, TREATAS(VALUES(Product[Kind]), Budget[Kind]))",
+        "ORDER BY Budget[Kind]"
+      ],
+      "note": "TREATAS puts them on Budget[Kind] as a filter. toys is not among them."
+    },
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "note": "The plan of these rows. In a row of the report there is only one kind."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Planned =",
+        "SUM(Budget[Plan])"
+      ],
+      "why": "95 is the whole budget. TREATAS filters it in the total too."
+    },
+    {
+      "code": [
+        "Planned = CALCULATE(",
+        "  SUM(Budget[Plan]),",
+        "  Budget[Kind] =",
+        "    MAX(Product[Kind])",
+        ")"
+      ],
+      "why": "10 is the plan of one kind. MAX gives a single one: right in a row, wrong in the total."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "MAX",
+      "code": [
+        "Planned = CALCULATE(",
+        "  SUM(Budget[Plan]),",
+        "  Budget[Kind] =",
+        "    MAX(Product[Kind])",
+        ")"
+      ],
+      "say": "MAX gives the last kind of the alphabet. The rows look right, the total is the plan of home."
+    },
+    {
+      "label": "by Product[Item]",
+      "code": [
+        "Planned = CALCULATE(",
+        "  SUM(Budget[Plan]),",
+        "  TREATAS(",
+        "    VALUES(Product[Kind]),",
+        "    Budget[Kind]",
+        "  )",
+        ")"
+      ],
+      "visual": {
+        "by": [
+          "Product[Item]"
+        ],
+        "show": [
+          "Sold"
+        ]
+      },
+      "say": "An item has one kind, so it shows the whole plan of this kind."
+    }
+  ],
+  "write": {
+    "goal": "the plan of each kind, without a relationship",
+    "why": "First the values, then the column that they should filter.",
+    "code": [
+      "Planned = CALCULATE(",
+      "  SUM(Budget[Plan]),",
+      "  TREATAS(",
+      "    VALUES(Product[Kind]),",
+      "    Budget[Kind]",
+      "  )",
+      ")"
+    ],
+    "lines": [
+      4,
+      5
+    ],
+    "early": {
+      "5": "TREATAS first needs the values. Budget[Kind] is where they go."
+    },
+    "wrong": [
+      {
+        "code": [
+          "ALL(Product[Kind])"
+        ],
+        "why": "ALL gives every kind in every row."
+      },
+      {
+        "code": [
+          "VALUES(Budget[Kind])"
+        ],
+        "why": "These are the kinds of the budget itself. The row home does not filter them."
+      }
+    ]
+  }
+}

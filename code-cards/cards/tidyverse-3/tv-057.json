@@ -1,0 +1,96 @@
+{
+  "id": "tv-057",
+  "topic": "if_else(missing)",
+  "title": "Two groups, and a third",
+  "setup": [
+    "people <- tibble(name = c(\"Ana\", \"Bo\", \"Cy\", \"Dee\"), age = c(34, NA, 8, 41))"
+  ],
+  "code": [
+    "people |>",
+    "  mutate(kind = if_else(",
+    "    age >= 18, \"adult\", \"child\")",
+    "  ) |>",
+    "  count(kind)"
+  ],
+  "notes": {
+    "4": "Nobody knows the age of Bo, so nobody knows the kind."
+  },
+  "ask": "How many rows does the result have?",
+  "answer": "nrow(out)",
+  "why": "A question to a gap has no answer: Bo gets NA, and count() shows it as a group of its own. missing gives such rows a name.",
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  mutate(kind = if_else(",
+        "    age >= 18, \"adult\", \"child\",",
+        "    missing = \"child\")",
+        "  ) |>",
+        "  count(kind)"
+      ],
+      "why": "2 would need missing = \"child\". That is a decision, not a fact."
+    },
+    {
+      "code": [
+        "people |>",
+        "  mutate(kind = if_else(",
+        "    age >= 18, \"adult\", \"child\"))"
+      ],
+      "why": "4 are the people before they are counted."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a name for the gap",
+      "code": [
+        "people |>",
+        "  mutate(kind = if_else(",
+        "    age >= 18, \"adult\", \"child\",",
+        "    missing = \"unknown\")",
+        "  ) |>",
+        "  count(kind)"
+      ],
+      "say": "Now the reader of the table sees what the third row means."
+    },
+    {
+      "label": "the other way round",
+      "code": [
+        "people |>",
+        "  filter(!(age >= 18))"
+      ],
+      "say": "Bo is in neither half: filter(age >= 18) drops him, and so does its opposite."
+    }
+  ],
+  "write": {
+    "goal": "each person as adult, child or unknown",
+    "why": "missing gives the gap a name.",
+    "code": [
+      "people |>",
+      "  mutate(kind = if_else(",
+      "    age >= 18, \"adult\", \"child\",",
+      "    missing = \"unknown\"",
+      "  ))"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "early": {
+      "4": "First the question and its two answers."
+    },
+    "wrong": [
+      {
+        "code": [
+          "missing = \"child\""
+        ],
+        "why": "Bo may be an adult."
+      },
+      {
+        "code": [
+          ".default = \"unknown\""
+        ],
+        "why": "This argument belongs to case_when()."
+      }
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "id": "pq-001",
+  "topic": "<> and null",
+  "title": "Rome goes, the gap stays",
+  "setup": [
+    "cities <- tibble(city = c(\"Rome\", NA, \"Oslo\"), temp = c(20, 18, 5))"
+  ],
+  "code": [
+    "let",
+    "  Kept = Table.SelectRows(cities,",
+    "    each [city] <> \"Rome\")",
+    "in Kept"
+  ],
+  "notes": {
+    "3": "null <> \"Rome\" is true, so this row stays."
+  },
+  "ask": "One city is missing. How many rows are left?",
+  "answer": "nrow(out)",
+  "why": "= and <> also work on null: null <> \"Rome\" is true. In SQL and in dplyr the row with the gap would be gone.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Kept = Table.SelectRows(cities,",
+        "    each [city] <> \"Rome\"",
+        "      and [city] <> null)",
+        "in Kept"
+      ],
+      "why": "1 needs a second condition: and [city] <> null."
+    },
+    {
+      "code": [
+        "let",
+        "  Kept = Table.SelectRows(cities,",
+        "    each [city] <> \"rome\")",
+        "in Kept"
+      ],
+      "why": "3 would be with \"rome\". M tells large letters from small ones, so nothing is taken out."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "Text.StartsWith()",
+      "code": [
+        "let",
+        "  Kept = Table.SelectRows(cities,",
+        "    each not Text.StartsWith(",
+        "      [city], \"Rom\"))",
+        "in Kept"
+      ],
+      "say": "A text function gives null for null, not null is null too, and a row with null as its answer goes."
+    }
+  ],
+  "write": {
+    "goal": "every known city but Rome",
+    "why": "The gap has to be named, because null <> \"Rome\" is true.",
+    "code": [
+      "let",
+      "  Kept = Table.SelectRows(cities,",
+      "    each [city] <> \"Rome\"",
+      "      and [city] <> null)",
+      "in Kept"
+    ],
+    "lines": [
+      2,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Kept = Table.SelectRows(cities,",
+          "  each [city] <> \"Rome\")"
+        ],
+        "why": "null is not Rome, so the gap stays."
+      },
+      {
+        "code": [
+          "Kept = Table.SelectRows(cities,",
+          "  each [city] <> null)"
+        ],
+        "why": "This takes out the gap only."
+      }
+    ]
+  }
+}

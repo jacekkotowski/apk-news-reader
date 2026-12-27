@@ -1,0 +1,59 @@
+{
+  "id": "st-001",
+  "topic": "lm() with a group",
+  "title": "Where is Bern?",
+  "setup": [
+    "flats <- tibble(city = rep(c(\"Oslo\", \"Rome\", \"Bern\"), each = 2), rent = c(9, 11, 6, 8, 12, 14))"
+  ],
+  "code": [
+    "lm(rent ~ city, flats) |>",
+    "  tidy() |>",
+    "  select(term, estimate)"
+  ],
+  "look": {
+    "2": "select(out, term, estimate, p.value) |> mutate(across(-term, \\(x) round(x, 3)))"
+  },
+  "notes": {
+    "1": "A model with three cities.",
+    "2": "Broom turns the model into a table: one row for each coefficient.",
+    "3": "Bern has no row of its own: it is the intercept, 13. Rome is 6 below Bern."
+  },
+  "ask": "The mean rent is 10 in Oslo, 7 in Rome, 13 in Bern. What is the estimate for Rome?",
+  "answer": "out$estimate[out$term == \"cityRome\"]",
+  "why": "The first level, here by the alphabet, is the reference. Every other number is the distance from it: 7 - 13. The p-value of Rome tests this distance, not Rome itself.",
+  "wrong": [
+    {
+      "code": [
+        "lm(rent ~ 0 + city, flats) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "why": "7 is the mean of Rome: a model without an intercept, rent ~ 0 + city."
+    },
+    {
+      "code": [
+        "flats |>",
+        "  mutate(city = fct_relevel(city,",
+        "    \"Oslo\")) |>",
+        "  lm(rent ~ city, data = _) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "why": "-3 is the distance from Oslo. For that Oslo has to be the first level."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "another reference",
+      "code": [
+        "flats |>",
+        "  mutate(city = fct_relevel(city,",
+        "    \"Oslo\")) |>",
+        "  lm(rent ~ city, data = _) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "say": "The same model with the same predictions. Only the question behind each number is another one."
+    }
+  ]
+}

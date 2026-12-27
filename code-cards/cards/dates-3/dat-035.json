@@ -1,0 +1,85 @@
+{
+  "id": "dat-035",
+  "topic": "the same day last year",
+  "title": "Friday against Thursday",
+  "setup": [
+    "sales <- tibble(day = as.Date(c(\"2025-05-01\", \"2025-05-02\", \"2026-05-01\")), eur = c(10, 30, 33))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(ago = day - years(1)) |>",
+    "  inner_join(sales,",
+    "    by = join_by(ago == day)) |>",
+    "  transmute(plus = eur.x - eur.y)"
+  ],
+  "notes": {
+    "2": "The same date, one year back.",
+    "4": "1 May 2026 is a Friday, 1 May 2025 was a Thursday.",
+    "5": "33 - 10."
+  },
+  "ask": "By how much did 1 May 2026 beat last year, as the code sees it?",
+  "answer": "out$plus",
+  "why": "A year is 52 weeks and one day, so the same date is another day of the week. Where the week decides, as in shops, compare with day - weeks(52).",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(ago = day - weeks(52)) |>",
+        "  inner_join(sales,",
+        "    by = join_by(ago == day)) |>",
+        "  transmute(plus = eur.x - eur.y)"
+      ],
+      "why": "3 needs weeks(52): Friday against Friday."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  summarise(plus =",
+        "    sum(eur[year(day) == 2026]) -",
+        "    sum(eur[year(day) == 2025]))"
+      ],
+      "why": "-7 compares one day with all days of last year."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "29 February",
+      "code": [
+        "tibble(day =",
+        "    as.Date(\"2024-02-29\")) |>",
+        "  mutate(a = day + years(1),",
+        "    b = day + weeks(52))"
+      ],
+      "say": "And years(1) has no answer for a leap day."
+    }
+  ],
+  "write": {
+    "goal": "each day and its twin, 52 weeks before",
+    "why": "52 weeks keep the day of the week.",
+    "code": [
+      "sales |>",
+      "  mutate(",
+      "    ago = day - weeks(52),",
+      "    ago_wd = wday(ago, label = TRUE)",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "ago = day - years(1),"
+        ],
+        "why": "The day of the week would change."
+      },
+      {
+        "code": [
+          "ago = day - 365,"
+        ],
+        "why": "365 days are a week and a day: again another weekday."
+      }
+    ]
+  }
+}

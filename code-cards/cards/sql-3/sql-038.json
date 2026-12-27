@@ -1,0 +1,99 @@
+{
+  "id": "sql-038",
+  "topic": "BETWEEN and a time",
+  "title": "The last day ends at midnight",
+  "setup": [
+    "visits <- tibble(id = 1:4, seen = as.POSIXct(c(\"2026-05-01 09:00\", \"2026-05-31 00:00\", \"2026-05-31 18:00\", \"2026-06-01 08:00\"), tz = \"UTC\"))"
+  ],
+  "order": [
+    "id"
+  ],
+  "code": [
+    "SELECT id",
+    "FROM visits",
+    "WHERE seen BETWEEN '2026-05-01'",
+    "  AND '2026-05-31'"
+  ],
+  "ask": "Three of the four visits were in May. How many rows come back?",
+  "answer": "nrow(out)",
+  "why": "BETWEEN includes both ends, but the end is the first moment of 31 May. Write it half open: seen >= the first day and seen < the first day of the next month.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "run": [
+        "FROM visits"
+      ],
+      "note": "Three visits in May and one in June."
+    },
+    {
+      "lines": [
+        1,
+        4
+      ],
+      "note": "A date without a time is 00:00. The evening of the 31st is later."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT id",
+        "FROM visits",
+        "WHERE seen >= '2026-05-01'",
+        "  AND seen < '2026-06-01'"
+      ],
+      "why": "3 needs the half open form, up to 1 June."
+    },
+    {
+      "code": [
+        "SELECT id",
+        "FROM visits",
+        "WHERE seen > '2026-05-01'",
+        "  AND seen < '2026-05-31'"
+      ],
+      "why": "1 would leave out both ends."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "seen::DATE",
+      "code": [
+        "SELECT id",
+        "FROM visits",
+        "WHERE seen::DATE BETWEEN",
+        "  '2026-05-01' AND '2026-05-31'"
+      ],
+      "say": "Without the time it works too. In some databases it is slow, because an index on seen is not used."
+    }
+  ],
+  "write": {
+    "goal": "every visit in May",
+    "why": "Up to 1 June, and 1 June itself is out.",
+    "code": [
+      "SELECT id",
+      "FROM visits",
+      "WHERE seen >= '2026-05-01'",
+      "  AND seen < '2026-06-01'"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "AND seen <= '2026-05-31'"
+        ],
+        "why": "This is midnight, so the evening is lost."
+      },
+      {
+        "code": [
+          "AND seen < '2026-05-31'"
+        ],
+        "why": "This loses the whole last day."
+      }
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "st-055",
+  "topic": "looking every day",
+  "title": "Stopped on the lucky day",
+  "setup": [
+    "set.seed(1)",
+    "looks <- expand_grid(test = 1:1000, day = 1:20) |> mutate(a = cumsum(rbinom(n(), 200, 0.1)), b = cumsum(rbinom(n(), 200, 0.1)), m = (a + b) / (400 * day), p = 2 * pnorm(-abs(a - b) / (200 * day) / sqrt(2 * m * (1 - m) / (200 * day))), .by = test) |> select(test, day, p)"
+  ],
+  "long": {
+    "looks": "the p-value of 1000 tests on each of 20 days; A and B are the same page"
+  },
+  "code": [
+    "looks |>",
+    "  summarise(won = any(p < 0.05),",
+    "    .by = test) |>",
+    "  summarise(won = mean(won))"
+  ],
+  "look": {
+    "1": "filter(out, test == 1, day %in% c(1, 5, 10, 15, 20))",
+    "3": "count(out, won)"
+  },
+  "notes": {
+    "1": "Test 1 on some of its days.",
+    "3": "You look every day and stop as soon as p is below 0.05."
+  },
+  "ask": "There is no difference at all. In what share of the tests does somebody announce a winner?",
+  "answer": "round(out$won, 2)",
+  "why": "5 % holds for one look, at the end that was fixed before. Twenty looks are twenty chances to be fooled, and the p-value goes up and down. Fix the number of clients, look at the results once, and in between only whether everything works.",
+  "wrong": [
+    {
+      "code": [
+        "looks |>",
+        "  filter(day == 20) |>",
+        "  summarise(won =",
+        "    mean(p < 0.05))"
+      ],
+      "why": "That is for the one who looks only on day 20."
+    },
+    {
+      "code": [
+        "looks |>",
+        "  filter(day <= 2) |>",
+        "  summarise(won = any(p < 0.05),",
+        "    .by = test) |>",
+        "  summarise(won = mean(won))"
+      ],
+      "why": "That is after two looks."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "day by day",
+      "code": [
+        "looks |>",
+        "  mutate(won = cummax(p < 0.05),",
+        "    .by = test) |>",
+        "  ggplot(aes(day, won)) +",
+        "  stat_summary(fun = mean,",
+        "    geom = \"line\",",
+        "    linewidth = 1.2)"
+      ],
+      "say": "Each further look adds winners that are none."
+    }
+  ]
+}

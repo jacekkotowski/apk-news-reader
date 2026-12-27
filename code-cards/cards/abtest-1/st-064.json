@@ -1,0 +1,82 @@
+{
+  "id": "st-064",
+  "topic": "log(eur) in a test",
+  "title": "Better in the logarithm, worse in the till",
+  "setup": [
+    "set.seed(5)",
+    "clients <- tibble(group = rep(c(\"A\", \"B\"), each = 400), eur = round(c(exp(rnorm(400, 3, 1.3)), exp(rnorm(400, 3.25, 0.7))), 1))"
+  ],
+  "long": {
+    "clients": "what each client spent"
+  },
+  "code": [
+    "clients |>",
+    "  mutate(eur = log(eur)) |>",
+    "  lm(eur ~ group, data = _) |>",
+    "  tidy() |>",
+    "  filter(term == \"groupB\") |>",
+    "  select(estimate, p.value)"
+  ],
+  "look": {
+    "1": "summarise(out, median = median(eur), max = max(eur), .by = group)",
+    "2": "summarise(out, eur = mean(eur), .by = group)",
+    "4": "select(out, term, p.value)",
+    "5": "select(out, term, p.value)"
+  },
+  "notes": {
+    "1": "A few clients of A buy very much.",
+    "2": "The logarithm tames them. That is what everybody recommends."
+  },
+  "ask": "A brings 44 € for each client, B 35 €. Which group does this test prefer?",
+  "answer": "if_else(out$estimate > 0, \"B\", \"A\")",
+  "why": "B, with p = 0.0002. In euros A is better, and that is significant too. The logarithm asks about the typical client, the till about the sum, and the sum lives on the few big ones. If euros decide, test euros: with lm() on the raw numbers and enough clients.",
+  "wrong": [
+    {
+      "code": [
+        "clients |>",
+        "  lm(eur ~ group, data = _) |>",
+        "  tidy() |>",
+        "  filter(term == \"groupB\") |>",
+        "  select(estimate, p.value)"
+      ],
+      "answer": "if_else(out$estimate > 0, \"B\", \"A\")",
+      "why": "That is the test of the euros themselves."
+    },
+    {
+      "code": [
+        "clients |>",
+        "  slice_head(n = 20,",
+        "    by = group) |>",
+        "  mutate(eur = log(eur)) |>",
+        "  lm(eur ~ group, data = _) |>",
+        "  tidy() |>",
+        "  filter(term == \"groupB\") |>",
+        "  select(estimate, p.value)"
+      ],
+      "answer": "if_else(out$p.value > 0.05, \"neither\", \"B\")",
+      "why": "That would be with twenty clients in each group."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "in euros",
+      "code": [
+        "clients |>",
+        "  lm(eur ~ group, data = _) |>",
+        "  tidy() |>",
+        "  filter(term == \"groupB\") |>",
+        "  select(estimate, p.value)"
+      ],
+      "say": "B brings 10 € less, p = 0.008."
+    },
+    {
+      "label": "the sum of each group",
+      "code": [
+        "clients |>",
+        "  summarise(sum = sum(eur),",
+        "    .by = group)"
+      ],
+      "say": "What the till says."
+    }
+  ]
+}

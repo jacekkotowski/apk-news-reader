@@ -1,0 +1,3598 @@
+{
+  "format": 1,
+  "id": "dates-3",
+  "lang": "R",
+  "title": "Dates: gaps, stays, sessions",
+  "subject": "Tidyverse",
+  "about": "Missing days, overlapping periods, visits of a website, last year.",
+  "rules": [
+    "lag() is the row before, not the day before. Fill the missing days with complete() first.",
+    "Decide whether the last day counts: for nights it does not.",
+    "Cut a period with pmax() at its start and pmin() at its end, and never go below 0.",
+    "cumsum() of a yes or no gives every run a number. An NA spoils all that follows.",
+    "Compare a weekday with the same weekday: 52 weeks, not a year."
+  ],
+  "cards": [
+    {
+      "id": "dat-031",
+      "topic": "lag() over a gap",
+      "title": "Since yesterday, or since Saturday?",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-05-01",
+              "10"
+            ],
+            [
+              "2026-05-02",
+              "14"
+            ],
+            [
+              "2026-05-05",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(plus = eur - lag(eur)) |>",
+        "  filter(day == \"2026-05-05\")"
+      ],
+      "ask": "What does plus say for 5 May?",
+      "right": "6",
+      "why": "lag() knows rows, not days. It compares with 2 May. Fill the days with complete() first, or ask for the day itself: then the missing one is seen.",
+      "wrong": [
+        {
+          "text": "NA",
+          "code": [
+            "sales |>",
+            "  complete(day =",
+            "    full_seq(day, 1)) |>",
+            "  mutate(plus = eur - lag(eur)) |>",
+            "  filter(day == \"2026-05-05\")"
+          ],
+          "why": "NA needs every day in the table: there is no value for 4 May.",
+          "cols": [
+            "day",
+            "eur",
+            "plus"
+          ],
+          "rows": [
+            [
+              "2026-05-05",
+              "20",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "20",
+          "code": [
+            "sales |>",
+            "  complete(day = full_seq(day, 1),",
+            "    fill = list(eur = 0)) |>",
+            "  mutate(plus = eur - lag(eur)) |>",
+            "  filter(day == \"2026-05-05\")"
+          ],
+          "why": "20 is what you get when a day without a row means 0.",
+          "cols": [
+            "day",
+            "eur",
+            "plus"
+          ],
+          "rows": [
+            [
+              "2026-05-05",
+              "20",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-05-01",
+              "10"
+            ],
+            [
+              "2026-05-02",
+              "14"
+            ],
+            [
+              "2026-05-05",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "lag() is the row before, whatever its day.",
+          "cols": [
+            "day",
+            "eur",
+            "plus"
+          ],
+          "rows": [
+            [
+              "2026-05-01",
+              "10",
+              "NA"
+            ],
+            [
+              "2026-05-02",
+              "14",
+              "4"
+            ],
+            [
+              "2026-05-05",
+              "20",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Nothing was written down on 3 and 4 May.",
+          "cols": [
+            "day",
+            "eur",
+            "plus"
+          ],
+          "rows": [
+            [
+              "2026-05-05",
+              "20",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "how big is the gap?",
+          "code": [
+            "sales |>",
+            "  mutate(gap = as.numeric(",
+            "    day - lag(day),",
+            "    units = \"days\"))"
+          ],
+          "say": "Look at the gaps before you use lag().",
+          "cols": [
+            "day",
+            "eur",
+            "gap"
+          ],
+          "rows": [
+            [
+              "2026-05-01",
+              "10",
+              "NA"
+            ],
+            [
+              "2026-05-02",
+              "14",
+              "1"
+            ],
+            [
+              "2026-05-05",
+              "20",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "every day from 1 to 5 May, 0 where none",
+        "why": "full_seq() makes all days between the first and the last.",
+        "first": [
+          "sales |>",
+          "  complete("
+        ],
+        "last": [
+          "    fill = list(eur = 0)",
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": ",",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-05-01",
+              "10"
+            ],
+            [
+              "2026-05-02",
+              "14"
+            ],
+            [
+              "2026-05-03",
+              "0"
+            ],
+            [
+              "2026-05-04",
+              "0"
+            ],
+            [
+              "2026-05-05",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "day = full_seq(day, 1)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "day,"
+            ],
+            "why": "This adds nothing: only the days that are there."
+          },
+          {
+            "code": [
+              "day = as.Date(\"2026-05-03\"),"
+            ],
+            "why": "This adds only one of the two days."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2026-05-01",
+                "10"
+              ],
+              [
+                "2026-05-02",
+                "14"
+              ],
+              [
+                "2026-05-03",
+                "0"
+              ],
+              [
+                "2026-05-04",
+                "0"
+              ],
+              [
+                "2026-05-05",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2026-05-01",
+                "10"
+              ],
+              [
+                "2026-05-02",
+                "14"
+              ],
+              [
+                "2026-05-05",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2026-05-03",
+                "0"
+              ],
+              [
+                "2026-05-01",
+                "10"
+              ],
+              [
+                "2026-05-02",
+                "14"
+              ],
+              [
+                "2026-05-05",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dat-032",
+      "topic": "pmin() and pmax() with days",
+      "title": "The nights in May",
+      "data": [
+        {
+          "name": "stays",
+          "cols": [
+            "id",
+            "from",
+            "to"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-04-28",
+              "2026-05-03"
+            ],
+            [
+              "2",
+              "2026-05-10",
+              "2026-05-12"
+            ],
+            [
+              "3",
+              "2026-06-02",
+              "2026-06-05"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "stays |>",
+        "  mutate(n = as.numeric(",
+        "    pmin(to, \"2026-06-01\") -",
+        "    pmax(from, \"2026-05-01\"))) |>",
+        "  summarise(n = sum(n))"
+      ],
+      "ask": "The nights in May are 2 and 2. What does the code add up to?",
+      "right": "3",
+      "why": "Cut each stay at both ends of the month. A stay outside of it gives a number below 0, and that takes nights away from the others. Put pmax(n, 0) round it.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "stays |>",
+            "  mutate(n = pmax(0, as.numeric(",
+            "    pmin(to, \"2026-06-01\") -",
+            "    pmax(from, \"2026-05-01\")))) |>",
+            "  summarise(n = sum(n))"
+          ],
+          "why": "4 needs pmax(0, …) for the stay in June.",
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "stays |>",
+            "  filter(month(from) == 5) |>",
+            "  summarise(n = sum(",
+            "    as.numeric(to - from)))"
+          ],
+          "why": "2 counts only stays that begin in May.",
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "from",
+            "to"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-04-28",
+              "2026-05-03"
+            ],
+            [
+              "2",
+              "2026-05-10",
+              "2026-05-12"
+            ],
+            [
+              "3",
+              "2026-06-02",
+              "2026-06-05"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The first stay is cut to its 2 nights in May. The third has -1: it lies after May.",
+          "cols": [
+            "id",
+            "from",
+            "to",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-04-28",
+              "2026-05-03",
+              "2"
+            ],
+            [
+              "2",
+              "2026-05-10",
+              "2026-05-12",
+              "2"
+            ],
+            [
+              "3",
+              "2026-06-02",
+              "2026-06-05",
+              "-1"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "2 + 2 - 1.",
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "all nights of all stays",
+          "code": [
+            "stays |>",
+            "  mutate(n =",
+            "    as.numeric(to - from))"
+          ],
+          "say": "Without cutting, 3 nights of April would count for May.",
+          "cols": [
+            "id",
+            "from",
+            "to",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-04-28",
+              "2026-05-03",
+              "5"
+            ],
+            [
+              "2",
+              "2026-05-10",
+              "2026-05-12",
+              "2"
+            ],
+            [
+              "3",
+              "2026-06-02",
+              "2026-06-05",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "max() in place of pmax()",
+          "code": [
+            "stays |>",
+            "  mutate(",
+            "    a = max(from, to),",
+            "    b = pmax(from, to),",
+            "    .keep = \"none\")"
+          ],
+          "say": "max() gives one day for all rows. pmax() goes row by row.",
+          "cols": [
+            "a",
+            "b"
+          ],
+          "rows": [
+            [
+              "2026-06-05",
+              "2026-05-03"
+            ],
+            [
+              "2026-06-05",
+              "2026-05-12"
+            ],
+            [
+              "2026-06-05",
+              "2026-06-05"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "each stay and its nights in May",
+        "why": "Cut at both ends, and never below 0.",
+        "first": [
+          "stays |>",
+          "  mutate("
+        ],
+        "last": [
+          "    n = as.numeric(to - from),",
+          "    n = pmax(n, 0),",
+          "    .keep = \"unused\"",
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": ",",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "id",
+            "from",
+            "to",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026-05-03",
+              "2"
+            ],
+            [
+              "2",
+              "2026-05-10",
+              "2026-05-12",
+              "2"
+            ],
+            [
+              "3",
+              "2026-06-02",
+              "2026-06-01",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "from = pmax(from, \"2026-05-01\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "to = pmin(to, \"2026-06-01\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "from = pmin(from, \"2026-05-01\"),"
+            ],
+            "why": "pmin() takes the earlier day, so the nights before May stay in."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id",
+              "from",
+              "n"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-05-01",
+                "2"
+              ],
+              [
+                "2",
+                "2026-05-10",
+                "2"
+              ],
+              [
+                "3",
+                "2026-06-02",
+                "3"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "from",
+              "to",
+              "n"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-05-01",
+                "2026-05-03",
+                "2"
+              ],
+              [
+                "2",
+                "2026-05-10",
+                "2026-05-12",
+                "2"
+              ],
+              [
+                "3",
+                "2026-06-02",
+                "2026-06-01",
+                "0"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "from",
+              "n"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-05-01",
+                "2"
+              ],
+              [
+                "2",
+                "2026-05-01",
+                "11"
+              ],
+              [
+                "3",
+                "2026-05-01",
+                "35"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id",
+              "to",
+              "n"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-05-03",
+                "5"
+              ],
+              [
+                "2",
+                "2026-05-12",
+                "2"
+              ],
+              [
+                "3",
+                "2026-06-01",
+                "0"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "from",
+              "to",
+              "n"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-05-01",
+                "2026-05-03",
+                "2"
+              ],
+              [
+                "2",
+                "2026-05-10",
+                "2026-05-12",
+                "2"
+              ],
+              [
+                "3",
+                "2026-06-02",
+                "2026-06-01",
+                "0"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "from",
+              "to",
+              "n"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-04-28",
+                "2026-05-03",
+                "5"
+              ],
+              [
+                "2",
+                "2026-05-01",
+                "2026-05-12",
+                "11"
+              ],
+              [
+                "3",
+                "2026-05-01",
+                "2026-06-01",
+                "31"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "from",
+              "n"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-04-28",
+                "5"
+              ],
+              [
+                "2",
+                "2026-05-01",
+                "11"
+              ],
+              [
+                "3",
+                "2026-05-01",
+                "35"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dat-033",
+      "topic": "int_overlaps()",
+      "title": "One leaves, the next comes",
+      "data": [
+        {
+          "name": "rooms",
+          "cols": [
+            "id",
+            "from",
+            "to"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026-05-03"
+            ],
+            [
+              "2",
+              "2026-05-03",
+              "2026-05-05"
+            ],
+            [
+              "3",
+              "2026-05-04",
+              "2026-05-06"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "rooms |>",
+        "  mutate(clash = int_overlaps(",
+        "    interval(from, to),",
+        "    interval(lag(from), lag(to))))"
+      ],
+      "ask": "How many guests clash with the one before, as the code sees it?",
+      "right": "2",
+      "why": "int_overlaps() counts both ends, so two stays that only touch overlap. For hotels and shifts the end is free again: from < lag(to). In joins say overlaps(…, bounds = \"[)\").",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "rooms |>",
+            "  mutate(clash =",
+            "    from < lag(to))"
+          ],
+          "why": "1 needs from < lag(to): the day of leaving is free.",
+          "cols": [
+            "id",
+            "from",
+            "to",
+            "clash"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026-05-03",
+              "NA"
+            ],
+            [
+              "2",
+              "2026-05-03",
+              "2026-05-05",
+              "FALSE"
+            ],
+            [
+              "3",
+              "2026-05-04",
+              "2026-05-06",
+              "TRUE"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "rooms |>",
+            "  mutate(clash =",
+            "    from == lag(from))"
+          ],
+          "why": "0 looks for the same first day only.",
+          "cols": [
+            "id",
+            "from",
+            "to",
+            "clash"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026-05-03",
+              "NA"
+            ],
+            [
+              "2",
+              "2026-05-03",
+              "2026-05-05",
+              "FALSE"
+            ],
+            [
+              "3",
+              "2026-05-04",
+              "2026-05-06",
+              "FALSE"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "from",
+            "to"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026-05-03"
+            ],
+            [
+              "2",
+              "2026-05-03",
+              "2026-05-05"
+            ],
+            [
+              "3",
+              "2026-05-04",
+              "2026-05-06"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Guest 2 comes on the day on which guest 1 leaves.",
+          "cols": [
+            "id",
+            "from",
+            "to",
+            "clash"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026-05-03",
+              "NA"
+            ],
+            [
+              "2",
+              "2026-05-03",
+              "2026-05-05",
+              "TRUE"
+            ],
+            [
+              "3",
+              "2026-05-04",
+              "2026-05-06",
+              "TRUE"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "only the row before",
+          "code": [
+            "tibble(from = c(1, 2, 5),",
+            "    to = c(9, 3, 7)) |>",
+            "  mutate(a = from < lag(to),",
+            "    b = from < lag(cummax(to)))"
+          ],
+          "say": "A long stay clashes with later ones too. cummax() remembers the latest end so far.",
+          "cols": [
+            "from",
+            "to",
+            "a",
+            "b"
+          ],
+          "rows": [
+            [
+              "1",
+              "9",
+              "NA",
+              "NA"
+            ],
+            [
+              "2",
+              "3",
+              "TRUE",
+              "TRUE"
+            ],
+            [
+              "5",
+              "7",
+              "FALSE",
+              "TRUE"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "guests who come before the last one left",
+        "why": "The day of leaving is free, so < and not <=.",
+        "first": [
+          "rooms |>",
+          "  filter("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "from",
+            "to"
+          ],
+          "rows": [
+            [
+              "3",
+              "2026-05-04",
+              "2026-05-06"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "from < lag(to)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "from <= lag(to)"
+            ],
+            "why": "This also takes the guest who comes on the day of leaving."
+          },
+          {
+            "code": [
+              "int_overlaps(interval(from, to),",
+              "  interval(lag(from), lag(to)))"
+            ],
+            "why": "This counts both ends."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "from",
+              "to"
+            ],
+            "rows": [
+              [
+                "3",
+                "2026-05-04",
+                "2026-05-06"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "from",
+              "to"
+            ],
+            "rows": [
+              [
+                "2",
+                "2026-05-03",
+                "2026-05-05"
+              ],
+              [
+                "3",
+                "2026-05-04",
+                "2026-05-06"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "from",
+              "to"
+            ],
+            "rows": [
+              [
+                "2",
+                "2026-05-03",
+                "2026-05-05"
+              ],
+              [
+                "3",
+                "2026-05-04",
+                "2026-05-06"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dat-034",
+      "topic": "sessions with cumsum()",
+      "title": "One NA, and all is NA",
+      "data": [
+        {
+          "name": "hits",
+          "cols": [
+            "user",
+            "min"
+          ],
+          "rows": [
+            [
+              "ann",
+              "0"
+            ],
+            [
+              "ann",
+              "10"
+            ],
+            [
+              "ann",
+              "50"
+            ],
+            [
+              "ann",
+              "55"
+            ],
+            [
+              "ann",
+              "120"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "hits |>",
+        "  mutate(gap = min - lag(min)) |>",
+        "  mutate(session =",
+        "    cumsum(gap > 30))"
+      ],
+      "ask": "After 30 quiet minutes a new session starts. In how many rows is session missing?",
+      "right": "5",
+      "why": "cumsum() cannot go on after NA. Give the first row a value: lag(min, default = -Inf) makes its gap endless, and it starts session 1.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "hits |>",
+            "  mutate(gap = min -",
+            "    lag(min, default = -Inf)) |>",
+            "  mutate(session =",
+            "    cumsum(gap > 30))"
+          ],
+          "why": "0 needs a value for the first row, such as lag(min, default = -Inf).",
+          "cols": [
+            "user",
+            "min",
+            "gap",
+            "session"
+          ],
+          "rows": [
+            [
+              "ann",
+              "0",
+              "Inf",
+              "1"
+            ],
+            [
+              "ann",
+              "10",
+              "10",
+              "1"
+            ],
+            [
+              "ann",
+              "50",
+              "40",
+              "2"
+            ],
+            [
+              "ann",
+              "55",
+              "5",
+              "2"
+            ],
+            [
+              "ann",
+              "120",
+              "65",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "hits |>",
+            "  mutate(gap = min - lag(min)) |>",
+            "  mutate(session = gap > 30)"
+          ],
+          "why": "1 is only the gap itself. The sum carries it on to all rows.",
+          "cols": [
+            "user",
+            "min",
+            "gap",
+            "session"
+          ],
+          "rows": [
+            [
+              "ann",
+              "0",
+              "NA",
+              "NA"
+            ],
+            [
+              "ann",
+              "10",
+              "10",
+              "FALSE"
+            ],
+            [
+              "ann",
+              "50",
+              "40",
+              "TRUE"
+            ],
+            [
+              "ann",
+              "55",
+              "5",
+              "FALSE"
+            ],
+            [
+              "ann",
+              "120",
+              "65",
+              "TRUE"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "user",
+            "min"
+          ],
+          "rows": [
+            [
+              "ann",
+              "0"
+            ],
+            [
+              "ann",
+              "10"
+            ],
+            [
+              "ann",
+              "50"
+            ],
+            [
+              "ann",
+              "55"
+            ],
+            [
+              "ann",
+              "120"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "The first hit has nothing before it.",
+          "cols": [
+            "user",
+            "min",
+            "gap"
+          ],
+          "rows": [
+            [
+              "ann",
+              "0",
+              "NA"
+            ],
+            [
+              "ann",
+              "10",
+              "10"
+            ],
+            [
+              "ann",
+              "50",
+              "40"
+            ],
+            [
+              "ann",
+              "55",
+              "5"
+            ],
+            [
+              "ann",
+              "120",
+              "65"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "After an NA the sum stays NA to the end.",
+          "cols": [
+            "user",
+            "min",
+            "gap",
+            "session"
+          ],
+          "rows": [
+            [
+              "ann",
+              "0",
+              "NA",
+              "NA"
+            ],
+            [
+              "ann",
+              "10",
+              "10",
+              "NA"
+            ],
+            [
+              "ann",
+              "50",
+              "40",
+              "NA"
+            ],
+            [
+              "ann",
+              "55",
+              "5",
+              "NA"
+            ],
+            [
+              "ann",
+              "120",
+              "65",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with coalesce()",
+          "code": [
+            "hits |>",
+            "  mutate(session = cumsum(",
+            "    coalesce(min - lag(min) > 30,",
+            "      TRUE)))"
+          ],
+          "say": "The first row starts a session: say so with TRUE.",
+          "cols": [
+            "user",
+            "min",
+            "session"
+          ],
+          "rows": [
+            [
+              "ann",
+              "0",
+              "1"
+            ],
+            [
+              "ann",
+              "10",
+              "1"
+            ],
+            [
+              "ann",
+              "50",
+              "2"
+            ],
+            [
+              "ann",
+              "55",
+              "2"
+            ],
+            [
+              "ann",
+              "120",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "how long is each?",
+          "code": [
+            "hits |>",
+            "  mutate(session = cumsum(",
+            "    coalesce(min - lag(min) > 30,",
+            "      TRUE))) |>",
+            "  summarise(.by = session,",
+            "    long = max(min) - min(min))"
+          ],
+          "say": "A session with one hit has the length 0. That is not the time somebody has read.",
+          "cols": [
+            "session",
+            "long"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "5"
+            ],
+            [
+              "3",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "each hit with the number of its session",
+        "why": "A big gap adds 1, and the sum carries it on.",
+        "first": [
+          "hits |>",
+          "  mutate("
+        ],
+        "last": [
+          "    .keep = \"unused\"",
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": ",",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "user",
+            "new",
+            "session"
+          ],
+          "rows": [
+            [
+              "ann",
+              "TRUE",
+              "1"
+            ],
+            [
+              "ann",
+              "FALSE",
+              "1"
+            ],
+            [
+              "ann",
+              "TRUE",
+              "2"
+            ],
+            [
+              "ann",
+              "FALSE",
+              "2"
+            ],
+            [
+              "ann",
+              "TRUE",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "new = min - lag(min) > 30"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "new = coalesce(new, TRUE)"
+            ],
+            "why": "new is not there yet."
+          },
+          {
+            "code": [
+              "session = cumsum(new)"
+            ],
+            "why": "new still has an NA in the first row, or is not there."
+          },
+          {
+            "code": [
+              "new = coalesce(new, FALSE),"
+            ],
+            "why": "The sessions would be counted from 0."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "user",
+              "new"
+            ],
+            "rows": [
+              [
+                "ann",
+                "NA"
+              ],
+              [
+                "ann",
+                "FALSE"
+              ],
+              [
+                "ann",
+                "TRUE"
+              ],
+              [
+                "ann",
+                "FALSE"
+              ],
+              [
+                "ann",
+                "TRUE"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "user",
+              "new"
+            ],
+            "rows": [
+              [
+                "ann",
+                "TRUE"
+              ],
+              [
+                "ann",
+                "FALSE"
+              ],
+              [
+                "ann",
+                "TRUE"
+              ],
+              [
+                "ann",
+                "FALSE"
+              ],
+              [
+                "ann",
+                "TRUE"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "user",
+              "new",
+              "session"
+            ],
+            "rows": [
+              [
+                "ann",
+                "TRUE",
+                "1"
+              ],
+              [
+                "ann",
+                "FALSE",
+                "1"
+              ],
+              [
+                "ann",
+                "TRUE",
+                "2"
+              ],
+              [
+                "ann",
+                "FALSE",
+                "2"
+              ],
+              [
+                "ann",
+                "TRUE",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "user",
+              "new"
+            ],
+            "rows": [
+              [
+                "ann",
+                "TRUE"
+              ],
+              [
+                "ann",
+                "FALSE"
+              ],
+              [
+                "ann",
+                "TRUE"
+              ],
+              [
+                "ann",
+                "FALSE"
+              ],
+              [
+                "ann",
+                "TRUE"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "user",
+              "new",
+              "session"
+            ],
+            "rows": [
+              [
+                "ann",
+                "NA",
+                "NA"
+              ],
+              [
+                "ann",
+                "FALSE",
+                "NA"
+              ],
+              [
+                "ann",
+                "TRUE",
+                "NA"
+              ],
+              [
+                "ann",
+                "FALSE",
+                "NA"
+              ],
+              [
+                "ann",
+                "TRUE",
+                "NA"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "user",
+              "new"
+            ],
+            "rows": [
+              [
+                "ann",
+                "FALSE"
+              ],
+              [
+                "ann",
+                "FALSE"
+              ],
+              [
+                "ann",
+                "TRUE"
+              ],
+              [
+                "ann",
+                "FALSE"
+              ],
+              [
+                "ann",
+                "TRUE"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "`..1` must be a vector, not a function"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "cannot coerce type 'closure' to vector of type 'double'"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "`..1` must be a vector, not a function"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dat-035",
+      "topic": "the same day last year",
+      "title": "Friday against Thursday",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-05-01",
+              "10"
+            ],
+            [
+              "2025-05-02",
+              "30"
+            ],
+            [
+              "2026-05-01",
+              "33"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(ago = day - years(1)) |>",
+        "  inner_join(sales,",
+        "    by = join_by(ago == day)) |>",
+        "  transmute(plus = eur.x - eur.y)"
+      ],
+      "ask": "By how much did 1 May 2026 beat last year, as the code sees it?",
+      "right": "23",
+      "why": "A year is 52 weeks and one day, so the same date is another day of the week. Where the week decides, as in shops, compare with day - weeks(52).",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "sales |>",
+            "  mutate(ago = day - weeks(52)) |>",
+            "  inner_join(sales,",
+            "    by = join_by(ago == day)) |>",
+            "  transmute(plus = eur.x - eur.y)"
+          ],
+          "why": "3 needs weeks(52): Friday against Friday.",
+          "cols": [
+            "plus"
+          ],
+          "rows": [
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "-7",
+          "code": [
+            "sales |>",
+            "  summarise(plus =",
+            "    sum(eur[year(day) == 2026]) -",
+            "    sum(eur[year(day) == 2025]))"
+          ],
+          "why": "-7 compares one day with all days of last year.",
+          "cols": [
+            "plus"
+          ],
+          "rows": [
+            [
+              "-7"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-05-01",
+              "10"
+            ],
+            [
+              "2025-05-02",
+              "30"
+            ],
+            [
+              "2026-05-01",
+              "33"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "The same date, one year back.",
+          "cols": [
+            "day",
+            "eur",
+            "ago"
+          ],
+          "rows": [
+            [
+              "2025-05-01",
+              "10",
+              "2024-05-01"
+            ],
+            [
+              "2025-05-02",
+              "30",
+              "2024-05-02"
+            ],
+            [
+              "2026-05-01",
+              "33",
+              "2025-05-01"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "1 May 2026 is a Friday, 1 May 2025 was a Thursday.",
+          "cols": [
+            "day",
+            "eur.x",
+            "ago",
+            "eur.y"
+          ],
+          "rows": [
+            [
+              "2026-05-01",
+              "33",
+              "2025-05-01",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "33 - 10.",
+          "cols": [
+            "plus"
+          ],
+          "rows": [
+            [
+              "23"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "29 February",
+          "code": [
+            "tibble(day =",
+            "    as.Date(\"2024-02-29\")) |>",
+            "  mutate(a = day + years(1),",
+            "    b = day + weeks(52))"
+          ],
+          "say": "And years(1) has no answer for a leap day.",
+          "cols": [
+            "day",
+            "a",
+            "b"
+          ],
+          "rows": [
+            [
+              "2024-02-29",
+              "NA",
+              "2025-02-27"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "each day and its twin, 52 weeks before",
+        "why": "52 weeks keep the day of the week.",
+        "first": [
+          "sales |>",
+          "  mutate("
+        ],
+        "last": [
+          "    ago_wd = wday(ago, label = TRUE)",
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": ",",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "eur",
+            "ago",
+            "ago_wd"
+          ],
+          "rows": [
+            [
+              "2025-05-01",
+              "10",
+              "2024-05-02",
+              "Thu"
+            ],
+            [
+              "2025-05-02",
+              "30",
+              "2024-05-03",
+              "Fri"
+            ],
+            [
+              "2026-05-01",
+              "33",
+              "2025-05-02",
+              "Fri"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "ago = day - weeks(52)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "ago = day - years(1),"
+            ],
+            "why": "The day of the week would change."
+          },
+          {
+            "code": [
+              "ago = day - 365,"
+            ],
+            "why": "365 days are a week and a day: again another weekday."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "eur",
+              "ago",
+              "ago_wd"
+            ],
+            "rows": [
+              [
+                "2025-05-01",
+                "10",
+                "2024-05-02",
+                "Thu"
+              ],
+              [
+                "2025-05-02",
+                "30",
+                "2024-05-03",
+                "Fri"
+              ],
+              [
+                "2026-05-01",
+                "33",
+                "2025-05-02",
+                "Fri"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "ago",
+              "ago_wd"
+            ],
+            "rows": [
+              [
+                "2025-05-01",
+                "10",
+                "2024-05-01",
+                "Wed"
+              ],
+              [
+                "2025-05-02",
+                "30",
+                "2024-05-02",
+                "Thu"
+              ],
+              [
+                "2026-05-01",
+                "33",
+                "2025-05-01",
+                "Thu"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "ago",
+              "ago_wd"
+            ],
+            "rows": [
+              [
+                "2025-05-01",
+                "10",
+                "2024-05-01",
+                "Wed"
+              ],
+              [
+                "2025-05-02",
+                "30",
+                "2024-05-02",
+                "Thu"
+              ],
+              [
+                "2026-05-01",
+                "33",
+                "2025-05-01",
+                "Thu"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dat-036",
+      "topic": "months between two days",
+      "title": "One month, or none yet?",
+      "data": [
+        {
+          "name": "users",
+          "cols": [
+            "id",
+            "first",
+            "last"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-31",
+              "2026-02-01"
+            ],
+            [
+              "2",
+              "2025-12-15",
+              "2026-01-20"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "users |>",
+        "  mutate(m =",
+        "    month(last) - month(first))"
+      ],
+      "ask": "User 2 stayed from December to January. How many months does the code give?",
+      "right": "-11",
+      "why": "month() forgets the year. For whole months between two days use interval(first, last) %/% months(1). For the number of the month since the start use 12 * years + months.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "users |>",
+            "  mutate(m = interval(first, last)",
+            "    %/% months(1))"
+          ],
+          "why": "1 needs interval(first, last) %/% months(1).",
+          "cols": [
+            "id",
+            "first",
+            "last",
+            "m"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-31",
+              "2026-02-01",
+              "0"
+            ],
+            [
+              "2",
+              "2025-12-15",
+              "2026-01-20",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "users |>",
+            "  mutate(m = as.numeric(",
+            "    last - first) %/% 365 * 12)"
+          ],
+          "why": "0 is what whole years give.",
+          "cols": [
+            "id",
+            "first",
+            "last",
+            "m"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-31",
+              "2026-02-01",
+              "0"
+            ],
+            [
+              "2",
+              "2025-12-15",
+              "2026-01-20",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "first",
+            "last"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-31",
+              "2026-02-01"
+            ],
+            [
+              "2",
+              "2025-12-15",
+              "2026-01-20"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "User 1 has 1 after one day. User 2 has 1 - 12.",
+          "cols": [
+            "id",
+            "first",
+            "last",
+            "m"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-31",
+              "2026-02-01",
+              "1"
+            ],
+            [
+              "2",
+              "2025-12-15",
+              "2026-01-20",
+              "-11"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "whole months",
+          "code": [
+            "users |>",
+            "  mutate(m = interval(first, last)",
+            "    %/% months(1))"
+          ],
+          "say": "User 1 has 0 after one day, and user 2 has 1.",
+          "cols": [
+            "id",
+            "first",
+            "last",
+            "m"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-31",
+              "2026-02-01",
+              "0"
+            ],
+            [
+              "2",
+              "2025-12-15",
+              "2026-01-20",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "months of the calendar",
+          "code": [
+            "users |>",
+            "  mutate(",
+            "    y = year(last) - year(first),",
+            "    m = 12 * y + month(last) -",
+            "      month(first)) |>",
+            "  select(id, m)"
+          ],
+          "say": "For tables by the month of the start: any day in the next month counts as 1.",
+          "cols": [
+            "id",
+            "m"
+          ],
+          "rows": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "each user and the whole months so far",
+        "why": "interval() knows the calendar and the year.",
+        "first": [
+          "users |>",
+          "  mutate("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "first",
+            "last",
+            "m"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-31",
+              "2026-02-01",
+              "0"
+            ],
+            [
+              "2",
+              "2025-12-15",
+              "2026-01-20",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "m = interval(first, last) %/%",
+              "  months(1)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "m = month(last) - month(first)"
+            ],
+            "why": "This forgets the year."
+          },
+          {
+            "code": [
+              "m = day(last) - day(first)"
+            ],
+            "why": "This looks at the day of the month only."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "first",
+              "last",
+              "m"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-01-31",
+                "2026-02-01",
+                "0"
+              ],
+              [
+                "2",
+                "2025-12-15",
+                "2026-01-20",
+                "1"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "first",
+              "last",
+              "m"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-01-31",
+                "2026-02-01",
+                "1"
+              ],
+              [
+                "2",
+                "2025-12-15",
+                "2026-01-20",
+                "-11"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "first",
+              "last",
+              "m"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-01-31",
+                "2026-02-01",
+                "-30"
+              ],
+              [
+                "2",
+                "2025-12-15",
+                "2026-01-20",
+                "5"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dat-037",
+      "topic": "the night shift",
+      "title": "Two in the morning is still yesterday",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "at",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-05-01 22:00",
+              "30"
+            ],
+            [
+              "2026-05-02 02:00",
+              "50"
+            ],
+            [
+              "2026-05-02 21:00",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  count(day = as_date(at),",
+        "    wt = eur)"
+      ],
+      "ask": "A bar is open from 18 to 4. What does the code give for 1 May?",
+      "right": "30",
+      "why": "The day of a business does not have to begin at midnight. Move the time back by the hours after midnight, then take the day: as_date(at - hours(6)).",
+      "wrong": [
+        {
+          "text": "80",
+          "code": [
+            "sales |>",
+            "  count(day =",
+            "    as_date(at - hours(6)),",
+            "    wt = eur)"
+          ],
+          "why": "80 needs the time moved back: as_date(at - hours(6)).",
+          "cols": [
+            "day",
+            "n"
+          ],
+          "rows": [
+            [
+              "2026-05-01",
+              "80"
+            ],
+            [
+              "2026-05-02",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "100",
+          "code": [
+            "sales |>",
+            "  count(day =",
+            "    floor_date(at, \"month\"),",
+            "    wt = eur)"
+          ],
+          "why": "100 is the month.",
+          "cols": [
+            "day",
+            "n"
+          ],
+          "rows": [
+            [
+              "2026-05-01",
+              "100"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "at",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-05-01 22:00",
+              "30"
+            ],
+            [
+              "2026-05-02 02:00",
+              "50"
+            ],
+            [
+              "2026-05-02 21:00",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The 50 euros of 2 o’clock belong to the night of 1 May, but count for 2 May.",
+          "cols": [
+            "day",
+            "n"
+          ],
+          "rows": [
+            [
+              "2026-05-01",
+              "30"
+            ],
+            [
+              "2026-05-02",
+              "70"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "hours() and the clock",
+          "code": [
+            "tibble(at = ymd_hm(",
+            "    \"2026-03-29 05:00\",",
+            "    tz = \"Europe/Warsaw\")) |>",
+            "  mutate(a = at - hours(3),",
+            "    b = at - dhours(3))"
+          ],
+          "say": "In the night when the clocks change there is no 2 o’clock: hours() gives NA. dhours() counts on.",
+          "cols": [
+            "at",
+            "a",
+            "b"
+          ],
+          "rows": [
+            [
+              "2026-03-29 05:00",
+              "NA",
+              "2026-03-29 01:00"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the total of each night",
+        "why": "Six hours back, 2 o’clock is still the day before.",
+        "first": [
+          "sales |>",
+          "  count("
+        ],
+        "last": [
+          "    wt = eur",
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": ",",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "n"
+          ],
+          "rows": [
+            [
+              "2026-05-01",
+              "80"
+            ],
+            [
+              "2026-05-02",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "day = as_date(at - hours(6))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "day = as_date(at),"
+            ],
+            "why": "This cuts the night at 0:00."
+          },
+          {
+            "code": [
+              "day = as_date(at) - 1,"
+            ],
+            "why": "This moves every sale, those of the evening too."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "n"
+            ],
+            "rows": [
+              [
+                "2026-05-01",
+                "80"
+              ],
+              [
+                "2026-05-02",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "n"
+            ],
+            "rows": [
+              [
+                "2026-05-01",
+                "30"
+              ],
+              [
+                "2026-05-02",
+                "70"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "n"
+            ],
+            "rows": [
+              [
+                "2026-04-30",
+                "30"
+              ],
+              [
+                "2026-05-01",
+                "70"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dat-038",
+      "topic": "one row for each day",
+      "title": "Three days, two nights",
+      "data": [
+        {
+          "name": "stays",
+          "cols": [
+            "id",
+            "from",
+            "to"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026-05-03"
+            ],
+            [
+              "2",
+              "2026-05-02",
+              "2026-05-03"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "stays |>",
+        "  reframe(day = seq(from, to, 1),",
+        "    .by = id) |>",
+        "  summarise(nights = n())"
+      ],
+      "ask": "The guests stay 2 nights and 1 night. How many does the code count?",
+      "right": "5",
+      "why": "seq() includes both ends. For nights the day of leaving has to go: seq(from, to - 1, 1). For days at work it stays. Say which of the two you count.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "stays |>",
+            "  mutate(n = to - from) |>",
+            "  summarise(nights =",
+            "    as.numeric(sum(n)))"
+          ],
+          "why": "3 is right for the nights: to - from, or seq(from, to - 1, 1).",
+          "cols": [
+            "nights"
+          ],
+          "rows": [
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "stays |>",
+            "  reframe(day = c(from, to),",
+            "    .by = id) |>",
+            "  summarise(nights = n())"
+          ],
+          "why": "4 are only the first and the last day of each.",
+          "cols": [
+            "nights"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "from",
+            "to"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026-05-03"
+            ],
+            [
+              "2",
+              "2026-05-02",
+              "2026-05-03"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "One row for each day, the last one too.",
+          "cols": [
+            "id",
+            "day"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01"
+            ],
+            [
+              "1",
+              "2026-05-02"
+            ],
+            [
+              "1",
+              "2026-05-03"
+            ],
+            [
+              "2",
+              "2026-05-02"
+            ],
+            [
+              "2",
+              "2026-05-03"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "3 + 2.",
+          "cols": [
+            "nights"
+          ],
+          "rows": [
+            [
+              "5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "how full is each night?",
+          "code": [
+            "stays |>",
+            "  reframe(.by = id,",
+            "    day = seq(from, to - 1, 1)) |>",
+            "  count(day)"
+          ],
+          "say": "This is what the long form is good for: guests for each night.",
+          "cols": [
+            "day",
+            "n"
+          ],
+          "rows": [
+            [
+              "2026-05-01",
+              "1"
+            ],
+            [
+              "2026-05-02",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the guests of each night",
+        "why": "to - 1 is the last night.",
+        "first": [
+          "stays |>",
+          "  reframe("
+        ],
+        "last": [
+          "    .by = id",
+          "  ) |>",
+          "  count(day)"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": ",",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "n"
+          ],
+          "rows": [
+            [
+              "2026-05-01",
+              "1"
+            ],
+            [
+              "2026-05-02",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "day = seq(from, to - 1, 1)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "day = seq(from, to, 1),"
+            ],
+            "why": "This counts the day of leaving as a night."
+          },
+          {
+            "code": [
+              "day = seq(from + 1, to, 1),"
+            ],
+            "why": "The sum is right, but every night has the wrong date."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "n"
+            ],
+            "rows": [
+              [
+                "2026-05-01",
+                "1"
+              ],
+              [
+                "2026-05-02",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "n"
+            ],
+            "rows": [
+              [
+                "2026-05-01",
+                "1"
+              ],
+              [
+                "2026-05-02",
+                "2"
+              ],
+              [
+                "2026-05-03",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "n"
+            ],
+            "rows": [
+              [
+                "2026-05-02",
+                "1"
+              ],
+              [
+                "2026-05-03",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    }
+  ]
+}

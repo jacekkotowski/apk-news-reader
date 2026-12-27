@@ -1,0 +1,74 @@
+{
+  "id": "tm-026",
+  "topic": "collect_predictions()",
+  "title": "Every row twice",
+  "setup": [
+    "set.seed(3)",
+    "sales <- tibble(kg = c(1, 2, 3, 4), eur = c(11, 19, 32, 41))"
+  ],
+  "code": [
+    "linear_reg() |>",
+    "  fit_resamples(eur ~ kg,",
+    "    vfold_cv(sales, 2, repeats=2),",
+    "    control = control_resamples(",
+    "      save_pred = TRUE)) |>",
+    "  collect_predictions() |>",
+    "  summarise(n = n())"
+  ],
+  "notes": {
+    "1": "The kind of model.",
+    "5": "Two folds, and all of it twice.",
+    "6": "Each row was in a test part once for each repeat.",
+    "7": "4 rows, 2 repeats."
+  },
+  "look": {
+    "1": "tibble(model = class(out)[1])",
+    "5": "select(collect_metrics(out), .metric, mean, n)",
+    "6": "select(out, id, id2, .row, .pred)"
+  },
+  "ask": "sales has 4 rows. How many predictions are there?",
+  "answer": "out$n",
+  "why": "With repeats = 2 every row is predicted twice, by two models. A plot or a table of errors then counts each row double.",
+  "wrong": [
+    {
+      "code": [
+        "linear_reg() |>",
+        "  fit_resamples(eur ~ kg,",
+        "    vfold_cv(sales, 2, repeats=2),",
+        "    control = control_resamples(",
+        "      save_pred = TRUE)) |>",
+        "  collect_predictions(",
+        "    summarize = TRUE) |>",
+        "  summarise(n = n())"
+      ],
+      "why": "4 needs summarize = TRUE: the mean of both predictions of each row."
+    },
+    {
+      "code": [
+        "linear_reg() |>",
+        "  fit_resamples(eur ~ kg,",
+        "    vfold_cv(sales, 2,",
+        "      repeats = 2)) |>",
+        "  collect_metrics() |>",
+        "  summarise(n = n())"
+      ],
+      "why": "2 are the metrics, rmse and rsq, not the predictions."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "summarize = TRUE",
+      "code": [
+        "linear_reg() |>",
+        "  fit_resamples(eur ~ kg,",
+        "    vfold_cv(sales, 2, repeats=2),",
+        "    control = control_resamples(",
+        "      save_pred = TRUE)) |>",
+        "  collect_predictions(",
+        "    summarize = TRUE) |>",
+        "  select(.row, eur, .pred)"
+      ],
+      "say": "One line for each row of sales, .pred is the mean of its two predictions."
+    }
+  ]
+}

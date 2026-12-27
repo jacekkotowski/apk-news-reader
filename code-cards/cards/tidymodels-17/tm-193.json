@@ -1,0 +1,68 @@
+{
+  "id": "tm-193",
+  "topic": "one start or twenty",
+  "title": "One run in five goes wrong",
+  "setup": [
+    "set.seed(1)",
+    "shops <- tibble(x = c(1, 2, 21, 22, 41, 42))"
+  ],
+  "code": [
+    "tibble(run = 1:50) |>",
+    "  mutate(sse = map_dbl(run, \\(i)",
+    "    k_means(num_clusters = 3) |>",
+    "      fit(~ x, shops) |>",
+    "      sse_within_total_vec())) |>",
+    "  count(sse = round(sse, 1))"
+  ],
+  "look": {
+    "1": "tibble(runs = nrow(out))",
+    "5": "head(out, 5)"
+  },
+  "notes": {
+    "5": "sse is the sum of the squared distances to the centres: the smaller, the better.",
+    "6": "Three clear pairs give 1.5. With 401 two pairs share one cluster, and one pair is torn apart."
+  },
+  "ask": "Three clear pairs, three clusters, 50 runs. How often does k_means() miss them?",
+  "answer": "out$n[2]",
+  "why": "It starts from three random rows and walks only downhill. With a bad start it stops at a bad place, without a warning. Ask for many starts, and it keeps the best: set_engine(\"stats\", nstart = 20).",
+  "wrong": [
+    {
+      "code": [
+        "tibble(run = 1:50) |>",
+        "  mutate(sse = map_dbl(run, \\(i)",
+        "    k_means(num_clusters = 3) |>",
+        "      set_engine(\"stats\",",
+        "        nstart = 20) |>",
+        "      fit(~ x, shops) |>",
+        "      sse_within_total_vec())) |>",
+        "  count(sse = round(sse, 1))"
+      ],
+      "answer": "50 - out$n[1]",
+      "why": "0 needs nstart = 20."
+    },
+    {
+      "code": [
+        "tibble(run = 1:50) |>",
+        "  count()"
+      ],
+      "answer": "out$n",
+      "why": "50 are all runs."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "nstart = 20",
+      "code": [
+        "tibble(run = 1:50) |>",
+        "  mutate(sse = map_dbl(run, \\(i)",
+        "    k_means(num_clusters = 3) |>",
+        "      set_engine(\"stats\",",
+        "        nstart = 20) |>",
+        "      fit(~ x, shops) |>",
+        "      sse_within_total_vec())) |>",
+        "  count(sse = round(sse, 1))"
+      ],
+      "say": "The three pairs in every run."
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "id": "st-052",
+  "topic": "lm, GAM or MARS",
+  "title": "A corner or a wave?",
+  "setup": [
+    "set.seed(1)",
+    "make <- function(n) tibble(x = runif(n, 0, 10), limit = 5 + 3 * pmax(0, x - 6) + rnorm(n), wave = 5 + 6 * sin(x / 2) + rnorm(n))",
+    "old <- make(150)",
+    "new <- make(2000)",
+    "rm(make)"
+  ],
+  "long": {
+    "old": "for the models; limit has a corner at 6, wave is a soft curve",
+    "new": "for the test"
+  },
+  "code": [
+    "tibble(",
+    "  name = c(\"lm\", \"gam\", \"mars\"),",
+    "  model = list(",
+    "    lm(limit ~ x, old),",
+    "    gam(limit ~ s(x), data = old),",
+    "    earth(limit ~ x,",
+    "      data = old))) |>",
+    "  mutate(rmse = map_dbl(model,",
+    "    \\(m) rmse_vec(new$limit,",
+    "      c(predict(m, new))))) |>",
+    "  slice_min(rmse) |>",
+    "  select(name, rmse)"
+  ],
+  "look": {
+    "7": "mutate(out, model = c(\"a line\", \"a soft curve\", \"lines with corners\"))",
+    "10": "select(out, name, rmse)",
+    "11": "select(out, name, rmse)"
+  },
+  "notes": {
+    "7": "Three models for the column limit.",
+    "10": "The error on 2000 new rows. The best possible is 1, the noise in the data."
+  },
+  "ask": "limit is flat up to 6 and then steep. Which model forecasts new rows best?",
+  "answer": "out$name",
+  "why": "MARS is at home where something starts at a limit, a GAM where things change softly. Often they are close, as here. Then take the one you can explain better: “from 6 on” is easier to say than a curve.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(",
+        "  name = c(\"lm\", \"gam\", \"mars\"),",
+        "  model = list(",
+        "    lm(wave ~ x, old),",
+        "    gam(wave ~ s(x), data = old),",
+        "    earth(wave ~ x,",
+        "      data = old))) |>",
+        "  mutate(rmse = map_dbl(model,",
+        "    \\(m) rmse_vec(new$wave,",
+        "      c(predict(m, new))))) |>",
+        "  slice_min(rmse)"
+      ],
+      "why": "The GAM wins on the column wave."
+    },
+    {
+      "code": [
+        "tibble(",
+        "  name = c(\"lm\", \"gam\", \"mars\"),",
+        "  model = list(",
+        "    lm(limit ~ x, old),",
+        "    gam(limit ~ s(x), data = old),",
+        "    earth(limit ~ x,",
+        "      data = old))) |>",
+        "  mutate(rmse = map_dbl(model,",
+        "    \\(m) rmse_vec(new$limit,",
+        "      c(predict(m, new))))) |>",
+        "  slice_max(rmse)"
+      ],
+      "why": "lm() is the worst: it has one slope for all."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the limit, drawn",
+      "code": [
+        "old |>",
+        "  mutate(",
+        "    gam = c(predict(gam(",
+        "      limit ~ s(x)))),",
+        "    mars = c(predict(earth(",
+        "      limit ~ x)))) |>",
+        "  filter(x > 4, x < 8) |>",
+        "  ggplot(aes(x, limit)) +",
+        "  geom_point(colour = \"grey\") +",
+        "  geom_line(aes(y = gam),",
+        "    colour = \"blue\") +",
+        "  geom_line(aes(y = mars),",
+        "    colour = \"red\")"
+      ],
+      "say": "From 4 to 8. The GAM (blue) rounds the corner off, MARS (red) has it at 6."
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "tv-058",
+  "topic": "replace_when()",
+  "title": "Only these, the rest stays",
+  "setup": [
+    "bills <- tibble(id = 1:4, eur = c(5, -2, 7, NA))"
+  ],
+  "code": [
+    "bills |>",
+    "  mutate(eur = replace_when(eur,",
+    "    eur < 0 ~ 0)) |>",
+    "  summarise(total = sum(eur,",
+    "    na.rm = TRUE))"
+  ],
+  "notes": {
+    "3": "The value below 0 is changed. All others stay as they are, the gap too."
+  },
+  "ask": "What is total?",
+  "answer": "out$total",
+  "why": "replace_when(), new in dplyr 1.2, changes only the rows that fit. case_when() would make the others NA unless you write .default = eur.",
+  "wrong": [
+    {
+      "code": [
+        "bills |>",
+        "  mutate(eur = case_when(",
+        "    eur < 0 ~ 0)) |>",
+        "  summarise(total = sum(eur,",
+        "    na.rm = TRUE))"
+      ],
+      "why": "0 is what case_when() leaves: every other value has become NA, and na.rm hides it."
+    },
+    {
+      "code": [
+        "bills |>",
+        "  summarise(total = sum(eur,",
+        "    na.rm = TRUE))"
+      ],
+      "why": "10 is the sum with the -2."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "case_when()",
+      "code": [
+        "bills |>",
+        "  mutate(eur = case_when(",
+        "    eur < 0 ~ 0))"
+      ],
+      "say": "What fits no rule becomes NA."
+    },
+    {
+      "label": "two rules",
+      "code": [
+        "bills |>",
+        "  mutate(eur = replace_when(eur,",
+        "    eur < 0 ~ 0,",
+        "    is.na(eur) ~ 1))"
+      ],
+      "say": "The rules are asked from the top, the first that fits wins."
+    }
+  ],
+  "write": {
+    "goal": "all bills, those below 0 set to 0",
+    "why": "Only the row that fits is changed.",
+    "code": [
+      "bills |>",
+      "  mutate(eur = replace_when(eur,",
+      "    eur < 0 ~ 0))"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "mutate(eur = case_when(",
+          "    eur < 0 ~ 0))"
+        ],
+        "why": "case_when() makes the others NA."
+      },
+      {
+        "code": [
+          "filter(eur >= 0)"
+        ],
+        "why": "This drops rows. The bill should stay, with 0."
+      }
+    ]
+  }
+}

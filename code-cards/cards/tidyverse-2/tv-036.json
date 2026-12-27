@@ -1,0 +1,77 @@
+{
+  "id": "tv-036",
+  "topic": "complete",
+  "title": "The day nobody wrote down",
+  "setup": [
+    "sales <- tibble(store = c(\"A\", \"A\", \"B\"), day = c(1, 2, 4), sold = c(5, 6, 7))"
+  ],
+  "code": [
+    "sales |>",
+    "  complete(",
+    "    store, day,",
+    "    fill = list(sold = 0)",
+    "  )"
+  ],
+  "ask": "How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "complete() pairs every store with every day that occurs: 2 x 3. Day 3 occurs nowhere, so it is still missing.",
+  "notes": {
+    "1": "Day 3 is not in the data at all.",
+    "5": "Days 1, 2 and 4 for both stores. A chart of this has a hole that nobody sees."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  complete(",
+        "    store, day = 1:4,",
+        "    fill = list(sold = 0)",
+        "  )"
+      ],
+      "why": "Eight rows need all four days, and those have to be written down: day = 1:4."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  complete(",
+        "    day = 1:4,",
+        "    fill = list(sold = 0)",
+        "  )"
+      ],
+      "why": "Four rows is one per day, without the stores."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "all four days",
+      "code": [
+        "sales |>",
+        "  complete(",
+        "    store, day = 1:4,",
+        "    fill = list(sold = 0)",
+        "  )"
+      ],
+      "say": "Now day 3 is there too, with 0 for both stores."
+    }
+  ],
+  "write": {
+    "goal": "both stores on all days 1 to 4, gaps as 0",
+    "why": "complete() adds the missing rows with NA, then replace_na() turns the NA into 0.",
+    "code": [
+      "sales |>",
+      "  complete(store, day = 1:4) |>",
+      "  replace_na(list(sold = 0))"
+    ],
+    "early": {
+      "3": "The missing rows are not there yet, so there is nothing to replace."
+    },
+    "wrong": [
+      {
+        "code": [
+          "complete(store, day)"
+        ],
+        "why": "This knows only the days that occur, 1, 2 and 4."
+      }
+    ]
+  }
+}

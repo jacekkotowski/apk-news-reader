@@ -1,0 +1,83 @@
+{
+  "id": "tm-232",
+  "topic": "cluster::clusGap()",
+  "title": "Are there any groups at all?",
+  "setup": [
+    "set.seed(9)",
+    "clients <- tibble(visits = rnorm(150), eur = rnorm(150))",
+    "set.seed(1)"
+  ],
+  "long": {
+    "clients": "normalized; pure chance, no groups"
+  },
+  "code": [
+    "cluster::clusGap(clients,",
+    "    kmeans, K.max = 6, B = 50,",
+    "    nstart = 20,",
+    "    verbose = FALSE) |>",
+    "  pluck(\"Tab\") |>",
+    "  as_tibble() |>",
+    "  rowid_to_column(\"k\") |>",
+    "  summarise(k =",
+    "    cluster::maxSE(gap, SE.sim))"
+  ],
+  "look": {
+    "4": "as_tibble(out$Tab)",
+    "5": "as_tibble(out)"
+  },
+  "notes": {
+    "4": "gap: how much tighter the clusters are than those in 50 tables of random numbers.",
+    "9": "The first k that no larger one beats clearly."
+  },
+  "ask": "The silhouette would take 4 clusters here. How many does the gap take?",
+  "answer": "out$k",
+  "why": "The silhouette starts at 2, so it cannot say “no groups”. The gap statistic starts at 1 and compares with random numbers. When it says 1, do not sell segments to the marketing. Cut by a rule instead, for example into three equal parts by €.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(k = 2:6) |>",
+        "  mutate(width = map_dbl(k, \\(k)",
+        "    k_means(num_clusters = k) |>",
+        "      set_engine(\"stats\",",
+        "        nstart = 20) |>",
+        "      fit(~ ., clients) |>",
+        "      silhouette_avg_vec(",
+        "        clients))) |>",
+        "  slice_max(width)"
+      ],
+      "why": "That is what the silhouette takes."
+    },
+    {
+      "code": [
+        "cluster::clusGap(clients,",
+        "    kmeans, K.max = 6, B = 50,",
+        "    nstart = 20,",
+        "    verbose = FALSE) |>",
+        "  pluck(\"Tab\") |>",
+        "  as_tibble() |>",
+        "  rowid_to_column(\"k\") |>",
+        "  slice_min(logW)"
+      ],
+      "why": "6 has the smallest distances. That is so in every table."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with three real groups",
+      "code": [
+        "rnorm(150,",
+        "    rep(c(-4, 0, 4), 50)) |>",
+        "  matrix() |>",
+        "  cluster::clusGap(kmeans,",
+        "    K.max = 6, B = 50,",
+        "    nstart = 20,",
+        "    verbose = FALSE) |>",
+        "  pluck(\"Tab\") |>",
+        "  as_tibble() |>",
+        "  summarise(k =",
+        "    cluster::maxSE(gap, SE.sim))"
+      ],
+      "say": "It finds the three."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "tv-009",
+  "topic": "lag",
+  "title": "Change since yesterday",
+  "setup": [
+    "days <- tibble(day = c(3, 1, 2), sold = c(30, 10, 25))"
+  ],
+  "code": [
+    "days |>",
+    "  arrange(day) |>",
+    "  mutate(diff = sold - lag(sold))"
+  ],
+  "ask": "What is diff for day 3?",
+  "answer": "out$diff[out$day == 3]",
+  "why": "After arrange(), the row above day 3 is day 2. So 30 - 25.",
+  "notes": {
+    "1": "The days are not in order.",
+    "2": "Now they are.",
+    "3": "The first row has nothing above it, so it gets NA."
+  },
+  "wrong": [
+    {
+      "code": [
+        "days |>",
+        "  mutate(diff = sold - lag(sold))"
+      ],
+      "why": "NA is the answer without arrange(). Day 3 was the first row, with nothing above it. lag() looks at rows, not at dates."
+    },
+    {
+      "code": [
+        "days |>",
+        "  arrange(day) |>",
+        "  mutate(",
+        "    diff = sold - first(sold)",
+        "  )"
+      ],
+      "why": "Twenty is the change since day 1. That is first(), not lag()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "forget arrange",
+      "code": [
+        "days |>",
+        "  mutate(diff = sold - lag(sold))"
+      ],
+      "say": "No error and no warning, just wrong numbers: day 1 is compared with day 3."
+    },
+    {
+      "label": "running total",
+      "code": [
+        "days |>",
+        "  arrange(day) |>",
+        "  mutate(total = cumsum(sold))"
+      ],
+      "say": "cumsum() also depends on the order of the rows."
+    }
+  ],
+  "write": {
+    "goal": "the change since the day before",
+    "why": "lag() takes the row above, and arrange() makes that row the day before.",
+    "early": {
+      "3": "The days are not in order yet, and lag() takes the row above."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(diff = sold - first(sold))"
+        ],
+        "why": "first() is always the first row, not the row above."
+      }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "id": "big-001",
+  "topic": "read_csv_duckdb(\"sales*.csv\")",
+  "title": "The file that was downloaded twice",
+  "setup": [],
+  "texts": {
+    "sales-1.csv": [
+      "shop,eur",
+      "A,5",
+      "B,7"
+    ],
+    "sales-2.csv": [
+      "shop,eur",
+      "A,6"
+    ],
+    "sales-2 (1).csv": [
+      "shop,eur",
+      "A,6"
+    ]
+  },
+  "code": [
+    "\"sales*.csv\" |>",
+    "  read_csv_duckdb() |>",
+    "  summarise(eur = sum(eur),",
+    "    .by = shop) |>",
+    "  arrange(shop)"
+  ],
+  "look": {
+    "1": "tibble(files = out)"
+  },
+  "notes": {
+    "1": "The star stands for any text in a file name.",
+    "2": "DuckDB reads all the files as one table. A thousand files are no problem, and no loop is needed."
+  },
+  "ask": "What does shop A get?",
+  "answer": "out$eur[1]",
+  "why": "The star also takes “sales-2 (1).csv”, the copy your browser made. Nothing in the table tells which row came from which file. Add options = list(filename = TRUE) and count the rows of each file before you believe a sum.",
+  "wrong": [
+    {
+      "code": [
+        "\"sales-?.csv\" |>",
+        "  read_csv_duckdb() |>",
+        "  summarise(eur = sum(eur),",
+        "    .by = shop) |>",
+        "  arrange(shop)"
+      ],
+      "why": "That is with sales-?.csv. The question mark stands for one character only, so the copy stays out."
+    },
+    {
+      "code": [
+        "\"sales-1.csv\" |>",
+        "  read_csv_duckdb() |>",
+        "  summarise(eur = sum(eur),",
+        "    .by = shop) |>",
+        "  arrange(shop)"
+      ],
+      "why": "That is the first file alone."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "which file is it from?",
+      "code": [
+        "\"sales*.csv\" |>",
+        "  read_csv_duckdb(options =",
+        "    list(filename = TRUE)) |>",
+        "  count(filename)"
+      ],
+      "say": "One row for each file, and the copy is seen at once."
+    }
+  ],
+  "write": {
+    "goal": "how many rows each file gives",
+    "why": "filename = TRUE adds a column with the name of the file.",
+    "code": [
+      "\"sales*.csv\" |>",
+      "  read_csv_duckdb(options =",
+      "    list(filename = TRUE)) |>",
+      "  count(filename)"
+    ],
+    "early": {
+      "3": "This needs the names of the files.",
+      "4": "There is no column filename yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "count(shop)"
+        ],
+        "why": "That counts the rows of each shop."
+      }
+    ]
+  }
+}

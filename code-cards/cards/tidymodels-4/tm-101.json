@@ -1,0 +1,88 @@
+{
+  "id": "tm-101",
+  "topic": "step_discretize()",
+  "title": "Nothing was cut",
+  "setup": [],
+  "code": [
+    "recipe(~ wt, data = mtcars) |>",
+    "  step_discretize(wt,",
+    "    num_breaks = 4) |>",
+    "  prep() |> bake(NULL) |>",
+    "  summarise(bins = n_distinct(wt))"
+  ],
+  "look": {
+    "3": "tibble(steps = length(out$steps))",
+    "4": "head(count(out, wt), 4)"
+  },
+  "notes": {
+    "1": "32 cars with 29 different weights.",
+    "4": "Only a warning says that nothing was cut. The weights are still numbers."
+  },
+  "ask": "32 cars, four bins. How many different values are there afterwards?",
+  "answer": "out$bins",
+  "why": "step_discretize() wants at least min_unique = 10 different values for each bin. With fewer it only warns and leaves the column as it was. In a script that runs at night nobody reads the warning.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ wt, data = mtcars) |>",
+        "  step_discretize(wt,",
+        "    num_breaks = 4,",
+        "    min_unique = 5) |>",
+        "  prep() |> bake(NULL) |>",
+        "  summarise(bins = n_distinct(wt))"
+      ],
+      "why": "4 needs a smaller min_unique."
+    },
+    {
+      "code": [
+        "mtcars |>",
+        "  summarise(bins = n())"
+      ],
+      "why": "32 are the cars. Some have the same weight."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "min_unique = 5",
+      "code": [
+        "recipe(~ wt, data = mtcars) |>",
+        "  step_discretize(wt,",
+        "    num_breaks = 4,",
+        "    min_unique = 5) |>",
+        "  prep() |> bake(NULL) |>",
+        "  count(wt)"
+      ],
+      "say": "Now there are four groups of about eight cars."
+    }
+  ],
+  "write": {
+    "goal": "four bins, for these 32 cars",
+    "why": "min_unique is how many different values a bin needs at least.",
+    "code": [
+      "recipe(~ wt, data = mtcars) |>",
+      "  step_discretize(wt,",
+      "    num_breaks = 4,",
+      "    min_unique = 5) |>",
+      "  prep() |> bake(NULL) |>",
+      "  summarise(bins = n_distinct(wt))"
+    ],
+    "lines": [
+      2,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "step_discretize(wt)"
+        ],
+        "why": "Ten values for a bin are wanted, and there are only 29 values. Nothing is cut."
+      },
+      {
+        "code": [
+          "step_cut(wt, breaks = 2:3)"
+        ],
+        "why": "These borders are weights, not quarters of the cars, and the cars outside of them get no bin."
+      }
+    ]
+  }
+}

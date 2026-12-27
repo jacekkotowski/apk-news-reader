@@ -1,0 +1,67 @@
+{
+  "id": "tm-175",
+  "topic": "explain_tidymodels() for classes",
+  "title": "It explains the good loans",
+  "setup": [
+    "loans <- tibble(eur = c(1, 2, 4, 5, 8), lost = factor(c(\"no\", \"no\", \"yes\", \"no\", \"yes\"), c(\"yes\", \"no\")))"
+  ],
+  "code": [
+    "logistic_reg() |>",
+    "  fit(lost ~ eur, loans) |>",
+    "  explain_tidymodels(loans[\"eur\"],",
+    "    loans$lost == \"yes\",",
+    "    verbose = FALSE) |>",
+    "  predict(tibble(eur = 9)) |>",
+    "  enframe()"
+  ],
+  "look": {
+    "1": "tibble(model = class(out)[1])",
+    "2": "predict(out, tibble(eur = c(1, 9)), type = \"prob\") |> mutate(eur = c(1, 9), .before = 1)",
+    "5": "tibble(rows = nrow(out$data))",
+    "6": "tibble(prediction = out)"
+  },
+  "notes": {
+    "2": "The larger the loan, the more probably it is lost. This is as it should be."
+  },
+  "ask": "The model gives a loan of 9 a large chance to be lost. Which chance does the explainer give?",
+  "answer": "round(out$value, 2)",
+  "why": "For two classes the explainer takes the second level as the event, but yardstick takes the first. So all its bars and lines show the chance of “no”, upside down, without a warning. Name the class: predict_function_target_column = \"yes\".",
+  "wrong": [
+    {
+      "code": [
+        "logistic_reg() |>",
+        "  fit(lost ~ eur, loans) |>",
+        "  predict(tibble(eur = 9),",
+        "    type = \"prob\")"
+      ],
+      "answer": "round(out$.pred_yes, 2)",
+      "why": "This is the chance of “yes”, as the model says."
+    },
+    {
+      "code": [
+        "loans |>",
+        "  summarise(value =",
+        "    mean(lost == \"yes\"))"
+      ],
+      "answer": "out$value",
+      "why": "0.4 is the share of lost loans."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the right class",
+      "code": [
+        "logistic_reg() |>",
+        "  fit(lost ~ eur, loans) |>",
+        "  explain_tidymodels(loans[\"eur\"],",
+        "    loans$lost == \"yes\",",
+        "    predict_function_target_column",
+        "      = \"yes\",",
+        "    verbose = FALSE) |>",
+        "  predict(tibble(eur = 9)) |>",
+        "  enframe()"
+      ],
+      "say": "Now it is the chance to be lost."
+    }
+  ]
+}

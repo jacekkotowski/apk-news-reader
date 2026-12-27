@@ -1,0 +1,108 @@
+{
+ "id": "dax-028",
+ "topic": "DATEADD(…, -1, MONTH)",
+ "title": "There is no 31 February",
+ "setup": [
+  "Sales <- tibble(Day = as.Date(c(\"2026-02-10\", \"2026-02-28\", \"2026-03-01\", \"2026-03-28\", \"2026-03-30\")), Eur = c(10, 50, 5, 20, 25))",
+  "Dates <- tibble(Day = seq(as.Date(\"2026-01-01\"), as.Date(\"2026-12-31\"), \"day\"), Month = format(Day, \"%Y-%m\"))"
+ ],
+ "relations": [
+  {
+   "from": "Dates[Day]",
+   "to": "Sales[Day]"
+  }
+ ],
+ "measures": [
+  "Sold = SUM(Sales[Eur])"
+ ],
+ "visual": {
+  "by": [
+   "Dates[Day]"
+  ],
+  "show": [
+   "Sold"
+  ],
+  "slicer": [
+   "FILTER(ALL(Dates[Day]), Dates[Day] >= DATE(2026, 3, 27) && Dates[Day] <= DATE(2026, 3, 31))"
+  ]
+ },
+ "code": [
+  "Prev = CALCULATE(",
+  "  [Sold],",
+  "  DATEADD(Dates[Day], -1, MONTH)",
+  ")"
+ ],
+ "ask": "In a table by Day for the end of March, what is Prev for 31 March?",
+ "answer": "c(out$Prev[out$Day == \"31 Mar\"], NA)[1]",
+ "why": "February ends on the 28th, so 28, 29, 30 and 31 March all look at 28 February. Its sale stands in four rows and counts once in the total.",
+ "steps": [
+  {
+   "lines": [
+    3,
+    3
+   ],
+   "run": [
+    "EVALUATE",
+    "SELECTCOLUMNS(",
+    "  GENERATE(",
+    "    FILTER(ALL(Dates[Day]), Dates[Day] >= DATE(2026, 3, 27) && Dates[Day] <= DATE(2026, 3, 31)),",
+    "    SELECTCOLUMNS(CALCULATETABLE(DATEADD(Dates[Day], -1, MONTH)), \"d\", [Day])),",
+    "  \"Day\", Dates[Day], \"Month_ago\", [d])",
+    "ORDER BY [Day]"
+   ],
+   "note": "The day of each row, one month back."
+  },
+  {
+   "lines": [
+    2,
+    2
+   ],
+   "note": "Sold on that day."
+  }
+ ],
+ "wrong": [
+  {
+   "code": [
+    "Prev = CALCULATE(",
+    "  [Sold],",
+    "  DATEADD(Dates[Day], -30, DAY)",
+    ")"
+   ],
+   "why": "5 was sold on 1 March, 30 days before."
+  },
+  {
+   "code": [
+    "Prev = CALCULATE(",
+    "  [Sold],",
+    "  PREVIOUSMONTH(Dates[Day])",
+    ")"
+   ],
+   "why": "60 is the whole of February."
+  }
+ ],
+ "whatif": [
+  {
+   "label": "four weeks back",
+   "code": [
+    "Prev = CALCULATE(",
+    "  [Sold],",
+    "  DATEADD(Dates[Day], -28, DAY)",
+    ")"
+   ],
+   "say": "Every day has its own partner, on the same day of the week."
+  },
+  {
+   "label": "blank if there is no such day",
+   "code": [
+    "Prev =",
+    "VAR d = DATEADD(Dates[Day],",
+    "  -1, MONTH)",
+    "RETURN IF(",
+    "  DAY(MAX(Dates[Day])) =",
+    "    DAY(MAXX(d, Dates[Day])),",
+    "  CALCULATE([Sold], d))"
+   ],
+   "say": "28 February stands only beside 28 March."
+  }
+ ]
+}

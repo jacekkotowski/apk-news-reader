@@ -1,0 +1,87 @@
+{
+  "id": "pur-007",
+  "topic": "map_lgl + all",
+  "title": "Passed without a test",
+  "setup": [
+    "people <- tibble(name = c(\"Ana\", \"Bo\", \"Cy\", \"Dee\"), tests = list(c(60, 70), c(40, 90), numeric(), c(20, 80)))"
+  ],
+  "code": [
+    "people |>",
+    "  filter(map_lgl(",
+    "    tests, \\(x) all(x > 50)",
+    "  ))"
+  ],
+  "ask": "How many people are left?",
+  "answer": "nrow(out)",
+  "why": "Ana, and Cy too. Cy took no test, so none of them is 50 or less, and all() of nothing is TRUE.",
+  "notes": {
+    "1": "Cy has not taken a test yet.",
+    "4": "Cy stands next to Ana as if everything was passed."
+  },
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  filter(map_lgl(",
+        "    tests, \\(x) any(x > 50)",
+        "  ))"
+      ],
+      "why": "Three is any(): one good test is enough. any() of nothing is FALSE, so Cy is out."
+    },
+    {
+      "code": [
+        "people |>",
+        "  filter(map_lgl(tests, \\(x)",
+        "    length(x) > 0 && all(x > 50)",
+        "  ))"
+      ],
+      "why": "One, Ana alone, needs a second condition: at least one test."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "at least one test",
+      "code": [
+        "people |>",
+        "  filter(map_lgl(tests, \\(x)",
+        "    length(x) > 0 && all(x > 50)",
+        "  ))"
+      ],
+      "say": "Ask for the number of tests first, and Cy is out."
+    },
+    {
+      "label": "any",
+      "code": [
+        "people |>",
+        "  filter(map_lgl(",
+        "    tests, \\(x) any(x > 50)",
+        "  ))"
+      ],
+      "say": "Everybody with at least one test over 50."
+    }
+  ],
+  "write": {
+    "goal": "who took tests and got over 50 in all",
+    "why": "lengths() takes out Cy, all() takes out Bo and Dee.",
+    "code": [
+      "people |>",
+      "  filter(lengths(tests) > 0) |>",
+      "  filter(map_lgl(tests,",
+      "    \\(x) all(x > 50)))"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "filter(length(tests) > 0)"
+        ],
+        "why": "length() counts the people here, not the tests of each."
+      },
+      {
+        "code": [
+          "filter(!map_lgl(tests, is.null))"
+        ],
+        "why": "The cell of Cy is empty, but it is not NULL, so Cy stays."
+      }
+    ]
+  }
+}

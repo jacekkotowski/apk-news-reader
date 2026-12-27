@@ -1,0 +1,61 @@
+{
+  "id": "lf-013",
+  "topic": "a missing place",
+  "title": "One shop less",
+  "setup": [
+    "shops <- tribble(~city, ~lat, ~lng,",
+    "  \"Rome\", 41.9, 12.5,",
+    "  \"Bern\", 46.9, 7.4,",
+    "  \"Oslo\", NA, NA)"
+  ],
+  "code": [
+    "leaflet(shops) |>",
+    "  addTiles() |>",
+    "  addMarkers()"
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "2": "The background.",
+    "3": "Oslo has no place. R warns once, in the console, where the reader of the map does not look."
+  },
+  "ask": "The table has three shops. How many pins are drawn?",
+  "answer": "facts(out)$markers",
+  "why": "A row without lat or lng is dropped, with a warning. In a report count them yourself: sum(is.na(shops$lat)).",
+  "wrong": [
+    {
+      "code": [
+        "shops |>",
+        "  mutate(",
+        "    lat = coalesce(lat, 0),",
+        "    lng = coalesce(lng, 0)) |>",
+        "  leaflet() |>",
+        "  addTiles() |>",
+        "  addMarkers()"
+      ],
+      "why": "3 comes with zeros in place of the gaps, and a shop in the sea south of Ghana."
+    },
+    {
+      "code": [
+        "shops |>",
+        "  filter(lat > 45) |>",
+        "  leaflet() |>",
+        "  addTiles() |>",
+        "  addMarkers()"
+      ],
+      "why": "1 is a filter on the north: it takes Rome away, and the missing one too."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a gap in the size",
+      "code": [
+        "shops |>",
+        "  mutate(eur = c(9, NA, 9)) |>",
+        "  leaflet() |>",
+        "  addTiles() |>",
+        "  addCircleMarkers(radius = ~eur)"
+      ],
+      "say": "The warning is about Oslo. Of Bern nobody tells you: a gap in the radius makes a dot that is easy to miss."
+    }
+  ]
+}

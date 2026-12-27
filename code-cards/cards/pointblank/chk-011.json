@@ -1,0 +1,59 @@
+{
+  "id": "chk-011",
+  "topic": "col_vals_gte(got, vars(sent))",
+  "title": "Arrived before it was sent",
+  "setup": [
+    "parcels <- tibble(id = 1:4, sent = as.Date(\"2026-01-05\") + c(0, 2, 4, 4), got = as.Date(\"2026-01-06\") + c(0, -1, NA, 5))"
+  ],
+  "code": [
+    "parcels |>",
+    "  create_agent() |>",
+    "  col_vals_gte(got, vars(sent),",
+    "    na_pass = TRUE) |>",
+    "  interrogate()"
+  ],
+  "notes": {
+    "1": "Parcel 2 arrived before it was sent. Parcel 3 is still on its way.",
+    "4": "vars() compares with another column, row by row."
+  },
+  "ask": "How many parcels fail?",
+  "answer": "out$validation_set$n_failed",
+  "why": "Only parcel 2. na_pass = TRUE lets the one that is still travelling pass, because an empty date is right there. Rules between two columns find what no check of one column can: both dates look perfectly normal.",
+  "wrong": [
+    {
+      "code": [
+        "parcels |>",
+        "  create_agent() |>",
+        "  col_vals_gte(got,",
+        "    vars(sent)) |>",
+        "  interrogate()"
+      ],
+      "why": "That is without na_pass: the parcel on its way counts as a mistake."
+    },
+    {
+      "code": [
+        "parcels |>",
+        "  create_agent() |>",
+        "  col_vals_gte(got,",
+        "    as.Date(\"2026-01-01\"),",
+        "    na_pass = TRUE) |>",
+        "  interrogate()"
+      ],
+      "why": "That is a check of got alone. Each date by itself is possible."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "which parcel?",
+      "code": [
+        "parcels |>",
+        "  create_agent() |>",
+        "  col_vals_gte(got, vars(sent),",
+        "    na_pass = TRUE) |>",
+        "  interrogate() |>",
+        "  get_data_extracts(i = 1)"
+      ],
+      "say": "Now you can ask what happened to it."
+    }
+  ]
+}

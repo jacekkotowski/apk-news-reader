@@ -1,0 +1,84 @@
+{
+  "id": "tm-083",
+  "topic": "ppv() and how rare it is",
+  "title": "Nine of ten alarms are right",
+  "setup": [
+    "tests <- tibble(ill = factor(c(\"yes\", \"yes\", \"no\", \"no\"), c(\"yes\", \"no\")), guess = factor(c(\"yes\", \"no\", \"yes\", \"no\"), c(\"yes\", \"no\")), n = c(9, 1, 1, 9))"
+  ],
+  "code": [
+    "tests |>",
+    "  uncount(n) |>",
+    "  ppv(ill, guess)"
+  ],
+  "look": {
+    "2": "count(out, ill, guess)"
+  },
+  "notes": {
+    "1": "The study has 10 ill and 10 healthy people.",
+    "3": "9 of 10 alarms are right, in this study."
+  },
+  "ask": "Outside, 1 of 100 is ill. Which share of right alarms does the code give?",
+  "answer": "round(out$.estimate, 2)",
+  "why": "Half of the study is ill, so an alarm is mostly right. Where 1 of 100 is ill, nearly all alarms come from healthy people. ppv(prevalence = 0.01) works that out from sens and spec.",
+  "wrong": [
+    {
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  ppv(ill, guess,",
+        "    prevalence = 0.01)"
+      ],
+      "why": "0.08 needs prevalence = 0.01: eleven of twelve alarms are false."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  npv(ill, guess,",
+        "    prevalence = 0.01)"
+      ],
+      "why": "1 is npv(): nearly every “no” is right."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "in numbers",
+      "code": [
+        "tibble(people = 10000) |>",
+        "  mutate(ill = people * 0.01,",
+        "    found = ill * 0.9,",
+        "    false = (people - ill) * 0.1,",
+        "    ppv = found / (found + false))"
+      ],
+      "say": "90 right alarms and 990 false ones."
+    }
+  ],
+  "write": {
+    "goal": "the share of right alarms outside",
+    "why": "The study does not know how rare the illness is. You have to say it.",
+    "code": [
+      "tests |>",
+      "  uncount(n) |>",
+      "  ppv(ill, guess,",
+      "    prevalence = 0.01)"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "ppv(ill, guess)"
+        ],
+        "why": "This is the share in the study, where half are ill."
+      },
+      {
+        "code": [
+          "sens(ill, guess)"
+        ],
+        "why": "This is the share of the ill that are found."
+      }
+    ]
+  }
+}

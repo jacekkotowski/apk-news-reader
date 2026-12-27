@@ -1,0 +1,69 @@
+{
+  "id": "ply-019",
+  "topic": "ggplotly() and labs()",
+  "title": "The subtitle does not come along",
+  "setup": [
+    "sales <- tibble(day = c(1, 2, 3), eur = c(2, 5, 4))"
+  ],
+  "code": [
+    "ggplotly(",
+    "  ggplot(sales, aes(day, eur)) +",
+    "    geom_line() +",
+    "    labs(title = \"Sales\",",
+    "      subtitle = \"Oslo\",",
+    "      caption = \"2026\"))"
+  ],
+  "notes": {
+    "6": "Only the title is still there. Nothing warns."
+  },
+  "ask": "Which texts of labs() can be seen?",
+  "answer": "paste(Filter(function(x) any(grepl(x, facts(out)$texts)), c(\"Sales\", \"Oslo\", \"2026\")), collapse = \" and \")",
+  "why": "The plotly.js of this package has a title but no subtitle and no caption, and ggplotly() leaves them out without a word. Who sees the page misses the shop and the year.",
+  "wrong": [
+    {
+      "code": [
+        "ggplotly(",
+        "  ggplot(sales, aes(day, eur)) +",
+        "    geom_line() +",
+        "    labs(title =",
+        "      \"Sales<br>Oslo\"))"
+      ],
+      "why": "Sales and Oslo needs both in the title, with <br> between them."
+    },
+    {
+      "code": [
+        "ggplot(sales, aes(day, eur)) +",
+        "  geom_line() +",
+        "  labs(title = \"Sales\",",
+        "    subtitle = \"Oslo\",",
+        "    caption = \"2026\")"
+      ],
+      "answer": "paste(unlist(get_labs(out)[c(\"title\", \"subtitle\", \"caption\")]), collapse = \" and \")",
+      "why": "All three are in the ggplot itself."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "<br>",
+      "code": [
+        "ggplotly(",
+        "  ggplot(sales, aes(day, eur)) +",
+        "    geom_line() +",
+        "    labs(title =",
+        "      \"Sales<br>Oslo\"))"
+      ],
+      "say": "plotly reads some HTML: <br> begins a new line, <b> is bold."
+    },
+    {
+      "label": "without ggplotly()",
+      "code": [
+        "ggplot(sales, aes(day, eur)) +",
+        "  geom_line() +",
+        "  labs(title = \"Sales\",",
+        "    subtitle = \"Oslo\",",
+        "    caption = \"2026\")"
+      ],
+      "say": "The ggplot has all three."
+    }
+  ]
+}

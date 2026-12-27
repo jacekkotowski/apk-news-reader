@@ -1,0 +1,77 @@
+{
+  "id": "gg-020",
+  "topic": "geom_jitter()",
+  "title": "More than five stars",
+  "setup": [
+    "set.seed(1)",
+    "votes <- tibble(shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\"), stars = c(1, 5, 3, 3))"
+  ],
+  "code": [
+    "ggplot(votes, aes(shop, stars)) +",
+    "  geom_jitter()"
+  ],
+  "notes": {
+    "1": "Four votes from 1 to 5 stars.",
+    "2": "Each point is moved by chance, to the side and also up or down."
+  },
+  "ask": "Somebody gave 5 stars. At what height is this point?",
+  "answer": "round(max(get_layer_data(out)$y), 2)",
+  "why": "geom_jitter() moves in both directions, by up to 40 % of the step between the numbers. That is fine for names on an axis, but it falsifies a number.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(votes, aes(shop, stars)) +",
+        "  geom_jitter(height = 0)"
+      ],
+      "why": "5 is where it belongs. For that say height = 0: only to the side."
+    },
+    {
+      "code": [
+        "ggplot(votes, aes(shop, stars)) +",
+        "  stat_summary(fun = mean,",
+        "    geom = \"point\")"
+      ],
+      "why": "3 is the mean of each shop, one point instead of two."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "height = 0",
+      "code": [
+        "ggplot(votes, aes(shop, stars)) +",
+        "  geom_jitter(height = 0,",
+        "    width = 0.2)"
+      ],
+      "say": "All points stand at their numbers. width = 0.2 keeps the shops apart."
+    }
+  ],
+  "write": {
+    "goal": "points moved to the side only",
+    "why": "height = 0 leaves the stars as they are, width says how far to the side.",
+    "code": [
+      "ggplot(votes, aes(shop, stars)) +",
+      "  geom_jitter(",
+      "    width = 0.2,",
+      "    height = 0",
+      "  )"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "height = NULL"
+        ],
+        "why": "This is the default: 40 % of the step between the numbers."
+      },
+      {
+        "code": [
+          "seed = 1"
+        ],
+        "why": "A seed makes the same picture each time, but belongs into position_jitter()."
+      }
+    ]
+  }
+}

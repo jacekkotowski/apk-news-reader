@@ -1,0 +1,52 @@
+{
+  "id": "st-062",
+  "topic": "p.adjust()",
+  "title": "Five numbers, one lucky one",
+  "setup": [
+    "results <- tibble(metric = c(\"orders\", \"euros\", \"visits\", \"returns\", \"calls\"), p = c(0.012, 0.03, 0.04, 0.2, 0.6))"
+  ],
+  "code": [
+    "results |>",
+    "  mutate(p = p.adjust(p,",
+    "    method = \"holm\")) |>",
+    "  filter(p < 0.05)"
+  ],
+  "notes": {
+    "1": "One test, and five questions to it. Three look like a success.",
+    "3": "Each p-value pays for the fact that you asked five times."
+  },
+  "ask": "How many successes are left?",
+  "answer": "nrow(out)",
+  "why": "With five questions one of them is below 0.05 by chance in up to 23 % of the tests. After Holm the best one is 0.06. So choose one number before the start that decides, and call the others hints. Do the same for five colours of a button.",
+  "wrong": [
+    {
+      "code": [
+        "results |>",
+        "  filter(p < 0.05)"
+      ],
+      "why": "That is without p.adjust()."
+    },
+    {
+      "code": [
+        "results |>",
+        "  slice_min(p) |>",
+        "  mutate(p = p.adjust(p,",
+        "    method = \"holm\")) |>",
+        "  filter(p < 0.05)"
+      ],
+      "why": "That is when you say before the start that only orders count: then there is nothing to pay."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "all five",
+      "code": [
+        "results |>",
+        "  mutate(",
+        "    holm = p.adjust(p, \"holm\"),",
+        "    bh = p.adjust(p, \"BH\"))"
+      ],
+      "say": "BH is milder: it allows a few false ones among many finds. It is for a hundred questions, not for one decision."
+    }
+  ]
+}

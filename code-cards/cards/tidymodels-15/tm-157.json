@@ -1,0 +1,57 @@
+{
+  "id": "tm-157",
+  "topic": "the cheapest cutoff",
+  "title": "A miss costs ten false alarms",
+  "setup": [
+    "tests <- tibble(ill = factor(c(\"yes\", \"yes\", \"yes\", \"no\", \"no\", \"no\"), c(\"yes\", \"no\")), .pred_yes = c(0.9, 0.6, 0.3, 0.5, 0.4, 0.1))"
+  ],
+  "code": [
+    "tests |>",
+    "  roc_curve(ill, .pred_yes) |>",
+    "  transmute(.threshold, cost =",
+    "    300 * (1 - sensitivity) +",
+    "    30 * (1 - specificity)) |>",
+    "  slice_min(cost)"
+  ],
+  "notes": {
+    "1": "Three ill and three healthy people.",
+    "2": "Each possible cutoff, with the share of ill people found and of healthy ones left alone.",
+    "5": "A missed one costs 100, a false alarm 10, and there are three of each kind."
+  },
+  "ask": "A miss costs 100, a false alarm 10. Which cutoff is the cheapest?",
+  "answer": "out$.threshold",
+  "why": "Two false alarms are cheaper than one miss, so the cutoff goes down to 0.3. The usual rules, 0.5 or the largest sens + spec, take both mistakes as equally bad. Choose it on folds, not on the test rows.",
+  "wrong": [
+    {
+      "code": [
+        "tests |>",
+        "  roc_curve(ill, .pred_yes) |>",
+        "  slice_max(",
+        "    sensitivity + specificity)"
+      ],
+      "why": "0.6 has the largest sum of sens and spec. It misses one patient."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  roc_curve(ill, .pred_yes) |>",
+        "  filter(.threshold == 0.5)"
+      ],
+      "why": "0.5 is what predict() uses. It misses one patient and has a false alarm."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the same price",
+      "code": [
+        "tests |>",
+        "  roc_curve(ill, .pred_yes) |>",
+        "  transmute(.threshold, cost =",
+        "    30 * (1 - sensitivity) +",
+        "    30 * (1 - specificity)) |>",
+        "  slice_min(cost)"
+      ],
+      "say": "If a miss costs only 10 too, the best cutoff is a high one: no false alarm, one miss."
+    }
+  ]
+}

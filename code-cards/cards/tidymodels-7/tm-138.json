@@ -1,0 +1,72 @@
+{
+  "id": "tm-138",
+  "topic": "step_harmonic()",
+  "title": "December is far from January",
+  "setup": [
+    "months <- tibble(month = c(1, 6, 12))"
+  ],
+  "code": [
+    "recipe(~ month, data = months) |>",
+    "  step_harmonic(month,",
+    "    frequency = 1,",
+    "    cycle_size = 12) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL) |>",
+    "  dist() |>",
+    "  tidy() |>",
+    "  filter(item1 == 1, item2 == 3)"
+  ],
+  "look": {
+    "4": "tibble(steps = length(out$steps))",
+    "5": "tibble(steps = length(out$steps))",
+    "7": "tidy(out)"
+  },
+  "notes": {
+    "4": "The month becomes a place on a circle: a sine and a cosine.",
+    "6": "December and January are neighbours now.",
+    "7": "How far are the rows from each other?"
+  },
+  "ask": "As numbers, January and December are 11 apart. How far are they on the circle?",
+  "answer": "round(out$distance, 1)",
+  "why": "As a number the month jumps from 12 to 1, and a linear model or a neighbour model believes it. On a circle the year has no end. June is the farthest from December, as it should be.",
+  "wrong": [
+    {
+      "code": [
+        "months |>",
+        "  dist() |>",
+        "  tidy() |>",
+        "  filter(item1 == 1, item2 == 3)"
+      ],
+      "why": "11 is the distance as numbers."
+    },
+    {
+      "code": [
+        "recipe(~ month, data = months) |>",
+        "  step_harmonic(month,",
+        "    frequency = 1,",
+        "    cycle_size = 12) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  dist() |>",
+        "  tidy() |>",
+        "  filter(item1 == 2, item2 == 3)"
+      ],
+      "why": "2 is June and December: the two ends of the circle."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "on the circle",
+      "code": [
+        "recipe(~ month, data = months) |>",
+        "  step_harmonic(month,",
+        "    frequency = 1,",
+        "    cycle_size = 12,",
+        "    keep_original_cols = TRUE) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "say": "January and December differ a little, June stands on the other side."
+    }
+  ]
+}

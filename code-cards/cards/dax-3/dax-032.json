@@ -1,0 +1,128 @@
+{
+ "id": "dax-032",
+ "topic": "LASTDATE and a stock",
+ "title": "Nobody counted on the 30th",
+ "setup": [
+  "Stock <- tibble(Day = as.Date(c(\"2026-03-31\", \"2026-04-05\", \"2026-04-28\")), Qty = c(12, 20, 8))",
+  "Dates <- tibble(Day = seq(as.Date(\"2026-03-01\"), as.Date(\"2026-04-30\"), \"day\"), Month = format(Day, \"%Y-%m\"))"
+ ],
+ "relations": [
+  {
+   "from": "Dates[Day]",
+   "to": "Stock[Day]"
+  }
+ ],
+ "measures": [
+  "Counts = COUNTROWS(Stock)"
+ ],
+ "visual": {
+  "by": [
+   "Dates[Month]"
+  ],
+  "show": [
+   "Counts"
+  ]
+ },
+ "code": [
+  "End = CALCULATE(",
+  "  SUM(Stock[Qty]),",
+  "  LASTDATE(Dates[Day])",
+  ")"
+ ],
+ "ask": "A stock was counted on three days. In a table by Month, what is End for 2026-04?",
+ "answer": "c(out$End[out$Month == \"2026-04\"], NA)[1]",
+ "why": "LASTDATE gives 30 April, the last day in Dates, and nobody counted on that day.",
+ "steps": [
+  {
+   "lines": [
+    3,
+    3
+   ],
+   "run": [
+    "EVALUATE",
+    "CALCULATETABLE(LASTDATE(Dates[Day]), Dates[Month] = \"2026-04\")"
+   ],
+   "note": "For 2026-04: the last day of the calendar."
+  },
+  {
+   "lines": [
+    2,
+    2
+   ],
+   "note": "The stock on that day. In March it was counted on the last day, so March looks fine."
+  }
+ ],
+ "wrong": [
+  {
+   "code": [
+    "End = LASTNONBLANKVALUE(",
+    "  Dates[Day], SUM(Stock[Qty])",
+    ")"
+   ],
+   "why": "8 is the last count, of 28 April. LASTNONBLANKVALUE looks for it."
+  },
+  {
+   "code": [
+    "End = CALCULATE(",
+    "  SUM(Stock[Qty])",
+    ")"
+   ],
+   "why": "28 adds up two counts of the same things."
+  }
+ ],
+ "whatif": [
+  {
+   "label": "LASTNONBLANKVALUE",
+   "code": [
+    "End = LASTNONBLANKVALUE(",
+    "  Dates[Day], SUM(Stock[Qty])",
+    ")"
+   ],
+   "say": "It goes back from the last day until there is a value."
+  },
+  {
+   "label": "LASTDATE(Stock[Day])",
+   "code": [
+    "End = CALCULATE(",
+    "  SUM(Stock[Qty]),",
+    "  LASTDATE(Stock[Day])",
+    ")"
+   ],
+   "say": "The last day of the counts, not of the calendar. Here the result is the same."
+  }
+ ],
+ "write": {
+  "goal": "the last count of each month",
+  "why": "It takes the last day that has a value.",
+  "code": [
+   "End = LASTNONBLANKVALUE(",
+   "  Dates[Day],",
+   "  SUM(Stock[Qty])",
+   ")"
+  ],
+  "lines": [
+   3,
+   3
+  ],
+  "wrong": [
+   {
+    "code": [
+     "MAX(Stock[Day])"
+    ],
+    "why": "This is the day of the last count, not the stock."
+   },
+   {
+    "code": [
+     "[Counts]"
+    ],
+    "why": "This is how many counts there were on that day."
+   },
+   {
+    "code": [
+     "SUM(Stock[Qty]) + 0"
+    ],
+    "why": "With + 0 every day has a value, so the last day gives 0."
+   }
+  ]
+ }
+}

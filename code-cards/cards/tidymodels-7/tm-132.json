@@ -1,0 +1,69 @@
+{
+  "id": "tm-132",
+  "topic": "pad_by_time() and groups",
+  "title": "A day that belongs to no shop",
+  "setup": [
+    "sales <- tibble(shop = c(\"A\", \"A\", \"B\", \"B\"), day = as.Date(\"2026-03-02\") + c(0, 2, 0, 2), eur = 1:4)"
+  ],
+  "code": [
+    "sales |>",
+    "  pad_by_time(day, .by = \"day\") |>",
+    "  filter(is.na(eur))"
+  ],
+  "notes": {
+    "1": "Both shops have no row for 3 March.",
+    "2": "timetk looks at the column day only."
+  },
+  "ask": "Both shops lack one day. How many rows are added?",
+  "answer": "nrow(out)",
+  "why": "Without groups the calendar is the only thing that is filled, and the new row has no shop. If one shop has the day, nothing is added at all. group_by(shop) first, as in all functions of timetk.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  group_by(shop) |>",
+        "  pad_by_time(day, .by = \"day\") |>",
+        "  filter(is.na(eur))"
+      ],
+      "why": "2 needs group_by(shop)."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  filter(is.na(eur))"
+      ],
+      "why": "0 are the gaps before: a missing row is no NA."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with groups",
+      "code": [
+        "sales |>",
+        "  group_by(shop) |>",
+        "  pad_by_time(day, .by = \"day\")"
+      ],
+      "say": "Each shop has its own calendar."
+    }
+  ],
+  "write": {
+    "goal": "a row for each shop on each day",
+    "why": "The gaps are looked for in each shop.",
+    "code": [
+      "sales |>",
+      "  group_by(shop) |>",
+      "  pad_by_time(day, .by = \"day\")"
+    ],
+    "early": {
+      "3": "Without groups the new row belongs to no shop."
+    },
+    "wrong": [
+      {
+        "code": [
+          "arrange(shop, day)"
+        ],
+        "why": "The order changes nothing. The shops are still one calendar."
+      }
+    ]
+  }
+}

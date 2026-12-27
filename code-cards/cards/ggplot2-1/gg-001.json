@@ -1,0 +1,88 @@
+{
+  "id": "gg-001",
+  "topic": "after_stat(prop)",
+  "title": "Every bar has the share 1",
+  "setup": [
+    "sales <- tibble(item = c(\"tea\", \"tea\", \"tea\", \"jam\"))"
+  ],
+  "code": [
+    "ggplot(sales, aes(item)) +",
+    "  geom_bar(aes(",
+    "    y = after_stat(prop)))"
+  ],
+  "notes": {
+    "1": "Only the axis with the two items.",
+    "3": "prop is the share of a bar in its group. Here each item is a group of its own."
+  },
+  "ask": "How high is the bar of tea?",
+  "answer": "{ d <- get_layer_data(out); d$y[d$x == 2] }",
+  "why": "prop is worked out inside each group, and a text on the x axis makes groups. So tea is 3 of 3 tea rows, and every bar is 1.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(sales, aes(item)) +",
+        "  geom_bar(aes(",
+        "    y = after_stat(prop),",
+        "    group = 1))"
+      ],
+      "why": "0.75 is 3 of all 4 rows. For that all rows have to be one group: group = 1."
+    },
+    {
+      "code": [
+        "ggplot(sales, aes(item)) +",
+        "  geom_bar()"
+      ],
+      "why": "3 is the number of rows, what geom_bar() draws without after_stat()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "group = 1",
+      "code": [
+        "ggplot(sales, aes(item)) +",
+        "  geom_bar(aes(",
+        "    y = after_stat(prop),",
+        "    group = 1))"
+      ],
+      "say": "All rows are one group now, and the bars add up to 1."
+    },
+    {
+      "label": "a sum of your own",
+      "code": [
+        "ggplot(sales, aes(item)) +",
+        "  geom_bar(aes(y = after_stat(",
+        "    count / sum(count))))"
+      ],
+      "say": "sum() sees the counts of all bars, so this needs no group."
+    }
+  ],
+  "write": {
+    "goal": "each item’s share of all rows",
+    "why": "group = 1 makes all rows one group, and prop is a share of that group.",
+    "code": [
+      "ggplot(sales, aes(item)) +",
+      "  geom_bar(aes(",
+      "    y = after_stat(prop),",
+      "    group = 1",
+      "  ))"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "y = after_stat(count)"
+        ],
+        "why": "count is a number of rows, not a share."
+      },
+      {
+        "code": [
+          "group = item"
+        ],
+        "why": "This is what ggplot2 does by itself: each item is a group and has the share 1."
+      }
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "gg-025",
+  "topic": "names in scale_fill_manual()",
+  "title": "rome is not Rome",
+  "setup": [
+    "sales <- tibble(shop = c(\"Oslo\", \"Rome\"), eur = c(3, 5))"
+  ],
+  "code": [
+    "ggplot(sales,",
+    "  aes(shop, eur, fill = shop)) +",
+    "  geom_col() +",
+    "  scale_fill_manual(values =",
+    "    c(Oslo = \"orange\",",
+    "      rome = \"tomato\"))"
+  ],
+  "notes": {
+    "2": "Only the axes.",
+    "3": "The colours that ggplot2 takes by itself.",
+    "6": "Rome finds no colour. It is grey, and the legend does not name it."
+  },
+  "ask": "Which colour has the bar of Rome?",
+  "answer": "sub(\"(grey|gray)50\", \"grey\", get_layer_data(out)$fill[2])",
+  "why": "A value without a colour of its own gets the colour for missing values, grey. ggplot2 warns only when no name fits at all.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(shop, eur, fill = shop)) +",
+        "  geom_col() +",
+        "  scale_fill_manual(values =",
+        "    c(Oslo = \"orange\",",
+        "      Rome = \"tomato\"))"
+      ],
+      "why": "tomato needs the name exactly as in the table: Rome."
+    },
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(shop, eur, fill = shop)) +",
+        "  geom_col() +",
+        "  scale_fill_manual(values =",
+        "    c(\"tomato\", \"orange\"))"
+      ],
+      "why": "orange is the second colour of a list without names, and Rome is the second shop."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "na.value",
+      "code": [
+        "ggplot(sales,",
+        "  aes(shop, eur, fill = shop)) +",
+        "  geom_col() +",
+        "  scale_fill_manual(values =",
+        "    c(Oslo = \"orange\"),",
+        "    na.value = \"black\")"
+      ],
+      "say": "na.value is the colour for everything without a colour of its own. A loud one shows a wrong name at once."
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "tv-025",
+  "topic": "filter + ==",
+  "title": "Two stores, half the rows",
+  "setup": [
+    "sales <- tibble(store = c(\"A\", \"A\", \"B\", \"B\", \"C\", \"C\"), day = c(1, 2, 1, 2, 1, 2), sold = c(5, 6, 7, 8, 9, 4))"
+  ],
+  "code": [
+    "sales |>",
+    "  filter(store == c(\"A\", \"B\"))"
+  ],
+  "ask": "How many rows are left?",
+  "answer": "nrow(out)",
+  "why": "== compares pair by pair: row 1 with A, row 2 with B, row 3 with A, and so on. Only rows 1 and 4 happen to match, and R does not warn.",
+  "notes": {
+    "2": "Day 1 of store A and day 2 of store B. The other two rows of these stores are gone."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  filter(store %in% c(\"A\", \"B\"))"
+      ],
+      "why": "Four rows is right for \"store A or store B\", but that is %in%, not ==."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  filter(",
+        "    store == \"A\", store == \"B\"",
+        "  )"
+      ],
+      "why": "No row is left when a store must be A and B at the same time."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "%in% instead",
+      "code": [
+        "sales |>",
+        "  filter(store %in% c(\"A\", \"B\"))"
+      ],
+      "say": "%in% asks for every row: is it one of these? All four rows stay."
+    }
+  ],
+  "write": {
+    "goal": "what stores A and B sold together",
+    "why": "%in% keeps all four rows of the two stores, and their sum is 26.",
+    "code": [
+      "sales |>",
+      "  filter(store %in% c(\"A\", \"B\")) |>",
+      "  summarise(sold = sum(sold))"
+    ],
+    "early": {
+      "3": "All three stores are in this sum, and afterwards there is no store left to filter."
+    },
+    "wrong": [
+      {
+        "code": [
+          "filter(store == c(\"A\", \"B\"))"
+        ],
+        "why": "== goes pair by pair and keeps only two of the four rows."
+      }
+    ]
+  }
+}

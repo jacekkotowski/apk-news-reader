@@ -1,0 +1,79 @@
+{
+  "id": "tv-041",
+  "topic": "join_by + closest",
+  "title": "The price on that day",
+  "setup": [
+    "orders <- tibble(id = 1:3, day = c(2, 6, 9))",
+    "prices <- tibble(from = c(1, 5, 8), price = c(10, 12, 15))"
+  ],
+  "code": [
+    "orders |>",
+    "  left_join(prices,",
+    "    join_by(closest(day >= from)))"
+  ],
+  "ask": "What is price in the second row (day 6)?",
+  "answer": "out$price[2]",
+  "why": "closest() keeps one match for each order: the last price that started on or before day 6. That is the one from day 5.",
+  "notes": {
+    "1": "A price holds until the next one starts.",
+    "3": "Each order has the price that held on its day."
+  },
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  left_join(prices,",
+        "    join_by(day >= from))"
+      ],
+      "why": "Without closest() day 6 gets every price that started before it, first 10 and then 12, in two rows."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  left_join(prices,",
+        "    join_by(closest(day <= from)))"
+      ],
+      "why": "15 is the next price. It starts on day 8, after the order."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without closest",
+      "code": [
+        "orders |>",
+        "  left_join(prices,",
+        "    join_by(day >= from))"
+      ],
+      "say": "Three orders became six rows. A sum over them would be wrong."
+    },
+    {
+      "label": "the next price",
+      "code": [
+        "orders |>",
+        "  left_join(prices,",
+        "    join_by(closest(day <= from)))"
+      ],
+      "say": "The other direction: what comes after. For day 9 nothing does."
+    }
+  ],
+  "write": {
+    "goal": "each order with the price of its day",
+    "why": "day >= from finds the prices that have started, closest() keeps the last of them.",
+    "wrong": [
+      {
+        "code": [
+          "left_join(prices,",
+          "  join_by(day >= from))"
+        ],
+        "why": "This keeps every price that has started, not only the last."
+      },
+      {
+        "code": [
+          "left_join(prices,",
+          "  join_by(day == from))"
+        ],
+        "why": "No order was made on the very day of a new price."
+      }
+    ]
+  }
+}

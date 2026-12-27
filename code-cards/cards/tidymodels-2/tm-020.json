@@ -1,0 +1,102 @@
+{
+  "id": "tm-020",
+  "topic": "update_role()",
+  "title": "The model learns the number of the row",
+  "setup": [
+    "sales <- tibble(id = c(1, 2, 3, 4), kg = c(1, 3, 2, 5), vat = c(25, 25, 25, 25), eur = c(10, 31, 22, 49))"
+  ],
+  "code": [
+    "recipe(eur ~ ., data = sales) |>",
+    "  step_zv(all_predictors()) |>",
+    "  workflow(linear_reg()) |>",
+    "  fit(sales) |>",
+    "  tidy() |>",
+    "  select(term, estimate)"
+  ],
+  "notes": {
+    "1": "The dot takes every other column: id, kg and vat.",
+    "2": "step_zv() drops columns with only one value: vat.",
+    "3": "The recipe and the model together.",
+    "4": "Four rows were enough for three coefficients.",
+    "5": "A coefficient for each column that is left.",
+    "6": "id has an estimate, as if it were a measurement."
+  },
+  "look": {
+    "5": "select(out, term, estimate, p.value)"
+  },
+  "ask": "Which columns does the model predict with?",
+  "answer": "paste(setdiff(out$term, \"(Intercept)\"), collapse = \" and \")",
+  "why": "eur ~ . takes all columns, also a number that is only a name. A new row gets an id that is larger than all before, and the prediction drifts away with it.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(eur ~ ., data = sales) |>",
+        "  update_role(id,",
+        "    new_role = \"id\") |>",
+        "  step_zv(all_predictors()) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(sales) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "why": "kg alone needs update_role(id, new_role = \"id\"): the column stays in the table, the model does not see it."
+    },
+    {
+      "code": [
+        "recipe(eur ~ ., data = sales) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(sales) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "why": "id and kg and vat is the recipe without step_zv(). vat never changes, so its estimate is NA."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "predict() with a role",
+      "code": [
+        "recipe(eur ~ ., data = sales) |>",
+        "  update_role(id,",
+        "    new_role = \"id\") |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(sales) |>",
+        "  predict(tibble(kg = 4,",
+        "    vat = 25))"
+      ],
+      "stops": true,
+      "say": "New rows still need the column id, although no prediction uses it. update_role_requirements() can free them of it."
+    }
+  ],
+  "write": {
+    "goal": "a model that predicts with kg only",
+    "why": "id gets a role of its own, and step_zv() drops vat, which never changes.",
+    "code": [
+      "recipe(eur ~ ., data = sales) |>",
+      "  update_role(id, new_role = \"id\") |>",
+      "  step_zv(all_predictors()) |>",
+      "  workflow(linear_reg()) |>",
+      "  fit(sales) |>",
+      "  tidy() |>",
+      "  select(term, estimate)"
+    ],
+    "lines": [
+      2,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "step_normalize(id)"
+        ],
+        "why": "This changes the scale of id, not its role."
+      },
+      {
+        "code": [
+          "step_naomit(vat)"
+        ],
+        "why": "This drops rows without vat, and there are none."
+      }
+    ]
+  }
+}

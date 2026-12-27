@@ -1,0 +1,68 @@
+{
+  "id": "tv-017",
+  "topic": "inner_join",
+  "title": "The rows that disappear",
+  "setup": [
+    "customers <- tibble(id = c(1,2,3,4),",
+    "  name = c(\"A\",\"B\",\"C\",\"D\"))",
+    "buyers <- tibble(id = c(1,2,3),",
+    "  amount = c(10,20,30))"
+  ],
+  "code": [
+    "customers |>",
+    "  inner_join(buyers, by = \"id\")"
+  ],
+  "ask": "How many customer rows survive?",
+  "answer": "nrow(out)",
+  "why": "Only ids 1, 2 and 3 are in both tables. Customer 4 has no buyer, so 3 rows remain.",
+  "wrong": [
+    {
+      "code": [
+        "customers |>",
+        "  left_join(buyers, by = \"id\")"
+      ],
+      "why": "left_join() keeps customer 4, with no amount. That gives 4 rows instead of 3."
+    },
+    {
+      "code": [
+        "customers |>",
+        "  anti_join(buyers, by = \"id\")"
+      ],
+      "why": "anti_join() keeps only ids absent from buyers. It gives 1 row, customer 4."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "keep unmatched customers",
+      "code": [
+        "customers |>",
+        "  left_join(buyers, by = \"id\")"
+      ],
+      "say": "The missing amount is NA. A left join keeps all 4 customers."
+    }
+  ],
+  "write": {
+    "goal": "only the customers who bought, and how much",
+    "why": "inner_join() keeps only the ids that are in both tables, and adds the amount.",
+    "wrong": [
+      {
+        "code": [
+          "left_join(buyers, by = \"id\")"
+        ],
+        "why": "left_join() also keeps customer 4, who bought nothing."
+      },
+      {
+        "code": [
+          "semi_join(buyers, by = \"id\")"
+        ],
+        "why": "semi_join() keeps the right customers but adds no column."
+      },
+      {
+        "code": [
+          "anti_join(buyers, by = \"id\")"
+        ],
+        "why": "anti_join() keeps only the customers who are not in buyers."
+      }
+    ]
+  }
+}

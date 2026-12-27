@@ -1,0 +1,74 @@
+{
+  "id": "tm-146",
+  "topic": "step_downsample() and new rows",
+  "title": "The test stays as it was",
+  "setup": [
+    "people <- tibble(ill = factor(c(\"yes\", \"no\"), c(\"yes\", \"no\")), age = c(60, 40), n = c(2, 8))"
+  ],
+  "code": [
+    "people |>",
+    "  uncount(n) |>",
+    "  recipe(ill ~ age, data = _) |>",
+    "  step_downsample(ill) |>",
+    "  prep() |>",
+    "  bake(uncount(people, n)) |>",
+    "  count(ill)"
+  ],
+  "look": {
+    "3": "select(summary(out), variable, role)",
+    "4": "tibble(steps = length(out$steps))",
+    "5": "count(bake(out, NULL), ill)"
+  },
+  "notes": {
+    "2": "Two of ten are ill.",
+    "5": "In training both groups have two people. The step is in the package themis.",
+    "6": "The same ten people, now as new rows."
+  },
+  "ask": "The step makes both groups the same size. How many healthy people come out here?",
+  "answer": "out$n[out$ill == \"no\"]",
+  "why": "Steps that add or drop rows have skip = TRUE: they work in training only. That is right, a test must look like the real world. But bake(NULL) and bake(new) give different tables, and that surprises.",
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  uncount(n) |>",
+        "  recipe(ill ~ age, data = _) |>",
+        "  step_downsample(ill) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  count(ill)"
+      ],
+      "answer": "out$n[out$ill == \"no\"]",
+      "why": "2 is bake(new_data = NULL): the training rows."
+    },
+    {
+      "code": [
+        "people |>",
+        "  uncount(n) |>",
+        "  recipe(ill ~ age, data = _) |>",
+        "  step_downsample(ill,",
+        "    under_ratio = 2) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  count(ill)"
+      ],
+      "answer": "out$n[out$ill == \"no\"]",
+      "why": "4 is under_ratio = 2 in training: two healthy ones for each ill one."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "in training",
+      "code": [
+        "people |>",
+        "  uncount(n) |>",
+        "  recipe(ill ~ age, data = _) |>",
+        "  step_downsample(ill) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  count(ill)"
+      ],
+      "say": "This is what the model learns from."
+    }
+  ]
+}

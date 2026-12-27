@@ -1,0 +1,86 @@
+{
+  "id": "pq-021",
+  "topic": "Table.Combine()",
+  "title": "eur and Eur",
+  "setup": [
+    "jan <- tibble(shop = \"Oslo\", eur = 5)",
+    "feb <- tibble(shop = \"Rome\", Eur = 8)"
+  ],
+  "code": [
+    "let",
+    "  Year = Table.Combine({jan, feb})",
+    "in Year"
+  ],
+  "notes": {
+    "2": "Two columns with gaps in place of one."
+  },
+  "ask": "How many columns does Year have?",
+  "answer": "ncol(out)",
+  "why": "Tables are put together by the names of their columns, and M tells large letters from small ones. What is not there becomes null.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Feb = Table.RenameColumns(feb,",
+        "    {\"Eur\", \"eur\"}),",
+        "  Year = Table.Combine({jan, Feb})",
+        "in Year"
+      ],
+      "why": "2 needs the same name in both tables."
+    },
+    {
+      "code": [
+        "let",
+        "  Year = Table.Combine({jan, feb},",
+        "    {\"shop\"})",
+        "in Year"
+      ],
+      "why": "1 is Table.Combine() with a list of the columns to keep."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "every name in small letters",
+      "code": [
+        "let",
+        "  Feb =",
+        "    Table.TransformColumnNames(",
+        "      feb, Text.Lower),",
+        "  Year = Table.Combine({jan, Feb})",
+        "in Year"
+      ],
+      "say": "For many files: change all names in the same way before they are combined."
+    }
+  ],
+  "write": {
+    "goal": "both months, one column for the euros",
+    "why": "After the renaming both tables have the column eur.",
+    "code": [
+      "let",
+      "  Feb = Table.RenameColumns(feb,",
+      "    {\"Eur\", \"eur\"}),",
+      "  Year = Table.Combine({jan, Feb})",
+      "in Year"
+    ],
+    "lines": [
+      2,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Feb = Table.RenameColumns(feb,",
+          "  {\"Eur\", \"EUR\"})"
+        ],
+        "why": "EUR is not eur either."
+      },
+      {
+        "code": [
+          "Feb = Table.SelectColumns(feb,",
+          "  {\"shop\"})"
+        ],
+        "why": "This throws the 8 euros away."
+      }
+    ]
+  }
+}

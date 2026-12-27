@@ -1,0 +1,75 @@
+{
+  "id": "tv-013",
+  "topic": "cumsum",
+  "title": "Where the total starts again",
+  "setup": [
+    "sales <- tibble(store = c(\"A\", \"A\", \"B\", \"B\"), day = c(1, 2, 1, 2), amount = c(10, 20, 5, 15))"
+  ],
+  "code": [
+    "sales |>",
+    "  group_by(store) |>",
+    "  mutate(run = cumsum(amount))"
+  ],
+  "ask": "What is run in the third row (store B, day 1)?",
+  "answer": "out$run[3]",
+  "why": "The running total starts again in each group. This is the first row of store B, so it is just 5.",
+  "notes": {
+    "1": "Two days for each store.",
+    "2": "The groups decide where the total will start again.",
+    "3": "A: 10, 30. B: 5, 20."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(run = cumsum(amount))"
+      ],
+      "why": "35 is the answer without group_by(): 10 + 20 + 5, carried over from store A."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  group_by(store) |>",
+        "  mutate(run = sum(amount))"
+      ],
+      "why": "20 is sum(), the whole total of store B on every row. cumsum() adds up only as far as this row."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "no group_by",
+      "code": [
+        "sales |>",
+        "  mutate(run = cumsum(amount))"
+      ],
+      "say": "The total runs on from store A into store B."
+    },
+    {
+      "label": "share so far",
+      "code": [
+        "sales |>",
+        "  group_by(store) |>",
+        "  mutate(",
+        "    part = cumsum(amount) /",
+        "      sum(amount)",
+        "  )"
+      ],
+      "say": "cumsum() and sum() together: how much of the store's total is reached by each day. The last row is always 1."
+    }
+  ],
+  "write": {
+    "goal": "a running total for each store",
+    "why": "cumsum() adds up row by row, and group_by() makes it start again in each store.",
+    "early": {
+      "3": "Without group_by() first, the total runs on from store A into store B."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(run = sum(amount))"
+        ],
+        "why": "sum() gives the whole total on every row."
+      }
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "id": "sql-034",
+  "topic": "ASOF JOIN",
+  "title": "The price on that day",
+  "setup": [
+    "sales <- tibble(day = c(1L, 5L, 9L), n = c(2, 3, 1))",
+    "prices <- tibble(day = c(3L, 6L), eur = c(10, 12))"
+  ],
+  "order": [
+    "day"
+  ],
+  "code": [
+    "SELECT s.day, n, eur",
+    "FROM sales AS s",
+    "ASOF JOIN prices AS p",
+    "  ON s.day >= p.day"
+  ],
+  "ask": "There are three sales. How many rows come back?",
+  "answer": "nrow(out)",
+  "why": "ASOF JOIN finds the nearest earlier row, one for each sale. It is an inner join: a sale before the first price is dropped. ASOF LEFT JOIN keeps it.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "run": [
+        "FROM sales"
+      ],
+      "note": "Three sales. The first price came on day 3."
+    },
+    {
+      "lines": [
+        1,
+        4
+      ],
+      "note": "Each sale takes the last price that is not later. Day 1 has none and goes."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT s.day, n, eur",
+        "FROM sales AS s",
+        "ASOF LEFT JOIN prices AS p",
+        "  ON s.day >= p.day"
+      ],
+      "why": "3 needs ASOF LEFT JOIN."
+    },
+    {
+      "code": [
+        "SELECT s.day, n, eur",
+        "FROM sales AS s",
+        "JOIN prices AS p",
+        "  ON s.day = p.day"
+      ],
+      "why": "0 is a join on the same day: there is none."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without ASOF",
+      "code": [
+        "SELECT s.day, n, eur",
+        "FROM sales AS s",
+        "JOIN prices AS p",
+        "  ON s.day >= p.day"
+      ],
+      "say": "Every earlier price, not only the last one: day 9 comes twice."
+    },
+    {
+      "label": "ASOF LEFT JOIN",
+      "code": [
+        "SELECT s.day, n, eur",
+        "FROM sales AS s",
+        "ASOF LEFT JOIN prices AS p",
+        "  ON s.day >= p.day"
+      ],
+      "say": "All sales, and NULL where no price was known yet."
+    }
+  ]
+}

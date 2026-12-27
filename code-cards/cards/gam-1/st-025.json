@@ -1,0 +1,77 @@
+{
+  "id": "st-025",
+  "topic": "te() for two units",
+  "title": "Euros or thousands of euros?",
+  "setup": [
+    "set.seed(9)",
+    "ads <- tibble(price = runif(200, 5, 15), ad = runif(200, 0, 3000), sold = round(120 - 6 * price + 0.02 * ad * (price < 10) + rnorm(200, 0, 6)))"
+  ],
+  "long": {
+    "ads": "one for each week; price and ad in €"
+  },
+  "code": [
+    "tibble(unit = c(\"€\", \"1000 €\"),",
+    "  data = list(ads, mutate(ads,",
+    "    ad = ad / 1000))) |>",
+    "  mutate(AIC = map_dbl(data, \\(d)",
+    "    gam(sold ~ s(price, ad),",
+    "      data = d) |> AIC()))"
+  ],
+  "notes": {
+    "3": "The same weeks twice. Only the unit of ad is another one.",
+    "6": "s(price, ad) is one surface over both. AIC: the lower the better."
+  },
+  "ask": "The same data in another unit. By how much does the AIC change?",
+  "answer": "round(abs(diff(out$AIC)))",
+  "why": "s(price, ad) measures distances in both directions with one ruler, so 1 € of price counts as much as 1 € of ads. te() has a penalty for each direction, and the unit does not matter. s(x, y) is for maps, te() for all else.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(unit = c(\"€\", \"1000 €\"),",
+        "  data = list(ads, mutate(ads,",
+        "    ad = ad / 1000))) |>",
+        "  mutate(AIC = map_dbl(data, \\(d)",
+        "    gam(sold ~ te(price, ad),",
+        "      data = d) |> AIC()))"
+      ],
+      "why": "0 is right for te()."
+    },
+    {
+      "code": [
+        "tibble(AIC = c(",
+        "  AIC(gam(sold ~ s(price, ad),",
+        "    data = ads)),",
+        "  AIC(gam(sold ~ te(price, ad),",
+        "    data = ads))))"
+      ],
+      "why": "That is how much better te() is, when ad is in €."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "te()",
+      "code": [
+        "tibble(unit = c(\"€\", \"1000 €\"),",
+        "  data = list(ads, mutate(ads,",
+        "    ad = ad / 1000))) |>",
+        "  mutate(AIC = map_dbl(data, \\(d)",
+        "    gam(sold ~ te(price, ad),",
+        "      data = d) |> AIC()))"
+      ],
+      "say": "The same number twice."
+    },
+    {
+      "label": "is a surface needed?",
+      "code": [
+        "tibble(model = c(\"two curves\",",
+        "    \"a surface\"),",
+        "  AIC = c(",
+        "    AIC(gam(sold ~ s(price) +",
+        "      s(ad), data = ads)),",
+        "    AIC(gam(sold ~ te(price, ad),",
+        "      data = ads))))"
+      ],
+      "say": "The surface is much better: ads work only below 10 €. Two curves can only add up."
+    }
+  ]
+}

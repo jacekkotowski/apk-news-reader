@@ -1,0 +1,93 @@
+{
+  "id": "tv-053",
+  "topic": "rowwise()",
+  "title": "The rows stay apart",
+  "setup": [
+    "marks <- tibble(name = c(\"Ana\", \"Bo\", \"Cy\"), t1 = c(5, 9, 4), t2 = c(8, 3, 6))"
+  ],
+  "code": [
+    "marks |>",
+    "  rowwise() |>",
+    "  mutate(",
+    "    best = max(c_across(t1:t2))",
+    "  ) |>",
+    "  summarise(top = max(best))"
+  ],
+  "notes": {
+    "2": "The table looks the same, but now every row is a group of its own.",
+    "5": "c_across() takes the columns of one row, so max() finds the best of each person."
+  },
+  "ask": "You want the highest mark of all. How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "rowwise() stays until you say ungroup(). Until then every step works row by row, also summarise().",
+  "wrong": [
+    {
+      "code": [
+        "marks |>",
+        "  rowwise() |>",
+        "  mutate(",
+        "    best = max(c_across(t1:t2))",
+        "  ) |>",
+        "  ungroup() |>",
+        "  summarise(top = max(best))"
+      ],
+      "why": "1 needs ungroup() before the last step."
+    },
+    {
+      "code": [
+        "marks |>",
+        "  pivot_longer(t1:t2,",
+        "    names_to = \"test\")"
+      ],
+      "why": "6 are all marks, one below the other."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without rowwise()",
+      "code": [
+        "marks |>",
+        "  mutate(",
+        "    best = max(c_across(t1:t2))",
+        "  )"
+      ],
+      "say": "Now max() sees all rows at once: everybody has the 9 of Bo, and nothing warns."
+    },
+    {
+      "label": "pmax()",
+      "code": [
+        "marks |>",
+        "  mutate(best = pmax(t1, t2))"
+      ],
+      "say": "For the largest or smallest of some columns pmax() and pmin() are shorter and faster."
+    }
+  ],
+  "write": {
+    "goal": "the highest mark of all, in one row",
+    "why": "ungroup() puts the rows together again, so summarise() sees all of them.",
+    "code": [
+      "marks |>",
+      "  rowwise() |>",
+      "  mutate(",
+      "    best = max(c_across(t1:t2))",
+      "  ) |>",
+      "  ungroup() |>",
+      "  summarise(top = max(best))"
+    ],
+    "lines": [
+      3,
+      7
+    ],
+    "early": {
+      "7": "Two things have to come before this line."
+    },
+    "wrong": [
+      {
+        "code": [
+          "group_by(name)"
+        ],
+        "why": "Each person is a group, so the rows stay apart."
+      }
+    ]
+  }
+}

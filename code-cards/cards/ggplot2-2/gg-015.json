@@ -1,0 +1,103 @@
+{
+  "id": "gg-015",
+  "topic": "theme(palette.fill.discrete)",
+  "title": "The theme does not read names",
+  "setup": [
+    "sales <- tibble(shop = c(\"Oslo\", \"Rome\"), eur = c(3, 5))"
+  ],
+  "code": [
+    "ggplot(sales,",
+    "  aes(shop, eur, fill = shop)) +",
+    "  geom_col() +",
+    "  theme(palette.fill.discrete =",
+    "    c(Rome = \"orange\",",
+    "      Oslo = \"gray50\"))"
+  ],
+  "notes": {
+    "2": "Only the axes.",
+    "3": "The colours that ggplot2 takes by itself.",
+    "6": "The first colour goes to the first shop, and that is Oslo."
+  },
+  "ask": "Which colour has the bar of Rome?",
+  "answer": "sub(\"#00BFC4\", \"turquoise\", get_layer_data(out)$fill[2])",
+  "why": "A palette in the theme (new in 4.0) is only a list of colours in an order. orange goes to the first level, Oslo. The names are not read, and nothing warns.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(shop, eur, fill = shop)) +",
+        "  geom_col() +",
+        "  scale_fill_manual(values =",
+        "    c(Rome = \"orange\",",
+        "      Oslo = \"gray50\"))"
+      ],
+      "why": "orange needs a scale that reads names: scale_fill_manual()."
+    },
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(shop, eur, fill = shop)) +",
+        "  geom_col()"
+      ],
+      "why": "turquoise is the second colour that ggplot2 takes by itself."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a scale with names",
+      "code": [
+        "ggplot(sales,",
+        "  aes(shop, eur, fill = shop)) +",
+        "  geom_col() +",
+        "  scale_fill_manual(values =",
+        "    c(Rome = \"orange\",",
+        "      Oslo = \"gray50\"))"
+      ],
+      "say": "Now each colour finds its shop, also when the order changes."
+    },
+    {
+      "label": "then theme_minimal()",
+      "code": [
+        "ggplot(sales,",
+        "  aes(shop, eur, fill = shop)) +",
+        "  geom_col() +",
+        "  theme(palette.fill.discrete =",
+        "    c(\"gray50\", \"orange\")) +",
+        "  theme_minimal()"
+      ],
+      "say": "A complete theme replaces everything before it, so your colours are gone."
+    }
+  ],
+  "write": {
+    "goal": "orange for Rome, grey for Oslo",
+    "why": "scale_fill_manual() reads the names, so the order in the vector does not matter.",
+    "code": [
+      "ggplot(sales,",
+      "  aes(shop, eur, fill = shop)) +",
+      "  geom_col() +",
+      "  scale_fill_manual(values = c(",
+      "    Rome = \"orange\",",
+      "    Oslo = \"gray50\"",
+      "  ))"
+    ],
+    "lines": [
+      5,
+      6
+    ],
+    "early": {},
+    "wrong": [
+      {
+        "code": [
+          "Oslo = \"orange\""
+        ],
+        "why": "Orange is for Rome, and Oslo should be grey."
+      },
+      {
+        "code": [
+          "shop = \"gray50\""
+        ],
+        "why": "A name in values is a value of the column, not the column itself."
+      }
+    ]
+  }
+}

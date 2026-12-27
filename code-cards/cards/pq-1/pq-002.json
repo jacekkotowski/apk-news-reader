@@ -1,0 +1,54 @@
+{
+  "id": "pq-002",
+  "topic": "if and null",
+  "title": "An error in one cell",
+  "setup": [
+    "cities <- tibble(city = c(\"Rome\", \"Oslo\", \"Bari\"), temp = c(20, NA, 9))"
+  ],
+  "code": [
+    "let",
+    "  Warm = Table.AddColumn(cities,",
+    "    \"warm\", each if [temp] > 10",
+    "      then \"yes\" else \"no\")",
+    "in Warm"
+  ],
+  "notes": {
+    "4": "null > 10 is null, and if takes only true or false."
+  },
+  "ask": "What is in warm for Oslo?",
+  "answer": "out$warm[out$city == \"Oslo\"]",
+  "why": "null > 10 is null, neither true nor false, and if cannot work with it. Only this cell is an Error; the other rows look fine.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Warm = Table.AddColumn(cities,",
+        "    \"warm\", each if ([temp] ?? 0)",
+        "      > 10 then \"yes\" else \"no\")",
+        "in Warm"
+      ],
+      "why": "no comes when null is read as 0: ([temp] ?? 0). But nobody knows how warm it was."
+    },
+    {
+      "code": [
+        "let",
+        "  Warm = Table.AddColumn(cities,",
+        "    \"warm\", each [temp] > 10)",
+        "in Warm"
+      ],
+      "why": "null is what the comparison gives by itself, without if."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a filter instead",
+      "code": [
+        "let",
+        "  Warm = Table.SelectRows(cities,",
+        "    each [temp] > 10)",
+        "in Warm"
+      ],
+      "say": "Table.SelectRows() has no trouble: a row with null as its answer goes, without an error."
+    }
+  ]
+}

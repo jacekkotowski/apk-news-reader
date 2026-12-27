@@ -1,0 +1,81 @@
+{
+  "id": "dat-037",
+  "topic": "the night shift",
+  "title": "Two in the morning is still yesterday",
+  "setup": [
+    "sales <- tibble(at = ymd_hm(c(\"2026-05-01 22:00\", \"2026-05-02 02:00\", \"2026-05-02 21:00\")), eur = c(30, 50, 20))"
+  ],
+  "code": [
+    "sales |>",
+    "  count(day = as_date(at),",
+    "    wt = eur)"
+  ],
+  "notes": {
+    "3": "The 50 euros of 2 o’clock belong to the night of 1 May, but count for 2 May."
+  },
+  "ask": "A bar is open from 18 to 4. What does the code give for 1 May?",
+  "answer": "out$n[1]",
+  "why": "The day of a business does not have to begin at midnight. Move the time back by the hours after midnight, then take the day: as_date(at - hours(6)).",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  count(day =",
+        "    as_date(at - hours(6)),",
+        "    wt = eur)"
+      ],
+      "why": "80 needs the time moved back: as_date(at - hours(6))."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  count(day =",
+        "    floor_date(at, \"month\"),",
+        "    wt = eur)"
+      ],
+      "why": "100 is the month."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "hours() and the clock",
+      "code": [
+        "tibble(at = ymd_hm(",
+        "    \"2026-03-29 05:00\",",
+        "    tz = \"Europe/Warsaw\")) |>",
+        "  mutate(a = at - hours(3),",
+        "    b = at - dhours(3))"
+      ],
+      "say": "In the night when the clocks change there is no 2 o’clock: hours() gives NA. dhours() counts on."
+    }
+  ],
+  "write": {
+    "goal": "the total of each night",
+    "why": "Six hours back, 2 o’clock is still the day before.",
+    "code": [
+      "sales |>",
+      "  count(",
+      "    day = as_date(at - hours(6)),",
+      "    wt = eur",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "day = as_date(at),"
+        ],
+        "why": "This cuts the night at 0:00."
+      },
+      {
+        "code": [
+          "day = as_date(at) - 1,"
+        ],
+        "why": "This moves every sale, those of the evening too."
+      }
+    ]
+  }
+}

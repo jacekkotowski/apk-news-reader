@@ -1,0 +1,87 @@
+{
+  "id": "mov-008",
+  "topic": "slide_dbl without today",
+  "title": "The high day hides itself",
+  "setup": [
+    "sales <- tibble(day = 1:4, sold = c(10, 20, 30, 100))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(avg = slide_dbl(",
+    "    sold, mean,",
+    "    .before = 2, .after = -1",
+    "  ))"
+  ],
+  "ask": "What is avg on day 4?",
+  "answer": "out$avg[4]",
+  "why": ".after = -1 ends the window one row above today, so only days 2 and 3 are in it: (20 + 30) / 2.",
+  "notes": {
+    "1": "Is day 4 unusual?",
+    "5": "100 against 25: day 4 stands out. Day 1 has nothing before it, and the mean of nothing is NaN."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, mean, .before = 2",
+        "  ))"
+      ],
+      "why": "50 has today in it: (20 + 30 + 100) / 3. The high day lifts the average it is compared with."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, mean,",
+        "    .before = 3, .after = -1",
+        "  ))"
+      ],
+      "why": "20 are the three days before: .before = 3."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with today",
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, mean, .before = 2",
+        "  ))"
+      ],
+      "say": "Against 50 the 100 looks half as strange."
+    },
+    {
+      "label": "with lag",
+      "code": [
+        "sales |>",
+        "  mutate(avg = lag(slide_dbl(",
+        "    sold, mean, .before = 1",
+        "  )))"
+      ],
+      "say": "An average of two days, moved one row down: the same, with NA instead of NaN on day 1."
+    }
+  ],
+  "write": {
+    "goal": "days over twice the average of the 2 days before",
+    "why": "Without today in the average, day 4 is compared with 25 and stands out.",
+    "code": [
+      "sales |>",
+      "  mutate(avg = slide_dbl(sold, mean,",
+      "    .before = 2, .after = -1)) |>",
+      "  filter(sold > 2 * avg)"
+    ],
+    "early": {
+      "4": "There is no avg yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(avg = slide_dbl(sold, mean,",
+          "  .before = 2))"
+        ],
+        "why": "Today is in this average, so the 100 is compared with 50 and does not stand out."
+      }
+    ]
+  }
+}

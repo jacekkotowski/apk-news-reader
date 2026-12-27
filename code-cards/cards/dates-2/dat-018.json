@@ -1,0 +1,78 @@
+{
+  "id": "dat-018",
+  "topic": "format(day, \"%b\")",
+  "title": "April before January",
+  "setup": [
+    "sales <- tibble(day = as.Date(c(\"2026-01-10\", \"2026-02-10\", \"2026-04-10\")), eur = c(5, 8, 6))"
+  ],
+  "code": [
+    "sales |>",
+    "  count(m = format(day, \"%b\"),",
+    "    wt = eur)"
+  ],
+  "notes": {
+    "3": "count() sorts the text: A before F and J."
+  },
+  "ask": "Which month is in the first row?",
+  "answer": "as.character(out$m[1])",
+  "why": "format() gives text, and text sorts by its letters, in a table and on the axis of a chart. month(day, label = TRUE) gives a factor in the order of the year.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  count(m = month(day,",
+        "    label = TRUE), wt = eur)"
+      ],
+      "why": "Jan needs month(day, label = TRUE)."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  count(m = format(day, \"%b\"),",
+        "    wt = eur, sort = TRUE)"
+      ],
+      "why": "Feb is first when you sort by the euros."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "two years",
+      "code": [
+        "tibble(day =",
+        "    ymd(251205, 260105)) |>",
+        "  count(m = month(day,",
+        "    label = TRUE))"
+      ],
+      "say": "Over the end of a year even the factor is wrong: December comes last. Sort by floor_date(day, \"month\")."
+    }
+  ],
+  "write": {
+    "goal": "the total of each month, in their order",
+    "why": "The factor knows the order of the year.",
+    "code": [
+      "sales |>",
+      "  count(",
+      "    m = month(day, label = TRUE),",
+      "    wt = eur",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "m = format(day, \"%b\"),"
+        ],
+        "why": "April would come first."
+      },
+      {
+        "code": [
+          "m = months(day),"
+        ],
+        "why": "months() of a date is text as well."
+      }
+    ]
+  }
+}

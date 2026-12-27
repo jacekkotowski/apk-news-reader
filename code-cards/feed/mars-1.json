@@ -1,0 +1,1956 @@
+{
+  "format": 2,
+  "id": "mars-1",
+  "lang": "tidymodels",
+  "title": "MARS: limits and corners",
+  "subject": "Statistics",
+  "about": "earth() finds the point where something changes: free delivery, discounts, ads that begin to work.",
+  "rules": [
+    "h(x-50) is 0 up to 50, then x - 50.",
+    "degree = 2, or no two columns can work together.",
+    "Look at GRSq, not at R².",
+    "A twin column that is “not important” is only not needed.",
+    "glm = list(family = binomial) for yes and no.",
+    "No rows with NA."
+  ],
+  "pictures": [
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='48.1' y='7.5' width='272.5' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='48.1' y='7.5' width='272.5' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M48.1 125.3H320.5M48.1 90.2H320.5M48.1 55.1H320.5M48.1 20.1H320.5M77.8 145.6V7.5M144.3 145.6V7.5M210.9 145.6V7.5M277.5 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M48.1 142.9H320.5M48.1 107.8H320.5M48.1 72.7H320.5M48.1 37.6H320.5M111 145.6V7.5M177.6 145.6V7.5M244.2 145.6V7.5M310.8 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M105.7 112.7h0M236.2 81.1h0M201.6 108.5h0M100.4 128.1h0M297.5 50.2h0M297.5 25.7h0M89.7 114.1h0M268.2 45.3h0M175 125.3h0M196.3 112.7h0M198.9 116.2h0M119 123.9h0M249.6 70.6h0M103.1 110.6h0M161.7 116.9h0M273.5 55.1h0M305.5 27.1h0M113.7 112h0M169.6 121.1h0M76.4 128.1h0M225.6 79.7h0M156.3 120.4h0M270.9 46h0M95.1 125.3h0M145.7 130.9h0M180.3 115.5h0M95.1 127.4h0M148.3 116.2h0M300.1 55.9h0M92.4 136.5h0M60.4 116.2h0M100.4 119h0M262.9 58.7h0M278.9 72h0M188.3 104.3h0M217.6 85.3h0M270.9 51.6h0M129.7 115.5h0M225.6 72.7h0M95.1 133.7h0M305.5 42.5h0M132.4 118.3h0M87.1 128.8h0M100.4 121.1h0M297.5 36.9h0M260.2 72.7h0M305.5 32h0M145.7 116.9h0M185.6 123.2h0M262.9 74.1h0M60.4 113.4h0M60.4 123.2h0M230.9 80.4h0M292.2 53.8h0M127 111.3h0M262.9 76.9h0M257.5 62.9h0M308.1 32h0M212.3 96.6h0M236.2 77.6h0M252.2 69.2h0M281.5 58.7h0M214.9 99.3h0M124.4 119h0M276.2 67.8h0M169.6 129.5h0M156.3 104.3h0M175 139.3h0M113.7 132.3h0M73.8 113.4h0M127 112.7h0M135 114.8h0M68.4 121.1h0M105.7 119h0M103.1 129.5h0M249.6 79.7h0M129.7 123.9h0M276.2 65h0M159 114.8h0M201.6 119.7h0M145.7 130.2h0M228.2 99.3h0M63.1 118.3h0M159 131.6h0M108.4 116.9h0M273.5 48.8h0M302.8 39h0M140.3 117.6h0M244.2 83.2h0M143 117.6h0M305.5 48.1h0M159 122.5h0M153.7 133h0M198.9 109.9h0M175 112.7h0M108.4 116.2h0M167 125.3h0M81.8 128.1h0M87.1 128.8h0M169.6 128.1h0M108.4 119h0M167 130.2h0M305.5 13.8h0M268.2 60.1h0M129.7 130.2h0M209.6 97.2h0M284.2 52.3h0M172.3 124.6h0M95.1 116.9h0M89.7 119.7h0M63.1 113.4h0M244.2 82.5h0M151 106.4h0M204.3 116.2h0M265.5 62.9h0M262.9 62.2h0M278.9 44.6h0M87.1 133h0M300.1 50.9h0M201.6 91.6h0M68.4 118.3h0M119 115.5h0M305.5 44.6h0M281.5 36.9h0M119 121.1h0M249.6 70.6h0M198.9 108.5h0M135 114.1h0M233.6 88.1h0M143 102.9h0M111 108.5h0M289.5 64.3h0M63.1 126.7h0M302.8 39.7h0M137.7 136.5h0M225.6 99.3h0M193.6 116.2h0M265.5 60.1h0M105.7 121.1h0M159 126.7h0M103.1 122.5h0M129.7 97.2h0M217.6 85.3h0M135 116.9h0M169.6 115.5h0M241.6 84.6h0M225.6 89.5h0M137.7 119.7h0M177.6 126h0M132.4 125.3h0M103.1 117.6h0M148.3 125.3h0M286.8 51.6h0M156.3 124.6h0M254.9 63.6h0M129.7 117.6h0M273.5 61.5h0M100.4 123.9h0M79.1 113.4h0M132.4 123.2h0M270.9 48.8h0M297.5 43.9h0M68.4 124.6h0M249.6 90.2h0M132.4 127.4h0M222.9 103.6h0M79.1 105.7h0M305.5 33.4h0M60.4 117.6h0M193.6 111.3h0M302.8 62.2h0M84.4 122.5h0M121.7 121.8h0M284.2 62.2h0M156.3 119.7h0M257.5 55.9h0M145.7 121.8h0M92.4 113.4h0M222.9 95.1h0M196.3 109.2h0M297.5 25.7h0M201.6 100.8h0M300.1 30.6h0M254.9 76.2h0M87.1 110.6h0M270.9 46h0M79.1 112h0M246.9 76.2h0M73.8 110.6h0M76.4 122.5h0M84.4 131.6h0M161.7 116.9h0M305.5 36.9h0M100.4 123.9h0M185.6 104.3h0M108.4 124.6h0M108.4 118.3h0M103.1 139.3h0M127 133h0M89.7 127.4h0' style='stroke-width:4.6;stroke:#999999'/><polyline points='60.4,121 63,121 65.4,121 68,121 70.4,121 73,121 75.5,121 78,121 80.5,121 83,121 85.5,121 88,121 90.5,121 93,121 95.5,121 98,121 100.5,121 103,121 105.5,121 108,121 110.5,121 113,121 115.5,121 118,121 120.5,121 123,121 125.5,121 128,121 130.5,121 133,121 135.5,121 138,121 140.5,121 143,121 145.5,121 148,121 150.5,121 153,121 155.5,121 158,121 160.5,121 163,121 165.5,121 168,121 170.5,121 173,121 175.5,121 178,120.8 180.5,119.1 183,117.5 185.5,115.8 188.1,114.2 190.6,112.5 193.1,110.9 195.6,109.2 198.1,107.6 200.6,106 203.1,104.3 205.6,102.7 208.1,101 210.6,99.4 213.1,97.7 215.6,96.1 218.1,94.4 220.6,92.8 223.1,91.2 225.6,89.5 228.1,87.9 230.6,86.2 233.1,84.6 235.6,82.9 238.1,81.3 240.6,79.6 243.1,78 245.6,76.3 248.1,74.7 250.6,73.1 253.1,71.4 255.6,69.8 258.1,68.1 260.6,66.5 263.1,64.8 265.6,63.2 268.1,61.5 270.6,59.9 273.1,58.3 275.6,56.6 278.1,55 280.6,53.3 283.1,51.7 285.6,50 288.1,48.4 290.6,46.8 293.1,45.1 295.6,43.5 298.1,41.8 300.6,40.2 303.1,38.5 305.6,36.9 308.1,35.2' style='stroke-width:2.6;stroke:#2A78D6;stroke-linecap:butt'/><\/g><text x='41.3' y='148.1' text-anchor='end' style='fill:#4D4D4D'>5<\/text><text x='41.3' y='113' text-anchor='end' style='fill:#4D4D4D'>10<\/text><text x='41.3' y='77.9' text-anchor='end' style='fill:#4D4D4D'>15<\/text><text x='41.3' y='42.8' text-anchor='end' style='fill:#4D4D4D'>20<\/text><path d='M44.3 142.9H48.1M44.3 107.8H48.1M44.3 72.7H48.1M44.3 37.6H48.1M111 149.4V145.6M177.6 149.4V145.6M244.2 149.4V145.6M310.8 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='111' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>25<\/text><text x='177.6' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>50<\/text><text x='244.2' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>75<\/text><text x='310.8' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>100<\/text><text x='184.3' y='179.7' text-anchor='middle'>basket<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>profit<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='60.2' y='7.5' width='260.3' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='60.2' y='7.5' width='260.3' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M60.2 118.2H320.5M60.2 86.2H320.5M60.2 54.1H320.5M60.2 22.1H320.5M117.8 145.6V7.5M194.2 145.6V7.5M270.5 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M60.2 134.2H320.5M60.2 102.2H320.5M60.2 70.1H320.5M60.2 38.1H320.5M79.7 145.6V7.5M156 145.6V7.5M232.3 145.6V7.5M308.7 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M217.1 71.4h0M293.4 45.8h0M133.1 111.2h0M163.6 91.9h0M262.9 68.9h0M304.9 36.8h0M297.2 52.2h0M251.4 63.7h0M194.2 111.2h0M87.3 68.9h0M224.7 63.7h0M289.6 35.5h0M94.9 52.2h0M140.7 89.4h0M255.2 36.8h0M133.1 77.8h0M194.2 85.5h0M232.3 81.7h0M106.4 76.6h0M236.2 70.1h0M297.2 24h0M266.7 77.8h0M98.8 50.9h0M129.3 86.8h0M247.6 59.9h0M148.4 90.7h0M156 130.4h0M289.6 39.4h0M136.9 77.8h0M175.1 94.5h0M194.2 89.4h0M102.6 52.2h0M297.2 39.4h0M251.4 75.3h0M102.6 58.6h0M293.4 38.1h0M163.6 106h0M87.3 49.6h0M304.9 47.1h0M255.2 62.5h0M236.2 53.5h0M243.8 65h0M91.1 36.8h0M293.4 34.3h0M304.9 42h0M266.7 81.7h0M98.8 50.9h0M171.3 107.3h0M209.4 89.4h0M304.9 25.3h0M102.6 45.8h0M152.2 115h0M186.6 94.5h0M266.7 58.6h0M304.9 45.8h0M285.8 50.9h0M289.6 34.3h0M175.1 80.4h0M140.7 127.8h0M121.7 98.3h0M133.1 94.5h0M285.8 36.8h0M236.2 71.4h0M217.1 61.2h0M98.8 57.3h0M217.1 90.7h0M106.4 80.4h0M304.9 26.6h0M278.2 43.2h0M91.1 52.2h0M175.1 104.8h0M201.8 85.5h0M247.6 71.4h0M171.3 83h0M297.2 54.8h0M91.1 59.9h0M171.3 107.3h0M293.4 13.8h0M83.5 61.2h0M144.6 89.4h0M117.8 75.3h0M94.9 63.7h0M152.2 99.6h0M259.1 54.8h0M152.2 104.8h0M190.4 98.3h0M175.1 88.1h0M205.6 83h0M213.3 81.7h0M247.6 48.4h0M125.5 121.4h0M98.8 58.6h0M163.6 107.3h0M178.9 81.7h0M301.1 42h0M175.1 102.2h0M190.4 95.8h0M228.5 67.6h0M209.4 100.9h0M106.4 75.3h0M186.6 100.9h0M259.1 77.8h0M232.3 63.7h0M117.8 79.1h0M136.9 71.4h0M205.6 89.4h0M285.8 21.4h0M270.5 24h0M102.6 95.8h0M247.6 65h0M274.3 52.2h0M117.8 61.2h0M87.3 48.4h0M156 95.8h0M87.3 36.8h0M297.2 58.6h0M178.9 107.3h0M228.5 75.3h0M201.8 83h0M121.7 79.1h0M209.4 102.2h0M182.7 76.6h0M240 66.3h0M213.3 93.2h0M106.4 48.4h0M224.7 81.7h0M83.5 26.6h0M190.4 81.7h0M159.8 109.9h0M255.2 77.8h0M209.4 72.7h0M178.9 112.4h0M167.5 89.4h0M125.5 76.6h0M114 58.6h0M102.6 77.8h0M121.7 88.1h0M301.1 42h0M240 74h0M159.8 97.1h0M156 111.2h0M121.7 93.2h0M148.4 107.3h0M247.6 74h0M186.6 94.5h0M110.2 77.8h0M136.9 93.2h0M79.7 38.1h0M159.8 112.4h0M289.6 50.9h0M129.3 80.4h0M159.8 107.3h0M171.3 117.6h0M251.4 50.9h0M278.2 57.3h0M259.1 63.7h0M259.1 62.5h0M266.7 66.3h0M282 44.5h0M79.7 54.8h0M308.7 54.8h0M278.2 65h0M186.6 83h0M297.2 33h0M304.9 48.4h0M243.8 58.6h0M190.4 98.3h0M117.8 66.3h0M87.3 57.3h0M297.2 40.7h0M91.1 61.2h0M266.7 38.1h0M293.4 48.4h0M72 38.1h0M167.5 104.8h0M232.3 77.8h0M159.8 86.8h0M167.5 85.5h0M125.5 79.1h0M228.5 61.2h0M79.7 30.4h0M98.8 45.8h0M228.5 91.9h0M308.7 25.3h0M282 31.7h0M259.1 43.2h0M266.7 35.5h0M83.5 34.3h0M198 95.8h0M209.4 67.6h0M83.5 30.4h0M87.3 50.9h0M270.5 57.3h0M144.6 107.3h0M129.3 76.6h0M308.7 40.7h0M136.9 106h0M304.9 33h0M106.4 65h0M79.7 54.8h0M114 75.3h0M308.7 36.8h0M198 83h0M159.8 103.5h0M198 77.8h0M117.8 49.6h0M110.2 88.1h0M140.7 104.8h0M182.7 88.1h0M129.3 89.4h0M171.3 122.7h0M83.5 50.9h0M175.1 86.8h0M308.7 24h0M240 67.6h0M171.3 139.3h0M156 116.3h0M278.2 63.7h0M114 61.2h0M289.6 42h0M133.1 62.5h0M289.6 50.9h0M117.8 89.4h0M198 84.2h0M83.5 34.3h0M304.9 43.2h0M278.2 35.5h0M201.8 91.9h0M152.2 90.7h0M243.8 67.6h0M243.8 65h0M209.4 100.9h0M194.2 106h0M243.8 63.7h0M243.8 75.3h0M194.2 89.4h0M106.4 42h0M171.3 129.1h0M259.1 52.2h0M133.1 86.8h0M156 129.1h0M163.6 88.1h0M209.4 90.7h0M186.6 95.8h0M171.3 120.1h0M148.4 126.5h0M152.2 88.1h0M285.8 22.7h0M125.5 68.9h0M156 107.3h0M175.1 104.8h0M301.1 43.2h0M75.8 38.1h0M262.9 65h0M262.9 63.7h0M274.3 54.8h0M167.5 95.8h0M285.8 27.9h0M83.5 71.4h0M301.1 22.7h0M205.6 91.9h0M114 76.6h0M266.7 27.9h0M255.2 52.2h0M110.2 80.4h0M236.2 70.1h0M232.3 75.3h0M201.8 84.2h0M278.2 66.3h0M83.5 33h0M247.6 67.6h0M228.5 54.8h0M289.6 20.2h0M304.9 45.8h0M274.3 59.9h0M91.1 45.8h0M186.6 77.8h0M259.1 53.5h0M87.3 50.9h0M159.8 107.3h0M110.2 65h0M83.5 40.7h0M243.8 66.3h0M266.7 72.7h0M259.1 38.1h0M194.2 93.2h0M285.8 58.6h0M133.1 71.4h0M251.4 54.8h0M136.9 88.1h0M91.1 76.6h0M262.9 47.1h0M201.8 76.6h0M266.7 40.7h0M79.7 20.2h0M182.7 88.1h0M270.5 48.4h0M232.3 68.9h0M209.4 74h0M201.8 94.5h0' style='stroke-width:4.6;stroke:#999999'/><polyline points='72,35.4 74.4,37.5 76.8,39.6 79.2,41.7 81.6,43.8 84,45.9 86.4,48 88.8,50.1 91.2,52.2 93.6,54.3 95.9,56.4 98.3,58.5 100.7,60.6 103.1,62.7 105.5,64.8 107.9,66.9 110.3,69 112.7,71.1 115.1,73.2 117.4,75.3 119.8,77.4 122.2,79.5 124.6,81.6 127,83.7 129.4,85.8 131.8,87.9 134.2,90 136.6,92.1 139,94.2 141.4,96.3 143.8,98.4 146.1,100.5 148.5,102.6 150.9,104.7 153.3,106.8 155.7,108.9 158.1,108.1 160.5,106.9 162.9,105.8 165.3,104.6 167.7,103.4 170,102.2 172.4,101 174.8,99.8 177.2,98.7 179.6,97.5 182,96.3 184.4,95.1 186.8,93.9 189.2,92.7 191.6,91.6 193.9,90.4 196.3,89.2 198.7,88 201.1,86.8 203.5,85.7 205.9,84.5 208.3,83.3 210.7,82.1 213.1,80.9 215.5,79.7 217.8,78.6 220.2,77.4 222.6,76.2 225,75 227.4,73.8 229.8,72.6 232.2,71.5 234.6,70.3 237,69.1 239.4,67.9 241.8,66.7 244.2,65.6 246.5,64.4 248.9,63.2 251.3,62 253.7,60.8 256.1,59.6 258.5,58.5 260.9,57.3 263.3,56.1 265.7,54.9 268.1,53.7 270.4,52.5 272.8,51.4 275.2,50.2 277.6,49 280,47.8 282.4,46.6 284.8,45.5 287.2,44.3 289.6,43.1 292,41.9 294.4,40.7 296.7,39.5 299.1,38.4 301.5,37.2 303.9,36 306.3,34.8 308.7,33.6' style='stroke-width:2.6;stroke:#2A78D6;stroke-linecap:butt'/><\/g><text x='53.5' y='139.4' text-anchor='end' style='fill:#4D4D4D'>10.0<\/text><text x='53.5' y='107.4' text-anchor='end' style='fill:#4D4D4D'>12.5<\/text><text x='53.5' y='75.3' text-anchor='end' style='fill:#4D4D4D'>15.0<\/text><text x='53.5' y='43.3' text-anchor='end' style='fill:#4D4D4D'>17.5<\/text><path d='M56.5 134.2H60.2M56.5 102.2H60.2M56.5 70.1H60.2M56.5 38.1H60.2M79.7 149.4V145.6M156 149.4V145.6M232.3 149.4V145.6M308.7 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='79.7' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>20<\/text><text x='156' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>40<\/text><text x='232.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>60<\/text><text x='308.7' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>80<\/text><text x='190.4' y='179.7' text-anchor='middle'>age<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>calls<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='48.1' y='7.5' width='272.5' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='48.1' y='7.5' width='272.5' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M48.1 120.2H320.5M48.1 93.3H320.5M48.1 66.4H320.5M48.1 39.4H320.5M48.1 12.5H320.5M89.6 145.6V7.5M152.3 145.6V7.5M214.9 145.6V7.5M277.6 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M48.1 133.7H320.5M48.1 106.8H320.5M48.1 79.8H320.5M48.1 52.9H320.5M48.1 26H320.5M58.3 145.6V7.5M120.9 145.6V7.5M183.6 145.6V7.5M246.3 145.6V7.5M309 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M306.2 67h0M158 57.8h0M87.3 113.2h0M75.8 123.7h0M119.4 101.1h0M256.8 62h0M143.5 62.6h0M302 70.8h0M99.8 109.2h0M173.4 54.4h0M101.3 86.3h0M116.3 107.6h0M252 57.5h0M82.4 139.3h0M171.9 66.8h0M79.5 126.5h0M198.8 31.1h0M60.4 122.8h0M305.4 51.3h0M137.6 67.5h0M218.6 57.1h0M132.3 86.1h0M308.1 47h0M285.4 25.3h0M306.1 41.2h0M74.7 115.3h0M215.5 78.2h0M181.2 49.3h0M301.7 50.2h0M149.1 89.7h0M228.7 51.7h0M124.4 88.5h0M104.8 94.9h0M104.7 92.4h0M153.3 67.3h0M270.6 35h0M183.1 40.8h0M256.5 34.3h0M268.5 32.5h0M172.8 48.5h0M258.7 45.9h0M154 86.9h0M248.7 62.9h0M167.8 77.1h0M285 79.4h0M138.4 103.5h0M79 134.7h0M262.9 61.9h0M283.5 53.9h0M300.6 13.8h0M201.9 47.4h0M238.8 52.8h0M252.3 52.4h0M215.7 59.3h0M239.5 65.7h0M155.2 76.2h0M99.1 113h0M105.2 108.4h0M156.3 99.3h0M126.9 80h0' style='stroke-width:5.8;stroke:#999999'/><polyline points='60.4,134.5 63,132.8 65.4,131.1 68,129.4 70.4,127.8 73,126.1 75.5,124.4 78,122.7 80.5,121 83,119.3 85.5,117.7 88,116 90.5,114.3 93,112.6 95.5,110.9 98,109.2 100.5,107.6 103,105.9 105.5,104.2 108,102.5 110.5,100.8 113,99.1 115.5,97.5 118,95.8 120.5,94.1 123,92.4 125.5,90.7 128,89 130.5,87.4 133,85.7 135.5,84 138,82.3 140.5,80.6 143,79 145.5,77.3 148,75.6 150.5,73.9 153,72.2 155.5,70.5 158,68.8 160.5,67.2 163,65.5 165.5,63.8 168,62.1 170.5,60.4 173,58.8 175.5,57.1 178,55.4 180.5,53.7 183,52 185.5,52 188.1,52 190.6,52 193.1,52 195.6,52 198.1,52 200.6,52 203.1,52 205.6,52 208.1,52 210.6,52 213.1,52 215.6,52 218.1,52 220.6,52 223.1,52 225.6,52 228.1,52 230.6,52 233.1,52 235.6,52 238.1,52 240.6,52 243.1,52 245.6,52 248.1,52 250.6,52 253.1,52 255.6,52 258.1,52 260.6,52 263.1,52 265.6,52 268.1,52 270.6,52 273.1,52 275.6,52 278.1,52 280.6,52 283.1,52 285.6,52 288.1,52 290.6,52 293.1,52 295.6,52 298.1,52 300.6,52 303.1,52 305.6,52 308.1,52' style='stroke-width:2.6;stroke:#2A78D6;stroke-linecap:butt'/><\/g><text x='41.3' y='138.9' text-anchor='end' style='fill:#4D4D4D'>20<\/text><text x='41.3' y='112' text-anchor='end' style='fill:#4D4D4D'>25<\/text><text x='41.3' y='85' text-anchor='end' style='fill:#4D4D4D'>30<\/text><text x='41.3' y='58.1' text-anchor='end' style='fill:#4D4D4D'>35<\/text><text x='41.3' y='31.2' text-anchor='end' style='fill:#4D4D4D'>40<\/text><path d='M44.3 133.7H48.1M44.3 106.8H48.1M44.3 79.8H48.1M44.3 52.9H48.1M44.3 26H48.1M58.3 149.4V145.6M120.9 149.4V145.6M183.6 149.4V145.6M246.3 149.4V145.6M309 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='58.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>0.0<\/text><text x='120.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2.5<\/text><text x='183.6' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>5.0<\/text><text x='246.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>7.5<\/text><text x='309' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>10.0<\/text><text x='184.3' y='179.7' text-anchor='middle'>ad<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>sold<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='48.1' y='7.5' width='272.5' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='48.1' y='7.5' width='272.5' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M48.1 120.4H320.5M48.1 93.7H320.5M48.1 67H320.5M48.1 40.2H320.5M48.1 13.5H320.5M89.6 145.6V7.5M152.3 145.6V7.5M214.9 145.6V7.5M277.6 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M48.1 133.8H320.5M48.1 107H320.5M48.1 80.3H320.5M48.1 53.6H320.5M48.1 26.9H320.5M58.3 145.6V7.5M120.9 145.6V7.5M183.6 145.6V7.5M246.3 145.6V7.5M309 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M306.2 67.6h0M158 58.5h0M87.3 113.4h0M75.8 123.8h0M119.4 101.4h0M256.8 62.6h0M143.5 63.2h0M302 71.3h0M99.8 109.4h0M173.4 55.1h0M101.3 86.7h0M116.3 107.9h0M252 58.2h0M82.4 139.3h0M171.9 67.3h0M79.5 126.6h0M198.8 31.9h0M60.4 122.9h0M305.4 52h0M137.6 68.1h0M218.6 57.8h0M132.3 86.6h0M308.1 47.7h0M285.4 26.2h0M306.1 42h0M74.7 115.5h0M215.5 78.7h0M181.2 50h0M301.7 50.9h0M149.1 90.1h0M228.7 52.4h0M124.4 88.9h0M104.8 95.3h0M104.7 92.8h0M153.3 67.8h0M270.6 35.8h0M183.1 41.6h0M256.5 35.1h0M268.5 33.4h0M172.8 49.3h0M258.7 46.7h0M154 87.3h0M248.7 63.5h0M167.8 77.6h0M285 79.9h0M138.4 103.8h0M79 134.8h0M262.9 62.5h0M283.5 54.6h0M300.6 14.8h0M201.9 48.1h0M238.8 53.5h0M252.3 53.1h0M215.7 59.9h0M239.5 66.3h0M155.2 76.7h0M99.1 113.2h0M105.2 108.6h0M156.3 99.7h0M126.9 80.4h0' style='stroke-width:6.4;stroke:#000000'/><polyline points='60.4,130.9 74.7,122.6 75.8,122 79,120.1 79.5,119.8 82.4,118.1 87.3,115.3 99.1,108.4 99.8,107.9 101.3,107.1 104.7,105.1 104.8,105 105.2,104.8 116.3,98.3 119.4,96.6 124.4,93.6 126.9,92.1 132.3,89 137.6,85.9 138.4,85.5 143.5,82.5 149.1,79.2 153.3,76.7 154,76.3 155.2,75.6 156.3,75 158,74 167.8,68.3 171.9,61.2 172.8,59.8 173.4,58.9 181.2,45.5 183.1,42.3 198.8,36.9 201.9,42 215.5,64.1 215.7,64.1 218.6,63.6 228.7,62.1 238.8,60.6 239.5,60.5 248.7,59.1 252,55.8 252.3,55.5 256.5,51.5 256.8,51.1 258.7,49.3 262.9,45.1 268.5,39.6 270.6,37.5 283.5,66.2 285,69.4 285.4,26.2 300.6,13.8 301.7,56.3 302,66 305.4,55.8 306.1,53.5 306.2,53.4 308.1,47.5' style='stroke-width:1.4;stroke-linecap:butt'/><\/g><text x='41.3' y='139' text-anchor='end' style='fill:#4D4D4D'>20<\/text><text x='41.3' y='112.2' text-anchor='end' style='fill:#4D4D4D'>25<\/text><text x='41.3' y='85.5' text-anchor='end' style='fill:#4D4D4D'>30<\/text><text x='41.3' y='58.8' text-anchor='end' style='fill:#4D4D4D'>35<\/text><text x='41.3' y='32.1' text-anchor='end' style='fill:#4D4D4D'>40<\/text><path d='M44.3 133.8H48.1M44.3 107H48.1M44.3 80.3H48.1M44.3 53.6H48.1M44.3 26.9H48.1M58.3 149.4V145.6M120.9 149.4V145.6M183.6 149.4V145.6M246.3 149.4V145.6M309 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='58.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>0.0<\/text><text x='120.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2.5<\/text><text x='183.6' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>5.0<\/text><text x='246.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>7.5<\/text><text x='309' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>10.0<\/text><text x='184.3' y='179.7' text-anchor='middle'>ad<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>sold<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='56.5' y='7.5' width='172.4' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='56.5' y='7.5' width='172.4' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M56.5 126.6H228.9M56.5 90.2H228.9M56.5 53.8H228.9M56.5 17.4H228.9M82.9 145.6V7.5M122.5 145.6V7.5M162.1 145.6V7.5M201.8 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M56.5 144.8H228.9M56.5 108.4H228.9M56.5 72H228.9M56.5 35.6H228.9M63.1 145.6V7.5M102.7 145.6V7.5M142.3 145.6V7.5M181.9 145.6V7.5M221.6 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M89.7 130.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M191.1 33.8h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M124.1 108.4h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M115 108.4h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M158.5 97.5h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M158.9 81.1h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M82.8 121.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M109.8 123h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M154.6 115.7h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M163.1 61.1h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M144.2 112h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M143.1 90.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M147.7 99.3h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M151.4 77.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M200.6 81.1h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M194.6 44.7h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M80.8 113.9h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M174.6 75.6h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M205.3 88.4h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M107.4 108.4h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M99.3 115.7h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M65.5 128.4h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M83.5 119.3h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M77.9 126.6h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M100.6 121.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M188.5 46.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M158.1 88.4h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M207.3 50.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M151.9 117.5h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M182.8 68.4h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M123.2 110.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M122.2 119.3h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M90.1 117.5h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M134.9 102.9h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M104 121.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M116.4 117.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M204.1 102.9h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M95.1 113.9h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M154.9 90.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M96 123h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M107.7 126.6h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M187.7 61.1h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M90.5 115.7h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M153.5 81.1h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M129.5 92h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M105.5 126.6h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M70.7 124.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M79.5 124.8h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M112.9 124.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M190 59.3h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M99.4 128.4h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M96.8 117.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M202.1 86.6h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M220.5 37.4h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M196.9 99.3h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M207.4 26.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M137.8 121.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M98.7 106.6h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M83.3 132.1h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M107.4 124.8h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M192.4 99.3h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M72.2 132.1h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M190.3 92h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M79.6 126.6h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M184.6 93.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M111.4 119.3h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M185 95.7h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M148.8 77.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M120.5 102.9h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M77.8 119.3h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M183.5 97.5h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M183.7 46.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M206.2 101.1h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M216.2 24.7h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M144.7 112h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M150.2 72h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M89 123h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M89.2 121.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M187.7 90.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M182.1 57.4h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M187.4 106.6h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M166.8 77.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M123 110.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M64.4 139.3h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M214.5 97.5h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M196 50.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M96.9 126.6h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M141.5 104.8h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M163.9 101.1h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M209.1 39.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M65 128.4h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M105.5 108.4h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M132.1 108.4h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M194.5 41.1h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M201.1 86.6h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M102.9 112h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M114.5 117.5h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M111.6 112h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M92.3 115.7h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M170.8 52h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M184.5 102.9h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M171.2 61.1h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M96.2 117.5h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M175.9 72h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M159 90.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M117.1 110.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M69.6 139.3h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M126.8 115.7h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M75.6 124.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M112.6 130.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M114.6 101.1h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M75.5 117.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M86.9 124.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M87.2 124.8h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M207.8 90.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M174.4 75.6h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M193.1 101.1h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M168.6 73.8h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M97.3 117.5h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M136.5 93.8h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M176.7 97.5h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M193.4 52h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M193.2 99.3h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M94.8 110.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M158.3 110.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M131.2 102.9h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M164.1 101.1h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M129.7 108.4h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M202.5 88.4h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M113.9 121.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M113.1 115.7h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M141.3 99.3h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M116.6 130.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M98.4 115.7h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M194.7 84.7h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M148.4 101.1h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M78.7 110.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M80.5 121.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M154 95.7h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M148.3 97.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M140.3 104.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M113.7 119.3h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M170.8 106.6h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M199.6 42.9h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M197.3 86.6h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M105.4 113.9h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M159 108.4h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M194.8 41.1h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M156.8 106.6h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M94.6 113.9h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M185.5 108.4h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M82.9 115.7h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M203.8 99.3h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M112.1 117.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M166 112h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M104.7 92h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M88.7 130.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M79.8 121.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M132.4 110.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M69.2 132.1h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M215 90.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M143.6 92h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M120.5 108.4h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M202.5 59.3h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M182.7 106.6h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M183.4 61.1h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M204.1 93.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M91.7 123h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M187.7 93.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M149.8 90.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M141.9 115.7h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M80.3 115.7h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M156.1 108.4h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M205.3 39.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M92.8 104.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M147.1 92h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M169.3 108.4h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M187.2 59.3h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M92.8 119.3h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M152.8 95.7h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M94.2 133.9h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M111.8 119.3h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M88.6 117.5h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M78.7 130.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M103.9 112h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M117.2 102.9h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M198.4 93.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M82.7 110.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M118.2 112h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M114.5 119.3h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M137.9 110.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M198 28.3h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M114.1 106.6h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M151.5 86.6h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M174.9 99.3h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M125 112h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M193.7 93.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M206.8 26.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M129.2 106.6h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M107.3 115.7h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M179 117.5h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M199.4 44.7h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M117.4 112h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M141.2 95.7h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M198.4 93.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M124.5 112h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M178.2 113.9h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M171.5 59.3h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M197.1 93.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M68.3 123h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M178.5 93.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M138.6 97.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M155.3 119.3h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M95.9 126.6h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M67.7 117.5h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M217.3 13.8h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M102.3 121.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M82.1 119.3h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M171.6 86.6h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M179.4 64.7h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M114.1 104.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M191.5 55.6h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M124.9 117.5h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M157.6 84.7h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M116.9 117.5h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M176.9 59.3h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M213.2 97.5h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M76 130.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M100.4 115.7h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M120.6 97.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M114.6 117.5h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M129.1 117.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M143.2 112h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M160.9 84.7h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M155.9 104.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M205.6 39.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M154.2 108.4h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M112.7 130.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M139.2 113.9h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M157.5 95.7h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M73.8 126.6h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M179.6 68.4h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M165.1 104.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M73.8 126.6h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M173.6 93.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M118.4 121.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M112.9 119.3h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M218.8 33.8h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M182 101.1h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M174.8 64.7h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M98.4 102.9h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M103.5 110.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M166.1 99.3h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M160.9 79.3h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M103.2 119.3h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M145.3 88.4h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M69.8 110.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M137.7 97.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M201.9 82.9h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M213.6 19.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M182.9 102.9h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M209.9 37.4h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M151.3 110.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M161.2 77.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M210.8 95.7h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M169.4 77.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M71.2 112h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M91 124.8h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M150.4 108.4h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M95 124.8h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M64.4 121.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M177.6 64.7h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M209.8 92h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M209.8 37.4h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M93.2 119.3h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M119.3 123h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M78.3 132.1h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M75.2 121.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M93.2 106.6h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M105.1 124.8h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M82.4 123h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M64.3 130.2h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M66.8 119.3h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M125.4 97.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M88.6 128.4h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M121.6 108.4h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M132.8 110.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M221.1 26.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M192.9 93.8h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M171.4 73.8h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M167.4 101.1h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M158.2 79.3h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M80.1 113.9h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M164.2 86.6h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M104.3 110.2h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M155.3 92h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M217.3 101.1h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M196.1 68.4h0' style='stroke-width:4.2;stroke:#00BFC4'/><path d='M167.6 95.7h0' style='stroke-width:4.2;stroke:#F8766D'/><path d='M126.8 93.8h0' style='stroke-width:4.2;stroke:#00BFC4'/><\/g><text x='49.8' y='150' text-anchor='end' style='fill:#4D4D4D'>40<\/text><text x='49.8' y='113.6' text-anchor='end' style='fill:#4D4D4D'>60<\/text><text x='49.8' y='77.2' text-anchor='end' style='fill:#4D4D4D'>80<\/text><text x='49.8' y='40.8' text-anchor='end' style='fill:#4D4D4D'>100<\/text><path d='M52.8 144.8H56.5M52.8 108.4H56.5M52.8 72H56.5M52.8 35.6H56.5M63.1 149.4V145.6M102.7 149.4V145.6M142.3 149.4V145.6M181.9 149.4V145.6M221.6 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='63.1' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>0.0<\/text><text x='102.7' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2.5<\/text><text x='142.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>5.0<\/text><text x='181.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>7.5<\/text><text x='221.6' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>10.0<\/text><text x='142.7' y='179.7' text-anchor='middle'>ad<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>sold<\/text><rect x='243.9' y='41.5' width='76.7' height='70.2' style='stroke:none;fill:#FFFFFF'/><text x='251.3' y='60.7'>weekend<\/text><rect x='251.3' y='69.6' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><path d='M260 78.3h0' style='stroke-width:4.2;stroke:#F8766D'/><rect x='251.3' y='86.9' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><path d='M260 95.5h0' style='stroke-width:4.2;stroke:#00BFC4'/><text x='276.1' y='83.4'>0<\/text><text x='276.1' y='100.7'>1<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='60.2' y='7.5' width='260.3' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='60.2' y='7.5' width='260.3' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M60.2 135.1H320.5M60.2 108.1H320.5M60.2 81.1H320.5M60.2 54.2H320.5M60.2 27.2H320.5M111.5 145.6V7.5M190.4 145.6V7.5M269.2 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M60.2 121.6H320.5M60.2 94.6H320.5M60.2 67.7H320.5M60.2 40.7H320.5M60.2 13.8H320.5M72 145.6V7.5M150.9 145.6V7.5M229.8 145.6V7.5M308.7 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M119.4 13.8h0M237.7 13.8h0M292.9 13.8h0M143 13.8h0M95.7 121.6h0M237.7 121.6h0M198.2 13.8h0M261.4 13.8h0M300.8 13.8h0M95.7 121.6h0M135.1 13.8h0M190.4 13.8h0M150.9 13.8h0M206.1 13.8h0M135.1 13.8h0M119.4 121.6h0M166.7 13.8h0M285 13.8h0M206.1 13.8h0M269.2 13.8h0M285 13.8h0M245.6 13.8h0M119.4 13.8h0M127.2 121.6h0M103.6 121.6h0M182.5 13.8h0M174.6 121.6h0M300.8 13.8h0M103.6 121.6h0M300.8 13.8h0M174.6 13.8h0M87.8 121.6h0M135.1 121.6h0M79.9 13.8h0M72 121.6h0M190.4 13.8h0M214 13.8h0M214 13.8h0M166.7 13.8h0M166.7 13.8h0M261.4 13.8h0M127.2 121.6h0M269.2 13.8h0M198.2 13.8h0M292.9 13.8h0M198.2 13.8h0M253.5 13.8h0M87.8 121.6h0M261.4 13.8h0M221.9 13.8h0M166.7 13.8h0M206.1 13.8h0M292.9 121.6h0M300.8 13.8h0M292.9 13.8h0M158.8 13.8h0M135.1 13.8h0M135.1 121.6h0M119.4 121.6h0M103.6 121.6h0M221.9 121.6h0M111.5 121.6h0M277.1 13.8h0M308.7 13.8h0M308.7 13.8h0M285 13.8h0M285 13.8h0M111.5 13.8h0M292.9 13.8h0M269.2 13.8h0M269.2 13.8h0M245.6 13.8h0M111.5 121.6h0M269.2 13.8h0M79.9 121.6h0M292.9 13.8h0M79.9 121.6h0M237.7 13.8h0M174.6 13.8h0M143 121.6h0M292.9 13.8h0M269.2 13.8h0M119.4 121.6h0M95.7 121.6h0M182.5 13.8h0M87.8 121.6h0M300.8 13.8h0M253.5 13.8h0M150.9 13.8h0M214 13.8h0M237.7 13.8h0M150.9 121.6h0M119.4 13.8h0M166.7 121.6h0M150.9 13.8h0M261.4 121.6h0M127.2 121.6h0M221.9 13.8h0M182.5 13.8h0M182.5 13.8h0M292.9 13.8h0M245.6 13.8h0M206.1 13.8h0M292.9 13.8h0M269.2 13.8h0M166.7 13.8h0M135.1 121.6h0M198.2 13.8h0M182.5 13.8h0M143 13.8h0M111.5 121.6h0M190.4 13.8h0M253.5 13.8h0M143 13.8h0M182.5 13.8h0M166.7 13.8h0M182.5 13.8h0M95.7 121.6h0M214 13.8h0M119.4 121.6h0M103.6 121.6h0M300.8 13.8h0M261.4 13.8h0M277.1 13.8h0M135.1 13.8h0M79.9 121.6h0M237.7 13.8h0M253.5 13.8h0M127.2 13.8h0M150.9 13.8h0M158.8 13.8h0M111.5 121.6h0M79.9 121.6h0M269.2 13.8h0M158.8 121.6h0M72 121.6h0M95.7 121.6h0M174.6 13.8h0M166.7 13.8h0M214 13.8h0M174.6 13.8h0M127.2 121.6h0M166.7 13.8h0M285 13.8h0M221.9 121.6h0M245.6 13.8h0M190.4 13.8h0M221.9 13.8h0M229.8 13.8h0M237.7 13.8h0M174.6 13.8h0M214 121.6h0M269.2 13.8h0M87.8 121.6h0M198.2 13.8h0M237.7 13.8h0M206.1 13.8h0M150.9 13.8h0M143 13.8h0M261.4 13.8h0M237.7 13.8h0M150.9 13.8h0M79.9 121.6h0M285 13.8h0M269.2 13.8h0M221.9 121.6h0M190.4 13.8h0M111.5 121.6h0M253.5 13.8h0M300.8 121.6h0M127.2 13.8h0M292.9 121.6h0M308.7 13.8h0M79.9 121.6h0M150.9 13.8h0M277.1 13.8h0M182.5 13.8h0M300.8 13.8h0M143 121.6h0M95.7 121.6h0M269.2 13.8h0M245.6 13.8h0M103.6 121.6h0M190.4 13.8h0M237.7 13.8h0M95.7 121.6h0M261.4 13.8h0M127.2 121.6h0M269.2 13.8h0M111.5 121.6h0M221.9 13.8h0M253.5 13.8h0M158.8 13.8h0M292.9 13.8h0M143 13.8h0M150.9 13.8h0M174.6 13.8h0M214 121.6h0M182.5 13.8h0M229.8 13.8h0M79.9 121.6h0M103.6 121.6h0M277.1 13.8h0M237.7 13.8h0M253.5 13.8h0M190.4 13.8h0M206.1 13.8h0M119.4 121.6h0M182.5 13.8h0M135.1 13.8h0M261.4 13.8h0M253.5 13.8h0M166.7 13.8h0M190.4 13.8h0M79.9 121.6h0M150.9 13.8h0M127.2 13.8h0M95.7 121.6h0M285 13.8h0M79.9 121.6h0M111.5 121.6h0M174.6 13.8h0M292.9 13.8h0M127.2 13.8h0M308.7 13.8h0M261.4 13.8h0M206.1 13.8h0M261.4 13.8h0M95.7 121.6h0M111.5 121.6h0M261.4 121.6h0M95.7 121.6h0M87.8 121.6h0M292.9 13.8h0M229.8 13.8h0M111.5 121.6h0M198.2 13.8h0M79.9 121.6h0M174.6 13.8h0M269.2 13.8h0M277.1 13.8h0M119.4 121.6h0M261.4 13.8h0M308.7 13.8h0M95.7 121.6h0M190.4 13.8h0M87.8 121.6h0M103.6 13.8h0M277.1 121.6h0M143 121.6h0M214 13.8h0M95.7 121.6h0M150.9 13.8h0M111.5 121.6h0M285 13.8h0M87.8 121.6h0M95.7 121.6h0M292.9 13.8h0M87.8 121.6h0M221.9 121.6h0M285 13.8h0M174.6 13.8h0M79.9 121.6h0M135.1 121.6h0M95.7 121.6h0M103.6 13.8h0M182.5 13.8h0M135.1 121.6h0M253.5 13.8h0M206.1 13.8h0M229.8 13.8h0M150.9 121.6h0M214 13.8h0M119.4 13.8h0M103.6 121.6h0M103.6 121.6h0M245.6 121.6h0M166.7 13.8h0M221.9 13.8h0M229.8 13.8h0M119.4 121.6h0M127.2 121.6h0M190.4 13.8h0M143 13.8h0M308.7 13.8h0M119.4 13.8h0M269.2 13.8h0M269.2 13.8h0M158.8 13.8h0M285 13.8h0M150.9 13.8h0M229.8 13.8h0M198.2 13.8h0M221.9 13.8h0M166.7 121.6h0M182.5 13.8h0M87.8 121.6h0M79.9 121.6h0M150.9 13.8h0M285 13.8h0' style='stroke-width:3.8;stroke:#999999'/><polyline points='72,139.3 74.4,136.4 76.8,133.5 79.2,130.6 81.6,127.7 84,124.8 86.4,121.8 88.8,118.9 91.2,116 93.6,113.1 95.9,110.2 98.3,107.2 100.7,104.3 103.1,101.4 105.5,98.5 107.9,95.6 110.3,92.7 112.7,89.7 115.1,86.8 117.4,83.9 119.8,81 122.2,78.1 124.6,75.2 127,72.2 129.4,69.3 131.8,66.4 134.2,63.5 136.6,60.6 139,57.6 141.4,54.7 143.8,51.8 146.1,48.9 148.5,46 150.9,43.1 153.3,40.1 155.7,37.2 158.1,34.3 160.5,31.4 162.9,28.5 165.3,25.6 167.7,23.8 170,23.8 172.4,23.8 174.8,23.8 177.2,23.8 179.6,23.8 182,23.8 184.4,23.8 186.8,23.8 189.2,23.8 191.6,23.8 193.9,23.8 196.3,23.8 198.7,23.8 201.1,23.8 203.5,23.8 205.9,23.8 208.3,23.8 210.7,23.8 213.1,23.8 215.5,23.8 217.8,23.8 220.2,23.8 222.6,23.8 225,23.8 227.4,23.8 229.8,23.8 232.2,23.8 234.6,23.8 237,23.8 239.4,23.8 241.8,23.8 244.2,23.8 246.5,23.8 248.9,23.8 251.3,23.8 253.7,23.8 256.1,23.8 258.5,23.8 260.9,23.8 263.3,23.8 265.7,23.8 268.1,23.8 270.4,23.8 272.8,23.8 275.2,23.8 277.6,23.8 280,23.8 282.4,23.8 284.8,23.8 287.2,23.8 289.6,23.8 292,23.8 294.4,23.8 296.7,23.8 299.1,23.8 301.5,23.8 303.9,23.8 306.3,23.8 308.7,23.8' style='stroke-width:2.6;stroke:#2A78D6;stroke-linecap:butt'/><\/g><text x='53.5' y='126.8' text-anchor='end' style='fill:#4D4D4D'>0.00<\/text><text x='53.5' y='99.8' text-anchor='end' style='fill:#4D4D4D'>0.25<\/text><text x='53.5' y='72.9' text-anchor='end' style='fill:#4D4D4D'>0.50<\/text><text x='53.5' y='45.9' text-anchor='end' style='fill:#4D4D4D'>0.75<\/text><text x='53.5' y='19' text-anchor='end' style='fill:#4D4D4D'>1.00<\/text><path d='M56.5 121.6H60.2M56.5 94.6H60.2M56.5 67.7H60.2M56.5 40.7H60.2M56.5 13.8H60.2M72 149.4V145.6M150.9 149.4V145.6M229.8 149.4V145.6M308.7 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='72' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>0<\/text><text x='150.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>10<\/text><text x='229.8' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>20<\/text><text x='308.7' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>30<\/text><text x='190.4' y='179.7' text-anchor='middle'>visits<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>buys<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='60.2' y='7.5' width='260.3' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='60.2' y='7.5' width='260.3' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M60.2 127H320.5M60.2 97.1H320.5M60.2 67.2H320.5M60.2 37.4H320.5M60.2 7.5H320.5M98.2 145.6V7.5M158.8 145.6V7.5M219.4 145.6V7.5M280 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M60.2 141.9H320.5M60.2 112H320.5M60.2 82.2H320.5M60.2 52.3H320.5M60.2 22.4H320.5M67.9 145.6V7.5M128.5 145.6V7.5M189.1 145.6V7.5M249.7 145.6V7.5M310.3 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M172.7 112h0M226 76.2h0M206.8 119.8h0M241.8 84.5h0M292 48h0M127.1 118.5h0M260.4 55.5h0M296.7 29.5h0M220.4 100.4h0M117.6 90.9h0M188.8 103.5h0M124.6 101.2h0M230.6 95.1h0M306.8 47.9h0M264.1 75.5h0M74.7 114.5h0M217.6 99h0M300 49.8h0M160.7 106.1h0M146.5 114.2h0M303.9 50.2h0M114.7 114.6h0M269.3 66.8h0M245.3 80h0M114.9 103.5h0M91 112.5h0M139.8 105.7h0M226.7 108h0M72 108.4h0M103.7 118.4h0M219.9 94.5h0M115.5 98h0M289.9 72.3h0M114.2 131.7h0M296.6 59.6h0M88.9 124.9h0M257.3 59.8h0M284.3 33.4h0M256.5 75.1h0M214.7 113.9h0M297.6 45.4h0M308.7 13.8h0M101.4 110.8h0M74 106.6h0M192.1 114.3h0M222.3 92.8h0M209.4 85.6h0M115.2 109.4h0M188.4 105.8h0M269 47.3h0M87 117.2h0M259.1 65.8h0M95.9 102.1h0M213.4 112.1h0M125.8 94.8h0M119 124.2h0M282.9 61.1h0M100.6 107.2h0M135.3 91.9h0M186.5 139.3h0M173.9 82.2h0M215.1 96.9h0M187.9 114h0M165.4 107h0M144.3 116.8h0M133.1 100.2h0M239.3 64.2h0M190 115.2h0M267.5 66.2h0M99.8 132.8h0M278 67h0' style='stroke-width:6.4;stroke:#BEBEBE'/><polyline points='72,114.4 74,114.2 74.7,114.1 87,112.7 88.9,112.5 91,112.3 95.9,111.8 99.8,111.4 100.6,111.4 101.4,111.3 103.7,111.1 114.2,110.4 114.7,110.4 114.9,110.4 115.2,110.4 115.5,110.4 117.6,110.3 119,110.2 124.6,110.1 125.8,110.1 127.1,110 133.1,110 135.3,110 139.8,110.1 144.3,110.1 146.5,110.1 160.7,110.1 165.4,109.9 172.7,109.5 173.9,109.4 186.5,107.7 187.9,107.4 188.4,107.3 188.8,107.2 190,106.9 192.1,106.5 206.8,102 209.4,100.9 213.4,99.2 214.7,98.6 215.1,98.5 217.6,97.2 219.9,96.1 220.4,95.8 222.3,94.9 226,92.8 226.7,92.4 230.6,90.1 239.3,84.6 241.8,82.9 245.3,80.5 256.5,72.7 257.3,72.1 259.1,70.7 260.4,69.8 264.1,67.2 267.5,64.7 269,63.7 269.3,63.4 278,57.3 282.9,53.9 284.3,53 289.9,49.4 292,48 296.6,45.2 296.7,45.1 297.6,44.6 300,43.1 303.9,40.9 306.8,39.2 308.7,38.1' style='stroke-width:1.4;stroke:#0000FF;stroke-linecap:butt'/><polyline points='72,111.8 74,111.8 74.7,111.8 87,111.8 88.9,111.8 91,111.8 95.9,111.8 99.8,111.8 100.6,111.8 101.4,111.8 103.7,111.8 114.2,111.8 114.7,111.8 114.9,111.8 115.2,111.8 115.5,111.8 117.6,111.8 119,111.8 124.6,111.8 125.8,111.8 127.1,111.8 133.1,111.8 135.3,111.8 139.8,111.8 144.3,111.8 146.5,111.8 160.7,111.8 165.4,111.8 172.7,111.8 173.9,111.8 186.5,111.8 187.9,111.8 188.4,111.8 188.8,111.8 190,111.1 192.1,109.9 206.8,101.4 209.4,99.8 213.4,97.5 214.7,96.7 215.1,96.5 217.6,95 219.9,93.7 220.4,93.4 222.3,92.3 226,90.2 226.7,89.7 230.6,87.4 239.3,82.4 241.8,80.9 245.3,78.8 256.5,72.3 257.3,71.8 259.1,70.8 260.4,70 264.1,67.9 267.5,65.9 269,65 269.3,64.8 278,59.7 282.9,56.9 284.3,56.1 289.9,52.8 292,51.5 296.6,48.9 296.7,48.9 297.6,48.3 300,46.9 303.9,44.6 306.8,42.9 308.7,41.8' style='stroke-width:1.4;stroke:#FF0000;stroke-linecap:butt'/><\/g><text x='53.5' y='147.1' text-anchor='end' style='fill:#4D4D4D'>2.5<\/text><text x='53.5' y='117.2' text-anchor='end' style='fill:#4D4D4D'>5.0<\/text><text x='53.5' y='87.4' text-anchor='end' style='fill:#4D4D4D'>7.5<\/text><text x='53.5' y='57.5' text-anchor='end' style='fill:#4D4D4D'>10.0<\/text><text x='53.5' y='27.6' text-anchor='end' style='fill:#4D4D4D'>12.5<\/text><path d='M56.5 141.9H60.2M56.5 112H60.2M56.5 82.2H60.2M56.5 52.3H60.2M56.5 22.4H60.2M67.9 149.4V145.6M128.5 149.4V145.6M189.1 149.4V145.6M249.7 149.4V145.6M310.3 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='67.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>4<\/text><text x='128.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>5<\/text><text x='189.1' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>6<\/text><text x='249.7' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>7<\/text><text x='310.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>8<\/text><text x='190.4' y='179.7' text-anchor='middle'>x<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>limit<\/text><\/svg>"
+  ],
+  "cards": [
+    {
+      "id": "st-044",
+      "topic": "earth()",
+      "title": "Where does the line bend?",
+      "data": [],
+      "model": [
+        "orders: basket, profit; 200 rows, one for each order, in €"
+      ],
+      "code": [
+        "earth(profit ~ basket,",
+        "    data = orders) |>",
+        "  coef() |>",
+        "  enframe(\"term\", \"value\")"
+      ],
+      "ask": "From which basket on does an order bring more profit?",
+      "right": "50",
+      "why": "MARS gives you a sentence for the meeting: “up to 50 € each order brings 8 €, after that 0.25 € for each € more”. A GAM shows the same bend as a soft curve, without a number for it. Good for limits: free delivery, discounts, opening hours.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "lm(profit ~ basket,",
+            "    data = orders) |>",
+            "  coef() |>",
+            "  enframe(\"term\", \"value\")"
+          ],
+          "why": "lm() has one slope from 0 on, and no corner.",
+          "cols": [
+            "term",
+            "value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "4.38"
+            ],
+            [
+              "basket",
+              "0.14"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "47",
+          "code": [
+            "orders |>",
+            "  reframe(term = c(\"\", str_c(",
+            "    median(basket))))"
+          ],
+          "why": "That is the median basket. The corner is chosen by the profit, not by the number of orders.",
+          "cols": [
+            "term"
+          ],
+          "rows": [
+            [
+              ""
+            ],
+            [
+              "47"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "earth() is MARS: straight lines with corners. It looks for the corners itself.",
+          "svg": 1
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "term",
+            "value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "8.11"
+            ],
+            [
+              "h(basket-50)",
+              "0.25"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "h(basket-50) is 0 up to a basket of 50, and then the number of € above 50.",
+          "cols": [
+            "term",
+            "value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "8.11"
+            ],
+            [
+              "h(basket-50)",
+              "0.25"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a gap in the data",
+          "code": [
+            "orders |>",
+            "  add_row(basket = NA,",
+            "    profit = 5) |>",
+            "  earth(profit ~ basket, data = _)"
+          ],
+          "say": "earth() refuses rows with NA. lm() drops them in silence.",
+          "stop": "missing values in object"
+        },
+        {
+          "label": "the size of the corner",
+          "code": [
+            "earth(profit ~ basket,",
+            "    data = orders) |>",
+            "  predict(tibble(",
+            "    basket = c(20, 50, 70))) |>",
+            "  as_tibble()"
+          ],
+          "say": "By hand for 70: 8.11 + 0.25 × (70 - 50) = 13.1.",
+          "cols": [
+            "profit"
+          ],
+          "rows": [
+            [
+              "8.11"
+            ],
+            [
+              "8.11"
+            ],
+            [
+              "13.1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-045",
+      "topic": "h(age-40) and h(40-age)",
+      "title": "Two hinges at one corner",
+      "data": [],
+      "model": [
+        "clients: age, calls; 300 rows, one for each client; calls to the help line in a year"
+      ],
+      "code": [
+        "earth(calls ~ age,",
+        "    data = clients) |>",
+        "  coef() |>",
+        "  enframe(\"term\", \"value\")"
+      ],
+      "ask": "How many calls does the model expect from a client of 30?",
+      "right": "14.6",
+      "why": "h(x) is x when x is above 0, and else 0. At 30 only h(40-age) counts: 12 + 0.26 × 10. Both numbers are positive, and still the left side goes down: its hinge gets smaller while the age grows. That sign is easy to read wrongly.",
+      "wrong": [
+        {
+          "text": "9.3",
+          "code": [
+            "earth(calls ~ age,",
+            "    data = clients) |>",
+            "  coef() |>",
+            "  enframe(\"term\", \"value\")"
+          ],
+          "why": "That is 12 minus 2.6: the sign read as a slope.",
+          "cols": [
+            "term",
+            "value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "11.96"
+            ],
+            [
+              "h(age-40)",
+              "0.15"
+            ],
+            [
+              "h(40-age)",
+              "0.26"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "12",
+          "code": [
+            "earth(calls ~ age,",
+            "    data = clients) |>",
+            "  coef() |>",
+            "  enframe(\"term\", \"value\")"
+          ],
+          "why": "That is only the intercept, the value at the corner of 40.",
+          "cols": [
+            "term",
+            "value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "11.96"
+            ],
+            [
+              "h(age-40)",
+              "0.15"
+            ],
+            [
+              "h(40-age)",
+              "0.26"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "The fewest calls come from people of 40.",
+          "svg": 2
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "term",
+            "value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "11.96"
+            ],
+            [
+              "h(age-40)",
+              "0.15"
+            ],
+            [
+              "h(40-age)",
+              "0.26"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "h(40-age) counts the years below 40, h(age-40) the years above.",
+          "cols": [
+            "term",
+            "value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "11.96"
+            ],
+            [
+              "h(age-40)",
+              "0.15"
+            ],
+            [
+              "h(40-age)",
+              "0.26"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "let R do it",
+          "code": [
+            "earth(calls ~ age,",
+            "    data = clients) |>",
+            "  predict(tibble(",
+            "    age = c(30, 40, 70))) |>",
+            "  as_tibble()"
+          ],
+          "say": "And at 70: 12 + 0.15 × 30.",
+          "cols": [
+            "calls"
+          ],
+          "rows": [
+            [
+              "14.57"
+            ],
+            [
+              "11.96"
+            ],
+            [
+              "16.38"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-046",
+      "topic": "GRSq and pruning",
+      "title": "More corners, a better R²?",
+      "data": [],
+      "model": [
+        "shops: ad, sold; 60 rows, one for each shop; ad in hundreds of €"
+      ],
+      "code": [
+        "earth(sold ~ ad, data = shops,",
+        "    minspan = 1, endspan = 1,",
+        "    thresh = 0) |>",
+        "  (\\(m) tibble(",
+        "    r2 = 1 - m$rss.per.subset /",
+        "      m$rss.per.subset[1],",
+        "    gcv = m$gcv.per.subset))() |>",
+        "  rowid_to_column(\"terms\") |>",
+        "  slice_min(gcv)"
+      ],
+      "ask": "R² is best with 12 terms. How many terms does earth() keep?",
+      "right": "2",
+      "why": "R² can only rise with each term. GCV asks for a price for each corner, and 2 terms are the cheapest. So earth() has a kind of cross-validation built in, and summary() shows it as GRSq. When R² is far above GRSq, the model is too large.",
+      "wrong": [
+        {
+          "text": "12",
+          "code": [
+            "earth(sold ~ ad, data = shops,",
+            "    minspan = 1, endspan = 1,",
+            "    thresh = 0) |>",
+            "  (\\(m) tibble(",
+            "    r2 = 1 - m$rss.per.subset /",
+            "      m$rss.per.subset[1],",
+            "    gcv = m$gcv.per.subset))() |>",
+            "  rowid_to_column(\"terms\") |>",
+            "  slice_max(r2)"
+          ],
+          "why": "12 has the largest R². It follows single shops.",
+          "cols": [
+            "terms",
+            "r2",
+            "gcv"
+          ],
+          "rows": [
+            [
+              "12",
+              "0.88",
+              "9.54"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "tibble(terms = 1)"
+          ],
+          "why": "1 is the intercept alone: a flat line.",
+          "cols": [
+            "terms"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "note": "With these three arguments earth() may put a corner nearly everywhere. First it builds too many terms, then it takes them away again.",
+          "svg": 3
+        },
+        {
+          "line": 7,
+          "note": "R² goes up with each term. gcv is an error that is made larger for each corner.",
+          "cols": [
+            "r2",
+            "gcv"
+          ],
+          "rows": [
+            [
+              "0",
+              "30.48"
+            ],
+            [
+              "0.78",
+              "7.12"
+            ],
+            [
+              "0.79",
+              "7.52"
+            ],
+            [
+              "0.79",
+              "7.99"
+            ],
+            [
+              "0.82",
+              "7.42"
+            ],
+            [
+              "0.83",
+              "7.42"
+            ],
+            [
+              "0.84",
+              "7.7"
+            ],
+            [
+              "0.84",
+              "8.18"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            "terms",
+            "r2",
+            "gcv"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "30.48"
+            ],
+            [
+              "2",
+              "0.78",
+              "7.12"
+            ],
+            [
+              "3",
+              "0.79",
+              "7.52"
+            ],
+            [
+              "4",
+              "0.79",
+              "7.99"
+            ],
+            [
+              "5",
+              "0.82",
+              "7.42"
+            ],
+            [
+              "6",
+              "0.83",
+              "7.42"
+            ],
+            [
+              "7",
+              "0.84",
+              "7.7"
+            ],
+            [
+              "8",
+              "0.84",
+              "8.18"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "So it keeps the intercept and one hinge.",
+          "cols": [
+            "terms",
+            "r2",
+            "gcv"
+          ],
+          "rows": [
+            [
+              "2",
+              "0.78",
+              "7.12"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without pruning",
+          "code": [
+            "earth(sold ~ ad, data = shops,",
+            "    minspan = 1, endspan = 1,",
+            "    thresh = 0,",
+            "    pmethod = \"none\") |>",
+            "  predict(shops) |>",
+            "  as.numeric() |>",
+            "  bind_cols(shops, line = _) |>",
+            "  ggplot(aes(ad, sold)) +",
+            "  geom_point() +",
+            "  geom_line(aes(y = line))"
+          ],
+          "say": "All 12 terms. This is what the pruning saves you from.",
+          "svg": 4
+        }
+      ]
+    },
+    {
+      "id": "st-047",
+      "topic": "earth(degree = 2)",
+      "title": "Ads work better at the weekend",
+      "data": [],
+      "model": [
+        "days: ad, weekend, sold; 300 rows, one for each day; ad in hundreds of €"
+      ],
+      "code": [
+        "earth(sold ~ ad + weekend,",
+        "    data = days) |>",
+        "  predict(tibble(ad = 9,",
+        "    weekend = 0:1)) |>",
+        "  as_tibble()"
+      ],
+      "ask": "With 900 € of ads a weekend sells 30 pieces more than a working day. How many more does this model see?",
+      "right": "10",
+      "why": "degree = 1 is the default, and it can only add up: the weekend brings always the same, with ads or without. degree = 2 lets two columns work together, h(ad-3.8) * weekend. Nothing tells you that you need it. Try both and compare GRSq.",
+      "wrong": [
+        {
+          "text": "30",
+          "code": [
+            "earth(sold ~ ad + weekend,",
+            "    data = days, degree = 2) |>",
+            "  predict(tibble(ad = 9,",
+            "    weekend = 0:1)) |>",
+            "  as_tibble()"
+          ],
+          "why": "That needs degree = 2.",
+          "cols": [
+            "sold"
+          ],
+          "rows": [
+            [
+              "68.19"
+            ],
+            [
+              "98.3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "tibble(sold = c(0, 0))"
+          ],
+          "why": "0 would be no weekend in the model at all.",
+          "cols": [
+            "sold"
+          ],
+          "rows": [
+            [
+              "0"
+            ],
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "At the weekend ads bring much more, from about 400 € on.",
+          "svg": 5
+        },
+        {
+          "line": 4,
+          "note": "The forecast for 900 € of ads, on a working day and at the weekend.",
+          "cols": [
+            "sold"
+          ],
+          "rows": [
+            [
+              "78.05"
+            ],
+            [
+              "88.4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "sold"
+          ],
+          "rows": [
+            [
+              "78.05"
+            ],
+            [
+              "88.4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the terms with degree = 2",
+          "code": [
+            "earth(sold ~ ad + weekend,",
+            "    data = days, degree = 2) |>",
+            "  coef() |>",
+            "  enframe(\"term\", \"value\")"
+          ],
+          "say": "The last one works only at the weekend, and only above 380 €.",
+          "cols": [
+            "term",
+            "value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "57.79"
+            ],
+            [
+              "h(ad-3.79172)",
+              "2"
+            ],
+            [
+              "h(3.79172-ad)",
+              "-2.02"
+            ],
+            [
+              "h(ad-3.79172) * weekend",
+              "5.78"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "which one is better?",
+          "code": [
+            "tibble(degree = 1:3) |>",
+            "  mutate(GRSq = map_dbl(degree,",
+            "    \\(d) earth(",
+            "      sold ~ ad + weekend,",
+            "      data = days,",
+            "      degree = d)$grsq))"
+          ],
+          "say": "The second one, by far. A third column to work together does not exist here.",
+          "cols": [
+            "degree",
+            "GRSq"
+          ],
+          "rows": [
+            [
+              "1",
+              "0.73"
+            ],
+            [
+              "2",
+              "0.91"
+            ],
+            [
+              "3",
+              "0.91"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "both forecasts, with ads × weekend",
+        "why": "degree = 2 lets the effect of ads depend on the weekend.",
+        "first": [
+          "days |>"
+        ],
+        "last": [
+          "  predict(tibble(ad = 9,",
+          "    weekend = 0:1)) |>",
+          "  as_tibble()"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "sold"
+          ],
+          "rows": [
+            [
+              "68.19"
+            ],
+            [
+              "98.3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a table with 300 rows"
+        },
+        "lines": [
+          {
+            "code": [
+              "earth(sold ~ ad + weekend,",
+              "  data = _, degree = 2)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "earth(sold ~ ad + weekend,",
+              "    data = _)"
+            ],
+            "why": "Here the weekend brings the same with every ad."
+          },
+          {
+            "code": [
+              "earth(sold ~ ad, data = _,",
+              "    degree = 2)"
+            ],
+            "why": "Without the column weekend both days are alike."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "sold"
+            ],
+            "rows": [
+              [
+                "68.19"
+              ],
+              [
+                "98.3"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "sold"
+            ],
+            "rows": [
+              [
+                "78.05"
+              ],
+              [
+                "88.4"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "sold"
+            ],
+            "rows": [
+              [
+                "81.62"
+              ],
+              [
+                "81.62"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "st-048",
+      "topic": "evimp()",
+      "title": "Orders do not matter?",
+      "data": [],
+      "model": [
+        "clients: visits, orders, age, eur; 150 rows, orders go up with visits: correlation 0.99"
+      ],
+      "code": [
+        "earth(eur ~ visits + orders +",
+        "      age, data = clients) |>",
+        "  evimp(trim = FALSE) |>",
+        "  as.data.frame.matrix() |>",
+        "  rownames_to_column(\"column\") |>",
+        "  select(column, rss)"
+      ],
+      "ask": "visits and orders say almost the same. How important is orders, from 0 to 100?",
+      "right": "3",
+      "why": "MARS chooses one of two twins, and the other one finds nothing left to do. So “not important” means only “not needed beside visits”. Alone, orders would be almost as good. A forest shares the importance out between them, that misleads in another way.",
+      "wrong": [
+        {
+          "text": "100",
+          "code": [
+            "earth(eur ~ orders + age,",
+            "    data = clients) |>",
+            "  evimp(trim = FALSE) |>",
+            "  as.data.frame.matrix() |>",
+            "  rownames_to_column(\"column\") |>",
+            "  select(column, rss)"
+          ],
+          "why": "100 is what orders gets when visits is not there.",
+          "cols": [
+            "column",
+            "rss"
+          ],
+          "rows": [
+            [
+              "orders",
+              "100"
+            ],
+            [
+              "age",
+              "15.11"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "14",
+          "code": [
+            "earth(eur ~ visits + orders +",
+            "      age, data = clients) |>",
+            "  evimp(trim = FALSE) |>",
+            "  as.data.frame.matrix() |>",
+            "  rownames_to_column(\"column\") |>",
+            "  select(column, rss)"
+          ],
+          "why": "That is age.",
+          "cols": [
+            "column",
+            "rss"
+          ],
+          "rows": [
+            [
+              "visits",
+              "100"
+            ],
+            [
+              "age",
+              "14.3"
+            ],
+            [
+              "orders",
+              "3.33"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "visits and age are in the model, and a crumb of orders.",
+          "cols": [
+            "term",
+            "value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "76.52"
+            ],
+            [
+              "h(visits-11.4405)",
+              "5.2"
+            ],
+            [
+              "h(11.4405-visits)",
+              "-6.14"
+            ],
+            [
+              "h(age-46.2163)",
+              "0.58"
+            ],
+            [
+              "h(3.21251-orders)",
+              "4.42"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "rss says how much each column takes from the error; the best one has 100.",
+          "cols": [
+            "column",
+            "nsubsets",
+            "rss"
+          ],
+          "rows": [
+            [
+              "visits",
+              "4",
+              "100"
+            ],
+            [
+              "age",
+              "2",
+              "14.3"
+            ],
+            [
+              "orders",
+              "1",
+              "3.33"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "column",
+            "nsubsets",
+            "rss"
+          ],
+          "rows": [
+            [
+              "visits",
+              "4",
+              "100"
+            ],
+            [
+              "age",
+              "2",
+              "14.3"
+            ],
+            [
+              "orders",
+              "1",
+              "3.33"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "column",
+            "nsubsets",
+            "rss"
+          ],
+          "rows": [
+            [
+              "visits",
+              "4",
+              "100"
+            ],
+            [
+              "age",
+              "2",
+              "14.3"
+            ],
+            [
+              "orders",
+              "1",
+              "3.33"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "column",
+            "rss"
+          ],
+          "rows": [
+            [
+              "visits",
+              "100"
+            ],
+            [
+              "age",
+              "14.3"
+            ],
+            [
+              "orders",
+              "3.33"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "leave visits out",
+          "code": [
+            "tibble(",
+            "  with = c(\"visits\", \"orders\"),",
+            "  r2 = c(",
+            "    earth(eur ~ visits + age,",
+            "      data = clients)$rsq,",
+            "    earth(eur ~ orders + age,",
+            "      data = clients)$rsq))"
+          ],
+          "say": "orders alone explains almost as much.",
+          "cols": [
+            "with",
+            "r2"
+          ],
+          "rows": [
+            [
+              "visits",
+              "0.97"
+            ],
+            [
+              "orders",
+              "0.94"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-049",
+      "topic": "earth(glm = )",
+      "title": "A chance of minus 16 %",
+      "data": [],
+      "model": [
+        "clients: visits, buys; 300 rows, one for each client; buys is 1 or 0"
+      ],
+      "code": [
+        "earth(buys ~ visits,",
+        "    data = clients) |>",
+        "  predict(tibble(",
+        "    visits = c(0, 10, 20))) |>",
+        "  as_tibble()"
+      ],
+      "ask": "What chance to buy does this model give to a client without a visit?",
+      "right": "-0.16",
+      "why": "earth() treats 0 and 1 as plain numbers, so its lines leave the range of a chance. Add glm = list(family = binomial): the same corners, but on the scale of the log odds, and with type = \"response\" always between 0 and 1.",
+      "wrong": [
+        {
+          "text": "0.02",
+          "code": [
+            "earth(buys ~ visits,",
+            "    data = clients,",
+            "    glm = list(",
+            "      family = binomial)) |>",
+            "  predict(tibble(",
+            "    visits = c(0, 10, 20)),",
+            "    type = \"response\") |>",
+            "  as_tibble()"
+          ],
+          "why": "That needs glm = list(family = binomial).",
+          "cols": [
+            "buys"
+          ],
+          "rows": [
+            [
+              "0.02"
+            ],
+            [
+              "0.78"
+            ],
+            [
+              "0.91"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "-4.1",
+          "code": [
+            "earth(buys ~ visits,",
+            "    data = clients,",
+            "    glm = list(",
+            "      family = binomial)) |>",
+            "  predict(tibble(",
+            "    visits = c(0, 10, 20))) |>",
+            "  as_tibble()"
+          ],
+          "why": "These are log odds. type = \"response\" is missing.",
+          "cols": [
+            "buys"
+          ],
+          "rows": [
+            [
+              "-4.1"
+            ],
+            [
+              "1.24"
+            ],
+            [
+              "2.31"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "More visits, more buyers, up to about 14 visits.",
+          "svg": 6
+        },
+        {
+          "line": 4,
+          "note": "For 0, 10 and 20 visits.",
+          "cols": [
+            "buys"
+          ],
+          "rows": [
+            [
+              "-0.16"
+            ],
+            [
+              "0.73"
+            ],
+            [
+              "0.91"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "buys"
+          ],
+          "rows": [
+            [
+              "-0.16"
+            ],
+            [
+              "0.73"
+            ],
+            [
+              "0.91"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with binomial",
+          "code": [
+            "earth(buys ~ visits,",
+            "    data = clients,",
+            "    glm = list(",
+            "      family = binomial)) |>",
+            "  predict(tibble(",
+            "    visits = c(0, 10, 20)),",
+            "    type = \"response\") |>",
+            "  as_tibble()"
+          ],
+          "say": "All three are chances now.",
+          "cols": [
+            "buys"
+          ],
+          "rows": [
+            [
+              "0.02"
+            ],
+            [
+              "0.78"
+            ],
+            [
+              "0.91"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-050",
+      "topic": "earth() beyond the data",
+      "title": "A basket of 200 €",
+      "data": [],
+      "model": [
+        "orders: basket, profit; 200 rows, one for each order, in €"
+      ],
+      "code": [
+        "tibble(",
+        "  basket = c(50, 100, 200)) |>",
+        "  mutate(mars =",
+        "    earth(profit ~ basket,",
+        "      data = orders) |>",
+        "      predict(tibble(basket)) |>",
+        "      as.numeric()) |>",
+        "  mutate(forest = ranger::ranger(",
+        "      profit ~ basket, orders,",
+        "      seed = 1) |>",
+        "      predict(tibble(basket)) |>",
+        "      pluck(\"predictions\"))"
+      ],
+      "ask": "The largest basket was 100 €. What does MARS say for 200 €?",
+      "right": "46",
+      "why": "MARS goes on along its last line, a forest repeats what it knew at the edge. Neither of them has seen such an order. If the profit really grows on, MARS is right, if there is a ceiling, the forest is. The data cannot tell you, so say where they end.",
+      "wrong": [
+        {
+          "text": "21",
+          "code": [
+            "ranger::ranger(",
+            "  profit ~ basket, orders,",
+            "  seed = 1) |>",
+            "  predict(tibble(basket = 200)) |>",
+            "  pluck(\"predictions\") |>",
+            "  as_tibble()"
+          ],
+          "why": "That is the forest: the same as at 100 €.",
+          "cols": [
+            "value"
+          ],
+          "rows": [
+            [
+              "20.63"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "11",
+          "code": [
+            "orders |>",
+            "  summarise(mars = mean(profit))"
+          ],
+          "why": "That is the mean of all orders.",
+          "cols": [
+            "mars"
+          ],
+          "rows": [
+            [
+              "11.42"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "No order in the data is above 100 €.",
+          "cols": [
+            "basket"
+          ],
+          "rows": [
+            [
+              "50"
+            ],
+            [
+              "100"
+            ],
+            [
+              "200"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "basket",
+            "mars"
+          ],
+          "rows": [
+            [
+              "50",
+              "8.11"
+            ],
+            [
+              "100",
+              "20.59"
+            ],
+            [
+              "200",
+              "45.54"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "",
+          "cols": [
+            "basket",
+            "mars",
+            "forest"
+          ],
+          "rows": [
+            [
+              "50",
+              "8.11",
+              "7.37"
+            ],
+            [
+              "100",
+              "20.59",
+              "20.63"
+            ],
+            [
+              "200",
+              "45.54",
+              "20.63"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "three strange orders at the end",
+          "code": [
+            "orders |>",
+            "  add_row(basket = c(98, 99, 100),",
+            "    profit = c(30, 32, 34)) |>",
+            "  earth(profit ~ basket,",
+            "    data = _) |>",
+            "  predict(tibble(",
+            "    basket = c(100, 200))) |>",
+            "  as_tibble()"
+          ],
+          "say": "Three large orders with a high profit turn the last line. At 200 € the forecast jumps from 46 to 673 €. The further out, the more a few rows at the end decide.",
+          "cols": [
+            "profit"
+          ],
+          "rows": [
+            [
+              "33.4"
+            ],
+            [
+              "672.62"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-051",
+      "topic": "mars() and tune_grid()",
+      "title": "How many terms, and may they work together?",
+      "data": [],
+      "model": [
+        "days: ad, weekend, sold; 300 rows, one for each day; ad in hundreds of €"
+      ],
+      "code": [
+        "workflow(sold ~ ad + weekend,",
+        "    mars(\"regression\",",
+        "      num_terms = tune(),",
+        "      prod_degree = tune())) |>",
+        "  tune_grid(vfold_cv(days, 5),",
+        "    grid = crossing(",
+        "      num_terms = 2:6,",
+        "      prod_degree = 1:2)) |>",
+        "  select_best(metric = \"rmse\") |>",
+        "  select(num_terms, prod_degree)"
+      ],
+      "ask": "Up to 6 terms are allowed. Which number wins?",
+      "right": "4",
+      "why": "num_terms is only an upper limit, and the intercept is one of them. Beyond 4 the pruning of earth() keeps the same model, so the error stays the same. The step from degree 1 to 2 is worth more than any number of terms: look at it first.",
+      "wrong": [
+        {
+          "text": "6",
+          "code": [
+            "tibble(num_terms = 6)"
+          ],
+          "why": "6 is as good as 4 here, because the pruning takes the rest away. With a tie the first one wins.",
+          "cols": [
+            "num_terms"
+          ],
+          "rows": [
+            [
+              "6"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "workflow(sold ~ ad + weekend,",
+            "    mars(\"regression\",",
+            "      num_terms = tune())) |>",
+            "  tune_grid(vfold_cv(days, 5),",
+            "    grid = tibble(",
+            "      num_terms = 2:6)) |>",
+            "  select_best(metric = \"rmse\")"
+          ],
+          "why": "That is without prod_degree, so with degree 1.",
+          "cols": [
+            "num_terms",
+            ".config"
+          ],
+          "rows": [
+            [
+              "3",
+              "pre0_mod2_post0"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "num_terms is nprune of earth(), prod_degree is degree.",
+          "words": "a workflow, not fitted yet: the recipe and the model"
+        },
+        {
+          "line": 8,
+          "note": "The error of the ten models, on days that they have not seen.",
+          "cols": [
+            "num_terms",
+            "degree 1",
+            "degree 2"
+          ],
+          "rows": [
+            [
+              "2",
+              "9.02",
+              "6.43"
+            ],
+            [
+              "3",
+              "7.5",
+              "4.41"
+            ],
+            [
+              "4",
+              "7.76",
+              "4.3"
+            ],
+            [
+              "5",
+              "7.7",
+              "4.3"
+            ],
+            [
+              "6",
+              "7.7",
+              "4.3"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "",
+          "cols": [
+            "num_terms",
+            "prod_degree"
+          ],
+          "rows": [
+            [
+              "4",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "",
+          "cols": [
+            "num_terms",
+            "prod_degree"
+          ],
+          "rows": [
+            [
+              "4",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the simplest good one",
+          "code": [
+            "workflow(sold ~ ad + weekend,",
+            "    mars(\"regression\",",
+            "      num_terms = tune(),",
+            "      prod_degree = 2)) |>",
+            "  tune_grid(vfold_cv(days, 5),",
+            "    grid = tibble(",
+            "      num_terms = 2:6)) |>",
+            "  select_by_one_std_err(num_terms,",
+            "    metric = \"rmse\") |>",
+            "  select(num_terms)"
+          ],
+          "say": "The fewest terms whose error is within one standard error of the best.",
+          "cols": [
+            "num_terms"
+          ],
+          "rows": [
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "st-052",
+      "topic": "lm, GAM or MARS",
+      "title": "A corner or a wave?",
+      "data": [],
+      "model": [
+        "old: x, limit, wave; 150 rows, for the models; limit has a corner at 6, wave is a soft curve",
+        "new: x, limit, wave; 2000 rows, for the test"
+      ],
+      "code": [
+        "tibble(",
+        "  name = c(\"lm\", \"gam\", \"mars\"),",
+        "  model = list(",
+        "    lm(limit ~ x, old),",
+        "    gam(limit ~ s(x), data = old),",
+        "    earth(limit ~ x,",
+        "      data = old))) |>",
+        "  mutate(rmse = map_dbl(model,",
+        "    \\(m) rmse_vec(new$limit,",
+        "      c(predict(m, new))))) |>",
+        "  slice_min(rmse) |>",
+        "  select(name, rmse)"
+      ],
+      "ask": "limit is flat up to 6 and then steep. Which model forecasts new rows best?",
+      "right": "mars",
+      "why": "MARS is at home where something starts at a limit, a GAM where things change softly. Often they are close, as here. Then take the one you can explain better: “from 6 on” is easier to say than a curve.",
+      "wrong": [
+        {
+          "text": "gam",
+          "code": [
+            "tibble(",
+            "  name = c(\"lm\", \"gam\", \"mars\"),",
+            "  model = list(",
+            "    lm(wave ~ x, old),",
+            "    gam(wave ~ s(x), data = old),",
+            "    earth(wave ~ x,",
+            "      data = old))) |>",
+            "  mutate(rmse = map_dbl(model,",
+            "    \\(m) rmse_vec(new$wave,",
+            "      c(predict(m, new))))) |>",
+            "  slice_min(rmse)"
+          ],
+          "why": "The GAM wins on the column wave.",
+          "cols": [
+            "name",
+            "model",
+            "rmse"
+          ],
+          "rows": [
+            [
+              "gam",
+              "<gam>",
+              "1.01"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "lm",
+          "code": [
+            "tibble(",
+            "  name = c(\"lm\", \"gam\", \"mars\"),",
+            "  model = list(",
+            "    lm(limit ~ x, old),",
+            "    gam(limit ~ s(x), data = old),",
+            "    earth(limit ~ x,",
+            "      data = old))) |>",
+            "  mutate(rmse = map_dbl(model,",
+            "    \\(m) rmse_vec(new$limit,",
+            "      c(predict(m, new))))) |>",
+            "  slice_max(rmse)"
+          ],
+          "why": "lm() is the worst: it has one slope for all.",
+          "cols": [
+            "name",
+            "model",
+            "rmse"
+          ],
+          "rows": [
+            [
+              "lm",
+              "<lm>",
+              "2.28"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 7,
+          "note": "Three models for the column limit.",
+          "cols": [
+            "name",
+            "model"
+          ],
+          "rows": [
+            [
+              "lm",
+              "a line"
+            ],
+            [
+              "gam",
+              "a soft curve"
+            ],
+            [
+              "mars",
+              "lines with corners"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "The error on 2000 new rows. The best possible is 1, the noise in the data.",
+          "cols": [
+            "name",
+            "rmse"
+          ],
+          "rows": [
+            [
+              "lm",
+              "2.28"
+            ],
+            [
+              "gam",
+              "1.07"
+            ],
+            [
+              "mars",
+              "1.05"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 11,
+          "note": "",
+          "cols": [
+            "name",
+            "rmse"
+          ],
+          "rows": [
+            [
+              "mars",
+              "1.05"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "",
+          "cols": [
+            "name",
+            "rmse"
+          ],
+          "rows": [
+            [
+              "mars",
+              "1.05"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the limit, drawn",
+          "code": [
+            "old |>",
+            "  mutate(",
+            "    gam = c(predict(gam(",
+            "      limit ~ s(x)))),",
+            "    mars = c(predict(earth(",
+            "      limit ~ x)))) |>",
+            "  filter(x > 4, x < 8) |>",
+            "  ggplot(aes(x, limit)) +",
+            "  geom_point(colour = \"grey\") +",
+            "  geom_line(aes(y = gam),",
+            "    colour = \"blue\") +",
+            "  geom_line(aes(y = mars),",
+            "    colour = \"red\")"
+          ],
+          "say": "From 4 to 8. The GAM (blue) rounds the corner off, MARS (red) has it at 6.",
+          "svg": 7
+        }
+      ]
+    }
+  ]
+}

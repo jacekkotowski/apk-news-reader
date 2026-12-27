@@ -1,0 +1,66 @@
+{
+  "id": "tv-016",
+  "topic": "left_join",
+  "title": "A repeated right key",
+  "setup": [
+    "orders <- tibble(id = c(1,2,3),",
+    "  amount = c(50,20,70))",
+    "phones <- tibble(id = c(1,1,2,4),",
+    "  phone = c(\"home\",\"work\",\"home\",\"gym\"))"
+  ],
+  "code": [
+    "orders |>",
+    "  left_join(phones, by = \"id\")"
+  ],
+  "ask": "How many rows does this join make?",
+  "answer": "nrow(out)",
+  "why": "Order 1 matches two phones. It makes two rows; orders 2 and 3 make one each, for 4 rows.",
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  inner_join(phones, by = \"id\")"
+      ],
+      "why": "inner_join() drops order 3. It gives 3 rows, not the 4 kept by left_join()."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  full_join(phones, by = \"id\")"
+      ],
+      "why": "full_join() also keeps phones that match no order. The phone of id 4 stays, so there are 5 rows."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "keep one phone",
+      "code": [
+        "orders |>",
+        "  left_join(",
+        "    distinct(phones, id,",
+        "      .keep_all = TRUE),",
+        "    by = \"id\"",
+        "  )"
+      ],
+      "say": "distinct() keeps only the first phone of id 1. The join then gives 3 rows, one per order."
+    }
+  ],
+  "write": {
+    "goal": "every order, with all its phones",
+    "why": "left_join() keeps every order. Order 1 comes twice, and order 3 gets NA.",
+    "wrong": [
+      {
+        "code": [
+          "inner_join(phones, by = \"id\")"
+        ],
+        "why": "inner_join() drops order 3, which has no phone."
+      },
+      {
+        "code": [
+          "full_join(phones, by = \"id\")"
+        ],
+        "why": "full_join() also keeps the phone of id 4, which belongs to no order."
+      }
+    ]
+  }
+}

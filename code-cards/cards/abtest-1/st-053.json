@@ -1,0 +1,70 @@
+{
+  "id": "st-053",
+  "topic": "power.prop.test()",
+  "title": "How many clients do we need?",
+  "setup": [],
+  "code": [
+    "power.prop.test(",
+    "  p1 = 0.10, p2 = 0.12,",
+    "  power = 0.8) |>",
+    "  tidy() |>",
+    "  select(n, power, p1, p2)"
+  ],
+  "notes": {
+    "3": "10 % of the clients order today. We want to notice it when it becomes 12 %."
+  },
+  "ask": "How many clients does the whole test need?",
+  "answer": "2 * ceiling(out$n)",
+  "why": "n is the size of one group. With power = 0.8 a real lift to 12 % is found in 8 of 10 such tests, and missed in 2. Do this before the start: a test that is too small says “no difference” about nearly everything.",
+  "wrong": [
+    {
+      "code": [
+        "power.prop.test(",
+        "  p1 = 0.10, p2 = 0.12,",
+        "  power = 0.8) |>",
+        "  tidy() |>",
+        "  select(n, power, p1, p2)"
+      ],
+      "answer": "ceiling(out$n)",
+      "why": "That is one group. There are two."
+    },
+    {
+      "code": [
+        "power.prop.test(",
+        "  p1 = 0.10, p2 = 0.12,",
+        "  power = 0.5) |>",
+        "  tidy() |>",
+        "  select(n, power, p1, p2)"
+      ],
+      "answer": "2 * ceiling(out$n)",
+      "why": "That is with power = 0.5, where a real lift is found as often as a coin shows heads."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "only 11 %",
+      "code": [
+        "power.prop.test(",
+        "  p1 = 0.10, p2 = 0.11,",
+        "  power = 0.8) |>",
+        "  tidy() |>",
+        "  select(n, power, p1, p2)"
+      ],
+      "say": "Half the lift needs four times as many clients."
+    },
+    {
+      "label": "the price of a small lift",
+      "code": [
+        "tibble(p2 = seq(0.11, 0.15,",
+        "    by = 0.0025)) |>",
+        "  mutate(n = map_dbl(p2,",
+        "    \\(p) power.prop.test(",
+        "      p1 = 0.10, p2 = p,",
+        "      power = 0.8)$n)) |>",
+        "  ggplot(aes(p2, n)) +",
+        "  geom_line(linewidth = 1.2)"
+      ],
+      "say": "Below 12 % it gets expensive."
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "tm-061",
+  "topic": "grid = 10",
+  "title": "Ten were asked for",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "recipe(mpg ~ wt, data = mtcars) |>",
+    "  step_poly(wt,",
+    "    degree = tune()) |>",
+    "  workflow(linear_reg()) |>",
+    "  tune_grid(vfold_cv(mtcars, 5),",
+    "    grid = 10,",
+    "    metrics = metric_set(rmse)) |>",
+    "  collect_metrics() |>",
+    "  select(degree, mean, n)"
+  ],
+  "look": {
+    "7": "tibble(fold = out$id, models = map_int(out$.metrics, nrow))",
+    "8": "select(out, degree, .metric, mean)"
+  },
+  "notes": {
+    "1": "mtcars has 32 cars: wt is the weight, mpg how far they go.",
+    "3": "How many bends the curve may have is left open.",
+    "7": "grid = 10 lets tune choose ten candidates. It found three.",
+    "9": "mean is the rmse over the five folds, n the number of folds."
+  },
+  "ask": "How many different degrees were tried?",
+  "answer": "nrow(out)",
+  "why": "degree() goes from 1 to 3 by default, in whole numbers, and there is no fourth one to try. There is no warning. When you want more, give the values yourself: tibble(degree = 1:6).",
+  "wrong": [
+    {
+      "code": [
+        "recipe(mpg ~ wt, data = mtcars) |>",
+        "  step_poly(wt,",
+        "    degree = tune()) |>",
+        "  workflow(linear_reg()) |>",
+        "  tune_grid(vfold_cv(mtcars, 5),",
+        "    grid = tibble(degree = 1:6),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics() |>",
+        "  select(degree, mean, n)"
+      ],
+      "why": "6 needs your own grid: tibble(degree = 1:6)."
+    },
+    {
+      "code": [
+        "grid_random(penalty(),",
+        "    size = 10)"
+      ],
+      "why": "10 is what you get when the parameter is no whole number, such as penalty()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "tibble(degree = 1:6)",
+      "code": [
+        "recipe(mpg ~ wt, data = mtcars) |>",
+        "  step_poly(wt,",
+        "    degree = tune()) |>",
+        "  workflow(linear_reg()) |>",
+        "  tune_grid(vfold_cv(mtcars, 5),",
+        "    grid = tibble(degree = 1:6),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics() |>",
+        "  select(degree, mean, n)"
+      ],
+      "say": "Now you see it: after 2 it gets worse again, slowly at first."
+    },
+    {
+      "label": "which range has it?",
+      "code": [
+        "list(degree = degree(),",
+        "    min_n = min_n(),",
+        "    tree_depth = tree_depth()) |>",
+        "  map(\\(p) tibble(",
+        "    from = p$range$lower,",
+        "    to = p$range$upper)) |>",
+        "  list_rbind(names_to = \"name\")"
+      ],
+      "say": "Each parameter of dials has a range of its own."
+    }
+  ]
+}

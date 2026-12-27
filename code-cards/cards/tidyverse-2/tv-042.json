@@ -1,0 +1,79 @@
+{
+  "id": "tv-042",
+  "topic": "join_by + between",
+  "title": "The day that is in both",
+  "setup": [
+    "orders <- tibble(id = 1:3, day = c(5, 10, 15))",
+    "promos <- tibble(promo = c(\"spring\", \"easter\"), from = c(1, 10), to = c(10, 20))"
+  ],
+  "code": [
+    "orders |>",
+    "  left_join(promos, join_by(",
+    "    between(day, from, to)",
+    "  ))"
+  ],
+  "ask": "There are 3 orders. How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "between() includes both ends. Day 10 is the last day of spring and the first of easter, so order 2 comes twice.",
+  "notes": {
+    "1": "spring ends on the day on which easter begins.",
+    "4": "Order 2 has two promos."
+  },
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  left_join(promos, join_by(",
+        "    between(day, from, to,",
+        "      bounds = \"[)\")",
+        "  ))"
+      ],
+      "why": "Three rows need one end that does not count: bounds = \"[)\" leaves out the last day."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  left_join(promos, join_by(",
+        "    day >= from",
+        "  ))"
+      ],
+      "why": "Five is what the start alone gives. Then order 3 also has spring, which is over."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the last day does not count",
+      "code": [
+        "orders |>",
+        "  left_join(promos, join_by(",
+        "    between(day, from, to,",
+        "      bounds = \"[)\")",
+        "  ))"
+      ],
+      "say": "Day 10 belongs to easter alone. [ means the end counts, ) means it does not."
+    }
+  ],
+  "write": {
+    "goal": "each order with its one promo",
+    "why": "From the first day on, but before the last: day 10 is easter only.",
+    "code": [
+      "orders |>",
+      "  left_join(promos, join_by(",
+      "    day >= from,",
+      "    day < to",
+      "  ))"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "day <= to"
+        ],
+        "why": "With <= the last day counts too, and day 10 is in both promos."
+      }
+    ]
+  }
+}

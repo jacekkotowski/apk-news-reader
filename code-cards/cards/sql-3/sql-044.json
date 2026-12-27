@@ -1,0 +1,69 @@
+{
+  "id": "sql-044",
+  "topic": "IS NOT DISTINCT FROM",
+  "title": "Two gaps are no pair",
+  "setup": [
+    "a <- tibble(shop = c(\"Rome\", NA), eur = c(5, 7))",
+    "b <- tibble(shop = c(\"Rome\", NA), plan = c(6, 8))"
+  ],
+  "order": [
+    "eur"
+  ],
+  "code": [
+    "SELECT a.shop, eur, plan",
+    "FROM a",
+    "JOIN b ON a.shop = b.shop"
+  ],
+  "ask": "Both tables have a row without a shop. How many rows come back?",
+  "answer": "nrow(out)",
+  "why": "In SQL NULL equals nothing, not even NULL. dplyr is different: there NA matches NA. A query moved from one to the other gives another number.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "run": [
+        "FROM a"
+      ],
+      "note": "One row without a shop."
+    },
+    {
+      "lines": [
+        1,
+        3
+      ],
+      "note": "NULL = NULL is not true, so these two never meet."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT a.shop, eur, plan",
+        "FROM a",
+        "JOIN b ON a.shop",
+        "  IS NOT DISTINCT FROM b.shop"
+      ],
+      "why": "2 needs IS NOT DISTINCT FROM: an = for which two gaps are equal."
+    },
+    {
+      "code": [
+        "SELECT a.shop, eur, plan",
+        "FROM a, b"
+      ],
+      "why": "4 is every row with every row."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "IS NOT DISTINCT FROM",
+      "code": [
+        "SELECT a.shop, eur, plan",
+        "FROM a",
+        "JOIN b ON a.shop",
+        "  IS NOT DISTINCT FROM b.shop"
+      ],
+      "say": "Now the two gaps are a pair. Ask first whether the two unknown shops are the same one."
+    }
+  ]
+}

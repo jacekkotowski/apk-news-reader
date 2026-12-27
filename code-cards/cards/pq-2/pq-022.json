@@ -1,0 +1,77 @@
+{
+  "id": "pq-022",
+  "topic": "Text.Split()",
+  "title": "A space makes two kinds of jam",
+  "setup": [
+    "buys <- tibble(id = 1:2, item = c(\"tea, jam\", \"jam\"))"
+  ],
+  "code": [
+    "let",
+    "  Cut = Table.TransformColumns(",
+    "    buys, {\"item\", each",
+    "      Text.Split(_, \",\")}),",
+    "  Long = Table.ExpandListColumn(",
+    "    Cut, \"item\"),",
+    "  Sum = Table.Group(Long, \"item\",",
+    "    {\"n\", Table.RowCount})",
+    "in Sum"
+  ],
+  "notes": {
+    "4": "The space after the comma stays with jam.",
+    "6": "One row for each item.",
+    "8": "With and without a space are two groups."
+  },
+  "ask": "Jam was bought both times. What is n in the row jam?",
+  "answer": "out$n[out$item == \"jam\"]",
+  "why": "Text.Split() cuts at the comma and keeps the space. \" jam\" and \"jam\" look the same on the screen and are two groups.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Cut = Table.TransformColumns(",
+        "    buys, {\"item\", each",
+        "      Text.Split(_, \", \")}),",
+        "  Long = Table.ExpandListColumn(",
+        "    Cut, \"item\"),",
+        "  Sum = Table.Group(Long, \"item\",",
+        "    {\"n\", Table.RowCount})",
+        "in Sum"
+      ],
+      "why": "2 needs the space in the sign to cut at, \", \"."
+    },
+    {
+      "code": [
+        "let",
+        "  Cut = Table.TransformColumns(",
+        "    buys, {\"item\", each",
+        "      Text.Split(_, \",\")}),",
+        "  Long = Table.ExpandListColumn(",
+        "    Cut, \"item\"),",
+        "  Sum = Table.Group(Long, {},",
+        "    {\"n\", Table.RowCount})",
+        "in Sum"
+      ],
+      "answer": "out$n",
+      "why": "3 counts every item, in one group."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "Text.Trim()",
+      "code": [
+        "let",
+        "  Cut = Table.TransformColumns(",
+        "    buys, {\"item\", each",
+        "      Text.Split(_, \",\")}),",
+        "  Long = Table.ExpandListColumn(",
+        "    Cut, \"item\"),",
+        "  Tidy = Table.TransformColumns(",
+        "    Long, {\"item\", Text.Trim}),",
+        "  Sum = Table.Group(Tidy, \"item\",",
+        "    {\"n\", Table.RowCount})",
+        "in Sum"
+      ],
+      "say": "Text.Trim() takes the spaces from both ends. That also helps when only some commas have one."
+    }
+  ]
+}

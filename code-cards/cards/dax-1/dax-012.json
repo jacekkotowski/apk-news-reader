@@ -1,0 +1,136 @@
+{
+  "id": "dax-012",
+  "topic": "a running total",
+  "title": "It goes on after the last sale",
+  "setup": [
+    "Sales <- tibble(Day = as.Date(c(\"2026-04-01\", \"2026-04-02\", \"2026-04-04\")), Eur = c(30, 60, 90))",
+    "Dates <- tibble(Day = as.Date(\"2026-04-01\") + 0:4)"
+  ],
+  "relations": [
+    {
+      "from": "Dates[Day]",
+      "to": "Sales[Day]"
+    }
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Dates[Day]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "Run = CALCULATE(",
+    "  [Sold],",
+    "  Dates[Day] <= MAX(Dates[Day])",
+    ")"
+  ],
+  "ask": "Nothing was sold after 4 April. In a table by Day, what is Run for 5 April?",
+  "answer": "c(out$Run[out$Day == \"5 Apr\"], NA)[1]",
+  "why": "The filter asks for every day up to 5 April and replaces the filter of the row. So the line goes on, flat, to the last day in Dates.",
+  "steps": [
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "run": [
+        "EVALUATE",
+        "CALCULATETABLE(VALUES(Dates[Day]), Dates[Day] <= DATE(2026, 4, 5))",
+        "ORDER BY Dates[Day]"
+      ],
+      "note": "For 5 April: MAX is worked out first, in the row. The filter then asks for all days up to it."
+    },
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "note": "Sold for all these days together."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Run = IF([Sold], CALCULATE(",
+        "  [Sold],",
+        "  Dates[Day] <= MAX(Dates[Day])",
+        "))"
+      ],
+      "why": "blank needs a test such as IF([Sold], …). The running total does not ask whether the day has a sale."
+    },
+    {
+      "code": [
+        "Run = CALCULATE(",
+        "  [Sold],",
+        "  DATESINPERIOD(Dates[Day],",
+        "    MAX(Dates[Day]), -2, DAY)",
+        ")"
+      ],
+      "why": "90 is the sum of the last two days."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "only days with a sale",
+      "code": [
+        "Run = IF([Sold], CALCULATE(",
+        "  [Sold],",
+        "  Dates[Day] <= MAX(Dates[Day])",
+        "))"
+      ],
+      "say": "The flat end is gone, but 3 April too: a day in the middle without a sale."
+    },
+    {
+      "label": "up to the last sale",
+      "code": [
+        "Run =",
+        "VAR last = CALCULATE(",
+        "  MAX(Sales[Day]), ALL(Sales))",
+        "RETURN IF(",
+        "  MIN(Dates[Day]) <= last,",
+        "  CALCULATE([Sold], Dates[Day]",
+        "    <= MAX(Dates[Day])))"
+      ],
+      "say": "The line ends with the last sale, and 3 April keeps its number."
+    }
+  ],
+  "write": {
+    "goal": "a total that grows from day to day",
+    "why": "MAX is worked out in the row, then the filter opens it to all days before.",
+    "code": [
+      "Run = CALCULATE(",
+      "  [Sold],",
+      "  Dates[Day] <= MAX(Dates[Day])",
+      ")"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Dates[Day] <= MAX(Sales[Day])"
+        ],
+        "why": "On a day without a sale MAX(Sales[Day]) is blank, and no day is before that."
+      },
+      {
+        "code": [
+          "Dates[Day] = MAX(Dates[Day])"
+        ],
+        "why": "This is only the day itself."
+      },
+      {
+        "code": [
+          "ALL(Dates[Day])"
+        ],
+        "why": "This takes the day away: every row shows all sales."
+      }
+    ]
+  }
+}

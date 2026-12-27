@@ -1,0 +1,78 @@
+{
+  "id": "tm-028",
+  "topic": "mape()",
+  "title": "One day without sales",
+  "setup": [
+    "forecast <- tibble(eur = c(0, 10, 20), .pred = c(1, 10, 20))"
+  ],
+  "code": [
+    "forecast |>",
+    "  mape(eur, .pred)"
+  ],
+  "notes": {
+    "1": "The forecast is wrong by 1 euro on one day and right on the others.",
+    "2": "The error is divided by eur, and on the first day this is 0."
+  },
+  "ask": "What does mape(), the mean error in per cent, say?",
+  "answer": "round(out$.estimate, 2)",
+  "why": "1 euro is infinitely many per cent of 0, and a mean with Inf in it is Inf. Very small sales do the same, only less openly.",
+  "wrong": [
+    {
+      "code": [
+        "forecast |>",
+        "  mae(eur, .pred)"
+      ],
+      "why": "0.33 is mae(), the mean error in euros. It has no trouble with zeros."
+    },
+    {
+      "code": [
+        "forecast |>",
+        "  filter(eur != 0) |>",
+        "  mape(eur, .pred)"
+      ],
+      "why": "0 comes when the days without sales are left out, and with them the only mistake."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "smape()",
+      "code": [
+        "forecast |>",
+        "  smape(eur, .pred)"
+      ],
+      "say": "It divides by the mean of truth and forecast. At eur = 0 the error is always 200 per cent, however small the mistake was."
+    },
+    {
+      "label": "over the sum",
+      "code": [
+        "forecast |>",
+        "  summarise(share = 100 *",
+        "    sum(abs(eur - .pred)) /",
+        "    sum(eur))"
+      ],
+      "say": "All errors over all sales: 1 of 30 euros. A share in per cent that no single day can break."
+    }
+  ],
+  "write": {
+    "goal": "the mean error in euros",
+    "why": "mae() divides by the number of days, never by the sales.",
+    "code": [
+      "forecast |>",
+      "  mae(eur, .pred)"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "mape(eur, .pred)"
+        ],
+        "why": "This divides by the sales of each day."
+      },
+      {
+        "code": [
+          "rmse(eur, .pred)"
+        ],
+        "why": "This is in euros too, but it squares the errors first."
+      }
+    ]
+  }
+}

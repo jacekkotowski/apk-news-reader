@@ -1,0 +1,84 @@
+{
+  "id": "tv-046",
+  "topic": "consecutive_id",
+  "title": "On again is a new run",
+  "setup": [
+    "machine <- tibble(hour = 1:5, state = c(\"on\", \"on\", \"off\", \"on\", \"on\"))"
+  ],
+  "code": [
+    "machine |>",
+    "  mutate(",
+    "    run = consecutive_id(state)",
+    "  )"
+  ],
+  "ask": "What is run in the last row?",
+  "answer": "out$run[5]",
+  "why": "The number goes up each time the value changes: on is 1, off is 2, and on again is 3.",
+  "notes": {
+    "1": "The machine stopped for one hour.",
+    "4": "Three stretches, although there are only two states."
+  },
+  "wrong": [
+    {
+      "code": [
+        "machine |>",
+        "  mutate(",
+        "    run = match(",
+        "      state, unique(state)",
+        "    )",
+        "  )"
+      ],
+      "why": "1 would be the number of the state itself: on is always 1, also the second time."
+    },
+    {
+      "code": [
+        "machine |>",
+        "  mutate(run = row_number())"
+      ],
+      "why": "5 is the number of the row."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "how long is each stretch",
+      "code": [
+        "machine |>",
+        "  count(",
+        "    run = consecutive_id(state),",
+        "    state",
+        "  )"
+      ],
+      "say": "Counted by run, every stretch has its own length: 2, 1 and 2 hours."
+    },
+    {
+      "label": "group by the state",
+      "code": [
+        "machine |>",
+        "  count(state)"
+      ],
+      "say": "Without the run all hours with on fall together, and the stop is no longer visible."
+    }
+  ],
+  "write": {
+    "goal": "how many hours each stretch lasts",
+    "why": "run tells the two stretches with on apart, and count() counts the rows of each.",
+    "code": [
+      "machine |>",
+      "  mutate(",
+      "    run = consecutive_id(state)",
+      "  ) |>",
+      "  count(run, state)"
+    ],
+    "early": {
+      "5": "There is no run yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "count(state)"
+        ],
+        "why": "This throws both stretches with on together."
+      }
+    ]
+  }
+}

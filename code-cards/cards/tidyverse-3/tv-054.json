@@ -1,0 +1,90 @@
+{
+  "id": "tv-054",
+  "topic": "last()",
+  "title": "The last price is unknown",
+  "setup": [
+    "prices <- tibble(item = c(\"tea\", \"tea\", \"tea\", \"jam\", \"jam\"), day = c(1, 2, 3, 1, 2), eur = c(7, 6, NA, 3, 4))"
+  ],
+  "code": [
+    "prices |>",
+    "  summarise(now = last(eur),",
+    "    .by = item)"
+  ],
+  "ask": "On day 3 nobody wrote down the price of tea. What is now for tea?",
+  "answer": "as.character(out$now[1])",
+  "why": "last() takes the last row, whether it knows something or not. na_rm = TRUE takes the last value that is known.",
+  "wrong": [
+    {
+      "code": [
+        "prices |>",
+        "  summarise(",
+        "    now = last(eur, na_rm = TRUE),",
+        "    .by = item)"
+      ],
+      "why": "6 needs na_rm = TRUE."
+    },
+    {
+      "code": [
+        "prices |>",
+        "  summarise(",
+        "    now = max(eur, na.rm = TRUE),",
+        "    .by = item)"
+      ],
+      "why": "7 is the highest price, not the last one."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the last known one",
+      "code": [
+        "prices |>",
+        "  summarise(",
+        "    now = last(eur, na_rm = TRUE),",
+        "    .by = item)"
+      ],
+      "say": "In dplyr it is written na_rm, in max() and mean() na.rm."
+    },
+    {
+      "label": "in the order of another column",
+      "code": [
+        "prices |>",
+        "  summarise(",
+        "    first = first(eur,",
+        "      order_by = day),",
+        "    now = last(eur, na_rm = TRUE,",
+        "      order_by = day),",
+        "    .by = item)"
+      ],
+      "say": "order_by makes you safe when the table is not sorted."
+    }
+  ],
+  "write": {
+    "goal": "the last known price of each item",
+    "why": "na_rm passes over the gap, and .by makes one row for each item.",
+    "code": [
+      "prices |>",
+      "  summarise(",
+      "    now = last(eur, na_rm = TRUE),",
+      "    .by = item",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "now = last(eur)"
+        ],
+        "why": "The last row of tea knows no price."
+      },
+      {
+        "code": [
+          "now = max(eur, na.rm = TRUE)"
+        ],
+        "why": "This is the highest price, not the last one."
+      }
+    ]
+  }
+}

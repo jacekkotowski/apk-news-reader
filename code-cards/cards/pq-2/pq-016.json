@@ -1,0 +1,94 @@
+{
+  "id": "pq-016",
+  "topic": "the row before",
+  "title": "There is no row -1",
+  "setup": [
+    "runs <- tibble(day = 1:3, km = c(5, 9, 4))"
+  ],
+  "code": [
+    "let",
+    "  I = Table.AddIndexColumn(runs,",
+    "    \"i\"),",
+    "  Prev = Table.AddColumn(I, \"was\",",
+    "    each I[km]{[i] - 1}?)",
+    "in Prev"
+  ],
+  "notes": {
+    "3": "The index begins at 0.",
+    "5": "In the first row it asks for number -1."
+  },
+  "ask": "? gives null when a row is not there. What is was on day 1?",
+  "answer": "if (is.na(out$was[1])) \"null\" else as.character(out$was[1])",
+  "why": "? helps only when the list is too short. A negative number is an Error with and without it.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  I = Table.AddIndexColumn(runs,",
+        "    \"i\"),",
+        "  Prev = Table.AddColumn(I, \"was\",",
+        "    each try I[km]{[i] - 1}",
+        "      otherwise null)",
+        "in Prev"
+      ],
+      "why": "null needs try … otherwise null."
+    },
+    {
+      "code": [
+        "let",
+        "  I = Table.AddIndexColumn(runs,",
+        "    \"i\", 1),",
+        "  Prev = Table.AddColumn(I, \"was\",",
+        "    each I[km]{[i] - 1}?)",
+        "in Prev"
+      ],
+      "why": "5 is the row itself: the index begins at 1 here, the places of a list at 0."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the row after",
+      "code": [
+        "let",
+        "  I = Table.AddIndexColumn(runs,",
+        "    \"i\"),",
+        "  Out = Table.AddColumn(I, \"next\",",
+        "    each I[km]{[i] + 1}?)",
+        "in Out"
+      ],
+      "say": "At the end ? does its work: the list is too short, and it gives null."
+    }
+  ],
+  "write": {
+    "goal": "the km of the day before, null on day 1",
+    "why": "try catches the Error of number -1.",
+    "code": [
+      "let",
+      "  I = Table.AddIndexColumn(runs,",
+      "    \"i\"),",
+      "  Prev = Table.AddColumn(I, \"was\",",
+      "    each try I[km]{[i] - 1}",
+      "      otherwise null",
+      "  )",
+      "in Prev"
+    ],
+    "lines": [
+      5,
+      6
+    ],
+    "wrong": [
+      {
+        "code": [
+          "each I[km]{[i] - 1}?"
+        ],
+        "why": "? does not help with a negative number."
+      },
+      {
+        "code": [
+          "each I[km]{[i]}"
+        ],
+        "why": "The index and the places of the list both begin at 0, so this is the row itself."
+      }
+    ]
+  }
+}

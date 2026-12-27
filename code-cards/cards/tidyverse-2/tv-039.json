@@ -1,0 +1,90 @@
+{
+  "id": "tv-039",
+  "topic": "anti_join",
+  "title": "Which reports are missing?",
+  "setup": [
+    "plan <- tibble(store = c(\"A\", \"A\", \"A\", \"B\", \"B\", \"B\"), day = c(1, 2, 3, 1, 2, 3))",
+    "done <- tibble(store = c(\"A\", \"A\"), day = c(1, 2))"
+  ],
+  "code": [
+    "plan |>",
+    "  anti_join(",
+    "    done, join_by(store, day)",
+    "  )"
+  ],
+  "ask": "How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "Store and day must both match. Only days 1 and 2 of store A are done, so day 3 of A and all of B are left.",
+  "notes": {
+    "1": "Two stores have to report on three days.",
+    "4": "What still has to come in."
+  },
+  "wrong": [
+    {
+      "code": [
+        "plan |>",
+        "  anti_join(",
+        "    done, join_by(store)",
+        "  )"
+      ],
+      "why": "Three is what the store alone gives: all of A counts as done, and its day 3 is overlooked."
+    },
+    {
+      "code": [
+        "plan |>",
+        "  semi_join(",
+        "    done, join_by(store, day)",
+        "  )"
+      ],
+      "why": "Two is semi_join(), the reports that are done."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "only the store",
+      "code": [
+        "plan |>",
+        "  anti_join(",
+        "    done, join_by(store)",
+        "  )"
+      ],
+      "say": "One report of store A is enough to hide its missing one."
+    },
+    {
+      "label": "the other way round",
+      "code": [
+        "done |>",
+        "  anti_join(",
+        "    plan, join_by(store, day)",
+        "  )"
+      ],
+      "say": "Was anything reported that nobody planned? No row, so no."
+    }
+  ],
+  "write": {
+    "goal": "the days that are planned but not done",
+    "why": "anti_join() keeps the rows of the plan that have no partner in done.",
+    "code": [
+      "plan |>",
+      "  anti_join(",
+      "    done, join_by(store, day)",
+      "  )"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "anti_join(done, join_by(day))"
+        ],
+        "why": "The day alone forgets that store B did not report on days 1 and 2."
+      },
+      {
+        "code": [
+          "semi_join(",
+          "  done, join_by(store, day)",
+          ")"
+        ],
+        "why": "semi_join() keeps what is done."
+      }
+    ]
+  }
+}

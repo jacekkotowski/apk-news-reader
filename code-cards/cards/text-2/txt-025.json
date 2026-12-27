@@ -1,0 +1,85 @@
+{
+  "id": "txt-025",
+  "topic": "str_match()",
+  "title": "The first column is everything",
+  "setup": [
+    "parts <- tibble(code = c(\"PL-204\", \"DE-17\"))"
+  ],
+  "code": [
+    "parts |>",
+    "  mutate(nr = str_match(",
+    "    code, \"(\\\\w+)-(\\\\d+)\")[, 2])"
+  ],
+  "notes": {
+    "3": "Column 1 is all that fits, column 2 the first bracket, column 3 the second."
+  },
+  "ask": "The number is in the second bracket. What does nr say for PL-204?",
+  "answer": "out$nr[1]",
+  "why": "str_match() gives a matrix whose first column is the whole find. So the second bracket is column 3. separate_wider_regex() gives the parts names, and nobody has to count.",
+  "wrong": [
+    {
+      "code": [
+        "parts |>",
+        "  mutate(nr = str_match(",
+        "    code, \"(\\\\w+)-(\\\\d+)\")[, 3])"
+      ],
+      "why": "204 is in column 3."
+    },
+    {
+      "code": [
+        "parts |>",
+        "  mutate(nr = str_match(",
+        "    code, \"(\\\\w+)-(\\\\d+)\")[, 1])"
+      ],
+      "why": "PL-204 is column 1, the whole find."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "separate_wider_regex()",
+      "code": [
+        "parts |>",
+        "  separate_wider_regex(code, c(",
+        "    land = \"\\\\w+\", \"-\",",
+        "    nr = \"\\\\d+\"))"
+      ],
+      "say": "Parts with a name become columns, parts without one are dropped."
+    },
+    {
+      "label": "str_extract(group = 2)",
+      "code": [
+        "parts |>",
+        "  mutate(nr = str_extract(code,",
+        "    \"(\\\\w+)-(\\\\d+)\", group = 2))"
+      ],
+      "say": "Here the brackets are counted from 1."
+    }
+  ],
+  "write": {
+    "goal": "two columns: land and number",
+    "why": "With one sign between the parts you need no pattern.",
+    "code": [
+      "parts |>",
+      "  mutate(",
+      "    land = str_split_i(code, \"-\", 1),",
+      "    nr = str_split_i(code, \"-\", 2),",
+      "    .keep = \"unused\"",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "early": {
+      "4": "The goal has the land first."
+    },
+    "wrong": [
+      {
+        "code": [
+          "nr = str_split_i(code, \"-\", 3),"
+        ],
+        "why": "There is no third piece, so this is NA."
+      }
+    ]
+  }
+}

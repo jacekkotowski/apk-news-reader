@@ -1,0 +1,69 @@
+{
+  "id": "st-057",
+  "topic": "prop.test() |> tidy()",
+  "title": "Minus means that B is better",
+  "setup": [
+    "ab <- tibble(group = c(\"A\", \"B\"), clients = 5000, orders = c(500, 575))"
+  ],
+  "code": [
+    "ab |>",
+    "  with(prop.test(orders,",
+    "    clients)) |>",
+    "  tidy() |>",
+    "  transmute(",
+    "    low = 100 * conf.low,",
+    "    high = 100 * conf.high)"
+  ],
+  "look": {
+    "4": "transmute(out, first = 100 * estimate1, second = 100 * estimate2, p.value)"
+  },
+  "notes": {
+    "1": "10 % of A order and 11.5 % of B.",
+    "3": "First the orders, then the clients: how many of how many.",
+    "7": "The range for the difference between the groups, in points."
+  },
+  "ask": "Which group orders more?",
+  "answer": "if_else(out$high < 0, \"B\", \"A\")",
+  "why": "The difference is the first group minus the second, so A - B. Below 0 means that B has more. Many a report has sold the loser that way. Turn the table around with arrange(desc(group)), and the numbers say what B brings.",
+  "wrong": [
+    {
+      "code": [
+        "ab |>",
+        "  arrange(desc(group)) |>",
+        "  with(prop.test(orders,",
+        "    clients)) |>",
+        "  tidy() |>",
+        "  select(conf.low, conf.high)"
+      ],
+      "answer": "if_else(out$conf.low > 0, \"A\", \"B\")",
+      "why": "That is what one reads out of the minus sign, as if it were B - A."
+    },
+    {
+      "code": [
+        "ab |>",
+        "  with(prop.test(orders / 10,",
+        "    clients / 10)) |>",
+        "  tidy() |>",
+        "  select(conf.low, conf.high)"
+      ],
+      "answer": "if_else(out$conf.low < 0 & out$conf.high > 0, \"not certain\", \"A\")",
+      "why": "That would be with a tenth of the clients: then the range goes from minus to plus."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "B first",
+      "code": [
+        "ab |>",
+        "  arrange(desc(group)) |>",
+        "  with(prop.test(orders,",
+        "    clients)) |>",
+        "  tidy() |>",
+        "  transmute(",
+        "    low = 100 * conf.low,",
+        "    high = 100 * conf.high)"
+      ],
+      "say": "B brings between 0.3 and 2.7 points more."
+    }
+  ]
+}

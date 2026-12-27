@@ -1,0 +1,133 @@
+{
+  "id": "sql-004",
+  "topic": "QUALIFY rank()",
+  "title": "First place for two",
+  "setup": [
+    "sales <- tibble(shop = c(\"Bari\", \"Oslo\", \"Oslo\", \"Rome\", \"Rome\"), item = c(\"tea\", \"tea\", \"jam\", \"tea\", \"jam\"), sold = c(5L, 9L, 9L, 7L, 2L))"
+  ],
+  "order": [
+    "shop",
+    "desc(item)"
+  ],
+  "code": [
+    "SELECT shop, item, sold",
+    "FROM sales",
+    "QUALIFY rank() OVER (",
+    "  PARTITION BY shop",
+    "  ORDER BY sold DESC",
+    ") = 1"
+  ],
+  "ask": "How many rows are left?",
+  "answer": "nrow(out)",
+  "why": "rank() gives ties the same place. Oslo has two items in first place, Rome one and Bari one.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "run": [
+        "FROM sales"
+      ],
+      "note": "In Oslo tea and jam sold the same."
+    },
+    {
+      "lines": [
+        3,
+        5
+      ],
+      "run": [
+        "SELECT *, rank() OVER (PARTITION BY shop ORDER BY sold DESC) AS place FROM sales"
+      ],
+      "note": "Both items of Oslo get place 1."
+    },
+    {
+      "lines": [
+        6,
+        6
+      ],
+      "note": "Oslo keeps two rows."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT shop, item, sold",
+        "FROM sales",
+        "QUALIFY row_number() OVER (",
+        "  PARTITION BY shop",
+        "  ORDER BY sold DESC",
+        ") = 1"
+      ],
+      "why": "3 is one row for each shop. That is row_number(): it breaks every tie, here by chance."
+    },
+    {
+      "code": [
+        "SELECT shop, item, sold",
+        "FROM sales",
+        "QUALIFY rank() OVER (",
+        "  ORDER BY sold DESC",
+        ") = 1"
+      ],
+      "why": "2 is the best of all shops together. PARTITION BY shop ranks each shop alone."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "one row a shop",
+      "code": [
+        "SELECT shop, item, sold",
+        "FROM sales",
+        "QUALIFY row_number() OVER (",
+        "  PARTITION BY shop",
+        "  ORDER BY sold DESC, item",
+        ") = 1"
+      ],
+      "say": "row_number() never gives a number twice, and item decides who wins a tie."
+    },
+    {
+      "label": "with arg_max()",
+      "code": [
+        "SELECT shop,",
+        "  arg_max(item, sold) AS best",
+        "FROM sales",
+        "GROUP BY shop",
+        "ORDER BY shop"
+      ],
+      "say": "DuckDB’s short way: the item with the highest sold. A tie is broken without telling you."
+    }
+  ],
+  "write": {
+    "goal": "one best item a shop, a tie goes by name",
+    "why": "Each shop is numbered alone, the most sold first, and item breaks the tie.",
+    "code": [
+      "SELECT shop, item, sold",
+      "FROM sales",
+      "QUALIFY row_number() OVER (",
+      "  PARTITION BY shop",
+      "  ORDER BY sold DESC, item",
+      ") = 1"
+    ],
+    "lines": [
+      4,
+      5
+    ],
+    "early": {
+      "5": "The shops have to be separated first: PARTITION BY cannot stand after ORDER BY."
+    },
+    "wrong": [
+      {
+        "code": [
+          "ORDER BY sold DESC"
+        ],
+        "why": "Nothing says which of the two ties wins."
+      },
+      {
+        "code": [
+          "ORDER BY item, sold DESC"
+        ],
+        "why": "The first name wins, however little it sold."
+      }
+    ]
+  }
+}

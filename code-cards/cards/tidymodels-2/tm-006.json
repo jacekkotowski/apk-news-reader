@@ -1,0 +1,73 @@
+{
+  "id": "tm-006",
+  "topic": "all_numeric()",
+  "title": "The outcome is a number too",
+  "setup": [
+    "train <- tibble(kg = c(2, 4, 6), eur = c(10, 20, 30))"
+  ],
+  "code": [
+    "recipe(eur ~ kg, data = train) |>",
+    "  step_normalize(all_numeric()) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL)"
+  ],
+  "look": {
+    "3": "select(tidy(out, 1), terms, statistic, value)"
+  },
+  "notes": {
+    "1": "eur is the outcome.",
+    "2": "One step in the plan.",
+    "3": "It has learned a mean and a standard deviation (sd) for eur too.",
+    "4": "Both columns are normalized."
+  },
+  "ask": "What is eur in the first row?",
+  "answer": "out$eur[1]",
+  "why": "all_numeric() takes every number, the outcome too. eur has the mean 20 and the standard deviation 10, so 10 becomes -1.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_normalize(",
+        "    all_numeric_predictors()) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "10 needs all_numeric_predictors(). Then eur is left alone."
+    },
+    {
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_center(all_numeric()) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "-10 is only 10 minus the mean. That is step_center()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "predict() with it",
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_normalize(all_numeric()) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  predict(tibble(kg = 8))"
+      ],
+      "stops": true,
+      "say": "New rows have no eur yet, but the step asks for it. The mistake shows only here, after the fit."
+    },
+    {
+      "label": "all_numeric_predictors()",
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_normalize(",
+        "    all_numeric_predictors()) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  predict(tibble(kg = 8))"
+      ],
+      "say": "The same with only kg normalized: a prediction in euros."
+    }
+  ]
+}

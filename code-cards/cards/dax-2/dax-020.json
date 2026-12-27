@@ -1,0 +1,143 @@
+{
+  "id": "dax-020",
+  "topic": "a monthly budget on the first day",
+  "title": "The slicer cuts the plan off",
+  "setup": [
+    "Sales <- tibble(Day = as.Date(c(\"2026-04-01\", \"2026-04-20\", \"2026-05-05\")), Eur = c(10, 30, 20))",
+    "Dates <- tibble(Day = as.Date(c(\"2026-04-01\", \"2026-04-20\", \"2026-05-01\", \"2026-05-05\")), Month = c(\"Apr\", \"Apr\", \"May\", \"May\"))",
+    "Budget <- tibble(Start = as.Date(c(\"2026-04-01\", \"2026-05-01\")), Plan = c(50, 40))"
+  ],
+  "relations": [
+    {
+      "from": "Dates[Day]",
+      "to": "Sales[Day]"
+    },
+    {
+      "from": "Dates[Day]",
+      "to": "Budget[Start]"
+    }
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Dates[Month]"
+    ],
+    "show": [
+      "Sold"
+    ],
+    "slicer": [
+      "FILTER(ALL(Dates[Day]), Dates[Day] >= DATE(2026, 4, 10))"
+    ]
+  },
+  "code": [
+    "Planned =",
+    "SUM(Budget[Plan])"
+  ],
+  "ask": "A slicer starts on 10 April. In a table by Month, what is Planned for Apr?",
+  "answer": "out$Planned[out$Month == \"Apr\"]",
+  "why": "The plan for April stands on 1 April, and the slicer has cut that day off. The sales after 10 April are still there, so April looks as if it had no plan.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "run": [
+        "EVALUATE",
+        "CALCULATETABLE(Budget, Dates[Day] >= DATE(2026, 4, 10))"
+      ],
+      "note": "From 10 April on, Budget has only the row of 1 May."
+    },
+    {
+      "lines": [
+        1,
+        1
+      ],
+      "note": "April has sales but no plan."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Planned = CALCULATE(",
+        "  SUM(Budget[Plan]),",
+        "  REMOVEFILTERS(Dates[Day])",
+        ")"
+      ],
+      "why": "50 is the plan of the whole month. For that the filter on the day has to go."
+    },
+    {
+      "code": [
+        "Planned = CALCULATE(",
+        "  SUM(Budget[Plan]),",
+        "  ALL(Dates[Month])",
+        ")"
+      ],
+      "why": "40 is the plan of May, the only one that the slicer leaves."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "by Day",
+      "code": [
+        "Planned =",
+        "SUM(Budget[Plan])"
+      ],
+      "visual": {
+        "by": [
+          "Dates[Day]"
+        ],
+        "show": [
+          "Sold"
+        ]
+      },
+      "say": "Without a slicer, a table by day shows it: the whole plan stands on the first day."
+    },
+    {
+      "label": "without the days",
+      "code": [
+        "Planned = CALCULATE(",
+        "  SUM(Budget[Plan]),",
+        "  REMOVEFILTERS(Dates[Day])",
+        ")"
+      ],
+      "say": "The month counts as a whole again. But its sales are still only those after 10 April."
+    }
+  ],
+  "write": {
+    "goal": "the plan of whole months, whatever the days",
+    "why": "Only the filter on Day goes. The month of the row stays.",
+    "code": [
+      "Planned = CALCULATE(",
+      "  SUM(Budget[Plan]),",
+      "  REMOVEFILTERS(Dates[Day])",
+      ")"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "REMOVEFILTERS(Dates)"
+        ],
+        "why": "This takes the month away too, so every row shows both plans."
+      },
+      {
+        "code": [
+          "REMOVEFILTERS(Dates[Month])"
+        ],
+        "why": "The slicer is on Day. This takes the month of the row away."
+      },
+      {
+        "code": [
+          "ALLSELECTED(Dates[Day])"
+        ],
+        "why": "ALLSELECTED keeps the slicer."
+      }
+    ]
+  }
+}

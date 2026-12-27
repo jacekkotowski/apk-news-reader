@@ -1,0 +1,87 @@
+{
+  "id": "lf-002",
+  "topic": "setView()",
+  "title": "The pins outside the window",
+  "setup": [
+    "shops <- tribble(~city, ~lat, ~lng, ~eur,",
+    "  \"Rome\", 41.9, 12.5, 10,",
+    "  \"Bern\", 46.9, 7.4, 40,",
+    "  \"Oslo\", 59.9, 10.8, 90)"
+  ],
+  "code": [
+    "leaflet(shops) |>",
+    "  addTiles() |>",
+    "  addMarkers() |>",
+    "  setView(10, 45, zoom = 5)"
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "2": "The background.",
+    "3": "Without a view the map takes the zoom at which all rows fit.",
+    "4": "Now the view is yours, and Oslo lies outside. No message says so."
+  },
+  "ask": "Three shops are drawn. How many pins do you see?",
+  "answer": "facts(out)$seen",
+  "why": "setView() switches off the search for a view that fits all points. A new shop outside the window stays unseen until somebody moves the map.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addMarkers()"
+      ],
+      "why": "3 is the map that chooses its view by itself."
+    },
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addMarkers() |>",
+        "  setView(45, 10, zoom = 5)"
+      ],
+      "why": "0 comes with lat and lng the wrong way round: a view of Africa."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "fitBounds()",
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addMarkers() |>",
+        "  fitBounds(7.4, 41.9, 10.8, 59.9)"
+      ],
+      "say": "fitBounds() takes two corners, lng1, lat1, lng2, lat2, and finds the zoom itself. With ~min(lng) and so on it follows the data."
+    }
+  ],
+  "write": {
+    "goal": "a view with all three shops",
+    "why": "The corners come from the data, so a new shop widens the view.",
+    "code": [
+      "leaflet(shops) |>",
+      "  addTiles() |>",
+      "  addMarkers() |>",
+      "  fitBounds(",
+      "    min(shops$lng), min(shops$lat),",
+      "    max(shops$lng), max(shops$lat))"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "addMarkers(~lat, ~lng)"
+        ],
+        "why": "lng comes first."
+      },
+      {
+        "code": [
+          "addCircleMarkers()"
+        ],
+        "why": "These are circles, not pins."
+      }
+    ]
+  }
+}

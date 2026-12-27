@@ -1,0 +1,83 @@
+{
+  "id": "tm-240",
+  "topic": "extract_centroids() as a profile",
+  "title": "What is special about a cluster?",
+  "setup": [
+    "set.seed(2)",
+    "clients <- tibble(g = rep(1:3, c(60, 40, 30)), visits = rnorm(130, c(6, 14, 7)[g], 1.5), eur = rnorm(130, c(300, 420, 380)[g], 60), returns = rnorm(130, c(2, 2.5, 7)[g], 0.8)) |> select(-g)"
+  ],
+  "long": {
+    "clients": "eur is a year, returns are the goods sent back"
+  },
+  "code": [
+    "workflow(",
+    "    recipe(~ ., clients) |>",
+    "      step_normalize(",
+    "        all_predictors()),",
+    "    k_means(num_clusters = 3) |>",
+    "      set_engine(\"stats\",",
+    "        nstart = 20)) |>",
+    "  fit(clients) |>",
+    "  extract_centroids() |>",
+    "  pivot_longer(-.cluster) |>",
+    "  slice_max(abs(value),",
+    "    by = .cluster)"
+  ],
+  "notes": {
+    "9": "The centres in standard deviations: 0 is the average client.",
+    "12": "For each cluster the column in which it is furthest from the average."
+  },
+  "ask": "Cluster_3 has 380 € against an average of 356, and 7 returns against 3.3. What is special about it?",
+  "answer": "out$name[3]",
+  "why": "In plain units eur always wins, it has the largest numbers. The centres after step_normalize() are a fair profile: here “the ones that send back”. Give a cluster its name from this table, and tell the others the means in plain units.",
+  "wrong": [
+    {
+      "code": [
+        "workflow(",
+        "    recipe(~ ., clients) |>",
+        "      step_normalize(",
+        "        all_predictors()),",
+        "    k_means(num_clusters = 3) |>",
+        "      set_engine(\"stats\",",
+        "        nstart = 20)) |>",
+        "  fit(clients) |>",
+        "  augment(clients) |>",
+        "  summarise(across(visits:returns,",
+        "    mean), .by = .pred_cluster) |>",
+        "  pivot_longer(-.pred_cluster) |>",
+        "  mutate(value = value -",
+        "    mean(value), .by = name) |>",
+        "  slice_max(abs(value),",
+        "    by = .pred_cluster)"
+      ],
+      "why": "eur has the largest difference, because its numbers are large."
+    },
+    {
+      "code": [
+        "tibble(name = c(\"\", \"\", \"visits\"))"
+      ],
+      "why": "visits are special in Cluster_2."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "for the others, in plain units",
+      "code": [
+        "workflow(",
+        "    recipe(~ ., clients) |>",
+        "      step_normalize(",
+        "        all_predictors()),",
+        "    k_means(num_clusters = 3) |>",
+        "      set_engine(\"stats\",",
+        "        nstart = 20)) |>",
+        "  fit(clients) |>",
+        "  augment(clients) |>",
+        "  summarise(n = n(),",
+        "    across(visits:returns, mean),",
+        "    .by = .pred_cluster) |>",
+        "  rename(group = .pred_cluster)"
+      ],
+      "say": "The size belongs to it: how many clients is this about?"
+    }
+  ]
+}

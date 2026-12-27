@@ -1,0 +1,94 @@
+{
+  "id": "fct-009",
+  "topic": "scores from a factor",
+  "title": "Maybe is less than no",
+  "setup": [
+    "survey <- tibble(id = 1:4, says = c(\"no\", \"maybe\", \"yes\", \"no\"))"
+  ],
+  "code": [
+    "survey |>",
+    "  mutate(says = factor(says),",
+    "    score = as.integer(says)) |>",
+    "  summarise(avg = mean(score))"
+  ],
+  "notes": {
+    "3": "Without levels the order is that of the letters: maybe 1, no 2, yes 3.",
+    "4": "(2 + 1 + 3 + 2) / 4."
+  },
+  "ask": "no should be 1, maybe 2 and yes 3. Which mean does the code give?",
+  "answer": "out$avg",
+  "why": "factor() puts the levels in the order of the alphabet unless you name them. The mean looks good and means nothing. For answers with an order always write the levels.",
+  "wrong": [
+    {
+      "code": [
+        "survey |>",
+        "  mutate(says = factor(says,",
+        "    c(\"no\", \"maybe\", \"yes\")),",
+        "    score = as.integer(says)) |>",
+        "  summarise(avg = mean(score))"
+      ],
+      "why": "1.75 needs the levels in their order."
+    },
+    {
+      "code": [
+        "survey |>",
+        "  mutate(says = factor(says,",
+        "    c(\"yes\", \"maybe\", \"no\")),",
+        "    score = as.integer(says)) |>",
+        "  summarise(avg = mean(score))"
+      ],
+      "why": "2.25 is the scale the wrong way round: yes is 1."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "which number is which?",
+      "code": [
+        "survey |>",
+        "  distinct(says) |>",
+        "  mutate(n = as.integer(",
+        "    factor(says)))"
+      ],
+      "say": "A look at the numbers behind the names costs three lines."
+    },
+    {
+      "label": "fct_inorder()",
+      "code": [
+        "survey |>",
+        "  distinct(says) |>",
+        "  mutate(n = as.integer(",
+        "    fct_inorder(says)))"
+      ],
+      "say": "The order of the first rows. Right here, by luck."
+    }
+  ],
+  "write": {
+    "goal": "each answer with its right score",
+    "why": "The levels say what comes first.",
+    "code": [
+      "survey |>",
+      "  mutate(score = as.integer(",
+      "    factor(says,",
+      "      c(\"no\", \"maybe\", \"yes\"))",
+      "  ))"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "factor(says)"
+        ],
+        "why": "By the alphabet maybe is 1."
+      },
+      {
+        "code": [
+          "fct_rev(says)"
+        ],
+        "why": "By the alphabet from the end yes is 1."
+      }
+    ]
+  }
+}

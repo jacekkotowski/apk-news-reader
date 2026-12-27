@@ -1,0 +1,52 @@
+{
+  "id": "dat-011",
+  "topic": "%within%",
+  "title": "The end belongs to it",
+  "setup": [
+    "visits <- tibble(day = as.Date(c(\"2026-05-01\", \"2026-05-31\", \"2026-06-01\")))"
+  ],
+  "code": [
+    "visits |>",
+    "  filter(day %within% interval(",
+    "    \"2026-05-01\", \"2026-06-01\"))"
+  ],
+  "notes": {
+    "3": "Both ends are inside, so 1 June counts too."
+  },
+  "ask": "How many of the three days are kept?",
+  "answer": "nrow(out)",
+  "why": "An interval holds its first and its last moment. Months that touch, May to 1 June and June from 1 June, both count that day. Use >= and < for them.",
+  "wrong": [
+    {
+      "code": [
+        "visits |>",
+        "  filter(day >= \"2026-05-01\",",
+        "    day < \"2026-06-01\")"
+      ],
+      "why": "2 needs < for the end."
+    },
+    {
+      "code": [
+        "visits |>",
+        "  filter(day > \"2026-05-01\",",
+        "    day < \"2026-06-01\")"
+      ],
+      "why": "1 leaves out both ends."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "do two bookings meet?",
+      "code": [
+        "tibble(",
+        "    a = interval(\"2026-05-01\",",
+        "      \"2026-05-04\"),",
+        "    b = interval(\"2026-05-04\",",
+        "      \"2026-05-06\")) |>",
+        "  transmute(",
+        "    meet = int_overlaps(a, b))"
+      ],
+      "say": "int_overlaps() says yes when one ends on the day on which the other begins. For a hotel that is no overlap."
+    }
+  ]
+}

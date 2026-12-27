@@ -1,0 +1,108 @@
+{
+  "id": "gg-017",
+  "topic": "layout = \"fixed\" in facets",
+  "title": "All shops behind each shop",
+  "setup": [
+    "sales <- tibble(day = c(1, 5, 1, 5, 1, 5), eur = c(2, 5, 4, 3, 6, 7), shop = rep(c(\"Bergen\", \"Oslo\", \"Rome\"), each = 2))"
+  ],
+  "code": [
+    "ggplot(sales, aes(day, eur)) +",
+    "  geom_line(aes(group = shop),",
+    "    layout = \"fixed\",",
+    "    colour = \"gray40\") +",
+    "  geom_line(linewidth = 2) +",
+    "  facet_wrap(~shop)"
+  ],
+  "notes": {
+    "1": "Only the axes.",
+    "4": "One thin line for each shop.",
+    "5": "A thick line through all rows, as they are not divided yet.",
+    "6": "The thick line is divided by shop. The thin ones stay whole in every panel."
+  },
+  "ask": "How many thin grey lines does the panel of Oslo have?",
+  "answer": "{ d <- get_layer_data(out, 1); length(unique(d$group[d$PANEL == 2])) }",
+  "why": "layout = \"fixed\" (new in 4.0) takes a layer out of the dividing: every panel gets all its rows. So each shop is seen against all three, its own line lies under the thick one.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(sales, aes(day, eur)) +",
+        "  geom_line(aes(group = shop),",
+        "    colour = \"gray40\") +",
+        "  geom_line(linewidth = 2) +",
+        "  facet_wrap(~shop)"
+      ],
+      "why": "1 is right without layout: a panel gets only the rows of its shop."
+    },
+    {
+      "code": [
+        "ggplot(sales, aes(day, eur)) +",
+        "  geom_line(aes(group = shop),",
+        "    data = filter(sales,",
+        "      shop != \"Oslo\"),",
+        "    layout = \"fixed\",",
+        "    colour = \"gray40\") +",
+        "  geom_line(linewidth = 2) +",
+        "  facet_wrap(~shop)"
+      ],
+      "why": "2 would be the other shops only. The layer has the rows of Oslo too."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without group",
+      "code": [
+        "ggplot(sales, aes(day, eur)) +",
+        "  geom_line(layout = \"fixed\",",
+        "    colour = \"gray40\") +",
+        "  geom_line(linewidth = 2) +",
+        "  facet_wrap(~shop)"
+      ],
+      "say": "One zigzag line through all rows: without a group nothing tells the shops apart."
+    },
+    {
+      "label": "before 4.0",
+      "code": [
+        "ggplot(sales, aes(day, eur)) +",
+        "  geom_line(aes(group = s),",
+        "    data = rename(sales,",
+        "      s = shop),",
+        "    colour = \"gray40\") +",
+        "  geom_line(linewidth = 2) +",
+        "  facet_wrap(~shop)"
+      ],
+      "say": "The trick was a table without the column of the facets. A layer that does not have it is drawn in every panel."
+    }
+  ],
+  "write": {
+    "goal": "each shop as a thick line, all others behind it",
+    "why": "group keeps the shops apart, layout = \"fixed\" puts all of them into every panel.",
+    "code": [
+      "ggplot(sales, aes(day, eur)) +",
+      "  geom_line(",
+      "    aes(group = shop),",
+      "    layout = \"fixed\",",
+      "    colour = \"gray40\"",
+      "  ) +",
+      "  geom_line(linewidth = 2) +",
+      "  facet_wrap(~shop)"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "aes(colour = shop)"
+        ],
+        "why": "This would keep the shops apart by colour. But the fixed colour of the layer beats it, and then nothing tells them apart."
+      },
+      {
+        "code": [
+          "layout = 2"
+        ],
+        "why": "A number says in which panels the layer is drawn. Its rows are still divided by shop."
+      }
+    ]
+  }
+}

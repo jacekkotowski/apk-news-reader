@@ -1,0 +1,55 @@
+{
+  "id": "fun-011",
+  "topic": "expect_equal(tolerance = )",
+  "title": "Ten euros are missing",
+  "setup": [],
+  "code": [
+    "test_that(\"the total is right\", {",
+    "  total <- function(x) sum(x) - 10",
+    "  expect_equal(",
+    "    total(c(6e8, 4e8)), 1e9)",
+    "})"
+  ],
+  "notes": {
+    "5": "A test: a name, and what you expect. The function forgets 10 €."
+  },
+  "ask": "What does the test say?",
+  "answer": "out$result[1]",
+  "why": "expect_equal() lets a difference of 0.0000015 % pass, because numbers with a point are never quite exact. For a billion that is 15 €. When every euro counts, compare whole cents with expect_identical(), or test with small numbers.",
+  "wrong": [
+    {
+      "code": [
+        "test_that(\"the total is right\", {",
+        "  total <- function(x) sum(x) - 10",
+        "  expect_equal(",
+        "    total(c(6, 4)), 10)",
+        "})"
+      ],
+      "why": "That is with small numbers: 0 is not 10."
+    },
+    {
+      "code": [
+        "test_that(\"the total is right\", {",
+        "  total <- function(x) sum(x) - 10",
+        "  expect_equal(",
+        "    totl(c(6e8, 4e8)), 1e9)",
+        "})"
+      ],
+      "why": "That is with a slip of the pen: totl() does not exist."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "tolerance = 0",
+      "code": [
+        "test_that(\"the total is right\", {",
+        "  total <- function(x) sum(x) - 10",
+        "  expect_equal(",
+        "    total(c(6e8, 4e8)), 1e9,",
+        "    tolerance = 0)",
+        "})"
+      ],
+      "say": "Now every difference counts. With sums of cents like 0.1 + 0.2 that is too strict."
+    }
+  ]
+}

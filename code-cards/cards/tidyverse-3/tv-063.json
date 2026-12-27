@@ -1,0 +1,81 @@
+{
+  "id": "tv-063",
+  "topic": "str_glue()",
+  "title": "A letter with a gap in it",
+  "setup": [
+    "debts <- tibble(name = c(\"Ana\", \"Bo\"), eur = c(12.5, NA))"
+  ],
+  "code": [
+    "debts |>",
+    "  mutate(text = str_glue(",
+    "    \"{name}: {eur}\"))"
+  ],
+  "ask": "Nobody knows what Bo owes. What does text say?",
+  "answer": "as.character(out$text[2])",
+  "why": "str_glue() puts in what it finds, also NA. str_c() makes the whole text missing. Neither warns, so decide before you send a letter.",
+  "wrong": [
+    {
+      "code": [
+        "debts |>",
+        "  mutate(text = str_c(",
+        "    name, \": \", eur))"
+      ],
+      "answer": "as.character(out$text[2])",
+      "why": "NA is what str_c() makes of it."
+    },
+    {
+      "code": [
+        "debts |>",
+        "  mutate(text = str_glue(",
+        "    \"{name}: {eur}\", .na = \"?\"))"
+      ],
+      "why": "Bo: ? needs .na = \"?\"."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a word for the gap",
+      "code": [
+        "debts |>",
+        "  mutate(text = str_glue(",
+        "    \"{name}: {eur}\", .na = \"?\"))"
+      ],
+      "say": ".na says what stands there for a gap."
+    },
+    {
+      "label": "work inside the braces",
+      "code": [
+        "debts |>",
+        "  mutate(text = str_glue(",
+        "    \"{str_to_upper(name)}: \",",
+        "    \"{round(eur)} euros\"))"
+      ],
+      "say": "Between the braces is R code. Several texts are joined."
+    }
+  ],
+  "write": {
+    "goal": "a text for each, with ? for a gap",
+    "why": ".na stands in for what is missing.",
+    "code": [
+      "debts |>",
+      "  mutate(text = str_glue(",
+      "    \"{name}: {eur}\", .na = \"?\"))"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "mutate(text = str_glue(",
+          "    \"name: eur\", .na = \"?\"))"
+        ],
+        "why": "Without braces the words stay words."
+      },
+      {
+        "code": [
+          "mutate(text = str_glue(",
+          "    \"{name}: {eur}\"))"
+        ],
+        "why": "The gap is written as NA."
+      }
+    ]
+  }
+}

@@ -1,0 +1,4203 @@
+{
+  "format": 3,
+  "id": "pq-2",
+  "lang": "M",
+  "title": "Order, groups and joins",
+  "subject": "Power Query",
+  "about": "Which rows a step really sees, and what gets lost between two tables.",
+  "rules": [
+    "A sort does not hold for Table.Distinct() and Table.Group(). Table.Buffer() keeps it.",
+    "each is (_) =>, and [km] is _[km]. In an each inside an each name the outer row: (r) =>.",
+    "In a join null matches null, and a text never matches a number.",
+    "Unpivoting drops null. Table.Combine() goes by the names, and eur is not Eur.",
+    "The places of a list begin at 0. ? helps after the end, not before the beginning.",
+    "Table.FirstN() with a condition stops at the first row that fails."
+  ],
+  "cards": [
+    {
+      "id": "pq-013",
+      "topic": "Table.Sort() + Table.Distinct()",
+      "title": "The sort that is forgotten",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "7"
+            ],
+            [
+              "Oslo",
+              "9"
+            ],
+            [
+              "Rome",
+              "4"
+            ],
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "Rome",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Sorted = Table.Sort(sales,",
+        "    {\"eur\", Order.Descending}),",
+        "  Best = Table.Distinct(Sorted,",
+        "    \"shop\")",
+        "in Best"
+      ],
+      "ask": "Which sale of Oslo is kept?",
+      "right": "7",
+      "why": "Table.Distinct() does not promise to look at the rows in their sorted order. Here it took the first row of the table as it was before.",
+      "wrong": [
+        {
+          "text": "9",
+          "code": [
+            "let",
+            "  Sorted = Table.Buffer(",
+            "    Table.Sort(sales,",
+            "      {\"eur\", Order.Descending})),",
+            "  Best = Table.Distinct(Sorted,",
+            "    \"shop\")",
+            "in Best"
+          ],
+          "why": "9 needs Table.Buffer(), which keeps the sorted rows in memory.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "9"
+            ],
+            [
+              "Rome",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "5",
+          "code": [
+            "let",
+            "  Sorted = Table.Buffer(",
+            "    Table.Sort(sales, \"eur\")),",
+            "  Best = Table.Distinct(Sorted,",
+            "    \"shop\")",
+            "in Best"
+          ],
+          "why": "5 is the smallest: Table.Buffer() with the other order.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "4"
+            ],
+            [
+              "Oslo",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "note": "The largest sales stand on top.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "9"
+            ],
+            [
+              "Rome",
+              "8"
+            ],
+            [
+              "Oslo",
+              "7"
+            ],
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "Rome",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "One row for each shop, but not the largest.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "7"
+            ],
+            [
+              "Rome",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "Table.Group()",
+          "code": [
+            "let",
+            "  Top = Table.Group(sales, \"shop\",",
+            "    {\"eur\", each List.Max([eur])})",
+            "in Top"
+          ],
+          "say": "Without any sort: ask for the largest of each group.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "9"
+            ],
+            [
+              "Rome",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "the first of a sorted group",
+          "code": [
+            "let",
+            "  Desc = Table.Sort(sales,",
+            "    {\"eur\", Order.Descending}),",
+            "  Top = Table.Group(Desc, \"shop\",",
+            "    {\"first\", each [eur]{0}})",
+            "in Top"
+          ],
+          "say": "The same trap: the group has its rows in the old order.",
+          "cols": [
+            "shop",
+            "first"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "7"
+            ],
+            [
+              "Rome",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the largest sale of each shop",
+        "why": "Table.Buffer() works out the sorted table first, and Table.Distinct() then takes the first rows of it.",
+        "first": [
+          "let",
+          "  Sorted = Table.Sort(sales,",
+          "    {\"eur\", Order.Descending}),"
+        ],
+        "last": [
+          "  Best = Table.Distinct(Kept, \"shop\")",
+          "in Best"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": ",",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "9"
+            ],
+            [
+              "Rome",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "stop": "there is no Kept"
+        },
+        "lines": [
+          {
+            "code": [
+              "Kept = Table.Buffer(Sorted)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Kept = Sorted"
+            ],
+            "why": "This is only another name for the same step."
+          },
+          {
+            "code": [
+              "Kept = Table.ReverseRows(Sorted)"
+            ],
+            "why": "This turns the order round."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "9"
+              ],
+              [
+                "Rome",
+                "8"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "7"
+              ],
+              [
+                "Rome",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "Rome",
+                "4"
+              ],
+              [
+                "Oslo",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pq-014",
+      "topic": "GroupKind.Local",
+      "title": "One group for each run",
+      "data": [
+        {
+          "name": "log",
+          "cols": [
+            "h",
+            "state"
+          ],
+          "rows": [
+            [
+              "1",
+              "on"
+            ],
+            [
+              "2",
+              "on"
+            ],
+            [
+              "3",
+              "off"
+            ],
+            [
+              "4",
+              "on"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Runs = Table.Group(log, \"state\",",
+        "    {\"hours\", Table.RowCount},",
+        "    GroupKind.Local)",
+        "in Runs"
+      ],
+      "ask": "How many rows does this give?",
+      "right": "3",
+      "why": "GroupKind.Local begins a new group whenever the value changes. That is right for runs, and wrong for totals if the rows are not sorted.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "let",
+            "  Runs = Table.Group(log, \"state\",",
+            "    {\"hours\", Table.RowCount})",
+            "in Runs"
+          ],
+          "why": "2 is GroupKind.Global, the default: one group for on and one for off.",
+          "cols": [
+            "state",
+            "hours"
+          ],
+          "rows": [
+            [
+              "on",
+              "3"
+            ],
+            [
+              "off",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "let",
+            "  Runs = Table.Group(log,",
+            "    {\"h\", \"state\"},",
+            "    {\"hours\", Table.RowCount})",
+            "in Runs"
+          ],
+          "why": "4 comes from grouping by the hour too.",
+          "cols": [
+            "h",
+            "state",
+            "hours"
+          ],
+          "rows": [
+            [
+              "1",
+              "on",
+              "1"
+            ],
+            [
+              "2",
+              "on",
+              "1"
+            ],
+            [
+              "3",
+              "off",
+              "1"
+            ],
+            [
+              "4",
+              "on",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "on for 2 hours, off for 1, on again for 1.",
+          "cols": [
+            "state",
+            "hours"
+          ],
+          "rows": [
+            [
+              "on",
+              "2"
+            ],
+            [
+              "off",
+              "1"
+            ],
+            [
+              "on",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "when each run began",
+          "code": [
+            "let",
+            "  Runs = Table.Group(log, \"state\",",
+            "    {\"from\", each List.Min([h])},",
+            "    GroupKind.Local)",
+            "in Runs"
+          ],
+          "say": "In SQL this takes two window functions, here one word.",
+          "cols": [
+            "state",
+            "from"
+          ],
+          "rows": [
+            [
+              "on",
+              "1"
+            ],
+            [
+              "off",
+              "3"
+            ],
+            [
+              "on",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the hours of each run",
+        "why": "GroupKind.Local keeps the two runs of on apart.",
+        "first": [
+          "let"
+        ],
+        "last": [
+          "in Runs"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "state",
+            "hours"
+          ],
+          "rows": [
+            [
+              "on",
+              "2"
+            ],
+            [
+              "off",
+              "1"
+            ],
+            [
+              "on",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "h",
+            "state"
+          ],
+          "rows": [
+            [
+              "1",
+              "on"
+            ],
+            [
+              "2",
+              "on"
+            ],
+            [
+              "3",
+              "off"
+            ],
+            [
+              "4",
+              "on"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "Runs = Table.Group(log, \"state\",",
+              "  {\"hours\", Table.RowCount},",
+              "  GroupKind.Local)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Runs = Table.Group(log, \"state\",",
+              "  {\"hours\", Table.RowCount})"
+            ],
+            "why": "This puts both runs of on together."
+          },
+          {
+            "code": [
+              "Runs = Table.Group(log, \"state\",",
+              "  {\"hours\", each List.Max([h])},",
+              "  GroupKind.Local)"
+            ],
+            "why": "This is the last hour of each run, not its length."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "state",
+              "hours"
+            ],
+            "rows": [
+              [
+                "on",
+                "2"
+              ],
+              [
+                "off",
+                "1"
+              ],
+              [
+                "on",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "state",
+              "hours"
+            ],
+            "rows": [
+              [
+                "on",
+                "3"
+              ],
+              [
+                "off",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "state",
+              "hours"
+            ],
+            "rows": [
+              [
+                "on",
+                "2"
+              ],
+              [
+                "off",
+                "3"
+              ],
+              [
+                "on",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pq-015",
+      "topic": "each inside each",
+      "title": "Everybody is third",
+      "data": [
+        {
+          "name": "runs",
+          "cols": [
+            "who",
+            "km"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "5"
+            ],
+            [
+              "Ben",
+              "9"
+            ],
+            [
+              "Cem",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Ranked = Table.AddColumn(runs,",
+        "    \"rank\", each Table.RowCount(",
+        "      Table.SelectRows(runs,",
+        "        each [km] >= [km])))",
+        "in Ranked"
+      ],
+      "ask": "Ben ran the most. What is his rank?",
+      "right": "3",
+      "why": "each is short for (_) =>, and [km] for _[km]. The inner each hides the outer one, so both [km] are of the same row.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "let",
+            "  Ranked = Table.AddColumn(runs,",
+            "    \"rank\", (r) => Table.RowCount(",
+            "      Table.SelectRows(runs,",
+            "        each [km] >= r[km])))",
+            "in Ranked"
+          ],
+          "why": "1 needs a name for the outer row: (r) => and r[km].",
+          "cols": [
+            "who",
+            "km",
+            "rank"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "5",
+              "3"
+            ],
+            [
+              "Ben",
+              "9",
+              "1"
+            ],
+            [
+              "Cem",
+              "7",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "let",
+            "  Ranked = Table.AddColumn(runs,",
+            "    \"rank\", (r) => Table.RowCount(",
+            "      Table.SelectRows(runs,",
+            "        each [km] > r[km])))",
+            "in Ranked"
+          ],
+          "why": "0 counts only who ran more. That is the rank minus one.",
+          "cols": [
+            "who",
+            "km",
+            "rank"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "5",
+              "2"
+            ],
+            [
+              "Ben",
+              "9",
+              "0"
+            ],
+            [
+              "Cem",
+              "7",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "note": "[km] >= [km] is true in every row, so all three are counted.",
+          "cols": [
+            "who",
+            "km",
+            "rank"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "5",
+              "3"
+            ],
+            [
+              "Ben",
+              "9",
+              "3"
+            ],
+            [
+              "Cem",
+              "7",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "Table.AddRankColumn()",
+          "code": [
+            "let",
+            "  Ranked = Table.AddRankColumn(",
+            "    runs, \"rank\",",
+            "    {\"km\", Order.Descending})",
+            "in Ranked"
+          ],
+          "say": "There is a function for it. It also sorts the table.",
+          "cols": [
+            "who",
+            "km",
+            "rank"
+          ],
+          "rows": [
+            [
+              "Ben",
+              "9",
+              "1"
+            ],
+            [
+              "Cem",
+              "7",
+              "2"
+            ],
+            [
+              "Ada",
+              "5",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "pq-016",
+      "topic": "the row before",
+      "title": "There is no row -1",
+      "data": [
+        {
+          "name": "runs",
+          "cols": [
+            "day",
+            "km"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "9"
+            ],
+            [
+              "3",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  I = Table.AddIndexColumn(runs,",
+        "    \"i\"),",
+        "  Prev = Table.AddColumn(I, \"was\",",
+        "    each I[km]{[i] - 1}?)",
+        "in Prev"
+      ],
+      "ask": "? gives null when a row is not there. What is was on day 1?",
+      "right": "Error",
+      "why": "? helps only when the list is too short. A negative number is an Error with and without it.",
+      "wrong": [
+        {
+          "text": "null",
+          "code": [
+            "let",
+            "  I = Table.AddIndexColumn(runs,",
+            "    \"i\"),",
+            "  Prev = Table.AddColumn(I, \"was\",",
+            "    each try I[km]{[i] - 1}",
+            "      otherwise null)",
+            "in Prev"
+          ],
+          "why": "null needs try … otherwise null.",
+          "cols": [
+            "day",
+            "km",
+            "i",
+            "was"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "0",
+              "null"
+            ],
+            [
+              "2",
+              "9",
+              "1",
+              "5"
+            ],
+            [
+              "3",
+              "4",
+              "2",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "5",
+          "code": [
+            "let",
+            "  I = Table.AddIndexColumn(runs,",
+            "    \"i\", 1),",
+            "  Prev = Table.AddColumn(I, \"was\",",
+            "    each I[km]{[i] - 1}?)",
+            "in Prev"
+          ],
+          "why": "5 is the row itself: the index begins at 1 here, the places of a list at 0.",
+          "cols": [
+            "day",
+            "km",
+            "i",
+            "was"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "9",
+              "2",
+              "9"
+            ],
+            [
+              "3",
+              "4",
+              "3",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "note": "The index begins at 0.",
+          "cols": [
+            "day",
+            "km",
+            "i"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "0"
+            ],
+            [
+              "2",
+              "9",
+              "1"
+            ],
+            [
+              "3",
+              "4",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "In the first row it asks for number -1.",
+          "cols": [
+            "day",
+            "km",
+            "i",
+            "was"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "0",
+              "Error"
+            ],
+            [
+              "2",
+              "9",
+              "1",
+              "5"
+            ],
+            [
+              "3",
+              "4",
+              "2",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the row after",
+          "code": [
+            "let",
+            "  I = Table.AddIndexColumn(runs,",
+            "    \"i\"),",
+            "  Out = Table.AddColumn(I, \"next\",",
+            "    each I[km]{[i] + 1}?)",
+            "in Out"
+          ],
+          "say": "At the end ? does its work: the list is too short, and it gives null.",
+          "cols": [
+            "day",
+            "km",
+            "i",
+            "next"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "0",
+              "9"
+            ],
+            [
+              "2",
+              "9",
+              "1",
+              "4"
+            ],
+            [
+              "3",
+              "4",
+              "2",
+              "null"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the km of the day before, null on day 1",
+        "why": "try catches the Error of number -1.",
+        "first": [
+          "let",
+          "  I = Table.AddIndexColumn(runs,",
+          "    \"i\"),",
+          "  Prev = Table.AddColumn(I, \"was\","
+        ],
+        "last": [
+          "  )",
+          "in Prev"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "km",
+            "i",
+            "was"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "0",
+              "null"
+            ],
+            [
+              "2",
+              "9",
+              "1",
+              "5"
+            ],
+            [
+              "3",
+              "4",
+              "2",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "stop": "a ',' cannot precede a ')'"
+        },
+        "lines": [
+          {
+            "code": [
+              "each try I[km]{[i] - 1}",
+              "  otherwise null"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "each I[km]{[i] - 1}?"
+            ],
+            "why": "? does not help with a negative number."
+          },
+          {
+            "code": [
+              "each I[km]{[i]}"
+            ],
+            "why": "The index and the places of the list both begin at 0, so this is the row itself."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "km",
+              "i",
+              "was"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "0",
+                "null"
+              ],
+              [
+                "2",
+                "9",
+                "1",
+                "5"
+              ],
+              [
+                "3",
+                "4",
+                "2",
+                "9"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "km",
+              "i",
+              "was"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "0",
+                "Error"
+              ],
+              [
+                "2",
+                "9",
+                "1",
+                "5"
+              ],
+              [
+                "3",
+                "4",
+                "2",
+                "9"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "km",
+              "i",
+              "was"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "0",
+                "5"
+              ],
+              [
+                "2",
+                "9",
+                "1",
+                "9"
+              ],
+              [
+                "3",
+                "4",
+                "2",
+                "4"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pq-017",
+      "topic": "a join and null",
+      "title": "Two gaps are a pair",
+      "data": [
+        {
+          "name": "buys",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea"
+            ],
+            [
+              "2",
+              "jam"
+            ],
+            [
+              "null",
+              "milk"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "prices",
+          "cols": [
+            "key",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "4"
+            ],
+            [
+              "null",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Both = Table.Join(buys, \"id\",",
+        "    prices, \"key\")",
+        "in Both"
+      ],
+      "ask": "How many rows does this inner join give?",
+      "right": "2",
+      "why": "In a join of M null matches null. dplyr does the same, SQL does not. So rows without a key find each other.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "let",
+            "  Known = Table.SelectRows(buys,",
+            "    each [id] <> null),",
+            "  Both = Table.Join(Known, \"id\",",
+            "    prices, \"key\")",
+            "in Both"
+          ],
+          "why": "1 needs a filter first: only what has an id.",
+          "cols": [
+            "id",
+            "item",
+            "key",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea",
+              "1",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "let",
+            "  Both = Table.Join(buys, \"id\",",
+            "    prices, \"key\",",
+            "    JoinKind.LeftOuter)",
+            "in Both"
+          ],
+          "why": "3 is JoinKind.LeftOuter: jam stays, without a price.",
+          "cols": [
+            "id",
+            "item",
+            "key",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea",
+              "1",
+              "4"
+            ],
+            [
+              "2",
+              "jam",
+              "null",
+              "null"
+            ],
+            [
+              "null",
+              "milk",
+              "null",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "note": "milk has no id, and gets the price that has no key.",
+          "cols": [
+            "id",
+            "item",
+            "key",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea",
+              "1",
+              "4"
+            ],
+            [
+              "null",
+              "milk",
+              "null",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "many gaps",
+          "code": [
+            "let",
+            "  Both = Table.Join(",
+            "    Table.Combine({buys, buys}),",
+            "    \"id\", prices, \"key\")",
+            "in Both"
+          ],
+          "say": "Every gap on the left meets every gap on the right. With many of them the table explodes.",
+          "cols": [
+            "id",
+            "item",
+            "key",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea",
+              "1",
+              "4"
+            ],
+            [
+              "null",
+              "milk",
+              "null",
+              "9"
+            ],
+            [
+              "1",
+              "tea",
+              "1",
+              "4"
+            ],
+            [
+              "null",
+              "milk",
+              "null",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "only buys whose id has a price",
+        "why": "Without the gaps null cannot match null.",
+        "first": [
+          "let"
+        ],
+        "last": [
+          "  Both = Table.Join(Known, \"id\",",
+          "    prices, \"key\")",
+          "in Both"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": ",",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "item",
+            "key",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea",
+              "1",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "stop": "there is no Known"
+        },
+        "lines": [
+          {
+            "code": [
+              "Known = Table.SelectRows(buys,",
+              "  each [id] <> null)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Known = Table.Distinct(buys)"
+            ],
+            "why": "No row is there twice, and the gap stays."
+          },
+          {
+            "code": [
+              "Known = Table.SelectRows(buys,",
+              "  each [id] = null)"
+            ],
+            "why": "These are only the gaps."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "item",
+              "key",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "tea",
+                "1",
+                "4"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "item",
+              "key",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "tea",
+                "1",
+                "4"
+              ],
+              [
+                "null",
+                "milk",
+                "null",
+                "9"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "item",
+              "key",
+              "eur"
+            ],
+            "rows": [
+              [
+                "null",
+                "milk",
+                "null",
+                "9"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pq-018",
+      "topic": "a join of text and number",
+      "title": "No match, and no message",
+      "data": [
+        {
+          "name": "items",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea"
+            ],
+            [
+              "02",
+              "jam"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "prices",
+          "cols": [
+            "key",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "4"
+            ],
+            [
+              "2",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Both = Table.Join(items, \"id\",",
+        "    prices, \"key\",",
+        "    JoinKind.LeftOuter)",
+        "in Both"
+      ],
+      "ask": "id is a text, key is a number. How many items get a price?",
+      "right": "0",
+      "why": "M compares the values as they are: a text is never equal to a number. dplyr would stop here; M gives only gaps.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "let",
+            "  Num =",
+            "    Table.TransformColumnTypes(",
+            "      items, {\"id\", type number}),",
+            "  Both = Table.Join(Num, \"id\",",
+            "    prices, \"key\",",
+            "    JoinKind.LeftOuter)",
+            "in Both"
+          ],
+          "why": "2 needs numbers on both sides. \"02\" becomes 2.",
+          "cols": [
+            "id",
+            "item",
+            "key",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea",
+              "1",
+              "4"
+            ],
+            [
+              "2",
+              "jam",
+              "2",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "let",
+            "  Txt =",
+            "    Table.TransformColumnTypes(",
+            "      prices, {\"key\", type text}),",
+            "  Both = Table.Join(items, \"id\",",
+            "    Txt, \"key\",",
+            "    JoinKind.LeftOuter)",
+            "in Both"
+          ],
+          "why": "1 comes with texts on both sides: \"02\" is not \"2\".",
+          "cols": [
+            "id",
+            "item",
+            "key",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea",
+              "1",
+              "4"
+            ],
+            [
+              "02",
+              "jam",
+              "null",
+              "null"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "\"1\" is not 1.",
+          "cols": [
+            "id",
+            "item",
+            "key",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea",
+              "null",
+              "null"
+            ],
+            [
+              "02",
+              "jam",
+              "null",
+              "null"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "an inner join",
+          "code": [
+            "let",
+            "  Both = Table.Join(items, \"id\",",
+            "    prices, \"key\")",
+            "in Both"
+          ],
+          "say": "An empty table is easier to notice than a column of gaps.",
+          "cols": [
+            "id",
+            "item",
+            "key",
+            "eur"
+          ],
+          "rows": [],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "every item with its price",
+        "why": "As numbers \"02\" and 2 are the same.",
+        "first": [
+          "let"
+        ],
+        "last": [
+          "  Both = Table.Join(Num, \"id\",",
+          "    prices, \"key\")",
+          "in Both"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": ",",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "item",
+            "key",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea",
+              "1",
+              "4"
+            ],
+            [
+              "2",
+              "jam",
+              "2",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "stop": "there is no Num"
+        },
+        "lines": [
+          {
+            "code": [
+              "Num =",
+              "  Table.TransformColumnTypes(",
+              "    items, {\"id\", type number})"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Num = items"
+            ],
+            "why": "A text is never equal to a number."
+          },
+          {
+            "code": [
+              "Num = Table.TransformColumns(items,",
+              "  {\"id\", Text.Trim})"
+            ],
+            "why": "There is no space to take away, and they stay texts."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "item",
+              "key",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "tea",
+                "1",
+                "4"
+              ],
+              [
+                "2",
+                "jam",
+                "2",
+                "9"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "item",
+              "key",
+              "eur"
+            ],
+            "rows": [],
+            "num": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "item",
+              "key",
+              "eur"
+            ],
+            "rows": [],
+            "num": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pq-019",
+      "topic": "Table.UnpivotOtherColumns()",
+      "title": "The month that is gone",
+      "data": [
+        {
+          "name": "plan",
+          "cols": [
+            "shop",
+            "Jan",
+            "Feb"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5",
+              "null"
+            ],
+            [
+              "Rome",
+              "3",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Long =",
+        "    Table.UnpivotOtherColumns(",
+        "      plan, {\"shop\"},",
+        "      \"month\", \"eur\")",
+        "in Long"
+      ],
+      "ask": "How many rows does this give?",
+      "right": "3",
+      "why": "Unpivoting drops every null without a word. pivot_longer() in tidyr keeps it.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "let",
+            "  Full = Table.ReplaceValue(",
+            "    plan, null, 0,",
+            "    Replacer.ReplaceValue,",
+            "    {\"Jan\", \"Feb\"}),",
+            "  Long =",
+            "    Table.UnpivotOtherColumns(",
+            "      Full, {\"shop\"},",
+            "      \"month\", \"eur\")",
+            "in Long"
+          ],
+          "why": "4 needs a value in every cell first, for example 0.",
+          "cols": [
+            "shop",
+            "month",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "Jan",
+              "5"
+            ],
+            [
+              "Oslo",
+              "Feb",
+              "0"
+            ],
+            [
+              "Rome",
+              "Jan",
+              "3"
+            ],
+            [
+              "Rome",
+              "Feb",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "let",
+            "  Long = Table.Unpivot(plan,",
+            "    {\"Jan\"}, \"month\", \"eur\")",
+            "in Long"
+          ],
+          "why": "2 is Table.Unpivot() with Jan alone. Feb stays a column.",
+          "cols": [
+            "shop",
+            "Feb",
+            "month",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "null",
+              "Jan",
+              "5"
+            ],
+            [
+              "Rome",
+              "4",
+              "Jan",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 5,
+          "note": "There is no row for Oslo in February.",
+          "cols": [
+            "shop",
+            "month",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "Jan",
+              "5"
+            ],
+            [
+              "Rome",
+              "Jan",
+              "3"
+            ],
+            [
+              "Rome",
+              "Feb",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "and back again",
+          "code": [
+            "let",
+            "  Long =",
+            "    Table.UnpivotOtherColumns(",
+            "      plan, {\"shop\"},",
+            "      \"month\", \"eur\"),",
+            "  Wide = Table.Pivot(Long,",
+            "    {\"Jan\", \"Feb\"}, \"month\",",
+            "    \"eur\")",
+            "in Wide"
+          ],
+          "say": "Pivoted again the gap comes back. A shop with nothing but gaps would not.",
+          "cols": [
+            "shop",
+            "Jan",
+            "Feb"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5",
+              "null"
+            ],
+            [
+              "Rome",
+              "3",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "pq-020",
+      "topic": "Table.Pivot()",
+      "title": "Two values for one cell",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "Oslo",
+              "9"
+            ],
+            [
+              "Rome",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Wide = Table.Pivot(sales,",
+        "    {\"Oslo\", \"Rome\"}, \"shop\",",
+        "    \"eur\")",
+        "in Wide"
+      ],
+      "ask": "What is in the column Oslo?",
+      "right": "Error",
+      "why": "Without a fifth argument each cell may get one value only. Two of them make an Error.",
+      "wrong": [
+        {
+          "text": "14",
+          "code": [
+            "let",
+            "  Wide = Table.Pivot(sales,",
+            "    {\"Oslo\", \"Rome\"}, \"shop\",",
+            "    \"eur\", List.Sum)",
+            "in Wide"
+          ],
+          "why": "14 needs List.Sum as the fifth argument.",
+          "cols": [
+            "Oslo",
+            "Rome"
+          ],
+          "rows": [
+            [
+              "14",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "let",
+            "  Wide = Table.Pivot(sales,",
+            "    {\"Oslo\", \"Rome\"}, \"shop\",",
+            "    \"eur\", List.Count)",
+            "in Wide"
+          ],
+          "why": "2 is List.Count: how many values there were.",
+          "cols": [
+            "Oslo",
+            "Rome"
+          ],
+          "rows": [
+            [
+              "2",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "Two sales of Oslo should go into one cell.",
+          "cols": [
+            "Oslo",
+            "Rome"
+          ],
+          "rows": [
+            [
+              "Error",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a name that is wrong",
+          "code": [
+            "let",
+            "  Wide = Table.Pivot(sales,",
+            "    {\"Oslo\", \"Rom\"}, \"shop\",",
+            "    \"eur\", List.Sum)",
+            "in Wide"
+          ],
+          "say": "The names are a fixed list. Rom is an empty column, and the sales of Rome are lost without a word.",
+          "cols": [
+            "Oslo",
+            "Rom"
+          ],
+          "rows": [
+            [
+              "14",
+              "null"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the sum of each shop as a column",
+        "why": "List.Sum makes one value out of many.",
+        "first": [
+          "let"
+        ],
+        "last": [
+          "in Wide"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "Oslo",
+            "Rome"
+          ],
+          "rows": [
+            [
+              "14",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "Oslo",
+              "9"
+            ],
+            [
+              "Rome",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "Wide = Table.Pivot(sales,",
+              "  {\"Oslo\", \"Rome\"}, \"shop\",",
+              "  \"eur\", List.Sum)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Wide = Table.Pivot(sales,",
+              "  {\"Oslo\", \"Rome\"}, \"shop\",",
+              "    \"eur\")"
+            ],
+            "why": "Two values do not go into one cell."
+          },
+          {
+            "code": [
+              "Wide = Table.Pivot(sales,",
+              "  {\"Oslo\", \"Rome\"}, \"shop\",",
+              "    \"eur\",",
+              "  List.Max)"
+            ],
+            "why": "This keeps only the largest sale."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "Oslo",
+              "Rome"
+            ],
+            "rows": [
+              [
+                "14",
+                "4"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Oslo",
+              "Rome"
+            ],
+            "rows": [
+              [
+                "Error",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "Oslo",
+              "Rome"
+            ],
+            "rows": [
+              [
+                "9",
+                "4"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pq-021",
+      "topic": "Table.Combine()",
+      "title": "eur and Eur",
+      "data": [
+        {
+          "name": "jan",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "feb",
+          "cols": [
+            "shop",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "Rome",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Year = Table.Combine({jan, feb})",
+        "in Year"
+      ],
+      "ask": "How many columns does Year have?",
+      "right": "3",
+      "why": "Tables are put together by the names of their columns, and M tells large letters from small ones. What is not there becomes null.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "let",
+            "  Feb = Table.RenameColumns(feb,",
+            "    {\"Eur\", \"eur\"}),",
+            "  Year = Table.Combine({jan, Feb})",
+            "in Year"
+          ],
+          "why": "2 needs the same name in both tables.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "Rome",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "let",
+            "  Year = Table.Combine({jan, feb},",
+            "    {\"shop\"})",
+            "in Year"
+          ],
+          "why": "1 is Table.Combine() with a list of the columns to keep.",
+          "cols": [
+            "shop"
+          ],
+          "rows": [
+            [
+              "Oslo"
+            ],
+            [
+              "Rome"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "Two columns with gaps in place of one.",
+          "cols": [
+            "shop",
+            "eur",
+            "Eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5",
+              "null"
+            ],
+            [
+              "Rome",
+              "null",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "every name in small letters",
+          "code": [
+            "let",
+            "  Feb =",
+            "    Table.TransformColumnNames(",
+            "      feb, Text.Lower),",
+            "  Year = Table.Combine({jan, Feb})",
+            "in Year"
+          ],
+          "say": "For many files: change all names in the same way before they are combined.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "Rome",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "both months, one column for the euros",
+        "why": "After the renaming both tables have the column eur.",
+        "first": [
+          "let"
+        ],
+        "last": [
+          "  Year = Table.Combine({jan, Feb})",
+          "in Year"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": ",",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "Rome",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "stop": "there is no Feb"
+        },
+        "lines": [
+          {
+            "code": [
+              "Feb = Table.RenameColumns(feb,",
+              "  {\"Eur\", \"eur\"})"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Feb = Table.RenameColumns(feb,",
+              "  {\"Eur\", \"EUR\"})"
+            ],
+            "why": "EUR is not eur either."
+          },
+          {
+            "code": [
+              "Feb = Table.SelectColumns(feb,",
+              "  {\"shop\"})"
+            ],
+            "why": "This throws the 8 euros away."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "5"
+              ],
+              [
+                "Rome",
+                "8"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur",
+              "EUR"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "5",
+                "null"
+              ],
+              [
+                "Rome",
+                "null",
+                "8"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "5"
+              ],
+              [
+                "Rome",
+                "null"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pq-022",
+      "topic": "Text.Split()",
+      "title": "A space makes two kinds of jam",
+      "data": [
+        {
+          "name": "buys",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea, jam"
+            ],
+            [
+              "2",
+              "jam"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Cut = Table.TransformColumns(",
+        "    buys, {\"item\", each",
+        "      Text.Split(_, \",\")}),",
+        "  Long = Table.ExpandListColumn(",
+        "    Cut, \"item\"),",
+        "  Sum = Table.Group(Long, \"item\",",
+        "    {\"n\", Table.RowCount})",
+        "in Sum"
+      ],
+      "ask": "Jam was bought both times. What is n in the row jam?",
+      "right": "1",
+      "why": "Text.Split() cuts at the comma and keeps the space. \" jam\" and \"jam\" look the same on the screen and are two groups.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "let",
+            "  Cut = Table.TransformColumns(",
+            "    buys, {\"item\", each",
+            "      Text.Split(_, \", \")}),",
+            "  Long = Table.ExpandListColumn(",
+            "    Cut, \"item\"),",
+            "  Sum = Table.Group(Long, \"item\",",
+            "    {\"n\", Table.RowCount})",
+            "in Sum"
+          ],
+          "why": "2 needs the space in the sign to cut at, \", \".",
+          "cols": [
+            "item",
+            "n"
+          ],
+          "rows": [
+            [
+              "tea",
+              "1"
+            ],
+            [
+              "jam",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "let",
+            "  Cut = Table.TransformColumns(",
+            "    buys, {\"item\", each",
+            "      Text.Split(_, \",\")}),",
+            "  Long = Table.ExpandListColumn(",
+            "    Cut, \"item\"),",
+            "  Sum = Table.Group(Long, {},",
+            "    {\"n\", Table.RowCount})",
+            "in Sum"
+          ],
+          "why": "3 counts every item, in one group.",
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "The space after the comma stays with jam.",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "{tea,  jam}"
+            ],
+            [
+              "2",
+              "{jam}"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "One row for each item.",
+          "cols": [
+            "id",
+            "item"
+          ],
+          "rows": [
+            [
+              "1",
+              "tea"
+            ],
+            [
+              "1",
+              " jam"
+            ],
+            [
+              "2",
+              "jam"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "With and without a space are two groups.",
+          "cols": [
+            "item",
+            "n"
+          ],
+          "rows": [
+            [
+              "tea",
+              "1"
+            ],
+            [
+              " jam",
+              "1"
+            ],
+            [
+              "jam",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "Text.Trim()",
+          "code": [
+            "let",
+            "  Cut = Table.TransformColumns(",
+            "    buys, {\"item\", each",
+            "      Text.Split(_, \",\")}),",
+            "  Long = Table.ExpandListColumn(",
+            "    Cut, \"item\"),",
+            "  Tidy = Table.TransformColumns(",
+            "    Long, {\"item\", Text.Trim}),",
+            "  Sum = Table.Group(Tidy, \"item\",",
+            "    {\"n\", Table.RowCount})",
+            "in Sum"
+          ],
+          "say": "Text.Trim() takes the spaces from both ends. That also helps when only some commas have one.",
+          "cols": [
+            "item",
+            "n"
+          ],
+          "rows": [
+            [
+              "tea",
+              "1"
+            ],
+            [
+              "jam",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "pq-023",
+      "topic": "Date.AddMonths()",
+      "title": "Two times one is not two",
+      "data": [
+        {
+          "name": "bills",
+          "cols": [
+            "day"
+          ],
+          "rows": [
+            [
+              "31 Jan 2026"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Feb = Table.AddColumn(bills,",
+        "    \"due\", each",
+        "      Date.AddMonths([day], 1)),",
+        "  Mar = Table.AddColumn(Feb,",
+        "    \"next\", each",
+        "      Date.AddMonths([due], 1))",
+        "in Mar"
+      ],
+      "ask": "A bill of 31 January, and month after month a new one. What is next?",
+      "right": "28 Mar",
+      "why": "Date.AddMonths() goes back to the last day that exists. The 31 is forgotten then, and all later dates stand on the 28th.",
+      "wrong": [
+        {
+          "text": "31 Mar",
+          "code": [
+            "let",
+            "  Feb = Table.AddColumn(bills,",
+            "    \"due\", each",
+            "      Date.AddMonths([day], 1)),",
+            "  Mar = Table.AddColumn(Feb,",
+            "    \"next\", each",
+            "      Date.AddMonths([day], 2))",
+            "in Mar"
+          ],
+          "why": "31 Mar needs both steps from the first day: Date.AddMonths([day], 2).",
+          "cols": [
+            "day",
+            "due",
+            "next"
+          ],
+          "rows": [
+            [
+              "31 Jan 2026",
+              "28 Feb 2026",
+              "31 Mar 2026"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "1 Apr",
+          "code": [
+            "let",
+            "  Feb = Table.AddColumn(bills,",
+            "    \"due\", each",
+            "      Date.AddDays([day], 30)),",
+            "  Mar = Table.AddColumn(Feb,",
+            "    \"next\", each",
+            "      Date.AddDays([due], 30))",
+            "in Mar"
+          ],
+          "why": "1 Apr comes from two times 30 days.",
+          "cols": [
+            "day",
+            "due",
+            "next"
+          ],
+          "rows": [
+            [
+              "31 Jan 2026",
+              "2 Mar 2026",
+              "1 Apr 2026"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "There is no 31 February, so it is the last day of the month.",
+          "cols": [
+            "day",
+            "due"
+          ],
+          "rows": [
+            [
+              "31 Jan 2026",
+              "28 Feb 2026"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "A month after 28 February is 28 March.",
+          "cols": [
+            "day",
+            "due",
+            "next"
+          ],
+          "rows": [
+            [
+              "31 Jan 2026",
+              "28 Feb 2026",
+              "28 Mar 2026"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the end of the month",
+          "code": [
+            "let",
+            "  Mar = Table.AddColumn(bills,",
+            "    \"next\", each Date.EndOfMonth(",
+            "      Date.AddMonths([day], 2)))",
+            "in Mar"
+          ],
+          "say": "When the last day is meant, say so.",
+          "cols": [
+            "day",
+            "next"
+          ],
+          "rows": [
+            [
+              "31 Jan 2026",
+              "31 Mar 2026"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the bill of 31 March",
+        "why": "Counted from the first day the 31 is not lost.",
+        "first": [
+          "let"
+        ],
+        "last": [
+          "in Mar"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "next"
+          ],
+          "rows": [
+            [
+              "31 Jan 2026",
+              "31 Mar 2026"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "day"
+          ],
+          "rows": [
+            [
+              "31 Jan 2026"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "Mar = Table.AddColumn(bills,",
+              "  \"next\", each",
+              "    Date.AddMonths([day], 2))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Mar = Table.AddColumn(bills,",
+              "  \"next\", each Date.AddMonths(",
+              "    Date.AddMonths([day], 1), 1))"
+            ],
+            "why": "On the way through February the 31 is lost."
+          },
+          {
+            "code": [
+              "Mar = Table.AddColumn(bills,",
+              "  \"next\", each",
+              "    Date.AddDays([day], 60))"
+            ],
+            "why": "Two months are not 60 days here."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "next"
+            ],
+            "rows": [
+              [
+                "31 Jan 2026",
+                "31 Mar 2026"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "next"
+            ],
+            "rows": [
+              [
+                "31 Jan 2026",
+                "28 Mar 2026"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "next"
+            ],
+            "rows": [
+              [
+                "31 Jan 2026",
+                "1 Apr 2026"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pq-024",
+      "topic": "Table.FirstN()",
+      "title": "It stops at the first no",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "9"
+            ],
+            [
+              "3",
+              "4"
+            ],
+            [
+              "4",
+              "7"
+            ],
+            [
+              "5",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Good = Table.FirstN(sales,",
+        "    each [eur] > 4)",
+        "in Good"
+      ],
+      "ask": "How many rows are left?",
+      "right": "2",
+      "why": "With a condition Table.FirstN() takes rows from the top as long as it is true. It is no filter.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "let",
+            "  Good = Table.SelectRows(sales,",
+            "    each [eur] > 4)",
+            "in Good"
+          ],
+          "why": "4 is Table.SelectRows(): it asks every row.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "9"
+            ],
+            [
+              "4",
+              "7"
+            ],
+            [
+              "5",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "let",
+            "  Good = Table.Skip(sales,",
+            "    each [eur] > 4)",
+            "in Good"
+          ],
+          "why": "3 is Table.Skip(), the rest: from day 3 on.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "3",
+              "4"
+            ],
+            [
+              "4",
+              "7"
+            ],
+            [
+              "5",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "note": "Day 3 has only 4, and nothing after it is looked at.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "what it is good for",
+          "code": [
+            "let",
+            "  Data = Table.Skip(sales,",
+            "    each [eur] <> 4)",
+            "in Data"
+          ],
+          "say": "Table.Skip() with a condition is handy for a file with some lines above the header: skip until the header comes.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "3",
+              "4"
+            ],
+            [
+              "4",
+              "7"
+            ],
+            [
+              "5",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "every day with more than 4",
+        "why": "Table.SelectRows() asks every row.",
+        "first": [
+          "let"
+        ],
+        "last": [
+          "in Good"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "9"
+            ],
+            [
+              "4",
+              "7"
+            ],
+            [
+              "5",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "9"
+            ],
+            [
+              "3",
+              "4"
+            ],
+            [
+              "4",
+              "7"
+            ],
+            [
+              "5",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "Good = Table.SelectRows(sales,",
+              "  each [eur] > 4)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Good = Table.FirstN(sales,",
+              "  each [eur] > 4)"
+            ],
+            "why": "This stops at day 3."
+          },
+          {
+            "code": [
+              "Good = Table.Skip(sales,",
+              "  each [eur] <= 4)"
+            ],
+            "why": "Day 1 has more than 4 already, so nothing is skipped."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "5"
+              ],
+              [
+                "2",
+                "9"
+              ],
+              [
+                "4",
+                "7"
+              ],
+              [
+                "5",
+                "8"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "5"
+              ],
+              [
+                "2",
+                "9"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "5"
+              ],
+              [
+                "2",
+                "9"
+              ],
+              [
+                "3",
+                "4"
+              ],
+              [
+                "4",
+                "7"
+              ],
+              [
+                "5",
+                "8"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "pq-025",
+      "topic": "[eur] or sales[eur]",
+      "title": "Every shop sold everything",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "7"
+            ],
+            [
+              "Oslo",
+              "9"
+            ],
+            [
+              "Rome",
+              "4"
+            ],
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "Rome",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "let",
+        "  Sum = Table.Group(sales, \"shop\",",
+        "    {\"sum\", each",
+        "      List.Sum(sales[eur])})",
+        "in Sum"
+      ],
+      "ask": "What is sum for Rome?",
+      "right": "33",
+      "why": "each gets the rows of the group, and [eur] is their column. sales is still the whole table, so every group has the same sum.",
+      "wrong": [
+        {
+          "text": "12",
+          "code": [
+            "let",
+            "  Sum = Table.Group(sales, \"shop\",",
+            "    {\"sum\", each List.Sum([eur])})",
+            "in Sum"
+          ],
+          "why": "12 needs [eur], short for _[eur]: the column of this group.",
+          "cols": [
+            "shop",
+            "sum"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "21"
+            ],
+            [
+              "Rome",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "8",
+          "code": [
+            "let",
+            "  Sum = Table.Group(sales, \"shop\",",
+            "    {\"sum\", each List.Max([eur])})",
+            "in Sum"
+          ],
+          "why": "8 is the largest sale of Rome.",
+          "cols": [
+            "shop",
+            "sum"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "9"
+            ],
+            [
+              "Rome",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 4,
+          "note": "sales[eur] is the column of the whole table.",
+          "cols": [
+            "shop",
+            "sum"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "33"
+            ],
+            [
+              "Rome",
+              "33"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the share",
+          "code": [
+            "let",
+            "  Sum = Table.Group(sales, \"shop\",",
+            "    {\"share\", each List.Sum([eur])",
+            "      / List.Sum(sales[eur])})",
+            "in Sum"
+          ],
+          "say": "Both together are useful: the group divided by the whole.",
+          "cols": [
+            "shop",
+            "share"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "0.64"
+            ],
+            [
+              "Rome",
+              "0.36"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the share of each shop",
+        "why": "[eur] is the group, sales[eur] the whole.",
+        "first": [
+          "let"
+        ],
+        "last": [
+          "in Sum"
+        ],
+        "indent": "  ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "shop",
+            "share"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "0.64"
+            ],
+            [
+              "Rome",
+              "0.36"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "7"
+            ],
+            [
+              "Oslo",
+              "9"
+            ],
+            [
+              "Rome",
+              "4"
+            ],
+            [
+              "Oslo",
+              "5"
+            ],
+            [
+              "Rome",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "Sum = Table.Group(sales, \"shop\",",
+              "  {\"share\", each List.Sum([eur])",
+              "    / List.Sum(sales[eur])})"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "Sum = Table.Group(sales, \"shop\",",
+              "  {\"share\", each List.Sum([eur])",
+              "    / List.Sum([eur])})"
+            ],
+            "why": "The group divided by itself is 1."
+          },
+          {
+            "code": [
+              "Sum = Table.Group(sales, \"shop\",",
+              "  {\"share\", each List.Sum([eur])})"
+            ],
+            "why": "This is the sum, not yet divided by the whole."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "share"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "0.64"
+              ],
+              [
+                "Rome",
+                "0.36"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "share"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "1"
+              ],
+              [
+                "Rome",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "share"
+            ],
+            "rows": [
+              [
+                "Oslo",
+                "21"
+              ],
+              [
+                "Rome",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    }
+  ]
+}

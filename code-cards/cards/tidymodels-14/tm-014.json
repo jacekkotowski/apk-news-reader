@@ -1,0 +1,85 @@
+{
+  "id": "tm-014",
+  "topic": "metrics over folds",
+  "title": "A mean of errors is not the error",
+  "setup": [
+    "folds <- tibble(fold = c(1, 1, 2, 2), eur = c(5, 7, 3, 9), .pred = c(5, 7, 7, 5))"
+  ],
+  "code": [
+    "folds |>",
+    "  group_by(fold) |>",
+    "  rmse(eur, .pred) |>",
+    "  summarise(",
+    "    rmse = mean(.estimate))"
+  ],
+  "notes": {
+    "1": "The predictions of a cross-validation with two folds.",
+    "2": "A metric works inside each group.",
+    "3": "Fold 1 has no error, fold 2 is wrong by 4 in both rows.",
+    "5": "collect_metrics() does the same: it gives the mean over the folds."
+  },
+  "ask": "What is rmse?",
+  "answer": "out$rmse",
+  "why": "It is worked out for each fold, 0 and 4, and then the mean is taken: 2. collect_metrics() of the package tune does the same.",
+  "wrong": [
+    {
+      "code": [
+        "folds |>",
+        "  rmse(eur, .pred) |>",
+        "  summarise(",
+        "    rmse = mean(.estimate))"
+      ],
+      "why": "2.83 is the rmse of all four rows together. With folds of the same size it is never smaller than the mean over the folds."
+    },
+    {
+      "code": [
+        "folds |>",
+        "  group_by(fold) |>",
+        "  rmse(eur, .pred) |>",
+        "  summarise(",
+        "    rmse = max(.estimate))"
+      ],
+      "why": "4 is the worst fold. The mean hides it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "all rows together",
+      "code": [
+        "folds |>",
+        "  rmse(eur, .pred)"
+      ],
+      "say": "The squares are added up over all rows, so the large errors count more. In tune: collect_predictions(), then rmse()."
+    },
+    {
+      "label": "mae()",
+      "code": [
+        "folds |>",
+        "  mae(eur, .pred)"
+      ],
+      "say": "There are no squares in mae(). With folds of the same size it is the same both ways, here 2."
+    }
+  ],
+  "write": {
+    "goal": "only the worst fold and its rmse",
+    "why": "The metric gives one row for each fold, and slice_max() keeps the largest.",
+    "code": [
+      "folds |>",
+      "  group_by(fold) |>",
+      "  rmse(eur, .pred) |>",
+      "  slice_max(.estimate)"
+    ],
+    "early": {
+      "3": "Without groups this is one number for all rows.",
+      "4": "There is no .estimate yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "slice_max(.estimate, by = fold)"
+        ],
+        "why": "This keeps the largest of each fold, and each fold has only one."
+      }
+    ]
+  }
+}

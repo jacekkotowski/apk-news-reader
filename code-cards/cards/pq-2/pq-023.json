@@ -1,0 +1,99 @@
+{
+  "id": "pq-023",
+  "topic": "Date.AddMonths()",
+  "title": "Two times one is not two",
+  "setup": [
+    "bills <- tibble(day = as.Date(\"2026-01-31\"))"
+  ],
+  "code": [
+    "let",
+    "  Feb = Table.AddColumn(bills,",
+    "    \"due\", each",
+    "      Date.AddMonths([day], 1)),",
+    "  Mar = Table.AddColumn(Feb,",
+    "    \"next\", each",
+    "      Date.AddMonths([due], 1))",
+    "in Mar"
+  ],
+  "notes": {
+    "4": "There is no 31 February, so it is the last day of the month.",
+    "7": "A month after 28 February is 28 March."
+  },
+  "ask": "A bill of 31 January, and month after month a new one. What is next?",
+  "answer": "format(out$`next`, \"%-d %b\")",
+  "why": "Date.AddMonths() goes back to the last day that exists. The 31 is forgotten then, and all later dates stand on the 28th.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Feb = Table.AddColumn(bills,",
+        "    \"due\", each",
+        "      Date.AddMonths([day], 1)),",
+        "  Mar = Table.AddColumn(Feb,",
+        "    \"next\", each",
+        "      Date.AddMonths([day], 2))",
+        "in Mar"
+      ],
+      "why": "31 Mar needs both steps from the first day: Date.AddMonths([day], 2)."
+    },
+    {
+      "code": [
+        "let",
+        "  Feb = Table.AddColumn(bills,",
+        "    \"due\", each",
+        "      Date.AddDays([day], 30)),",
+        "  Mar = Table.AddColumn(Feb,",
+        "    \"next\", each",
+        "      Date.AddDays([due], 30))",
+        "in Mar"
+      ],
+      "why": "1 Apr comes from two times 30 days."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the end of the month",
+      "code": [
+        "let",
+        "  Mar = Table.AddColumn(bills,",
+        "    \"next\", each Date.EndOfMonth(",
+        "      Date.AddMonths([day], 2)))",
+        "in Mar"
+      ],
+      "say": "When the last day is meant, say so."
+    }
+  ],
+  "write": {
+    "goal": "the bill of 31 March",
+    "why": "Counted from the first day the 31 is not lost.",
+    "code": [
+      "let",
+      "  Mar = Table.AddColumn(bills,",
+      "    \"next\", each",
+      "      Date.AddMonths([day], 2))",
+      "in Mar"
+    ],
+    "lines": [
+      2,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Mar = Table.AddColumn(bills,",
+          "  \"next\", each Date.AddMonths(",
+          "    Date.AddMonths([day], 1), 1))"
+        ],
+        "why": "On the way through February the 31 is lost."
+      },
+      {
+        "code": [
+          "Mar = Table.AddColumn(bills,",
+          "  \"next\", each",
+          "    Date.AddDays([day], 60))"
+        ],
+        "why": "Two months are not 60 days here."
+      }
+    ]
+  }
+}

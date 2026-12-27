@@ -1,0 +1,57 @@
+{
+  "id": "chk-008",
+  "topic": "conjointly()",
+  "title": "Two checks, two different rows",
+  "setup": [
+    "sales <- tibble(id = 1:4, eur = c(5, -1, 6, 8), city = c(\"Rome\", \"Oslo\", NA, \"Bern\"))"
+  ],
+  "code": [
+    "sales |>",
+    "  create_agent() |>",
+    "  conjointly(",
+    "    ~ col_vals_gt(., eur, 0),",
+    "    ~ col_vals_not_null(.,",
+    "        city)) |>",
+    "  interrogate()"
+  ],
+  "notes": {
+    "6": "A row passes only when it passes all of them."
+  },
+  "ask": "Each of the two checks has one bad row. How many rows are good?",
+  "answer": "out$validation_set$n_passed[1]",
+  "why": "Row 2 has a wrong price, row 3 no city. Two single checks say 3 of 4 each, and one easily reads “75 % are good”. What you can really use is what passes everything, and that is half.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  col_vals_not_null(city) |>",
+        "  interrogate()"
+      ],
+      "why": "That is what each check says alone."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_not_null(id) |>",
+        "  interrogate()"
+      ],
+      "why": "That would need a table without a bad row."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "two single checks",
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  col_vals_not_null(city) |>",
+        "  interrogate()"
+      ],
+      "say": "They tell you what is wrong. conjointly() tells you how much is left."
+    }
+  ]
+}

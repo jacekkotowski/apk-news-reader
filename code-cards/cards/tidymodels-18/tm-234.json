@@ -1,0 +1,77 @@
+{
+  "id": "tm-234",
+  "topic": "step_corr() before k_means()",
+  "title": "Three columns, one meaning",
+  "setup": [
+    "set.seed(3)",
+    "clients <- tibble(visits = rnorm(100, rep(c(8, 12), 50), 1.2), orders = visits * 0.5 + rnorm(100, 0, 0.2), items = visits * 2 + rnorm(100), eur = rnorm(100, rep(c(30, 70), each = 50), 6))"
+  ],
+  "long": {
+    "clients": "two groups by eur: about 30 and about 70"
+  },
+  "code": [
+    "recipe(~ ., clients) |>",
+    "  step_normalize(",
+    "    all_predictors()) |>",
+    "  workflow(",
+    "    k_means(num_clusters = 2) |>",
+    "      set_engine(\"stats\",",
+    "        nstart = 20)) |>",
+    "  fit(clients) |>",
+    "  augment(clients) |>",
+    "  summarise(eur = mean(eur),",
+    "    .by = .pred_cluster)"
+  ],
+  "look": {
+    "9": "slice(out, 1:4) |> select(.pred_cluster, visits, orders, eur)"
+  },
+  "notes": {
+    "9": "visits, orders and items go up and down together.",
+    "11": "Both clusters spend the same."
+  },
+  "ask": "By € there are two clear groups, 40 € apart. How far apart are the two clusters?",
+  "answer": "round(diff(range(out$eur)))",
+  "why": "k-means adds up the distances of all columns. visits, orders and items say the same thing, so it counts three times and wins against eur. step_corr() leaves one of them, step_pca() puts them together.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ ., clients) |>",
+        "  step_corr(all_predictors(),",
+        "    threshold = 0.9) |>",
+        "  step_normalize(",
+        "    all_predictors()) |>",
+        "  workflow(",
+        "    k_means(num_clusters = 2) |>",
+        "      set_engine(\"stats\",",
+        "        nstart = 20)) |>",
+        "  fit(clients) |>",
+        "  augment(clients) |>",
+        "  summarise(eur = mean(eur),",
+        "    .by = .pred_cluster)"
+      ],
+      "why": "That needs step_corr() first."
+    },
+    {
+      "code": [
+        "clients |>",
+        "  summarise(sd = sd(eur))"
+      ],
+      "answer": "round(out$sd)",
+      "why": "That is the standard deviation of eur."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "which columns stay?",
+      "code": [
+        "recipe(~ ., clients) |>",
+        "  step_corr(all_predictors(),",
+        "    threshold = 0.9) |>",
+        "  prep() |>",
+        "  tidy(number = 1) |>",
+        "  select(terms)"
+      ],
+      "say": "These two are taken out. One of the three stays, beside eur."
+    }
+  ]
+}

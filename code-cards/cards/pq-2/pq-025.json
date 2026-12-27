@@ -1,0 +1,86 @@
+{
+  "id": "pq-025",
+  "topic": "[eur] or sales[eur]",
+  "title": "Every shop sold everything",
+  "setup": [
+    "sales <- tibble(shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Oslo\", \"Rome\"), eur = c(7, 9, 4, 5, 8))"
+  ],
+  "code": [
+    "let",
+    "  Sum = Table.Group(sales, \"shop\",",
+    "    {\"sum\", each",
+    "      List.Sum(sales[eur])})",
+    "in Sum"
+  ],
+  "notes": {
+    "4": "sales[eur] is the column of the whole table."
+  },
+  "ask": "What is sum for Rome?",
+  "answer": "out$sum[out$shop == \"Rome\"]",
+  "why": "each gets the rows of the group, and [eur] is their column. sales is still the whole table, so every group has the same sum.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Sum = Table.Group(sales, \"shop\",",
+        "    {\"sum\", each List.Sum([eur])})",
+        "in Sum"
+      ],
+      "why": "12 needs [eur], short for _[eur]: the column of this group."
+    },
+    {
+      "code": [
+        "let",
+        "  Sum = Table.Group(sales, \"shop\",",
+        "    {\"sum\", each List.Max([eur])})",
+        "in Sum"
+      ],
+      "why": "8 is the largest sale of Rome."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the share",
+      "code": [
+        "let",
+        "  Sum = Table.Group(sales, \"shop\",",
+        "    {\"share\", each List.Sum([eur])",
+        "      / List.Sum(sales[eur])})",
+        "in Sum"
+      ],
+      "say": "Both together are useful: the group divided by the whole."
+    }
+  ],
+  "write": {
+    "goal": "the share of each shop",
+    "why": "[eur] is the group, sales[eur] the whole.",
+    "code": [
+      "let",
+      "  Sum = Table.Group(sales, \"shop\",",
+      "    {\"share\", each List.Sum([eur])",
+      "      / List.Sum(sales[eur])})",
+      "in Sum"
+    ],
+    "lines": [
+      2,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Sum = Table.Group(sales, \"shop\",",
+          "  {\"share\", each List.Sum([eur])",
+          "    / List.Sum([eur])})"
+        ],
+        "why": "The group divided by itself is 1."
+      },
+      {
+        "code": [
+          "Sum = Table.Group(sales, \"shop\",",
+          "  {\"share\", each List.Sum([eur])})"
+        ],
+        "why": "This is the sum, not yet divided by the whole."
+      }
+    ]
+  }
+}

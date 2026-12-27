@@ -1,0 +1,55 @@
+{
+  "id": "tm-032",
+  "topic": "penalty(range)",
+  "title": "The range is an exponent",
+  "setup": [],
+  "code": [
+    "penalty(range = c(0, 1)) |>",
+    "  grid_regular(levels = 3)"
+  ],
+  "look": {
+    "1": "tibble(from = out$range$lower, to = out$range$upper)"
+  },
+  "notes": {
+    "1": "From 0 to 1, it seems.",
+    "2": "10 to the power of 0, 0.5 and 1."
+  },
+  "ask": "Three values for a penalty, range from 0 to 1. What is the greatest?",
+  "answer": "max(out$penalty)",
+  "why": "penalty() works on a logarithmic scale, so its range takes the powers of 10. For 0.01 to 1 write range = c(-2, 0). learn_rate() and cost_complexity() are the same.",
+  "wrong": [
+    {
+      "code": [
+        "penalty(range = c(-2, 0)) |>",
+        "  grid_regular(levels = 3)"
+      ],
+      "why": "1 needs range = c(-2, 0)."
+    },
+    {
+      "code": [
+        "penalty(range = c(0, 0.5)) |>",
+        "  grid_regular(levels = 3)"
+      ],
+      "why": "3.16 is 10 to the power of 0.5, the value in the middle."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "no range at all",
+      "code": [
+        "penalty() |>",
+        "  grid_regular(levels = 5)"
+      ],
+      "say": "The default goes from 10^-10 to 1. Of five values four are next to nothing: a waste of time for most data."
+    },
+    {
+      "label": "trans = NULL",
+      "code": [
+        "penalty(range = c(0, 1),",
+        "    trans = NULL) |>",
+        "  grid_regular(levels = 3)"
+      ],
+      "say": "Without the logarithm the range means what it says."
+    }
+  ]
+}

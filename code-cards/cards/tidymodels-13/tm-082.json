@@ -1,0 +1,80 @@
+{
+  "id": "tm-082",
+  "topic": "accuracy() with a rare class",
+  "title": "95 % right, and useless",
+  "setup": [
+    "tests <- tibble(ill = factor(c(\"yes\", \"no\"), c(\"yes\", \"no\")), guess = factor(c(\"no\", \"no\"), c(\"yes\", \"no\")), n = c(5, 95))"
+  ],
+  "code": [
+    "tests |>",
+    "  uncount(n) |>",
+    "  accuracy(ill, guess)"
+  ],
+  "look": {
+    "2": "count(out, ill, guess)"
+  },
+  "notes": {
+    "1": "This model says “no” to everybody."
+  },
+  "ask": "The model finds none of the 5 ill people. What is its accuracy?",
+  "answer": "out$.estimate",
+  "why": "Accuracy counts the healthy ones that are left alone, and here they are nearly all. bal_accuracy() is the mean of the shares found in each class, kap() asks what is better than by chance.",
+  "wrong": [
+    {
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  bal_accuracy(ill, guess)"
+      ],
+      "why": "0.5 is bal_accuracy(): all healthy ones, no ill one."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  sens(ill, guess)"
+      ],
+      "why": "0 is sens(): the share of the ill that are found."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "several at once",
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  metric_set(accuracy, sens,",
+        "    bal_accuracy, kap)(",
+        "    ill, estimate = guess)"
+      ],
+      "say": "One line for each. Only the first one looks good."
+    }
+  ],
+  "write": {
+    "goal": "0 for a model that is no better than chance",
+    "why": "kap() takes away what you would get by chance.",
+    "code": [
+      "tests |>",
+      "  uncount(n) |>",
+      "  kap(ill, guess)"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "accuracy(ill, guess)"
+        ],
+        "why": "This is 0.95, for saying “no” to all."
+      },
+      {
+        "code": [
+          "bal_accuracy(ill, guess)"
+        ],
+        "why": "By chance this one says 0.5."
+      }
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "id": "tv-064",
+  "topic": "rename_with()",
+  "title": "A space at the end",
+  "setup": [
+    "raw <- tibble(\"Shop Name\" = c(\"A\", \"B\"), \"EUR \" = c(5, 7))"
+  ],
+  "code": [
+    "raw |>",
+    "  rename_with(\\(x) x |>",
+    "    str_to_lower() |>",
+    "    str_replace_all(\" \", \"_\"))"
+  ],
+  "look": {
+    "1": "out"
+  },
+  "notes": {
+    "1": "Names as they come from Excel. The second one ends with a space that nobody sees."
+  },
+  "ask": "What is the second column called now?",
+  "answer": "names(out)[2]",
+  "why": "The space at the end becomes _ like every other one. str_squish() first takes away spaces at both ends and double ones inside.",
+  "wrong": [
+    {
+      "code": [
+        "raw |>",
+        "  rename_with(\\(x) x |>",
+        "    str_squish() |>",
+        "    str_to_lower() |>",
+        "    str_replace_all(\" \", \"_\"))"
+      ],
+      "why": "eur needs str_squish() first."
+    },
+    {
+      "code": [
+        "raw |>",
+        "  rename_with(\\(x) x |>",
+        "    str_replace_all(\" \", \"_\"))"
+      ],
+      "why": "EUR_ is still in capitals."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "clean first",
+      "code": [
+        "raw |>",
+        "  rename_with(\\(x) x |>",
+        "    str_squish() |>",
+        "    str_to_lower() |>",
+        "    str_replace_all(\" \", \"_\"))"
+      ],
+      "say": "Three steps that fit nearly every table from Excel."
+    },
+    {
+      "label": "only some columns",
+      "code": [
+        "raw |>",
+        "  rename_with(str_to_upper,",
+        "    starts_with(\"Shop\"))"
+      ],
+      "say": "The second argument chooses the columns."
+    }
+  ],
+  "write": {
+    "goal": "the same table with the names shop and eur",
+    "why": "set_names() gives new names by their place.",
+    "code": [
+      "raw |>",
+      "  rename_with(str_squish) |>",
+      "  rename(shop = \"Shop Name\",",
+      "    eur = \"EUR\")"
+    ],
+    "early": {
+      "4": "The name still has its space at the end, so R does not find EUR."
+    },
+    "wrong": [
+      {
+        "code": [
+          "rename_with(str_to_lower)"
+        ],
+        "why": "Then the names are found in small letters only."
+      }
+    ]
+  }
+}

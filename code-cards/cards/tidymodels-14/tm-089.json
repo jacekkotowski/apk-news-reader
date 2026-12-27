@@ -1,0 +1,87 @@
+{
+  "id": "tm-089",
+  "topic": "rmse() or mae()",
+  "title": "Two judges, two winners",
+  "setup": [
+    "preds <- tibble(model = c(\"A\", \"A\", \"A\", \"B\", \"B\", \"B\"), eur = c(20, 30, 40, 20, 30, 40), .pred = c(23, 33, 43, 20, 30, 48))"
+  ],
+  "code": [
+    "preds |>",
+    "  group_by(model) |>",
+    "  rmse(eur, .pred) |>",
+    "  slice_min(.estimate)"
+  ],
+  "notes": {
+    "1": "A is always 3 off. B is right two times and 8 off once.",
+    "3": "sqrt(8² / 3) is 4.6."
+  },
+  "ask": "Which model wins?",
+  "answer": "out$model",
+  "why": "rmse() squares first, so one big miss weighs more than many small ones. For mae() an error of 8 is just eight times an error of 1. Which one is right depends on what a big miss costs you.",
+  "wrong": [
+    {
+      "code": [
+        "preds |>",
+        "  group_by(model) |>",
+        "  mae(eur, .pred) |>",
+        "  slice_min(.estimate)"
+      ],
+      "why": "B wins with mae(): 2.67 to 3."
+    },
+    {
+      "code": [
+        "preds |>",
+        "  group_by(model) |>",
+        "  rsq(eur, .pred) |>",
+        "  filter(.estimate > 0.9) |>",
+        "  summarise(model = str_flatten(",
+        "    model, \" and \"))"
+      ],
+      "why": "A and B both have an R² over 0.9."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "side by side",
+      "code": [
+        "preds |>",
+        "  group_by(model) |>",
+        "  metric_set(rmse, mae)(",
+        "    eur, .pred) |>",
+        "  pivot_wider(names_from =",
+        "    .metric, values_from =",
+        "    .estimate) |>",
+        "  select(model, rmse, mae)"
+      ],
+      "say": "When they disagree, look at the greatest errors."
+    }
+  ],
+  "write": {
+    "goal": "the model with the smallest mean error",
+    "why": "mae() counts every euro the same.",
+    "code": [
+      "preds |>",
+      "  group_by(model) |>",
+      "  mae(eur, .pred) |>",
+      "  slice_min(.estimate)"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "rmse(eur, .pred)"
+        ],
+        "why": "The one big miss of B counts too much here."
+      },
+      {
+        "code": [
+          "rsq(eur, .pred)"
+        ],
+        "why": "The smallest R² is the worst one."
+      }
+    ]
+  }
+}

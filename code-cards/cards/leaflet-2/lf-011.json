@@ -1,0 +1,73 @@
+{
+  "id": "lf-011",
+  "topic": "addCircles() or addCircleMarkers()",
+  "title": "A circle that grows",
+  "setup": [
+    "shops <- tribble(~city, ~lat, ~lng, ~eur,",
+    "  \"Rome\", 41.9, 12.5, 10,",
+    "  \"Bern\", 46.9, 7.4, 40,",
+    "  \"Oslo\", 59.9, 10.8, 90)"
+  ],
+  "touch": [
+    {
+      "zoom": 5
+    }
+  ],
+  "code": [
+    "leaflet(shops) |>",
+    "  addTiles() |>",
+    "  setView(10, 47, zoom = 4) |>",
+    "  addCircleMarkers(radius = 10)"
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "2": "The background.",
+    "3": "Zoom 4 at the start. Every picture here is taken after the reader has zoomed to 5.",
+    "4": "The radius is in pixels, and it stays the same."
+  },
+  "ask": "radius = 10 at zoom 4. How many pixels is it at zoom 5?",
+  "answer": "shape(out, 1)$pixels",
+  "why": "addCircleMarkers() counts in pixels: a mark on the glass. addCircles() counts in metres: a place on the earth that doubles with every zoom.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  setView(10, 47, zoom = 4) |>",
+        "  addCircleMarkers(radius = 20)"
+      ],
+      "why": "20 would be a circle that grows with the map, as those of addCircles() do."
+    },
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  setView(10, 47, zoom = 4) |>",
+        "  addCircleMarkers(radius = 5)"
+      ],
+      "why": "5 would be a circle that shrinks. Neither of the two does that."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "addCircles()",
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  setView(10, 47, zoom = 4) |>",
+        "  addCircles(radius = 200000)"
+      ],
+      "say": "200 km around each shop. For a reach or a delivery area this is the right one; for a number, such as sales, take pixels."
+    },
+    {
+      "label": "addCircles(radius = 10)",
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  setView(10, 47, zoom = 4) |>",
+        "  addCircles(radius = 10)"
+      ],
+      "say": "Ten metres. Only the edge of the circle can be seen, a dot."
+    }
+  ]
+}

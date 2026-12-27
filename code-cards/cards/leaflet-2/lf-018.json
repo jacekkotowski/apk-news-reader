@@ -1,0 +1,68 @@
+{
+  "id": "lf-018",
+  "topic": "colorBin(bins = 4)",
+  "title": "Four, more or less",
+  "setup": [
+    "shops <- tribble(~city, ~lat, ~lng, ~eur,",
+    "  \"Rome\", 41.9, 12.5, 11,",
+    "  \"Bern\", 46.9, 7.4, 42,",
+    "  \"Oslo\", 59.9, 10.8, 97)"
+  ],
+  "code": [
+    "leaflet(shops) |>",
+    "  addTiles() |>",
+    "  addLegend(",
+    "    pal = colorBin(\"Blues\",",
+    "      shops$eur, bins = 4),",
+    "    values = ~eur)"
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "2": "The background.",
+    "6": "The limits are round numbers, 0, 20, 40 and so on. That is more important to colorBin() than your 4."
+  },
+  "ask": "bins = 4. How many classes does the legend have?",
+  "answer": "length(out$x$calls[[2]]$args[[1]]$labels)",
+  "why": "pretty = TRUE is the default: bins is only a wish, and round limits win. Give the limits themselves, or pretty = FALSE.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addLegend(",
+        "    pal = colorBin(\"Blues\",",
+        "      shops$eur, bins = 4,",
+        "      pretty = FALSE),",
+        "    values = ~eur)"
+      ],
+      "why": "4 needs pretty = FALSE, and the limits are 11, 32.5, 54 and so on."
+    },
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addLegend(",
+        "    pal = colorBin(\"Blues\",",
+        "      shops$eur,",
+        "      bins = c(0, 50, 100)),",
+        "    values = ~eur)"
+      ],
+      "why": "2 comes from three limits, 0, 50 and 100."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "your own limits",
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addLegend(",
+        "    pal = colorBin(\"Blues\",",
+        "      shops$eur,",
+        "      bins = c(0, 25, 50, 100)),",
+        "    values = ~eur)"
+      ],
+      "say": "The surest way: the classes mean something, and a map of next year has the same."
+    }
+  ]
+}

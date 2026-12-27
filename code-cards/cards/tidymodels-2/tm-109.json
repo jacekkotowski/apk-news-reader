@@ -1,0 +1,78 @@
+{
+  "id": "tm-109",
+  "topic": "a role that is needed later",
+  "title": "The model stops for a number it never uses",
+  "setup": [
+    "items <- tibble(id = 1:3, kg = c(1, 3, 2), eur = c(2, 6, 4))",
+    "new <- tibble(kg = 5)"
+  ],
+  "code": [
+    "recipe(eur ~ ., data = items) |>",
+    "  update_role(id,",
+    "    new_role = \"id\") |>",
+    "  update_role_requirements(\"id\",",
+    "    bake = FALSE) |>",
+    "  workflow(linear_reg()) |>",
+    "  fit(items) |>",
+    "  predict(new)"
+  ],
+  "look": {
+    "1": "select(summary(out), variable, role)",
+    "3": "select(summary(out), variable, role)",
+    "5": "select(summary(out), variable, role)",
+    "6": "tibble(fitted = out$trained)",
+    "7": "select(tidy(out), term, estimate)"
+  },
+  "notes": {
+    "1": "All but eur are predictors, the number of the row too.",
+    "3": "The model does not see id any more, but the recipe still asks for it.",
+    "5": "New rows may come without an id.",
+    "7": "id is not in the model."
+  },
+  "ask": "New rows have no id. What does the model predict for 5 kg?",
+  "answer": "round(out$.pred, 1)",
+  "why": "A column with a role of your own is no predictor, but by default it has to be there in new rows too. Without update_role_requirements() the prediction stops. Often you find out only in production.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(eur ~ ., data = items) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(items) |>",
+        "  predict(mutate(new, id = NA))"
+      ],
+      "why": "NA comes when id is still a predictor and is missing."
+    },
+    {
+      "code": [
+        "items |>",
+        "  summarise(.pred = mean(eur))"
+      ],
+      "why": "4 is the mean price."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without it",
+      "code": [
+        "recipe(eur ~ ., data = items) |>",
+        "  update_role(id,",
+        "    new_role = \"id\") |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(items) |>",
+        "  predict(new)"
+      ],
+      "stops": true,
+      "say": "It stops, although the model does not use the id."
+    },
+    {
+      "label": "only what is needed",
+      "code": [
+        "recipe(eur ~ kg, data = items) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(items) |>",
+        "  predict(new)"
+      ],
+      "say": "A formula with only the predictors asks for nothing else. But then you cannot keep the id beside the predictions."
+    }
+  ]
+}

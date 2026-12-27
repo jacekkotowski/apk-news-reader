@@ -1,0 +1,83 @@
+{
+  "id": "tm-042",
+  "topic": "step_indicate_na()",
+  "title": "No gap was ever there",
+  "setup": [
+    "boxes <- tibble(kg = c(2, NA, 6, NA), eur = c(5, 7, 9, 8))"
+  ],
+  "code": [
+    "recipe(eur ~ kg, data = boxes) |>",
+    "  step_impute_mean(kg) |>",
+    "  step_indicate_na(kg) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL)"
+  ],
+  "notes": {
+    "3": "This step should mark the rows where kg was missing.",
+    "5": "The gaps were filled before anybody looked for them."
+  },
+  "ask": "How many rows does na_ind_kg mark?",
+  "answer": "sum(out$na_ind_kg)",
+  "why": "Each step sees what the steps before it have left. That a value is missing can be the best predictor of all, so mark the gaps first and fill them then.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(eur ~ kg, data = boxes) |>",
+        "  step_indicate_na(kg) |>",
+        "  step_impute_mean(kg) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "2 needs step_indicate_na() first."
+    },
+    {
+      "code": [
+        "recipe(eur ~ kg, data = boxes) |>",
+        "  step_mutate(na_ind_kg =",
+        "    as.integer(is.na(kg) |",
+        "      kg > 5)) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "3 marks the heavy box as well."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_naomit()",
+      "code": [
+        "recipe(eur ~ kg, data = boxes) |>",
+        "  step_naomit(kg) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "say": "Half of the rows are gone. A filled value with a mark beside it keeps them."
+    }
+  ],
+  "write": {
+    "goal": "gaps marked and filled with the mean",
+    "why": "Mark first, fill afterwards.",
+    "code": [
+      "recipe(eur ~ kg, data = boxes) |>",
+      "  step_indicate_na(kg) |>",
+      "  step_impute_mean(kg) |>",
+      "  prep() |>",
+      "  bake(new_data = NULL)"
+    ],
+    "lines": [
+      2,
+      3
+    ],
+    "early": {
+      "3": "After this there is no gap to mark any more."
+    },
+    "wrong": [
+      {
+        "code": [
+          "step_naomit(kg)"
+        ],
+        "why": "This drops the rows with a gap."
+      }
+    ]
+  }
+}

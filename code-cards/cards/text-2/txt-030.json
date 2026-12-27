@@ -1,0 +1,80 @@
+{
+  "id": "txt-030",
+  "topic": "\\\\1 and \\\\2",
+  "title": "Mrs Van Eva Dyke",
+  "setup": [
+    "people <- tibble(name = c(\"Smith, Ann\", \"Van Dyke, Eva\"))"
+  ],
+  "code": [
+    "people |>",
+    "  mutate(name = str_replace(name,",
+    "    \"(\\\\w+), (\\\\w+)\", \"\\\\2 \\\\1\"))"
+  ],
+  "notes": {
+    "3": "The pattern fits only “Dyke, Eva”. The word before it stays where it is."
+  },
+  "ask": "What becomes of “Van Dyke, Eva”?",
+  "answer": "out$name[2]",
+  "why": "\\\\w+ is one word, so only the last word before the comma changes its place. str_replace() touches only the part that fits. Describe the whole text: \"^(.+), (.+)$\".",
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  mutate(name = str_replace(name,",
+        "    \"^(.+), (.+)$\", \"\\\\2 \\\\1\"))"
+      ],
+      "why": "“Eva Van Dyke” needs (.+), everything up to the comma."
+    },
+    {
+      "code": [
+        "people |>",
+        "  mutate(name =",
+        "    str_remove(name, \",\"))"
+      ],
+      "why": "“Van Dyke Eva” is what is left when only the comma goes."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "separate, then join",
+      "code": [
+        "people |>",
+        "  separate_wider_delim(name, \", \",",
+        "    names = c(\"last\", \"first\")) |>",
+        "  unite(name, first, last,",
+        "    sep = \" \")"
+      ],
+      "say": "Without a pattern. unite() glues columns together."
+    }
+  ],
+  "write": {
+    "goal": "every name with the first name in front",
+    "why": "(.+) takes everything up to the comma.",
+    "code": [
+      "people |>",
+      "  mutate(",
+      "    name = str_replace(name,",
+      "      \"^(.+), (.+)$\", \"\\\\2 \\\\1\")",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "name = str_replace(name,",
+          "  \"(\\\\w+), (\\\\w+)\", \"\\\\2 \\\\1\")"
+        ],
+        "why": "One word before the comma is not enough for Van Dyke."
+      },
+      {
+        "code": [
+          "name = str_remove(name, \".+, \")"
+        ],
+        "why": "This keeps the first name only."
+      }
+    ]
+  }
+}

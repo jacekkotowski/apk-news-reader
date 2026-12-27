@@ -1,0 +1,51 @@
+{
+  "id": "st-008",
+  "topic": "p.adjust()",
+  "title": "Four tests, one left",
+  "setup": [
+    "tests <- tibble(q = c(\"a\", \"b\", \"c\", \"d\"), p = c(0.01, 0.02, 0.03, 0.04))"
+  ],
+  "code": [
+    "tests |>",
+    "  mutate(p2 = p.adjust(p)) |>",
+    "  filter(p2 < 0.05)"
+  ],
+  "notes": {
+    "2": "The default is the method of Holm: the smallest p times 4, the next times 3, and never smaller than the one before.",
+    "3": "Only a is left."
+  },
+  "ask": "All four p-values are below 0.05. How many are left?",
+  "answer": "nrow(out)",
+  "why": "The more questions, the more false alarms. Holm holds the chance of a single false alarm at 5 %. \"BH\" holds the share of false alarms among those found, and lets more through.",
+  "wrong": [
+    {
+      "code": [
+        "tests |>",
+        "  mutate(",
+        "    p2 = p.adjust(p, \"BH\")) |>",
+        "  filter(p2 < 0.05)"
+      ],
+      "why": "4 needs \"BH\": the false discovery rate."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  mutate(",
+        "    p2 = p.adjust(p, n = 10)) |>",
+        "  filter(p2 < 0.05)"
+      ],
+      "why": "0 comes when you admit that you have asked ten questions: n = 10."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "side by side",
+      "code": [
+        "tests |>",
+        "  mutate(holm = p.adjust(p),",
+        "    bh = p.adjust(p, \"BH\"))"
+      ],
+      "say": "Holm for a few planned questions, BH for a search among many."
+    }
+  ]
+}

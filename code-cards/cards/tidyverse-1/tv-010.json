@@ -1,0 +1,100 @@
+{
+  "id": "tv-010",
+  "topic": "case_when",
+  "title": "Which line wins?",
+  "setup": [
+    "orders <- tibble(id = c(1, 2, 3), amount = c(5, 50, 120))"
+  ],
+  "code": [
+    "orders |>",
+    "  mutate(size = case_when(",
+    "    amount > 10 ~ \"medium\",",
+    "    amount > 100 ~ \"big\",",
+    "    .default = \"small\"",
+    "  ))"
+  ],
+  "ask": "What is size for the amount of 120?",
+  "answer": "out$size[3]",
+  "why": "case_when() stops at the first line that is TRUE. 120 > 10 is already TRUE, so the \"big\" line is never reached.",
+  "notes": {
+    "1": "Three orders.",
+    "6": "No order is \"big\", although one is over 100."
+  },
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  mutate(size = case_when(",
+        "    amount > 100 ~ \"big\",",
+        "    amount > 10 ~ \"medium\",",
+        "    .default = \"small\"",
+        "  ))"
+      ],
+      "why": "\"big\" is what you get when the strictest line comes first. Here it comes second."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  mutate(size = case_when(",
+        "    TRUE ~ \"small\",",
+        "    amount > 10 ~ \"medium\",",
+        "    amount > 100 ~ \"big\"",
+        "  ))"
+      ],
+      "why": "\"small\" would win only if it stood first. .default is used when no other line is TRUE."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "strictest first",
+      "code": [
+        "orders |>",
+        "  mutate(size = case_when(",
+        "    amount > 100 ~ \"big\",",
+        "    amount > 10 ~ \"medium\",",
+        "    .default = \"small\"",
+        "  ))"
+      ],
+      "say": "The right order: from the narrowest condition to the widest."
+    },
+    {
+      "label": "no .default",
+      "code": [
+        "orders |>",
+        "  mutate(size = case_when(",
+        "    amount > 100 ~ \"big\",",
+        "    amount > 10 ~ \"medium\"",
+        "  ))"
+      ],
+      "say": "An amount that matches no line gets NA."
+    }
+  ],
+  "write": {
+    "goal": "small up to 10, medium up to 100, then big",
+    "why": "case_when() stops at the first line that is TRUE, so the strictest line stands first.",
+    "code": [
+      "orders |>",
+      "  mutate(size = case_when(",
+      "    amount > 100 ~ \"big\",",
+      "    amount > 10 ~ \"medium\",",
+      "    .default = \"small\"",
+      "  ))"
+    ],
+    "lines": [
+      3,
+      5
+    ],
+    "early": {
+      "4": "120 > 10 is TRUE too, so 120 would be medium before the \"big\" line has a chance.",
+      "5": ".default is only for the amounts that no line fits."
+    },
+    "wrong": [
+      {
+        "code": [
+          "TRUE ~ \"small\""
+        ],
+        "why": "TRUE fits every amount that is still left, so no line after it counts."
+      }
+    ]
+  }
+}

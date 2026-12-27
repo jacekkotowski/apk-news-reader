@@ -1,0 +1,80 @@
+{
+  "id": "tm-160",
+  "topic": "the error on known rows",
+  "title": "Perfect at home",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "decision_tree(\"regression\",",
+    "    min_n = 2,",
+    "    cost_complexity = 0) |>",
+    "  fit(mpg ~ wt + hp, mtcars) |>",
+    "  augment(mtcars) |>",
+    "  rmse(mpg, .pred)"
+  ],
+  "look": {
+    "3": "tibble(model = class(out)[1])",
+    "4": "tibble(leaves = sum(out$fit$frame$var == \"<leaf>\"))",
+    "5": "head(select(out, mpg, .pred, wt, hp), 4)"
+  },
+  "notes": {
+    "4": "The tree grows until nearly every car has its own leaf.",
+    "5": "The predictions are the cars themselves."
+  },
+  "ask": "On folds this tree is wrong by 3.6 miles. By how much on its own training rows?",
+  "answer": "round(out$.estimate, 1)",
+  "why": "A flexible model can learn its rows by heart. The error on training rows says how flexible it is, not how good. If both numbers are far apart, make the model simpler. If both are high, it is too simple.",
+  "wrong": [
+    {
+      "code": [
+        "decision_tree(\"regression\",",
+        "    min_n = 2,",
+        "    cost_complexity = 0) |>",
+        "  fit_resamples(mpg ~ wt + hp,",
+        "    vfold_cv(mtcars, 5)) |>",
+        "  collect_metrics() |>",
+        "  filter(.metric == \"rmse\") |>",
+        "  transmute(.estimate = mean)"
+      ],
+      "answer": "round(out$.estimate, 1)",
+      "why": "3.6 is the error on folds."
+    },
+    {
+      "code": [
+        "linear_reg() |>",
+        "  fit(mpg ~ wt + hp, mtcars) |>",
+        "  augment(mtcars) |>",
+        "  rmse(mpg, .pred)"
+      ],
+      "answer": "round(out$.estimate, 1)",
+      "why": "2.5 is a line on its own rows. On folds it has nearly the same error."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "on folds",
+      "code": [
+        "decision_tree(\"regression\",",
+        "    min_n = 2,",
+        "    cost_complexity = 0) |>",
+        "  fit_resamples(mpg ~ wt + hp,",
+        "    vfold_cv(mtcars, 5)) |>",
+        "  collect_metrics() |>",
+        "  select(.metric, mean, std_err)"
+      ],
+      "say": "Cars that the tree has not seen."
+    },
+    {
+      "label": "a line on folds",
+      "code": [
+        "linear_reg() |>",
+        "  fit_resamples(mpg ~ wt + hp,",
+        "    vfold_cv(mtcars, 5)) |>",
+        "  collect_metrics() |>",
+        "  select(.metric, mean, std_err)"
+      ],
+      "say": "The simple model is worse at home and better outside."
+    }
+  ]
+}

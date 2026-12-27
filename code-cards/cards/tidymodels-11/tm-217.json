@@ -1,0 +1,82 @@
+{
+  "id": "tm-217",
+  "topic": "annealing after a grid",
+  "title": "Between the points of the grid",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "linear_reg(penalty = tune()) |>",
+    "  set_engine(\"glmnet\") |>",
+    "  tune_sim_anneal(mpg ~ .,",
+    "    vfold_cv(mtcars, 5),",
+    "    initial = 4, iter = 8,",
+    "    param_info = parameters(",
+    "      penalty(c(-2, 0))),",
+    "    metrics = metric_set(rmse)) |>",
+    "  collect_metrics() |>",
+    "  mutate(grid = .iter == 0) |>",
+    "  slice_min(mean, by = grid) |>",
+    "  select(grid, penalty, mean)"
+  ],
+  "look": {
+    "1": "tibble(engine = out$engine, mode = out$mode)",
+    "2": "tibble(engine = out$engine, mode = out$mode)",
+    "8": "tibble(steps = max(out$.iter))",
+    "9": "out |> select(.iter, penalty, mean, std_err) |> head(9)",
+    "10": "out |> select(.iter, grid, penalty, mean) |> head(9)",
+    "11": "select(out, .iter, grid, penalty, mean)"
+  },
+  "notes": {
+    "8": "initial = 4: first a small grid. The search starts from its best candidate.",
+    "9": ".iter 0 is the grid. Then the steps go around, between its points.",
+    "12": "The best one of the grid, and the best one of the eight steps."
+  },
+  "ask": "The best rmse of the grid is 2.76. By how much do eight more steps improve it?",
+  "answer": "round(diff(range(out$mean)), 2)",
+  "why": "The step found a better place between two points of the grid, but the gain is much smaller than std_err: nobody would notice it. That is the good use of annealing after a grid: a cheap check that the grid has not missed something large.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(gain = 0)"
+      ],
+      "answer": "out$gain",
+      "why": "0 would be a grid that was perfect already."
+    },
+    {
+      "code": [
+        "linear_reg(penalty = tune()) |>",
+        "  set_engine(\"glmnet\") |>",
+        "  tune_sim_anneal(mpg ~ .,",
+        "    vfold_cv(mtcars, 5),",
+        "    initial = 4, iter = 8,",
+        "    param_info = parameters(",
+        "      penalty(c(-2, 0))),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics() |>",
+        "  slice_min(mean) |>",
+        "  select(penalty, mean, std_err)"
+      ],
+      "answer": "round(out$std_err, 2)",
+      "why": "This is std_err: how unsure the mean itself is."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a grid of 11, the same price",
+      "code": [
+        "linear_reg(penalty = tune()) |>",
+        "  set_engine(\"glmnet\") |>",
+        "  tune_grid(mpg ~ .,",
+        "    vfold_cv(mtcars, 5),",
+        "    grid = tibble(penalty =",
+        "      10^seq(-2, 0, 0.2)),",
+        "    metrics = metric_set(rmse)) |>",
+        "  show_best(metric = \"rmse\",",
+        "    n = 2) |>",
+        "  select(penalty, mean, std_err)"
+      ],
+      "say": "Eleven candidates, and the same place. A grid can run on many cores at once, annealing goes step by step."
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "id": "gg-012",
+  "topic": "legend.position.inside",
+  "title": "The place inside is not enough",
+  "setup": [
+    "sales <- tibble(kg = c(1, 2, 3, 4), eur = c(2, 3, 5, 4), shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\"))"
+  ],
+  "code": [
+    "ggplot(sales,",
+    "  aes(kg, eur, colour = shop)) +",
+    "  geom_point(size = 3) +",
+    "  theme(legend.position.inside =",
+    "    c(0.2, 0.8))"
+  ],
+  "notes": {
+    "2": "No layer yet, so there is no legend either.",
+    "3": "The legend stands on the right, as always.",
+    "5": "This only says where it would stand if it were inside."
+  },
+  "ask": "Where is the legend now?",
+  "answer": "legend_at(out)",
+  "why": "Since 3.5 there are two settings: legend.position = \"inside\" says that it goes inside, legend.position.inside says where. The second one alone does nothing, and R does not warn.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(kg, eur, colour = shop)) +",
+        "  geom_point(size = 3) +",
+        "  theme(",
+        "    legend.position = \"inside\",",
+        "    legend.position.inside =",
+        "      c(0.2, 0.8))"
+      ],
+      "why": "For inside, legend.position = \"inside\" is needed too."
+    },
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(kg, eur, colour = shop)) +",
+        "  geom_point(size = 3) +",
+        "  theme_sub_legend(",
+        "    position = \"bottom\")"
+      ],
+      "why": "For bottom you have to say so: legend.position = \"bottom\", or shorter, since 4.0, with theme_sub_legend()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "both settings",
+      "code": [
+        "ggplot(sales,",
+        "  aes(kg, eur, colour = shop)) +",
+        "  geom_point(size = 3) +",
+        "  theme(",
+        "    legend.position = \"inside\",",
+        "    legend.position.inside =",
+        "      c(0.2, 0.8))"
+      ],
+      "say": "Now it stands inside, and the panel is as wide as the picture."
+    },
+    {
+      "label": "the old way",
+      "code": [
+        "ggplot(sales,",
+        "  aes(kg, eur, colour = shop)) +",
+        "  geom_point(size = 3) +",
+        "  theme(legend.position =",
+        "    c(0.2, 0.8))"
+      ],
+      "say": "Before 3.5 one setting did both. It still works in 4.0, but it is deprecated."
+    }
+  ],
+  "write": {
+    "goal": "the legend at the top left of the panel",
+    "why": "theme_sub_legend() is new in 4.0: the same settings, without legend. in front of each.",
+    "code": [
+      "ggplot(sales,",
+      "  aes(kg, eur, colour = shop)) +",
+      "  geom_point(size = 3) +",
+      "  theme_sub_legend(",
+      "    position = \"inside\",",
+      "    position.inside = c(0.2, 0.8)",
+      "  )"
+    ],
+    "lines": [
+      5,
+      6
+    ],
+    "wrong": [
+      {
+        "code": [
+          "location = \"panel\""
+        ],
+        "why": "location says what a legend outside is lined up with: the panel or the whole picture."
+      },
+      {
+        "code": [
+          "position = \"top\""
+        ],
+        "why": "This is above the panel, not in it."
+      }
+    ]
+  }
+}

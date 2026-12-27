@@ -1,0 +1,59 @@
+{
+  "id": "tm-228",
+  "topic": "workers do not know your session",
+  "title": "The worker has an empty desk",
+  "setup": [
+    "limits <- tibble(shop = c(\"A\", \"B\"), eur = c(100, 250))"
+  ],
+  "code": [
+    "mirai::mirai(max(limits$eur)) |>",
+    "  mirai::collect_mirai() |>",
+    "  as.character() |>",
+    "  tibble(answer = _)"
+  ],
+  "look": {
+    "1": "tibble(value = \"a mirai: the answer comes later\")",
+    "2": "tibble(value = as.character(out))",
+    "3": "tibble(value = out)"
+  },
+  "notes": {
+    "1": "mirai() gives the work to another R on the same computer. tune uses it for the folds after mirai::daemons(4).",
+    "2": "Wait for the answer."
+  },
+  "ask": "The table limits is in your session. What does the worker answer?",
+  "answer": "if (grepl(\"not found\", out$answer)) \"object not found\" else out$answer",
+  "why": "A worker starts empty: your tables and numbers are not there. In tune it looks like this: mtry = my_mtry runs well alone, and with workers “All models failed”. Write mtry = !!my_mtry, then the number itself travels.",
+  "wrong": [
+    {
+      "code": [
+        "mirai::mirai(max(limits$eur),",
+        "    limits = limits) |>",
+        "  mirai::collect_mirai() |>",
+        "  as.character() |>",
+        "  tibble(answer = _)"
+      ],
+      "answer": "out$answer",
+      "why": "250 needs the table in the parcel: limits = limits."
+    },
+    {
+      "code": [
+        "tibble(answer = \"-Inf\")"
+      ],
+      "answer": "out$answer",
+      "why": "-Inf is max() of an empty column. Here there is no table at all."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "limits = limits",
+      "code": [
+        "mirai::mirai(max(limits$eur),",
+        "    limits = limits) |>",
+        "  mirai::collect_mirai() |>",
+        "  as.character() |>",
+        "  tibble(answer = _)"
+      ],
+      "say": "Now the worker has what it needs."
+    }
+  ]
+}

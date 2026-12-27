@@ -1,0 +1,108 @@
+{
+  "id": "tm-007",
+  "topic": "step_log() on the outcome",
+  "title": "The model answers in logs",
+  "setup": [
+    "train <- tibble(kg = c(1, 2, 3), eur = c(10, 100, 1000))",
+    "new <- tibble(kg = 4)"
+  ],
+  "code": [
+    "recipe(eur ~ kg, data = train) |>",
+    "  step_log(eur, base = 10,",
+    "    skip = TRUE) |>",
+    "  workflow(linear_reg()) |>",
+    "  fit(train) |>",
+    "  predict(new)"
+  ],
+  "look": {
+    "5": "select(tidy(out), term, estimate)"
+  },
+  "notes": {
+    "1": "eur is the outcome.",
+    "3": "Only for the training rows, because new rows have no eur.",
+    "4": "The recipe and the model together.",
+    "5": "The model has learned: 1 more for each kg. That is a log, ten times as many euros.",
+    "6": "The answer is a log too."
+  },
+  "ask": "What is predicted for 4 kg?",
+  "answer": "out$.pred",
+  "why": "The model was fitted to the logs 1, 2 and 3, so it answers with a log. Nothing turns it back: 10^4 would be 10000 euros.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_log(eur, base = 10,",
+        "    skip = TRUE) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  predict(new) |>",
+        "  mutate(.pred = 10^.pred)"
+      ],
+      "why": "10000 is 10^4. You have to write this step yourself."
+    },
+    {
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  predict(new)"
+      ],
+      "why": "1360 is the straight line through the raw euros, without step_log()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "its rmse()",
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_log(eur, base = 10,",
+        "    skip = TRUE) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  augment(train) |>",
+        "  rmse(eur, .pred)"
+      ],
+      "say": "The model fits the logs exactly, but the error compares euros with logs: 10 with 1, 1000 with 3."
+    },
+    {
+      "label": "without skip = TRUE",
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_log(eur, base = 10) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  predict(new)"
+      ],
+      "stops": true,
+      "say": "The step then asks for eur in the new rows. It is simpler to take the log before the recipe."
+    }
+  ],
+  "write": {
+    "goal": "the prediction in euros",
+    "why": "10^ undoes a log with base 10. The model does not do it by itself.",
+    "code": [
+      "recipe(eur ~ kg, data = train) |>",
+      "  step_log(eur, base = 10,",
+      "    skip = TRUE) |>",
+      "  workflow(linear_reg()) |>",
+      "  fit(train) |>",
+      "  predict(new) |>",
+      "  mutate(.pred = 10^.pred)"
+    ],
+    "lines": [
+      6,
+      7
+    ],
+    "early": {
+      "7": "There is no .pred yet. fit() gives a workflow, not a table."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(.pred = exp(.pred))"
+        ],
+        "why": "exp() undoes the natural log. Here the base was 10."
+      }
+    ]
+  }
+}

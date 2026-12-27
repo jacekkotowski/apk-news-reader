@@ -1,0 +1,59 @@
+{
+  "id": "tm-192",
+  "topic": "the numbers of the clusters",
+  "title": "Cluster 1 is only a name",
+  "setup": [
+    "set.seed(1)",
+    "shops <- tibble(eur = c(1, 2, 9, 10))"
+  ],
+  "code": [
+    "k_means(num_clusters = 2) |>",
+    "  fit(~ eur,",
+    "    arrange(shops, desc(eur))) |>",
+    "  extract_centroids()"
+  ],
+  "look": {
+    "1": "tibble(model = class(out)[1], clusters = 2)",
+    "3": "tibble(clusters = nrow(extract_centroids(out)))"
+  },
+  "notes": {
+    "3": "The same four shops, but the largest first."
+  },
+  "ask": "With the rows as they stand Cluster_1 has the centre 1.5. Which centre has Cluster_1 here?",
+  "answer": "out$eur[1]",
+  "why": "The numbers follow the order of the rows: the first row is always in Cluster_1. So “Cluster_1 grew this month” means nothing after a new fit. Name the clusters by what is in them, or keep one model and use predict().",
+  "wrong": [
+    {
+      "code": [
+        "k_means(num_clusters = 2) |>",
+        "  fit(~ eur, shops) |>",
+        "  extract_centroids()"
+      ],
+      "answer": "out$eur[1]",
+      "why": "1.5 is without arrange()."
+    },
+    {
+      "code": [
+        "shops |>",
+        "  summarise(eur = mean(eur))"
+      ],
+      "answer": "out$eur",
+      "why": "5.5 is the mean of all shops."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a name that stays",
+      "code": [
+        "k_means(num_clusters = 2) |>",
+        "  fit(~ eur,",
+        "    arrange(shops, desc(eur))) |>",
+        "  extract_centroids() |>",
+        "  arrange(eur) |>",
+        "  mutate(name = c(\"small\",",
+        "    \"large\"))"
+      ],
+      "say": "Sort the centres, then give them names. This holds for every order of the rows."
+    }
+  ]
+}

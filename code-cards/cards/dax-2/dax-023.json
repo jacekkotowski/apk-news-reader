@@ -1,0 +1,133 @@
+{
+  "id": "dax-023",
+  "topic": "actual minus plan",
+  "title": "A quarter without a plan",
+  "setup": [
+    "Sales <- tibble(Day = as.Date(c(\"2026-01-01\", \"2026-04-01\", \"2026-07-01\")), Eur = c(60, 30, 20))",
+    "Dates <- tibble(Day = as.Date(c(\"2026-01-01\", \"2026-04-01\", \"2026-07-01\")), Q = c(\"Q1\", \"Q2\", \"Q3\"))",
+    "Budget <- tibble(Start = as.Date(c(\"2026-01-01\", \"2026-04-01\")), Plan = c(50, 40))"
+  ],
+  "relations": [
+    {
+      "from": "Dates[Day]",
+      "to": "Sales[Day]"
+    },
+    {
+      "from": "Dates[Day]",
+      "to": "Budget[Start]"
+    }
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])",
+    "Planned = SUM(Budget[Plan])"
+  ],
+  "visual": {
+    "by": [
+      "Dates[Q]"
+    ],
+    "show": [
+      "Sold",
+      "Planned"
+    ]
+  },
+  "code": [
+    "Diff = IF(",
+    "  NOT ISBLANK([Planned]),",
+    "  [Sold] - [Planned]",
+    ")"
+  ],
+  "ask": "Q3 has no plan yet. In a table by Q, what is Diff in the total?",
+  "answer": "out$Diff[out$Q == \"Total\"]",
+  "why": "The test is made once for the total, and there is a plan of 90. So all sales count, those of Q3 too: 110 - 90.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "run": [
+        "Test = NOT ISBLANK([Planned])"
+      ],
+      "note": "The test is False in Q3, but True in the total: there is a plan of 90."
+    },
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "note": "So the total takes all sales, those of Q3 too."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Diff = SUMX(",
+        "  VALUES(Dates[Q]),",
+        "  IF([Planned],",
+        "    [Sold] - [Planned])",
+        ")"
+      ],
+      "why": "0 is 10 and -10. For that every quarter has to be tested by itself."
+    },
+    {
+      "code": [
+        "Diff = IF(",
+        "  HASONEVALUE(Dates[Q]),",
+        "  IF([Planned],",
+        "    [Sold] - [Planned])",
+        ")"
+      ],
+      "why": "blank needs a test such as HASONEVALUE."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "quarter by quarter",
+      "code": [
+        "Diff = SUMX(",
+        "  VALUES(Dates[Q]),",
+        "  IF([Planned],",
+        "    [Sold] - [Planned])",
+        ")"
+      ],
+      "say": "SUMX tests each quarter by itself, so Q3 stays out of the total."
+    },
+    {
+      "label": "without the test",
+      "code": [
+        "Diff = [Sold] - [Planned]"
+      ],
+      "say": "A blank counts as 0, so Q3 looks 20 better than its plan."
+    }
+  ],
+  "write": {
+    "goal": "a total without the quarter that has no plan",
+    "why": "SUMX goes through the quarters, and IF gives a blank where there is no plan.",
+    "code": [
+      "Diff = SUMX(",
+      "  VALUES(Dates[Q]),",
+      "  IF([Planned],",
+      "    [Sold] - [Planned])",
+      ")"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "[Sold] - [Planned]"
+        ],
+        "why": "Without the test Q3 adds its 20."
+      },
+      {
+        "code": [
+          "IF([Sold],",
+          "    [Sold] - [Planned])"
+        ],
+        "why": "Q3 has sales, so this test lets it through."
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "jsn-001",
+  "topic": "fromJSON(flatten = TRUE)",
+  "title": "An object inside an object",
+  "setup": [],
+  "texts": {
+    "answer": [
+      "[{\"id\": 1, \"city\":",
+      "   {\"name\": \"Rome\", \"zip\": \"00100\"}},",
+      " {\"id\": 2, \"city\":",
+      "   {\"name\": \"Oslo\", \"zip\": \"0150\"}}]"
+    ]
+  },
+  "code": [
+    "answer |>",
+    "  fromJSON(flatten = TRUE) |>",
+    "  as_tibble()"
+  ],
+  "notes": {
+    "1": "What a web service sends: a text.",
+    "2": "jsonlite makes a table of it. flatten puts the inner object beside the id."
+  },
+  "ask": "What is the column with the name of the city called?",
+  "answer": "names(out)[2]",
+  "why": "flatten joins the names with a dot. Without it, city is a whole table inside one column: you need city$name, and select(name) finds nothing. A name with the parent in it is safe: many objects have a name or an id of their own.",
+  "wrong": [
+    {
+      "code": [
+        "answer |>",
+        "  fromJSON() |>",
+        "  as_tibble() |>",
+        "  unpack(city)"
+      ],
+      "why": "unpack() takes the inner names as they are. A second name in the table would stop it."
+    },
+    {
+      "code": [
+        "answer |>",
+        "  fromJSON() |>",
+        "  as_tibble() |>",
+        "  unpack(city, names_sep = \"_\")"
+      ],
+      "why": "That is unpack() with names_sep: an underscore, handier in code than a dot."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "only what you need",
+      "code": [
+        "answer |>",
+        "  fromJSON() |>",
+        "  as_tibble() |>",
+        "  mutate(id,",
+        "    town = city$name,",
+        "    .keep = \"none\")"
+      ],
+      "say": "A table in a column is read with $. The rest of the answer stays out."
+    }
+  ]
+}

@@ -1,0 +1,3205 @@
+{
+  "format": 2,
+  "id": "tidymodels-4",
+  "lang": "tidymodels",
+  "title": "4 · Numbers: bins, curves and units",
+  "subject": "Tidymodels",
+  "about": "step_discretize() and its friends, splines, interactions, and columns in different units.",
+  "rules": [
+    "step_discretize() cuts at quantiles: the same number of rows in each bin, not the same width.",
+    "Its min_unique is 10. With fewer different values nothing is cut, and there is only a warning.",
+    "Bins throw away what is inside them. A spline keeps the order and the bend.",
+    "A polynomial goes wild outside of the training rows. step_ns() goes on as a line.",
+    "step_interact() comes after step_dummy() and names the dummies: starts_with(\"shop_\").",
+    "step_pca() does not normalize. The column with the largest numbers wins."
+  ],
+  "cards": [
+    {
+      "id": "tm-050",
+      "topic": "step_cut()",
+      "title": "Heavier than anything before",
+      "data": [
+        {
+          "name": "train",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "20"
+            ],
+            [
+              "40"
+            ],
+            [
+              "60"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "new",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "25"
+            ],
+            [
+              "90"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_cut(kg, breaks = 30) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "ask": "In which group is the box of 90 kg?",
+      "right": "NA",
+      "why": "The groups end where the training data end. A new value outside them is NA, and then its dummies and its prediction are NA. include_outside_range = TRUE opens both ends.",
+      "wrong": [
+        {
+          "text": "(30,max]",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_cut(kg, breaks = 30,",
+            "    include_outside_range =",
+            "      TRUE) |>",
+            "  prep() |>",
+            "  bake(new_data = new)"
+          ],
+          "why": "(30,max] needs include_outside_range = TRUE.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "[min,30]"
+            ],
+            [
+              "(30,max]"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "(30,60]",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_mutate(kg =",
+            "    pmin(kg, 60)) |>",
+            "  step_cut(kg, breaks = 30) |>",
+            "  prep() |>",
+            "  bake(new_data = new)"
+          ],
+          "why": "(30,60] would first pull it down to 60.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "[20,30]"
+            ],
+            [
+              "(30,60]"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "The smallest and the largest value of train become the outer edges: 20 and 60.",
+          "words": "a recipe with 1 step, trained"
+        },
+        {
+          "line": 4,
+          "note": "90 is above 60, so it is in no group.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "[20,30]"
+            ],
+            [
+              "NA"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "open ends",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_cut(kg, breaks = 30,",
+            "    include_outside_range =",
+            "      TRUE) |>",
+            "  prep() |>",
+            "  bake(new_data = new)"
+          ],
+          "say": "Every new weight finds a group.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "[min,30]"
+            ],
+            [
+              "(30,max]"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-101",
+      "topic": "step_discretize()",
+      "title": "Nothing was cut",
+      "data": [],
+      "code": [
+        "recipe(~ wt, data = mtcars) |>",
+        "  step_discretize(wt,",
+        "    num_breaks = 4) |>",
+        "  prep() |> bake(NULL) |>",
+        "  summarise(bins = n_distinct(wt))"
+      ],
+      "ask": "32 cars, four bins. How many different values are there afterwards?",
+      "right": "29",
+      "why": "step_discretize() wants at least min_unique = 10 different values for each bin. With fewer it only warns and leaves the column as it was. In a script that runs at night nobody reads the warning.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "recipe(~ wt, data = mtcars) |>",
+            "  step_discretize(wt,",
+            "    num_breaks = 4,",
+            "    min_unique = 5) |>",
+            "  prep() |> bake(NULL) |>",
+            "  summarise(bins = n_distinct(wt))"
+          ],
+          "why": "4 needs a smaller min_unique.",
+          "cols": [
+            "bins"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "32",
+          "code": [
+            "mtcars |>",
+            "  summarise(bins = n())"
+          ],
+          "why": "32 are the cars. Some have the same weight.",
+          "cols": [
+            "bins"
+          ],
+          "rows": [
+            [
+              "32"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "32 cars with 29 different weights.",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Only a warning says that nothing was cut. The weights are still numbers.",
+          "cols": [
+            "wt",
+            "n"
+          ],
+          "rows": [
+            [
+              "1.51",
+              "1"
+            ],
+            [
+              "1.61",
+              "1"
+            ],
+            [
+              "1.83",
+              "1"
+            ],
+            [
+              "1.94",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": [],
+          "says": "Data not binned; too few unique values per bin. Adjust `min_unique` as needed."
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "bins"
+          ],
+          "rows": [
+            [
+              "29"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": [],
+          "says": "Data not binned; too few unique values per bin. Adjust `min_unique` as needed."
+        }
+      ],
+      "whatif": [
+        {
+          "label": "min_unique = 5",
+          "code": [
+            "recipe(~ wt, data = mtcars) |>",
+            "  step_discretize(wt,",
+            "    num_breaks = 4,",
+            "    min_unique = 5) |>",
+            "  prep() |> bake(NULL) |>",
+            "  count(wt)"
+          ],
+          "say": "Now there are four groups of about eight cars.",
+          "cols": [
+            "wt",
+            "n"
+          ],
+          "rows": [
+            [
+              "bin1",
+              "8"
+            ],
+            [
+              "bin2",
+              "8"
+            ],
+            [
+              "bin3",
+              "8"
+            ],
+            [
+              "bin4",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "four bins, for these 32 cars",
+        "why": "min_unique is how many different values a bin needs at least.",
+        "first": [
+          "recipe(~ wt, data = mtcars) |>"
+        ],
+        "last": [
+          "  prep() |> bake(NULL) |>",
+          "  summarise(bins = n_distinct(wt))"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "bins"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe without steps"
+        },
+        "lines": [
+          {
+            "code": [
+              "step_discretize(wt,",
+              "  num_breaks = 4,",
+              "  min_unique = 5)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "step_discretize(wt)"
+            ],
+            "why": "Ten values for a bin are wanted, and there are only 29 values. Nothing is cut."
+          },
+          {
+            "code": [
+              "step_cut(wt, breaks = 2:3)"
+            ],
+            "why": "These borders are weights, not quarters of the cars, and the cars outside of them get no bin."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "bins"
+            ],
+            "rows": [
+              [
+                "4"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "bins"
+            ],
+            "rows": [
+              [
+                "29"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": [],
+            "says": "Data not binned; too few unique values per bin. Adjust `min_unique` as needed."
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "bins"
+            ],
+            "rows": [
+              [
+                "3"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-102",
+      "topic": "step_discretize() or cut()",
+      "title": "Equal rows or equal euros",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "eur"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "3"
+            ],
+            [
+              "4"
+            ],
+            [
+              "5"
+            ],
+            [
+              "100"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ eur, data = sales) |>",
+        "  step_discretize(eur,",
+        "    num_breaks = 3,",
+        "    min_unique = 1) |>",
+        "  prep() |> bake(NULL) |>",
+        "  count(eur)"
+      ],
+      "ask": "Three bins. How many of the six sales are in the last one?",
+      "right": "2",
+      "why": "step_discretize() cuts at quantiles, so each bin has the same number of rows and one huge sale does no harm. cut(eur, 3) makes bins of the same width: five sales in the first, one in the last.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "sales |>",
+            "  count(bin = cut(eur, 3))"
+          ],
+          "why": "1 is what cut(eur, 3) gives: bins of the same width.",
+          "cols": [
+            "bin",
+            "n"
+          ],
+          "rows": [
+            [
+              "(0.901,34]",
+              "5"
+            ],
+            [
+              "(67,100]",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "5",
+          "code": [
+            "sales |>",
+            "  count(bin = eur > 34) |>",
+            "  slice(1)"
+          ],
+          "why": "5 are the sales under 34, the first bin of cut().",
+          "cols": [
+            "bin",
+            "n"
+          ],
+          "rows": [
+            [
+              "FALSE",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "One sale is far bigger than the others.",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "The borders are quantiles of the training rows.",
+          "cols": [
+            "eur"
+          ],
+          "rows": [
+            [
+              "bin1"
+            ],
+            [
+              "bin1"
+            ],
+            [
+              "bin2"
+            ],
+            [
+              "bin2"
+            ],
+            [
+              "bin3"
+            ],
+            [
+              "bin3"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "bin1",
+              "2"
+            ],
+            [
+              "bin2",
+              "2"
+            ],
+            [
+              "bin3",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "cut(eur, 3)",
+          "code": [
+            "sales |>",
+            "  count(bin = cut(eur, 3))"
+          ],
+          "say": "The bin in the middle is empty and does not even appear.",
+          "cols": [
+            "bin",
+            "n"
+          ],
+          "rows": [
+            [
+              "(0.901,34]",
+              "5"
+            ],
+            [
+              "(67,100]",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "new rows",
+          "code": [
+            "recipe(~ eur, data = sales) |>",
+            "  step_discretize(eur,",
+            "    num_breaks = 3,",
+            "    min_unique = 1) |>",
+            "  prep() |>",
+            "  bake(tibble(eur = c(-5, 3, 99)))"
+          ],
+          "say": "The outer bins are open, so a value never seen before still finds its bin. With step_cut() it would be NA.",
+          "cols": [
+            "eur"
+          ],
+          "rows": [
+            [
+              "bin1"
+            ],
+            [
+              "bin2"
+            ],
+            [
+              "bin3"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-103",
+      "topic": "step_discretize_cart()",
+      "title": "Borders where the outcome changes",
+      "data": [
+        {
+          "name": "people",
+          "cols": [
+            "age",
+            "eur"
+          ],
+          "rows": [
+            [
+              "18",
+              "2"
+            ],
+            [
+              "22",
+              "3"
+            ],
+            [
+              "31",
+              "20"
+            ],
+            [
+              "38",
+              "22"
+            ],
+            [
+              "44",
+              "21"
+            ],
+            [
+              "60",
+              "5"
+            ],
+            [
+              "75",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(eur ~ age, people) |>",
+        "  step_discretize_cart(age,",
+        "    outcome = \"eur\", min_n = 2) |>",
+        "  prep() |> bake(NULL) |>",
+        "  count(age)"
+      ],
+      "ask": "Seven ages, no number of bins given. How many bins does the tree make?",
+      "right": "3",
+      "why": "The borders come from the outcome: young, middle, old. That is stronger than equal groups, and more dangerous. The step has seen the outcome, so it belongs inside a workflow, where each fold finds its own borders.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "people |>",
+            "  count(bin = ntile(age, 4))"
+          ],
+          "why": "4 would be quarters of the people. That is the default of step_discretize().",
+          "cols": [
+            "bin",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "2"
+            ],
+            [
+              "3",
+              "2"
+            ],
+            [
+              "4",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "7",
+          "code": [
+            "people |>",
+            "  count(age)"
+          ],
+          "why": "7 are the ages before they are cut.",
+          "cols": [
+            "age",
+            "n"
+          ],
+          "rows": [
+            [
+              "18",
+              "1"
+            ],
+            [
+              "22",
+              "1"
+            ],
+            [
+              "31",
+              "1"
+            ],
+            [
+              "38",
+              "1"
+            ],
+            [
+              "44",
+              "1"
+            ],
+            [
+              "60",
+              "1"
+            ],
+            [
+              "75",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "People between 31 and 44 spend much more.",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 3,
+          "note": "A small tree looks for the ages at which eur changes. The step is in the package embed.",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "age",
+            "eur"
+          ],
+          "rows": [
+            [
+              "[-Inf,26.5)",
+              "2"
+            ],
+            [
+              "[-Inf,26.5)",
+              "3"
+            ],
+            [
+              "[26.5,52)",
+              "20"
+            ],
+            [
+              "[26.5,52)",
+              "22"
+            ],
+            [
+              "[26.5,52)",
+              "21"
+            ],
+            [
+              "[52, Inf]",
+              "5"
+            ],
+            [
+              "[52, Inf]",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "age",
+            "n"
+          ],
+          "rows": [
+            [
+              "[-Inf,26.5)",
+              "2"
+            ],
+            [
+              "[26.5,52)",
+              "3"
+            ],
+            [
+              "[52, Inf]",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without min_n",
+          "code": [
+            "recipe(eur ~ age, people) |>",
+            "  step_discretize_cart(age,",
+            "    outcome = \"eur\") |>",
+            "  prep() |> bake(NULL)"
+          ],
+          "say": "The tree wants 20 rows before it cuts at all. With fewer there is a warning, and the ages stay numbers.",
+          "cols": [
+            "age",
+            "eur"
+          ],
+          "rows": [
+            [
+              "18",
+              "2"
+            ],
+            [
+              "22",
+              "3"
+            ],
+            [
+              "31",
+              "20"
+            ],
+            [
+              "38",
+              "22"
+            ],
+            [
+              "44",
+              "21"
+            ],
+            [
+              "60",
+              "5"
+            ],
+            [
+              "75",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": [],
+          "says": "`step_discretize_cart()` failed to find any meaningful splits for predictor \"age\", which will not be binned."
+        },
+        {
+          "label": "equal groups",
+          "code": [
+            "people |>",
+            "  mutate(bin = ntile(age, 3)) |>",
+            "  summarise(eur = mean(eur),",
+            "    .by = bin)"
+          ],
+          "say": "Thirds of the people mix those who spend little with those who spend much.",
+          "cols": [
+            "bin",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "8.33"
+            ],
+            [
+              "2",
+              "21.5"
+            ],
+            [
+              "3",
+              "4.5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-104",
+      "topic": "bins or a curve",
+      "title": "A stair, or one bend",
+      "data": [],
+      "code": [
+        "recipe(mpg ~ hp, mtcars) |>",
+        "  step_discretize(hp,",
+        "    num_breaks = 4,",
+        "    min_unique = 4) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(mtcars) |>",
+        "  augment(mtcars) |>",
+        "  rmse(mpg, .pred)"
+      ],
+      "ask": "A straight line is wrong by 3.7 miles. By how much are four bins wrong?",
+      "right": "3",
+      "why": "Bins can follow a curve, but as a stair: where a car stands in its bin is thrown away. A natural spline is a smooth curve, and here it is closer with as many numbers.",
+      "wrong": [
+        {
+          "text": "2.9",
+          "code": [
+            "recipe(mpg ~ hp, mtcars) |>",
+            "  step_spline_natural(hp,",
+            "    deg_free = 3) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(mtcars) |>",
+            "  augment(mtcars) |>",
+            "  rmse(mpg, .pred)"
+          ],
+          "why": "This is a natural spline, also with four numbers.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "standard",
+              "2.9"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "5.9",
+          "code": [
+            "mtcars |>",
+            "  mutate(.pred = mean(mpg)) |>",
+            "  rmse(mpg, .pred)"
+          ],
+          "why": "5.9 is the mean for every car.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "standard",
+              "5.93"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "variable",
+            "role"
+          ],
+          "rows": [
+            [
+              "hp",
+              "predictor"
+            ],
+            [
+              "mpg",
+              "outcome"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "fitted"
+          ],
+          "rows": [
+            [
+              "FALSE"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "Four bins need four numbers.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "27.5"
+            ],
+            [
+              "hpbin2",
+              "-6.2"
+            ],
+            [
+              "hpbin3",
+              "-10.4"
+            ],
+            [
+              "hpbin4",
+              "-14.1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "All cars of one bin have the same prediction.",
+          "cols": [
+            "hp",
+            "mpg",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "110",
+              "21",
+              "21.3"
+            ],
+            [
+              "110",
+              "21",
+              "21.3"
+            ],
+            [
+              "93",
+              "22.8",
+              "27.5"
+            ],
+            [
+              "110",
+              "21.4",
+              "21.3"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "standard",
+              "3.02"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "step_spline_natural()",
+          "code": [
+            "recipe(mpg ~ hp, mtcars) |>",
+            "  step_spline_natural(hp,",
+            "    deg_free = 3) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(mtcars) |>",
+            "  augment(mtcars) |>",
+            "  rmse(mpg, .pred)"
+          ],
+          "say": "As many numbers as the four bins, and a smaller error.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "standard",
+              "2.9"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-105",
+      "topic": "step_poly() outside the data",
+      "title": "A heavy car flies",
+      "data": [
+        {
+          "name": "cars",
+          "cols": [
+            "wt"
+          ],
+          "rows": [
+            [
+              "3"
+            ],
+            [
+              "5"
+            ],
+            [
+              "8"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(mpg ~ wt, mtcars) |>",
+        "  step_poly(wt, degree = 5) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(mtcars) |>",
+        "  predict(cars) |>",
+        "  bind_cols(cars)"
+      ],
+      "ask": "Heavy cars use more fuel, so mpg is low. What does the curve say for a weight of 8?",
+      "right": "550",
+      "why": "Outside of the training range a polynomial shoots up or down. A natural spline goes on as a straight line there, so it stays near to what you know. Better still, do not predict where you have no data.",
+      "wrong": [
+        {
+          "text": "5",
+          "code": [
+            "recipe(mpg ~ wt, mtcars) |>",
+            "  step_spline_natural(wt,",
+            "    deg_free = 5) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(mtcars) |>",
+            "  predict(cars)"
+          ],
+          "why": "This is the natural spline with five numbers.",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "20.6"
+            ],
+            [
+              "12.74"
+            ],
+            [
+              "5.32"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "-5",
+          "code": [
+            "recipe(mpg ~ wt, mtcars) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(mtcars) |>",
+            "  predict(cars)"
+          ],
+          "why": "-5 is the straight line: also impossible, but not wild.",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "21.25"
+            ],
+            [
+              "10.56"
+            ],
+            [
+              "-5.47"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "mtcars has cars of 1.5 to 5.4 (thousand pounds).",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "numbers"
+          ],
+          "rows": [
+            [
+              "6"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "19.85"
+            ],
+            [
+              "11.58"
+            ],
+            [
+              "550.15"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "Nothing warns you about the third car.",
+          "cols": [
+            ".pred",
+            "wt"
+          ],
+          "rows": [
+            [
+              "19.85",
+              "3"
+            ],
+            [
+              "11.58",
+              "5"
+            ],
+            [
+              "550.15",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "step_spline_natural()",
+          "code": [
+            "recipe(mpg ~ wt, mtcars) |>",
+            "  step_spline_natural(wt,",
+            "    deg_free = 5) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(mtcars) |>",
+            "  predict(cars) |>",
+            "  bind_cols(cars)"
+          ],
+          "say": "Inside the range it bends like the polynomial, outside it goes on straight.",
+          "cols": [
+            ".pred",
+            "wt"
+          ],
+          "rows": [
+            [
+              "20.6",
+              "3"
+            ],
+            [
+              "12.74",
+              "5"
+            ],
+            [
+              "5.32",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "a curve that stays calm outside of the data",
+        "why": "A natural spline is a straight line outside of its range.",
+        "first": [
+          "recipe(mpg ~ wt, mtcars) |>"
+        ],
+        "last": [
+          "  workflow(linear_reg()) |>",
+          "  fit(mtcars) |>",
+          "  predict(cars) |>",
+          "  bind_cols(cars)"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 1,
+        "result": {
+          "cols": [
+            ".pred",
+            "wt"
+          ],
+          "rows": [
+            [
+              "20.6",
+              "3"
+            ],
+            [
+              "12.74",
+              "5"
+            ],
+            [
+              "5.32",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe without steps"
+        },
+        "lines": [
+          {
+            "code": [
+              "step_spline_natural(wt,",
+              "  deg_free = 5)"
+            ],
+            "why": "The number of bends is an argument of the step. Open the step first."
+          },
+          {
+            "code": [
+              "step_poly(wt, degree = 5)"
+            ],
+            "why": "For the third car a polynomial gives hundreds of miles."
+          },
+          {
+            "code": [
+              "step_poly(wt, degree = 2)"
+            ],
+            "why": "A parabola turns round: heavier cars would need less fuel again."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              ".pred",
+              "wt"
+            ],
+            "rows": [
+              [
+                "20.6",
+                "3"
+              ],
+              [
+                "12.74",
+                "5"
+              ],
+              [
+                "5.32",
+                "8"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".pred",
+              "wt"
+            ],
+            "rows": [
+              [
+                "19.85",
+                "3"
+              ],
+              [
+                "11.58",
+                "5"
+              ],
+              [
+                "550.15",
+                "8"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".pred",
+              "wt"
+            ],
+            "rows": [
+              [
+                "20.33",
+                "3"
+              ],
+              [
+                "12.31",
+                "5"
+              ],
+              [
+                "17.84",
+                "8"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-106",
+      "topic": "step_interact()",
+      "title": "The product that is not there",
+      "data": [
+        {
+          "name": "items",
+          "cols": [
+            "kg",
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "A",
+              "2"
+            ],
+            [
+              "2",
+              "A",
+              "4"
+            ],
+            [
+              "3",
+              "B",
+              "9"
+            ],
+            [
+              "4",
+              "C",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(eur ~ ., data = items) |>",
+        "  step_interact(",
+        "    ~ kg:starts_with(\"shop_\")) |>",
+        "  step_dummy(shop) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  select(-eur)"
+      ],
+      "ask": "Each shop has its own price for a kilo. How many columns does the model get?",
+      "right": "3",
+      "why": "Steps run from the top down. step_interact() looks for shop_ before step_dummy() has made those columns, finds none, and says nothing. Dummies first, then interactions.",
+      "wrong": [
+        {
+          "text": "5",
+          "code": [
+            "recipe(eur ~ ., data = items) |>",
+            "  step_dummy(shop) |>",
+            "  step_interact(",
+            "    ~ kg:starts_with(\"shop_\")) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL) |>",
+            "  select(-eur) |>",
+            "  names() |>",
+            "  enframe(value = \"column\")"
+          ],
+          "why": "5 needs step_dummy() first.",
+          "cols": [
+            "name",
+            "column"
+          ],
+          "rows": [
+            [
+              "1",
+              "kg"
+            ],
+            [
+              "2",
+              "shop_B"
+            ],
+            [
+              "3",
+              "shop_C"
+            ],
+            [
+              "4",
+              "kg_x_shop_B"
+            ],
+            [
+              "5",
+              "kg_x_shop_C"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "items |>",
+            "  select(-eur)"
+          ],
+          "why": "2 are the columns before the recipe.",
+          "cols": [
+            "kg",
+            "shop"
+          ],
+          "rows": [
+            [
+              "1",
+              "A"
+            ],
+            [
+              "2",
+              "A"
+            ],
+            [
+              "3",
+              "B"
+            ],
+            [
+              "4",
+              "C"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 3,
+          "note": "At this step there is only one column shop, and no name begins with shop_.",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "variable",
+            "role"
+          ],
+          "rows": [
+            [
+              "kg",
+              "predictor"
+            ],
+            [
+              "eur",
+              "outcome"
+            ],
+            [
+              "shop_B",
+              "predictor"
+            ],
+            [
+              "shop_C",
+              "predictor"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "kg",
+            "eur",
+            "shop_B",
+            "shop_C"
+          ],
+          "rows": [
+            [
+              "1",
+              "2",
+              "0",
+              "0"
+            ],
+            [
+              "2",
+              "4",
+              "0",
+              "0"
+            ],
+            [
+              "3",
+              "9",
+              "1",
+              "0"
+            ],
+            [
+              "4",
+              "20",
+              "0",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "kg and two dummies, nothing else.",
+          "cols": [
+            "kg",
+            "shop_B",
+            "shop_C"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "2",
+              "0",
+              "0"
+            ],
+            [
+              "3",
+              "1",
+              "0"
+            ],
+            [
+              "4",
+              "0",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "dummies first",
+          "code": [
+            "recipe(eur ~ ., data = items) |>",
+            "  step_dummy(shop) |>",
+            "  step_interact(",
+            "    ~ kg:starts_with(\"shop_\")) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL) |>",
+            "  select(starts_with(\"kg\"))"
+          ],
+          "say": "Now each shop but the first has its own column for the kilos.",
+          "cols": [
+            "kg",
+            "kg_x_shop_B",
+            "kg_x_shop_C"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "2",
+              "0",
+              "0"
+            ],
+            [
+              "3",
+              "3",
+              "0"
+            ],
+            [
+              "4",
+              "0",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "also a price for a kilo in each shop",
+        "why": "The columns shop_B and shop_C must exist before they can be multiplied.",
+        "first": [
+          "recipe(eur ~ ., data = items) |>"
+        ],
+        "last": [
+          "  prep() |>",
+          "  bake(new_data = NULL) |>",
+          "  select(starts_with(\"kg\"))"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "kg",
+            "kg_x_shop_B",
+            "kg_x_shop_C"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "2",
+              "0",
+              "0"
+            ],
+            [
+              "3",
+              "3",
+              "0"
+            ],
+            [
+              "4",
+              "0",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe without steps"
+        },
+        "lines": [
+          {
+            "code": [
+              "step_dummy(shop)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "step_interact(",
+              "  ~ kg:starts_with(\"shop_\"))"
+            ],
+            "why": "There are no shop_ columns yet. Tap step_dummy() first."
+          },
+          {
+            "code": [
+              "step_interact(~ kg:shop)"
+            ],
+            "why": "shop is a text here, or gone already. A product needs numbers."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "1"
+              ],
+              [
+                "2"
+              ],
+              [
+                "3"
+              ],
+              [
+                "4"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "kg",
+              "kg_x_shop_B",
+              "kg_x_shop_C"
+            ],
+            "rows": [
+              [
+                "1",
+                "0",
+                "0"
+              ],
+              [
+                "2",
+                "0",
+                "0"
+              ],
+              [
+                "3",
+                "3",
+                "0"
+              ],
+              [
+                "4",
+                "0",
+                "4"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "`x` must be a formula"
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "1"
+              ],
+              [
+                "2"
+              ],
+              [
+                "3"
+              ],
+              [
+                "4"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg",
+              "kg_x_shopB",
+              "kg_x_shopC"
+            ],
+            "rows": [
+              [
+                "1",
+                "0",
+                "0"
+              ],
+              [
+                "2",
+                "0",
+                "0"
+              ],
+              [
+                "3",
+                "3",
+                "0"
+              ],
+              [
+                "4",
+                "0",
+                "4"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": [],
+            "says": "Categorical variables used in `step_interact()` should probably be avoided; This can lead to differences in dummy variable values that are produced by ?step_dummy (`?recipes::step_dummy()`). Please convert all involved variables to dummy variables first."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-019",
+      "topic": "step_pca()",
+      "title": "Grams drown metres",
+      "data": [
+        {
+          "name": "boxes",
+          "cols": [
+            "gram",
+            "metre"
+          ],
+          "rows": [
+            [
+              "1000",
+              "1"
+            ],
+            [
+              "1010",
+              "3"
+            ],
+            [
+              "1050",
+              "2"
+            ],
+            [
+              "1040",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ ., data = boxes) |>",
+        "  step_pca(all_predictors(),",
+        "    num_comp = 1) |>",
+        "  prep() |>",
+        "  tidy(number = 1) |>",
+        "  filter(component == \"PC1\") |>",
+        "  select(terms, value)"
+      ],
+      "ask": "How much does metre count in the first component, without the sign?",
+      "right": "0",
+      "why": "step_pca() neither centers nor scales by itself. gram has large numbers, so it takes everything. Written in kilos it would be another PCA.",
+      "wrong": [
+        {
+          "text": "0.71",
+          "code": [
+            "recipe(~ ., data = boxes) |>",
+            "  step_normalize(",
+            "    all_predictors()) |>",
+            "  step_pca(all_predictors(),",
+            "    num_comp = 1) |>",
+            "  prep() |>",
+            "  tidy(number = 2) |>",
+            "  filter(component == \"PC1\") |>",
+            "  select(terms, value)"
+          ],
+          "why": "0.71 needs step_normalize() first. Then both columns count alike.",
+          "cols": [
+            "terms",
+            "value"
+          ],
+          "rows": [
+            [
+              "gram",
+              "0.71"
+            ],
+            [
+              "metre",
+              "0.71"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.02",
+          "code": [
+            "recipe(~ ., data = boxes) |>",
+            "  step_center(all_predictors()) |>",
+            "  step_pca(all_predictors(),",
+            "    num_comp = 1) |>",
+            "  prep() |>",
+            "  tidy(number = 2) |>",
+            "  filter(component == \"PC1\") |>",
+            "  select(terms, value)"
+          ],
+          "why": "0.02 comes after step_center(). The means are gone, the units are not.",
+          "cols": [
+            "terms",
+            "value"
+          ],
+          "rows": [
+            [
+              "gram",
+              "1"
+            ],
+            [
+              "metre",
+              "0.02"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Two columns to predict with.",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 3,
+          "note": "One step in the plan.",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 4,
+          "note": "Four rows, one column left: PC1.",
+          "words": "a recipe with 1 step, trained"
+        },
+        {
+          "line": 5,
+          "note": "tidy() shows how much each column counts in each component.",
+          "cols": [
+            "terms",
+            "value",
+            "component"
+          ],
+          "rows": [
+            [
+              "gram",
+              "-1",
+              "PC1"
+            ],
+            [
+              "metre",
+              "0",
+              "PC1"
+            ],
+            [
+              "gram",
+              "0",
+              "PC2"
+            ],
+            [
+              "metre",
+              "-1",
+              "PC2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "Only the first one.",
+          "cols": [
+            "terms",
+            "value",
+            "component"
+          ],
+          "rows": [
+            [
+              "gram",
+              "-1",
+              "PC1"
+            ],
+            [
+              "metre",
+              "0",
+              "PC1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "PC1 is gram. The sign has no meaning.",
+          "cols": [
+            "terms",
+            "value"
+          ],
+          "rows": [
+            [
+              "gram",
+              "-1"
+            ],
+            [
+              "metre",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "step_normalize() first",
+          "code": [
+            "recipe(~ ., data = boxes) |>",
+            "  step_normalize(",
+            "    all_predictors()) |>",
+            "  step_pca(all_predictors(),",
+            "    num_comp = 1) |>",
+            "  prep() |>",
+            "  tidy(number = 2) |>",
+            "  filter(component == \"PC1\") |>",
+            "  select(terms, value)"
+          ],
+          "say": "Mean 0 and standard deviation 1 for both, so the unit no longer matters.",
+          "cols": [
+            "terms",
+            "value"
+          ],
+          "rows": [
+            [
+              "gram",
+              "0.71"
+            ],
+            [
+              "metre",
+              "0.71"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "PC1 with both columns counting alike",
+        "why": "step_normalize() takes the units away before the PCA looks at them.",
+        "first": [
+          "recipe(~ ., data = boxes) |>"
+        ],
+        "last": [
+          "  prep() |>",
+          "  bake(new_data = NULL)"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "PC1"
+          ],
+          "rows": [
+            [
+              "-1.56"
+            ],
+            [
+              "-0.17"
+            ],
+            [
+              "0.47"
+            ],
+            [
+              "1.27"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe without steps"
+        },
+        "lines": [
+          {
+            "code": [
+              "step_normalize(all_predictors())"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "step_pca(all_predictors(),",
+              "  num_comp = 1)"
+            ],
+            "why": "The units are still there."
+          },
+          {
+            "code": [
+              "step_center(all_predictors())"
+            ],
+            "why": "This takes away the means, not the units."
+          },
+          {
+            "code": [
+              "step_zv(all_predictors())"
+            ],
+            "why": "This drops columns that never change, and there are none."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "gram",
+              "metre"
+            ],
+            "rows": [
+              [
+                "-1.05",
+                "-1.16"
+              ],
+              [
+                "-0.63",
+                "0.39"
+              ],
+              [
+                "1.05",
+                "-0.39"
+              ],
+              [
+                "0.63",
+                "1.16"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "PC1"
+            ],
+            "rows": [
+              [
+                "-1.56"
+              ],
+              [
+                "-0.17"
+              ],
+              [
+                "0.47"
+              ],
+              [
+                "1.27"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "gram",
+              "metre"
+            ],
+            "rows": [
+              [
+                "-1.05",
+                "-1.16"
+              ],
+              [
+                "-0.63",
+                "0.39"
+              ],
+              [
+                "1.05",
+                "-0.39"
+              ],
+              [
+                "0.63",
+                "1.16"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "gram",
+              "metre"
+            ],
+            "rows": [
+              [
+                "-1.05",
+                "-1.16"
+              ],
+              [
+                "-0.63",
+                "0.39"
+              ],
+              [
+                "1.05",
+                "-0.39"
+              ],
+              [
+                "0.63",
+                "1.16"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "PC1"
+            ],
+            "rows": [
+              [
+                "-1000"
+              ],
+              [
+                "-1010"
+              ],
+              [
+                "-1050"
+              ],
+              [
+                "-1040.01"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "gram",
+              "metre"
+            ],
+            "rows": [
+              [
+                "-25",
+                "-1.5"
+              ],
+              [
+                "-15",
+                "0.5"
+              ],
+              [
+                "25",
+                "-0.5"
+              ],
+              [
+                "15",
+                "1.5"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "gram",
+              "metre"
+            ],
+            "rows": [
+              [
+                "1000",
+                "1"
+              ],
+              [
+                "1010",
+                "3"
+              ],
+              [
+                "1050",
+                "2"
+              ],
+              [
+                "1040",
+                "4"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-023",
+      "topic": "step_corr()",
+      "title": "It drops one without asking the outcome",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "kg",
+            "gram",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "1000",
+              "10"
+            ],
+            [
+              "2",
+              "2000",
+              "20"
+            ],
+            [
+              "3",
+              "3000",
+              "30"
+            ],
+            [
+              "4",
+              "4500",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(eur ~ ., data = sales) |>",
+        "  step_corr(all_predictors()) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "ask": "eur is exactly 10 times kg. Which column is left to predict with?",
+      "right": "gram",
+      "why": "step_corr() compares only the predictors with each other. It never looks at eur, so it cannot know which of the two is the better one.",
+      "wrong": [
+        {
+          "text": "kg",
+          "code": [
+            "recipe(eur ~ ., data = sales) |>",
+            "  step_rm(gram) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "why": "kg is left when you choose yourself: step_rm(gram).",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "30"
+            ],
+            [
+              "4",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "kg and gram",
+          "code": [
+            "recipe(eur ~ ., data = sales) |>",
+            "  step_corr(all_predictors(),",
+            "    threshold = 0.999) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "why": "Both stay when the limit is higher than their correlation.",
+          "cols": [
+            "kg",
+            "gram",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "1000",
+              "10"
+            ],
+            [
+              "2",
+              "2000",
+              "20"
+            ],
+            [
+              "3",
+              "3000",
+              "30"
+            ],
+            [
+              "4",
+              "4500",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "kg and gram say nearly the same.",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "By default the limit is a correlation of 0.9.",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "One of the two was dropped.",
+          "words": "a recipe with 1 step, trained"
+        },
+        {
+          "line": 4,
+          "note": "The column that fits eur exactly is the one that is gone.",
+          "cols": [
+            "gram",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1000",
+              "10"
+            ],
+            [
+              "2000",
+              "20"
+            ],
+            [
+              "3000",
+              "30"
+            ],
+            [
+              "4500",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "step_pca()",
+          "code": [
+            "recipe(eur ~ ., data = sales) |>",
+            "  step_normalize(",
+            "    all_predictors()) |>",
+            "  step_pca(all_predictors(),",
+            "    num_comp = 1) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "say": "Another way: one new column out of the two, nothing is thrown away by chance.",
+          "cols": [
+            "eur",
+            "PC1"
+          ],
+          "rows": [
+            [
+              "10",
+              "-1.59"
+            ],
+            [
+              "20",
+              "-0.57"
+            ],
+            [
+              "30",
+              "0.45"
+            ],
+            [
+              "40",
+              "1.71"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "only kg and eur, chosen by you",
+        "why": "step_rm() takes out the column that you name.",
+        "first": [
+          "recipe(eur ~ ., data = sales) |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "30"
+            ],
+            [
+              "4",
+              "40"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe without steps"
+        },
+        "lines": [
+          {
+            "code": [
+              "step_rm(gram)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "prep()"
+            ],
+            "why": "prep() trains the steps that are there, and there is none yet."
+          },
+          {
+            "code": [
+              "bake(new_data = NULL)"
+            ],
+            "why": "Nothing has been learned yet."
+          },
+          {
+            "code": [
+              "step_corr(all_predictors())"
+            ],
+            "why": "This drops kg and keeps gram."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "words": "a recipe with 1 step, not trained yet"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "words": "a recipe with 1 step, trained"
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "kg",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "10"
+              ],
+              [
+                "2",
+                "20"
+              ],
+              [
+                "3",
+                "30"
+              ],
+              [
+                "4",
+                "40"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "words": "a recipe with 2 steps, not trained yet"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "at least one step has not been trained"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "words": "a recipe with 2 steps, not trained yet"
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "words": "a recipe without steps"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "at least one step has not been trained"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "words": "a recipe with 1 step, not trained yet"
+          }
+        ]
+      }
+    }
+  ]
+}

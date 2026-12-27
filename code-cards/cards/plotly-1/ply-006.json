@@ -1,0 +1,94 @@
+{
+  "id": "ply-006",
+  "topic": "the order of bars",
+  "title": "L, M, S",
+  "setup": [
+    "sold <- tibble(size = c(\"S\", \"M\", \"L\"), n = c(4, 9, 6))"
+  ],
+  "code": [
+    "plot_ly(sold,",
+    "    x = ~size, y = ~n) |>",
+    "  add_bars()"
+  ],
+  "notes": {
+    "2": "Without a type plotly guesses bars here: a text on x, a number on y.",
+    "3": "The rows are S, M, L. The bars are not."
+  },
+  "ask": "Which bar stands first on the left?",
+  "answer": "axis(out, \"x\")$ticks[1]",
+  "why": "plotly for R turns a text into a factor, and its levels stand in the order of the alphabet, as in ggplot2.",
+  "wrong": [
+    {
+      "code": [
+        "plot_ly(sold,",
+        "    x = ~fct_inorder(size),",
+        "    y = ~n) |>",
+        "  add_bars()"
+      ],
+      "why": "S needs a factor with the order of the rows: fct_inorder()."
+    },
+    {
+      "code": [
+        "plot_ly(sold,",
+        "    x = ~size, y = ~n) |>",
+        "  add_bars() |>",
+        "  layout(xaxis = list(",
+        "    categoryorder =",
+        "      \"total descending\"))"
+      ],
+      "why": "M is the highest bar. It comes first with categoryorder = \"total descending\"."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "by height",
+      "code": [
+        "plot_ly(sold,",
+        "    x = ~size, y = ~n) |>",
+        "  add_bars() |>",
+        "  layout(xaxis = list(",
+        "    categoryorder =",
+        "      \"total descending\"))"
+      ],
+      "say": "plotly.js sorts the bars itself. With several traces it takes their total."
+    },
+    {
+      "label": "fct_reorder()",
+      "code": [
+        "plot_ly(sold,",
+        "    x = ~fct_reorder(size, n),",
+        "    y = ~n) |>",
+        "  add_bars()"
+      ],
+      "say": "The same in R, here from low to high. The code becomes the title of the axis, so give it a title of its own."
+    }
+  ],
+  "write": {
+    "goal": "the bars in the order S, M, L",
+    "why": "fct_inorder() makes the levels from the order of the rows.",
+    "code": [
+      "sold |>",
+      "  mutate(size = fct_inorder(size)) |>",
+      "  plot_ly(x = ~size, y = ~n) |>",
+      "  add_bars()"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "arrange(n)"
+        ],
+        "why": "This sorts the rows, but the bars stand in the order of the levels."
+      },
+      {
+        "code": [
+          "mutate(size = factor(size))"
+        ],
+        "why": "factor() puts the levels in the order of the alphabet: L, M, S."
+      }
+    ]
+  }
+}

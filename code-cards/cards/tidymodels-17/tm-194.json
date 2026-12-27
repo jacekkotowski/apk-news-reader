@@ -1,0 +1,69 @@
+{
+  "id": "tm-194",
+  "topic": "choosing k with the sse",
+  "title": "More is always better",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "tibble(k = 2:6) |>",
+    "  mutate(sse = map_dbl(k, \\(k)",
+    "    k_means(num_clusters = k) |>",
+    "      set_engine(\"stats\",",
+    "        nstart = 20) |>",
+    "      fit(~ waiting, faithful) |>",
+    "      sse_within_total_vec())) |>",
+    "  slice_min(sse)"
+  ],
+  "look": {
+    "1": "tibble(k = out$k)"
+  },
+  "notes": {
+    "7": "faithful: the minutes between two eruptions of a geyser. There are short waits and long waits."
+  },
+  "ask": "The waits come in two groups. Which k has the smallest sse?",
+  "answer": "out$k",
+  "why": "With each new cluster the rows are nearer to a centre, so the sse falls until every row is alone. It cannot choose k. Look for the bend, where it stops falling fast, or take the silhouette, which also asks how far the next cluster is.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(k = 2:6) |>",
+        "  mutate(silhouette =",
+        "    map_dbl(k, \\(k)",
+        "    k_means(num_clusters = k) |>",
+        "      set_engine(\"stats\",",
+        "        nstart = 20) |>",
+        "      fit(~ waiting, faithful) |>",
+        "      silhouette_avg_vec(",
+        "        faithful[\"waiting\"]))) |>",
+        "  slice_max(silhouette)"
+      ],
+      "answer": "out$k",
+      "why": "2 is what the silhouette says."
+    },
+    {
+      "code": [
+        "tibble(k = 1)"
+      ],
+      "answer": "out$k",
+      "why": "1 has the largest sse of all."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the silhouette",
+      "code": [
+        "tibble(k = 2:6) |>",
+        "  mutate(silhouette =",
+        "    map_dbl(k, \\(k)",
+        "    k_means(num_clusters = k) |>",
+        "      set_engine(\"stats\",",
+        "        nstart = 20) |>",
+        "      fit(~ waiting, faithful) |>",
+        "      silhouette_avg_vec(",
+        "        faithful[\"waiting\"])))"
+      ],
+      "say": "From -1 to 1, and the largest is the best: two groups."
+    }
+  ]
+}

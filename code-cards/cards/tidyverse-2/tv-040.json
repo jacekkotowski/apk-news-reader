@@ -1,0 +1,89 @@
+{
+  "id": "tv-040",
+  "topic": "left_join + filter",
+  "title": "The left join that was undone",
+  "setup": [
+    "orders <- tibble(id = 1:4, amount = c(5, 6, 7, 8))",
+    "pay <- tibble(id = c(1, 2, 3), status = c(\"paid\", \"open\", \"paid\"))"
+  ],
+  "code": [
+    "orders |>",
+    "  left_join(pay, by = \"id\") |>",
+    "  filter(status != \"open\")"
+  ],
+  "ask": "How many rows are left?",
+  "answer": "nrow(out)",
+  "why": "Order 4 has no payment, so its status is NA, and filter() drops NA. The row that left_join() kept is lost again.",
+  "notes": {
+    "2": "All four orders, the last one without a status.",
+    "3": "Orders 1 and 3, as if it had been an inner_join()."
+  },
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  left_join(pay, by = \"id\") |>",
+        "  filter_out(status == \"open\")"
+      ],
+      "why": "Three is filter_out(): it drops order 2 and keeps order 4, whose status is not known."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  left_join(",
+        "    filter(pay, status != \"open\"),",
+        "    by = \"id\"",
+        "  )"
+      ],
+      "why": "Four is what you get when pay is filtered before the join. Then no order is lost."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "filter before the join",
+      "code": [
+        "orders |>",
+        "  left_join(",
+        "    filter(pay, status != \"open\"),",
+        "    by = \"id\"",
+        "  )"
+      ],
+      "say": "Every order stays. In SQL it is the same question: ON or WHERE."
+    },
+    {
+      "label": "keep the unknown",
+      "code": [
+        "orders |>",
+        "  left_join(pay, by = \"id\") |>",
+        "  filter_out(status == \"open\")"
+      ],
+      "say": "filter_out() drops only what is surely open."
+    }
+  ],
+  "write": {
+    "goal": "every order that is not known to be open",
+    "why": "left_join() keeps order 4, and filter_out() does not drop a missing status.",
+    "code": [
+      "orders |>",
+      "  left_join(pay, by = \"id\") |>",
+      "  filter_out(status == \"open\")"
+    ],
+    "early": {
+      "3": "There is no status yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "filter(status != \"open\")"
+        ],
+        "why": "filter() also drops order 4, whose status is NA."
+      },
+      {
+        "code": [
+          "inner_join(pay, by = \"id\")"
+        ],
+        "why": "inner_join() loses order 4, which has no payment."
+      }
+    ]
+  }
+}

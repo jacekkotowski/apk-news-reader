@@ -1,0 +1,82 @@
+{
+  "id": "pur-018",
+  "topic": "R² for each group",
+  "title": "Perfect, with two points",
+  "setup": [
+    "ads <- tibble(shop = c(\"A\", \"A\", \"A\", \"A\", \"B\", \"B\"), ad = c(1, 2, 3, 4, 1, 2), sold = c(3, 6, 5, 9, 8, 2))"
+  ],
+  "code": [
+    "ads |>",
+    "  nest(.by = shop) |>",
+    "  mutate(r2 = map_dbl(data, \\(d)",
+    "    summary(lm(sold ~ ad, d))$",
+    "      r.squared))"
+  ],
+  "notes": {
+    "2": "One table for each shop.",
+    "5": "A line through two points always fits. The shop with the least data looks best."
+  },
+  "ask": "Shop B has two rows. What is its R²?",
+  "answer": "last(out$r2)",
+  "why": "Two points always lie on one line, so R² is 1 and says nothing. When you make a model for each group, count the rows beside it and drop the small groups.",
+  "wrong": [
+    {
+      "code": [
+        "ads |>",
+        "  filter(n() > 2, .by = shop) |>",
+        "  nest(.by = shop) |>",
+        "  mutate(r2 = map_dbl(data, \\(d)",
+        "    summary(lm(sold ~ ad, d))$",
+        "      r.squared))"
+      ],
+      "why": "0.77 is shop A, with four rows."
+    },
+    {
+      "code": [
+        "ads |>",
+        "  nest(.by = shop) |>",
+        "  mutate(r2 = map_dbl(data, \\(d)",
+        "    summary(lm(sold ~ 1, d))$",
+        "      r.squared))"
+      ],
+      "why": "0 is a model without ad: it explains nothing."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "beside it the rows",
+      "code": [
+        "ads |>",
+        "  nest(.by = shop) |>",
+        "  mutate(n = map_int(data, nrow),",
+        "    r2 = map_dbl(data, \\(d)",
+        "      summary(lm(sold ~ ad, d))$",
+        "        r.squared)) |>",
+        "  select(shop, n, r2)"
+      ],
+      "say": "With the number of rows beside it nobody is fooled."
+    }
+  ],
+  "write": {
+    "goal": "the shops with enough rows for a line",
+    "why": "Two points fit every line, so ask for more.",
+    "code": [
+      "ads |>",
+      "  nest(.by = shop) |>",
+      "  mutate(n = map_int(data, nrow)) |>",
+      "  filter(n > 2)"
+    ],
+    "early": {
+      "3": "There is no column data before nest().",
+      "4": "n is not there yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(n = map_int(data, length))"
+        ],
+        "why": "The length of a table is its number of columns."
+      }
+    ]
+  }
+}

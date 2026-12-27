@@ -1,0 +1,111 @@
+{
+  "id": "tm-005",
+  "topic": "step_novel()",
+  "title": "A shop never seen becomes Oslo",
+  "setup": [
+    "train <- tibble(shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Turin\"), eur = c(10, 20, 40, 60))",
+    "new <- tibble(shop = \"Vienna\")"
+  ],
+  "code": [
+    "recipe(eur ~ ., data = train) |>",
+    "  step_novel(shop) |>",
+    "  step_dummy(shop) |>",
+    "  workflow(linear_reg()) |>",
+    "  fit(train) |>",
+    "  predict(new)"
+  ],
+  "look": {
+    "5": "select(tidy(out), term, estimate)"
+  },
+  "notes": {
+    "1": "eur is the outcome, shop is there to predict it.",
+    "2": "This adds a level called new, for shops that train does not have.",
+    "3": "Oslo is the first level and gets no column: for it all dummies are 0.",
+    "4": "A workflow keeps the recipe and the model together.",
+    "5": "shop_new was 0 in every row of train, so it has no estimate.",
+    "6": "Only the intercept is left: 15, the mean of Oslo."
+  },
+  "ask": "What is predicted for Vienna, a shop that train does not have?",
+  "answer": "out$.pred",
+  "why": "step_novel() gives Vienna a column of its own, but no row of train had it, so nothing was learned for it. What is left is the intercept, the mean of Oslo.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(eur ~ ., data = train) |>",
+        "  step_dummy(shop) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  predict(new)"
+      ],
+      "why": "NA is what comes without step_novel(): step_dummy() does not know Vienna."
+    },
+    {
+      "code": [
+        "recipe(eur ~ ., data = train) |>",
+        "  step_other(shop,",
+        "    threshold = 2) |>",
+        "  step_dummy(shop) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  predict(new)"
+      ],
+      "why": "50 is the mean of Rome and Turin. step_other() puts rare shops together, and a new shop joins them."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_other()",
+      "code": [
+        "recipe(eur ~ ., data = train) |>",
+        "  step_other(shop,",
+        "    threshold = 2) |>",
+        "  step_dummy(shop) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  predict(new)"
+      ],
+      "say": "Shops with fewer than 2 rows become one level, other. Vienna joins it, and for this level something was learned."
+    },
+    {
+      "label": "without step_novel()",
+      "code": [
+        "recipe(eur ~ ., data = train) |>",
+        "  step_dummy(shop) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  predict(new)"
+      ],
+      "say": "No number at all. This is at least easy to see."
+    }
+  ],
+  "write": {
+    "goal": "Vienna like the other small shops",
+    "why": "step_other() makes one level of the small shops, and every new shop falls into it.",
+    "code": [
+      "recipe(eur ~ ., data = train) |>",
+      "  step_other(shop, threshold = 2) |>",
+      "  step_dummy(shop) |>",
+      "  workflow(linear_reg()) |>",
+      "  fit(train) |>",
+      "  predict(new)"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "step_novel(shop)"
+        ],
+        "why": "This gives Vienna a level that no row of train has, so the prediction is the one of Oslo."
+      },
+      {
+        "code": [
+          "step_unknown(shop)"
+        ],
+        "why": "This is for missing values. A new name is not missing."
+      }
+    ]
+  }
+}

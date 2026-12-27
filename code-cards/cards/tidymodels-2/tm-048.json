@@ -1,0 +1,66 @@
+{
+  "id": "tm-048",
+  "topic": "recipe(data = ) in a workflow",
+  "title": "It learns again",
+  "setup": [
+    "train <- tibble(kg = c(2, 4), eur = c(5, 9))",
+    "all <- tibble(kg = c(2, 4, 30), eur = c(5, 9, 60))"
+  ],
+  "code": [
+    "recipe(eur ~ kg, data = all) |>",
+    "  step_center(kg) |>",
+    "  workflow(linear_reg()) |>",
+    "  fit(train) |>",
+    "  extract_recipe() |>",
+    "  tidy(number = 1) |>",
+    "  select(terms, value)"
+  ],
+  "look": {
+    "6": "tibble(column = names(out))"
+  },
+  "notes": {
+    "1": "The heavy row of all is in the recipe.",
+    "4": "fit() runs prep() again, with the rows that you give here.",
+    "7": "The mean that is taken away."
+  },
+  "ask": "Which mean does the workflow take away?",
+  "answer": "out$value",
+  "why": "recipe(data = …) only looks at names and types of the columns. In a workflow everything is learned from the rows of fit(), and in tuning again in each fold. So nothing leaks.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(eur ~ kg, data = all) |>",
+        "  step_center(kg) |>",
+        "  prep() |>",
+        "  tidy(number = 1) |>",
+        "  select(terms, value)"
+      ],
+      "why": "12 is what prep() learns without a workflow: it takes the rows of recipe()."
+    },
+    {
+      "code": [
+        "recipe(eur ~ kg, data = all) |>",
+        "  step_center(kg) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(filter(all, kg > 4)) |>",
+        "  extract_recipe() |>",
+        "  tidy(number = 1) |>",
+        "  select(terms, value)"
+      ],
+      "why": "30 would come from the heavy row alone."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "prep() alone",
+      "code": [
+        "recipe(eur ~ kg, data = all) |>",
+        "  step_center(kg) |>",
+        "  prep() |>",
+        "  tidy(number = 1) |>",
+        "  select(terms, value)"
+      ],
+      "say": "Without a workflow you have to take care of the rows yourself."
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "id": "tm-015",
+  "topic": "initial_time_split()",
+  "title": "The last row, not the last day",
+  "setup": [
+    "set.seed(4)",
+    "sales <- tibble(day = as.Date(\"2025-01-01\") + c(3, 0, 2, 1), eur = c(4, 1, 3, 2))"
+  ],
+  "code": [
+    "sales |>",
+    "  initial_time_split() |>",
+    "  testing()"
+  ],
+  "look": {
+    "2": "training(out)"
+  },
+  "notes": {
+    "1": "Four days, not in order.",
+    "2": "By default three quarters are for the training: the first three rows. The last day of all, 4 January, is among them.",
+    "3": "The model is tested on a day before the last one that it has seen."
+  },
+  "ask": "Which day is kept for the test?",
+  "answer": "out$day",
+  "why": "initial_time_split() takes the last rows as they stand. It does not look at the dates, and these rows are not sorted.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  arrange(day) |>",
+        "  initial_time_split() |>",
+        "  testing()"
+      ],
+      "why": "4 January is the last day. For that the rows have to be sorted first."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  initial_split() |>",
+        "  testing()"
+      ],
+      "why": "1 January was drawn by chance. That is what initial_split() does, and then the model learns from later days."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "arrange(day) first",
+      "code": [
+        "sales |>",
+        "  arrange(day) |>",
+        "  initial_time_split() |>",
+        "  testing()"
+      ],
+      "say": "Now the test is the future: the model learns from 1 to 3 January."
+    },
+    {
+      "label": "prop = 1/2",
+      "code": [
+        "sales |>",
+        "  initial_time_split(",
+        "    prop = 1/2) |>",
+        "  testing()"
+      ],
+      "say": "Half and half. The training has 4 January and the test 2 and 3 January, so the model knows the future."
+    }
+  ],
+  "write": {
+    "goal": "the last day as the test",
+    "why": "The rows are sorted, so the last quarter of them is the latest day.",
+    "code": [
+      "sales |>",
+      "  arrange(day) |>",
+      "  initial_time_split() |>",
+      "  testing()"
+    ],
+    "early": {
+      "3": "It takes the last row as it stands, so the rows have to be sorted before.",
+      "4": "There is no split yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "arrange(desc(day))"
+        ],
+        "why": "This puts the last day first, but the test is taken from the end."
+      }
+    ]
+  }
+}

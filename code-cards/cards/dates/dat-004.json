@@ -1,0 +1,79 @@
+{
+  "id": "dat-004",
+  "topic": "floor_date(\"week\")",
+  "title": "The week that starts on Sunday",
+  "setup": [
+    "sales <- tibble(day = as.Date(c(\"2026-05-03\", \"2026-05-04\")), wd = c(\"Sunday\", \"Monday\"), eur = c(5, 8))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(week =",
+    "    floor_date(day, \"week\"))"
+  ],
+  "notes": {
+    "3": "Sunday 3 May opens a new week, and Monday belongs to it."
+  },
+  "ask": "floor_date() goes back to the start of the week. Which day is that for Monday 4 May?",
+  "answer": "as.character(out$week[2])",
+  "why": "lubridate starts the week on Sunday, as in the USA. For a week from Monday to Sunday write week_start = 1, or set options(lubridate.week.start = 1) once.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(week = floor_date(day,",
+        "    \"week\", week_start = 1))"
+      ],
+      "why": "2026-05-04 needs week_start = 1: then Sunday is the end of the week before."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  mutate(week =",
+        "    floor_date(day, \"month\"))"
+      ],
+      "why": "2026-05-01 is the start of the month."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "week_start = 1",
+      "code": [
+        "sales |>",
+        "  count(week = floor_date(day,",
+        "    \"week\", week_start = 1),",
+        "    wt = eur)"
+      ],
+      "say": "Each week is named by its Monday."
+    }
+  ],
+  "write": {
+    "goal": "sales by week, from Monday to Sunday",
+    "why": "week_start = 1 is Monday.",
+    "code": [
+      "sales |>",
+      "  count(",
+      "    week = floor_date(day,",
+      "      \"week\", week_start = 1),",
+      "    wt = eur",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "week = floor_date(day, \"week\")"
+        ],
+        "why": "This week starts on Sunday."
+      },
+      {
+        "code": [
+          "week = week(day)"
+        ],
+        "why": "week() counts sevens from 1 January."
+      }
+    ]
+  }
+}

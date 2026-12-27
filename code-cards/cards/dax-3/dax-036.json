@@ -1,0 +1,106 @@
+{
+ "id": "dax-036",
+ "topic": "a date table that is not marked",
+ "title": "Last year is empty",
+ "setup": [
+  "Sales <- tibble(Key = c(20250310L, 20260312L), Eur = c(40, 50))",
+  "Dates <- tibble(Day = seq(as.Date(\"2025-01-01\"), as.Date(\"2026-12-31\"), \"day\"), Key = as.integer(format(Day, \"%Y%m%d\")), Year = as.integer(format(Day, \"%Y\")), Month = format(Day, \"%Y-%m\"))"
+ ],
+ "relations": [
+  {
+   "from": "Dates[Key]",
+   "to": "Sales[Key]"
+  }
+ ],
+ "measures": [
+  "Sold = SUM(Sales[Eur])"
+ ],
+ "visual": {
+  "by": [
+   "Dates[Month]"
+  ],
+  "show": [
+   "Sold"
+  ],
+  "slicer": [
+   "TREATAS({2026}, Dates[Year])"
+  ]
+ },
+ "code": [
+  "LY = CALCULATE(",
+  "  [Sold],",
+  "  SAMEPERIODLASTYEAR(Dates[Day])",
+  ")"
+ ],
+ "ask": "The tables are joined by a number, not by the date. In a table by Month for 2026, what is LY for 2026-03?",
+ "answer": "c(out$LY[out$Month == \"2026-03\"], NA)[1]",
+ "why": "The days move to March 2025, but the filter on Month still says 2026-03. No day is in both.",
+ "steps": [
+  {
+   "lines": [
+    3,
+    3
+   ],
+   "run": [
+    "EVALUATE",
+    "CALCULATETABLE(",
+    "  VAR d = SAMEPERIODLASTYEAR(Dates[Day])",
+    "  RETURN ROW(\"First\", MINX(d, Dates[Day]), \"Last\", MAXX(d, Dates[Day]), \"Days\", COUNTROWS(d)),",
+    "  Dates[Month] = \"2026-03\")"
+   ],
+   "note": "For 2026-03: the right days, one year back."
+  },
+  {
+   "lines": [
+    2,
+    2
+   ],
+   "note": "These days and the month of the row together: nothing. DAX clears the row's filter by itself only when Dates is marked as a date table or joined by its date."
+  }
+ ],
+ "wrong": [
+  {
+   "code": [
+    "LY = CALCULATE(",
+    "  [Sold],",
+    "  SAMEPERIODLASTYEAR(Dates[Day]),",
+    "  REMOVEFILTERS(Dates)",
+    ")"
+   ],
+   "why": "40 is what it should be. For that the filter of the row has to go."
+  },
+  {
+   "code": [
+    "LY = CALCULATE(",
+    "  [Sold],",
+    "  VALUES(Dates[Day])",
+    ")"
+   ],
+   "why": "50 are the sales of this year."
+  }
+ ],
+ "whatif": [
+  {
+   "label": "mark it as a date table",
+   "code": [
+    "LY = CALCULATE(",
+    "  [Sold],",
+    "  SAMEPERIODLASTYEAR(Dates[Day])",
+    ")"
+   ],
+   "say": "In Power BI: right-click the table, Mark as date table, choose Day. Now every time function clears the other filters on Dates.",
+   "marked": "Dates[Day]"
+  },
+  {
+   "label": "REMOVEFILTERS(Dates)",
+   "code": [
+    "LY = CALCULATE(",
+    "  [Sold],",
+    "  SAMEPERIODLASTYEAR(Dates[Day]),",
+    "  REMOVEFILTERS(Dates)",
+    ")"
+   ],
+   "say": "The same by hand, in one measure. It would have to stand in each of them."
+  }
+ ]
+}

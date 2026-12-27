@@ -1,0 +1,49 @@
+{
+  "id": "dat-003",
+  "topic": "days(1) and dhours(24)",
+  "title": "The night with 23 hours",
+  "setup": [
+    "jobs <- tibble(job = \"backup\", at = ymd_hms(\"2026-03-28 12:00:00\", tz = \"Europe/Warsaw\"))"
+  ],
+  "code": [
+    "jobs |>",
+    "  mutate(at = at + dhours(24)) |>",
+    "  mutate(hour = hour(at))"
+  ],
+  "notes": {
+    "2": "In this night the clocks went forward, from 2 to 3. 24 hours later it is 13 o’clock."
+  },
+  "ask": "The job runs at 12, and then 24 hours later. At which hour?",
+  "answer": "out$hour",
+  "why": "dhours() and ddays() count seconds. hours() and days() read the clock and the calendar. They differ twice a year, in the nights when the clocks change.",
+  "wrong": [
+    {
+      "code": [
+        "jobs |>",
+        "  mutate(at = at + days(1)) |>",
+        "  mutate(hour = hour(at))"
+      ],
+      "why": "12 needs days(1): the same time on the next day."
+    },
+    {
+      "code": [
+        "jobs |>",
+        "  mutate(at = at - dhours(1)) |>",
+        "  mutate(hour = hour(at))"
+      ],
+      "why": "11 would come in October, when the clocks go back and the night is an hour longer."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "in UTC",
+      "code": [
+        "jobs |>",
+        "  transmute(",
+        "    at = with_tz(at, \"UTC\"),",
+        "    hour = hour(at + dhours(24)))"
+      ],
+      "say": "UTC has no summer time. Work in UTC, and turn to local time only to show it."
+    }
+  ]
+}

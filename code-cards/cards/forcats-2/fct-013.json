@@ -1,0 +1,89 @@
+{
+  "id": "fct-013",
+  "topic": "a join with a factor",
+  "title": "The order is gone after the join",
+  "setup": [
+    "sold <- tibble(size = factor(c(\"M\", \"S\", \"L\"), c(\"S\", \"M\", \"L\")), n = c(8, 5, 3))",
+    "prices <- tibble(size = c(\"S\", \"M\", \"L\"), eur = c(9, 10, 12))"
+  ],
+  "code": [
+    "sold |>",
+    "  left_join(prices,",
+    "    by = \"size\") |>",
+    "  arrange(size)"
+  ],
+  "notes": {
+    "3": "A factor and a text meet, and the result is a text.",
+    "4": "The alphabet again."
+  },
+  "ask": "Which size is in the first row?",
+  "answer": "as.character(out$size[1])",
+  "why": "When the keys differ in type, the join gives a text, without a word. The table looks the same, but the next chart or arrange() is in the order of the alphabet.",
+  "wrong": [
+    {
+      "code": [
+        "sold |>",
+        "  left_join(prices |>",
+        "    mutate(size = factor(size,",
+        "      levels(sold$size))),",
+        "    by = \"size\") |>",
+        "  arrange(size)"
+      ],
+      "why": "S needs the same factor on both sides."
+    },
+    {
+      "code": [
+        "sold |>",
+        "  left_join(prices,",
+        "    by = \"size\") |>",
+        "  arrange(desc(n))"
+      ],
+      "why": "M is first by the number sold."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "which type is it now?",
+      "code": [
+        "sold |>",
+        "  left_join(prices,",
+        "    by = \"size\") |>",
+        "  summarise(type = class(size))"
+      ],
+      "say": "character: the levels are lost."
+    },
+    {
+      "label": "only in sold",
+      "code": [
+        "sold |>",
+        "  arrange(size)"
+      ],
+      "say": "Before the join the order was right."
+    }
+  ],
+  "write": {
+    "goal": "sold and price, in the order S, M, L",
+    "why": "Make a factor again after the join.",
+    "code": [
+      "sold |>",
+      "  left_join(prices,",
+      "    by = \"size\") |>",
+      "  mutate(size = factor(size,",
+      "    c(\"S\", \"M\", \"L\"))) |>",
+      "  arrange(size)"
+    ],
+    "early": {
+      "3": "The join makes a text of size, whatever was done before.",
+      "5": "The join comes after it and makes a text of size again.",
+      "6": "First join, then set the levels, and only then sort."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(size = factor(size))"
+        ],
+        "why": "Without levels the order is L, M, S."
+      }
+    ]
+  }
+}

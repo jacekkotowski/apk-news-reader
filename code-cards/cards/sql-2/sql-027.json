@@ -1,0 +1,114 @@
+{
+  "id": "sql-027",
+  "topic": "ROWS … AND 1 PRECEDING",
+  "title": "Only what was before",
+  "setup": [
+    "games <- tibble(day = 1:4, goals = c(2, 0, 4, 1))"
+  ],
+  "order": [
+    "day"
+  ],
+  "code": [
+    "SELECT day, goals,",
+    "  avg(goals) OVER (",
+    "    ORDER BY day",
+    "    ROWS BETWEEN",
+    "      UNBOUNDED PRECEDING",
+    "      AND 1 PRECEDING",
+    "  ) AS before",
+    "FROM games"
+  ],
+  "ask": "before should help to guess the goals of the day. What is it on day 3?",
+  "answer": "out$before[out$day == 3]",
+  "why": "The window ends one row before: (2 + 0) / 2. If the row itself is inside, a model learns from the answer.",
+  "steps": [
+    {
+      "lines": [
+        8,
+        8
+      ],
+      "run": [
+        "FROM games"
+      ],
+      "note": "Four games."
+    },
+    {
+      "lines": [
+        1,
+        7
+      ],
+      "note": "The window ends one row above. Day 1 has an empty window."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT day, goals,",
+        "  avg(goals) OVER (",
+        "    ORDER BY day",
+        "  ) AS before",
+        "FROM games"
+      ],
+      "why": "2 has the 4 goals of day 3 inside: the window without a frame ends at the row."
+    },
+    {
+      "code": [
+        "SELECT day, goals,",
+        "  avg(goals) OVER (",
+        "    ORDER BY day",
+        "    ROWS BETWEEN 1 PRECEDING",
+        "      AND 1 PRECEDING",
+        "  ) AS before",
+        "FROM games"
+      ],
+      "why": "0 is day 2 alone, the same as lag()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "EXCLUDE",
+      "code": [
+        "SELECT day, goals,",
+        "  avg(goals) OVER (",
+        "    ORDER BY day",
+        "    ROWS UNBOUNDED PRECEDING",
+        "    EXCLUDE CURRENT ROW",
+        "  ) AS before",
+        "FROM games"
+      ],
+      "say": "Said in another way: up to this row, without this row."
+    }
+  ],
+  "write": {
+    "goal": "the mean of all games before this one",
+    "why": "1 PRECEDING is the last row that may be seen.",
+    "code": [
+      "SELECT day, goals,",
+      "  avg(goals) OVER (",
+      "    ORDER BY day",
+      "    ROWS BETWEEN",
+      "      UNBOUNDED PRECEDING",
+      "      AND 1 PRECEDING",
+      "  ) AS before",
+      "FROM games"
+    ],
+    "lines": [
+      6,
+      6
+    ],
+    "wrong": [
+      {
+        "code": [
+          "AND CURRENT ROW"
+        ],
+        "why": "The game itself would be inside."
+      },
+      {
+        "code": [
+          "AND 1 FOLLOWING"
+        ],
+        "why": "Even the next game would be inside."
+      }
+    ]
+  }
+}

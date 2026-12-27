@@ -1,0 +1,71 @@
+{
+  "id": "st-022",
+  "topic": "offset(log(visits))",
+  "title": "Orders for each 100 visits",
+  "setup": [
+    "set.seed(15)",
+    "days <- tibble(price = round(runif(150, 5, 15), 1), visits = round(1200 - 60 * price + rnorm(150, 0, 80)), orders = rpois(150, visits * 0.05 * exp(-0.06 * (price - 10))))"
+  ],
+  "long": {
+    "days": "one for each day of the web shop"
+  },
+  "code": [
+    "gam(orders ~ s(price) +",
+    "      offset(log(visits)),",
+    "    poisson, data = days) |>",
+    "  augment(newdata = tibble(",
+    "    price = c(5, 10, 15),",
+    "    visits = 100),",
+    "    type.predict = \"response\") |>",
+    "  select(price, .fitted)"
+  ],
+  "look": {
+    "3": "mutate(days, share = 100 * orders / visits) |> curve_of(m = gam(share ~ s(price), data = mutate(days, share = 100 * orders / visits)), x = \"price\", y = \"share\") + labs(y = \"orders for 100 visits\")"
+  },
+  "notes": {
+    "3": "A day with twice the visits should have twice the orders. offset() says exactly that.",
+    "7": "With visits = 100 the answer is in orders for 100 visits."
+  },
+  "ask": "On cheap days more people come. How many of 100 visitors order at 10 €?",
+  "answer": "round(out$.fitted[2], 1)",
+  "why": "offset() gives a column the fixed weight 1, on the scale of the logarithm. So the model speaks of a rate, but still knows that 20 of 400 is more certain than 1 of 20. Dividing first would lose that.",
+  "wrong": [
+    {
+      "code": [
+        "gam(orders ~ s(price), poisson,",
+        "    data = days) |>",
+        "  augment(newdata = tibble(",
+        "    price = c(5, 10, 15)),",
+        "    type.predict = \"response\") |>",
+        "  select(price, .fitted)"
+      ],
+      "why": "Those are the orders of a whole day. Price and number of visitors are mixed up in it."
+    },
+    {
+      "code": [
+        "gam(orders ~ s(price) +",
+        "      offset(log(visits)),",
+        "    poisson, data = days) |>",
+        "  augment(newdata = tibble(",
+        "    price = c(5, 10, 15),",
+        "    visits = 100)) |>",
+        "  select(price, .fitted)"
+      ],
+      "why": "That is the logarithm. type.predict = \"response\" is missing."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without the offset",
+      "code": [
+        "gam(orders ~ s(price), poisson,",
+        "    data = days) |>",
+        "  augment(newdata = tibble(",
+        "    price = c(5, 10, 15)),",
+        "    type.predict = \"response\") |>",
+        "  select(price, .fitted)"
+      ],
+      "say": "From 5 to 15 € the orders of a day fall by almost 80 %. For each 100 visits they fall by 40 %. The rest are visitors who did not come."
+    }
+  ]
+}

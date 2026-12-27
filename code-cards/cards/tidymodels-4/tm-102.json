@@ -1,0 +1,66 @@
+{
+  "id": "tm-102",
+  "topic": "step_discretize() or cut()",
+  "title": "Equal rows or equal euros",
+  "setup": [
+    "sales <- tibble(eur = c(1, 2, 3, 4, 5, 100))"
+  ],
+  "code": [
+    "recipe(~ eur, data = sales) |>",
+    "  step_discretize(eur,",
+    "    num_breaks = 3,",
+    "    min_unique = 1) |>",
+    "  prep() |> bake(NULL) |>",
+    "  count(eur)"
+  ],
+  "look": {
+    "4": "tibble(steps = length(out$steps))",
+    "5": "head(out, 6)"
+  },
+  "notes": {
+    "1": "One sale is far bigger than the others.",
+    "5": "The borders are quantiles of the training rows."
+  },
+  "ask": "Three bins. How many of the six sales are in the last one?",
+  "answer": "out$n[nrow(out)]",
+  "why": "step_discretize() cuts at quantiles, so each bin has the same number of rows and one huge sale does no harm. cut(eur, 3) makes bins of the same width: five sales in the first, one in the last.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  count(bin = cut(eur, 3))"
+      ],
+      "why": "1 is what cut(eur, 3) gives: bins of the same width."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  count(bin = eur > 34) |>",
+        "  slice(1)"
+      ],
+      "why": "5 are the sales under 34, the first bin of cut()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "cut(eur, 3)",
+      "code": [
+        "sales |>",
+        "  count(bin = cut(eur, 3))"
+      ],
+      "say": "The bin in the middle is empty and does not even appear."
+    },
+    {
+      "label": "new rows",
+      "code": [
+        "recipe(~ eur, data = sales) |>",
+        "  step_discretize(eur,",
+        "    num_breaks = 3,",
+        "    min_unique = 1) |>",
+        "  prep() |>",
+        "  bake(tibble(eur = c(-5, 3, 99)))"
+      ],
+      "say": "The outer bins are open, so a value never seen before still finds its bin. With step_cut() it would be NA."
+    }
+  ]
+}

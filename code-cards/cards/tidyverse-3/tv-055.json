@@ -1,0 +1,86 @@
+{
+  "id": "tv-055",
+  "topic": "lead()",
+  "title": "Into the next client",
+  "setup": [
+    "visits <- tibble(client = c(1, 1, 1, 2, 2), day = c(1, 3, 20, 5, 9))"
+  ],
+  "code": [
+    "visits |>",
+    "  mutate(wait = lead(day) - day)"
+  ],
+  "notes": {
+    "1": "The days of one month.",
+    "2": "lead() looks one row down, lag() one row up."
+  },
+  "ask": "After day 20 client 1 never came again. What is wait there?",
+  "answer": "as.character(out$wait[3])",
+  "why": "The next row belongs to client 2. Without .by, lead() looks across the border: 5 - 20.",
+  "wrong": [
+    {
+      "code": [
+        "visits |>",
+        "  mutate(wait = lead(day) - day,",
+        "    .by = client)"
+      ],
+      "why": "NA needs .by = client: then there is no next visit."
+    },
+    {
+      "code": [
+        "visits |>",
+        "  mutate(wait = day - lag(day),",
+        "    .by = client)"
+      ],
+      "why": "17 are the days since the visit before."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "for each client",
+      "code": [
+        "visits |>",
+        "  mutate(wait = lead(day) - day,",
+        "    .by = client)"
+      ],
+      "say": "The last visit of each client has nothing after it."
+    },
+    {
+      "label": "until today",
+      "code": [
+        "visits |>",
+        "  mutate(wait = lead(day,",
+        "    default = 31) - day,",
+        "    .by = client)"
+      ],
+      "say": "default stands in where nothing follows, here day 31. So you see who has not been there for long."
+    }
+  ],
+  "write": {
+    "goal": "the last visit of each client",
+    "why": "Only the last visit has nothing after it.",
+    "code": [
+      "visits |>",
+      "  mutate(after = lead(day),",
+      "    .by = client) |>",
+      "  filter(is.na(after))"
+    ],
+    "early": {
+      "3": "This comes first, before rows are taken away.",
+      "4": "There is no column after yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(after = lead(day))"
+        ],
+        "why": "Without .by client 1 gets the first day of client 2."
+      },
+      {
+        "code": [
+          "filter(day == max(day))"
+        ],
+        "why": "This is the last visit of all."
+      }
+    ]
+  }
+}

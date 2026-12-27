@@ -1,0 +1,84 @@
+{
+  "id": "pq-003",
+  "topic": "not and null",
+  "title": "In neither half",
+  "setup": [
+    "cities <- tibble(city = c(\"Rome\", \"Oslo\", \"Bari\"), temp = c(20, NA, 9))"
+  ],
+  "code": [
+    "let",
+    "  Cool = Table.SelectRows(cities,",
+    "    each not ([temp] > 10))",
+    "in Cool"
+  ],
+  "notes": {
+    "3": "not null is null. Oslo goes here, and it goes with [temp] > 10 too."
+  },
+  "ask": "How many rows are left?",
+  "answer": "nrow(out)",
+  "why": "null > 10 is null, and not null is null again. So Oslo is in neither half, and the two halves are not the whole table.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Cool = Table.SelectRows(cities,",
+        "    each [temp] = null",
+        "      or [temp] <= 10)",
+        "in Cool"
+      ],
+      "why": "2 needs [temp] = null in the condition. = is the comparison that does answer for null."
+    },
+    {
+      "code": [
+        "let",
+        "  Cool = Table.SelectRows(cities,",
+        "    each true)",
+        "in Cool"
+      ],
+      "why": "3 are all of them."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the other half",
+      "code": [
+        "let",
+        "  Warm = Table.SelectRows(cities,",
+        "    each [temp] > 10)",
+        "in Warm"
+      ],
+      "say": "One row here, one there, and three in the table."
+    }
+  ],
+  "write": {
+    "goal": "everything that is not known to be over 10",
+    "why": "true or null is true, so the first question is enough for Oslo.",
+    "code": [
+      "let",
+      "  Cool = Table.SelectRows(cities,",
+      "    each [temp] = null",
+      "      or [temp] <= 10)",
+      "in Cool"
+    ],
+    "lines": [
+      2,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Cool = Table.SelectRows(cities,",
+          "  each [temp] <= 10)"
+        ],
+        "why": "null <= 10 is null too, so Oslo goes."
+      },
+      {
+        "code": [
+          "Cool = Table.SelectRows(cities,",
+          "  each not ([temp] > 10))"
+        ],
+        "why": "not null is null, so Oslo goes."
+      }
+    ]
+  }
+}

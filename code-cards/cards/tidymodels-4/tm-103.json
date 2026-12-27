@@ -1,0 +1,64 @@
+{
+  "id": "tm-103",
+  "topic": "step_discretize_cart()",
+  "title": "Borders where the outcome changes",
+  "setup": [
+    "people <- tibble(age = c(18, 22, 31, 38, 44, 60, 75), eur = c(2, 3, 20, 22, 21, 5, 4))"
+  ],
+  "code": [
+    "recipe(eur ~ age, people) |>",
+    "  step_discretize_cart(age,",
+    "    outcome = \"eur\", min_n = 2) |>",
+    "  prep() |> bake(NULL) |>",
+    "  count(age)"
+  ],
+  "look": {
+    "3": "tibble(steps = length(out$steps))",
+    "4": "out"
+  },
+  "notes": {
+    "1": "People between 31 and 44 spend much more.",
+    "3": "A small tree looks for the ages at which eur changes. The step is in the package embed."
+  },
+  "ask": "Seven ages, no number of bins given. How many bins does the tree make?",
+  "answer": "nrow(out)",
+  "why": "The borders come from the outcome: young, middle, old. That is stronger than equal groups, and more dangerous. The step has seen the outcome, so it belongs inside a workflow, where each fold finds its own borders.",
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  count(bin = ntile(age, 4))"
+      ],
+      "why": "4 would be quarters of the people. That is the default of step_discretize()."
+    },
+    {
+      "code": [
+        "people |>",
+        "  count(age)"
+      ],
+      "why": "7 are the ages before they are cut."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without min_n",
+      "code": [
+        "recipe(eur ~ age, people) |>",
+        "  step_discretize_cart(age,",
+        "    outcome = \"eur\") |>",
+        "  prep() |> bake(NULL)"
+      ],
+      "say": "The tree wants 20 rows before it cuts at all. With fewer there is a warning, and the ages stay numbers."
+    },
+    {
+      "label": "equal groups",
+      "code": [
+        "people |>",
+        "  mutate(bin = ntile(age, 3)) |>",
+        "  summarise(eur = mean(eur),",
+        "    .by = bin)"
+      ],
+      "say": "Thirds of the people mix those who spend little with those who spend much."
+    }
+  ]
+}

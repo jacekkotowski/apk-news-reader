@@ -1,0 +1,73 @@
+{
+  "id": "st-044",
+  "topic": "earth()",
+  "title": "Where does the line bend?",
+  "setup": [
+    "set.seed(2)",
+    "orders <- tibble(basket = round(runif(200, 5, 100)), profit = round(8 + 0.25 * pmax(0, basket - 50) + rnorm(200, 0, 1.2), 1))"
+  ],
+  "long": {
+    "orders": "one for each order, in €"
+  },
+  "code": [
+    "earth(profit ~ basket,",
+    "    data = orders) |>",
+    "  coef() |>",
+    "  enframe(\"term\", \"value\")"
+  ],
+  "look": {
+    "2": "curve_of(out, orders, \"basket\", \"profit\")",
+    "3": "enframe(out, \"term\", \"value\")"
+  },
+  "notes": {
+    "2": "earth() is MARS: straight lines with corners. It looks for the corners itself.",
+    "4": "h(basket-50) is 0 up to a basket of 50, and then the number of € above 50."
+  },
+  "ask": "From which basket on does an order bring more profit?",
+  "answer": "str_extract(out$term[2], \"[0-9]+\")",
+  "why": "MARS gives you a sentence for the meeting: “up to 50 € each order brings 8 €, after that 0.25 € for each € more”. A GAM shows the same bend as a soft curve, without a number for it. Good for limits: free delivery, discounts, opening hours.",
+  "wrong": [
+    {
+      "code": [
+        "lm(profit ~ basket,",
+        "    data = orders) |>",
+        "  coef() |>",
+        "  enframe(\"term\", \"value\")"
+      ],
+      "answer": "0",
+      "why": "lm() has one slope from 0 on, and no corner."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  reframe(term = c(\"\", str_c(",
+        "    median(basket))))"
+      ],
+      "why": "That is the median basket. The corner is chosen by the profit, not by the number of orders."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a gap in the data",
+      "code": [
+        "orders |>",
+        "  add_row(basket = NA,",
+        "    profit = 5) |>",
+        "  earth(profit ~ basket, data = _)"
+      ],
+      "stops": true,
+      "say": "earth() refuses rows with NA. lm() drops them in silence."
+    },
+    {
+      "label": "the size of the corner",
+      "code": [
+        "earth(profit ~ basket,",
+        "    data = orders) |>",
+        "  predict(tibble(",
+        "    basket = c(20, 50, 70))) |>",
+        "  as_tibble()"
+      ],
+      "say": "By hand for 70: 8.11 + 0.25 × (70 - 50) = 13.1."
+    }
+  ]
+}

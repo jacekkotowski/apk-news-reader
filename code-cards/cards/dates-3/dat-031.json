@@ -1,0 +1,83 @@
+{
+  "id": "dat-031",
+  "topic": "lag() over a gap",
+  "title": "Since yesterday, or since Saturday?",
+  "setup": [
+    "sales <- tibble(day = as.Date(c(\"2026-05-01\", \"2026-05-02\", \"2026-05-05\")), eur = c(10, 14, 20))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(plus = eur - lag(eur)) |>",
+    "  filter(day == \"2026-05-05\")"
+  ],
+  "notes": {
+    "2": "lag() is the row before, whatever its day.",
+    "3": "Nothing was written down on 3 and 4 May."
+  },
+  "ask": "What does plus say for 5 May?",
+  "answer": "as.character(out$plus)",
+  "why": "lag() knows rows, not days. It compares with 2 May. Fill the days with complete() first, or ask for the day itself: then the missing one is seen.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  complete(day =",
+        "    full_seq(day, 1)) |>",
+        "  mutate(plus = eur - lag(eur)) |>",
+        "  filter(day == \"2026-05-05\")"
+      ],
+      "why": "NA needs every day in the table: there is no value for 4 May."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  complete(day = full_seq(day, 1),",
+        "    fill = list(eur = 0)) |>",
+        "  mutate(plus = eur - lag(eur)) |>",
+        "  filter(day == \"2026-05-05\")"
+      ],
+      "why": "20 is what you get when a day without a row means 0."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "how big is the gap?",
+      "code": [
+        "sales |>",
+        "  mutate(gap = as.numeric(",
+        "    day - lag(day),",
+        "    units = \"days\"))"
+      ],
+      "say": "Look at the gaps before you use lag()."
+    }
+  ],
+  "write": {
+    "goal": "every day from 1 to 5 May, 0 where none",
+    "why": "full_seq() makes all days between the first and the last.",
+    "code": [
+      "sales |>",
+      "  complete(",
+      "    day = full_seq(day, 1),",
+      "    fill = list(eur = 0)",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "day,"
+        ],
+        "why": "This adds nothing: only the days that are there."
+      },
+      {
+        "code": [
+          "day = as.Date(\"2026-05-03\"),"
+        ],
+        "why": "This adds only one of the two days."
+      }
+    ]
+  }
+}

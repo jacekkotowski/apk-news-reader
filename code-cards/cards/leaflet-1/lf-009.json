@@ -1,0 +1,94 @@
+{
+  "id": "lf-009",
+  "topic": "overlayGroups and spelling",
+  "title": "The box that does nothing",
+  "setup": [
+    "shops <- tribble(~city, ~lat, ~lng, ~eur,",
+    "  \"Rome\", 41.9, 12.5, 10,",
+    "  \"Bern\", 46.9, 7.4, 40,",
+    "  \"Oslo\", 59.9, 10.8, 90)"
+  ],
+  "touch": [
+    {
+      "open": 1
+    },
+    {
+      "tap": "shops"
+    }
+  ],
+  "code": [
+    "leaflet(shops) |>",
+    "  addTiles() |>",
+    "  addMarkers(group = \"Shops\") |>",
+    "  addLayersControl(",
+    "    overlayGroups = \"shops\")"
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "2": "The background.",
+    "3": "A group called Shops.",
+    "5": "The box belongs to a group called shops, which is empty."
+  },
+  "ask": "The reader taps the box to switch it off. How many pins are left?",
+  "answer": "facts(out)$seen",
+  "why": "shops and Shops are two groups. A control for a group that nobody has filled is allowed, so there is no error: the box changes and the map does not.",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addMarkers(group = \"Shops\") |>",
+        "  addLayersControl(",
+        "    overlayGroups = \"Shops\")"
+      ],
+      "touch": [
+        {
+          "open": 1
+        },
+        {
+          "tap": "Shops"
+        }
+      ],
+      "why": "0 needs the same spelling in both places."
+    },
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addMarkers(group = ~city) |>",
+        "  addLayersControl(",
+        "    overlayGroups = ~city)"
+      ],
+      "touch": [
+        {
+          "open": 1
+        },
+        {
+          "tap": "Rome"
+        }
+      ],
+      "why": "2 would be one box for each city, group = ~city, with Rome switched off."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a group for each city",
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addMarkers(group = ~city) |>",
+        "  addLayersControl(",
+        "    overlayGroups = ~city)"
+      ],
+      "touch": [
+        {
+          "open": 1
+        },
+        {
+          "tap": "Rome"
+        }
+      ],
+      "say": "One column gives the groups and the boxes, so they cannot differ."
+    }
+  ]
+}

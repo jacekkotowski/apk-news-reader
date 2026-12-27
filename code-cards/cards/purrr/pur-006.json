@@ -1,0 +1,98 @@
+{
+  "id": "pur-006",
+  "topic": "nest + map",
+  "title": "One line for each shop",
+  "setup": [
+    "ads <- tibble(shop = rep(c(\"A\", \"B\"), each = 3), ad = rep(1:3, 2), sold = c(2, 4, 6, 9, 6, 3))"
+  ],
+  "code": [
+    "ads |>",
+    "  nest(.by = shop) |>",
+    "  mutate(slope = map_dbl(",
+    "    data,",
+    "    \\(d) coef(lm(sold ~ ad, d))[2]",
+    "  ))"
+  ],
+  "ask": "What is slope for shop B?",
+  "answer": "out$slope[2]",
+  "why": "nest() makes a small table for each shop, and lm() is run on each. In shop B every further ad goes with 3 fewer sold: 9, 6, 3.",
+  "notes": {
+    "1": "With more ads shop A sells more and shop B sells less.",
+    "2": "One row per shop. The column data holds a table of three rows in each cell.",
+    "6": "The second coefficient is the slope, the first is where the line starts."
+  },
+  "wrong": [
+    {
+      "code": [
+        "ads |>",
+        "  nest(.by = shop) |>",
+        "  mutate(slope = map_dbl(",
+        "    data, \\(d)",
+        "    coef(lm(sold ~ ad, ads))[2]",
+        "  ))"
+      ],
+      "why": "-0.5 is one line through both shops. The function has to use d, its own small table."
+    },
+    {
+      "code": [
+        "ads |>",
+        "  nest(.by = shop) |>",
+        "  mutate(slope = map_dbl(",
+        "    data,",
+        "    \\(d) coef(lm(sold ~ ad, d))[1]",
+        "  ))"
+      ],
+      "why": "Twelve is the first coefficient, where the line starts when there is no ad."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without nest",
+      "code": [
+        "ads |>",
+        "  summarise(",
+        "    slope =",
+        "      coef(lm(sold ~ ad))[2],",
+        "    .by = shop",
+        "  )"
+      ],
+      "say": "For one number per shop summarise() with .by is enough. nest() pays off when you want to keep the models."
+    },
+    {
+      "label": "one line for all",
+      "code": [
+        "ads |>",
+        "  summarise(",
+        "    slope = coef(lm(sold ~ ad))[2]",
+        "  )"
+      ],
+      "say": "One shop goes up, the other down, and the common line shows neither."
+    }
+  ],
+  "write": {
+    "goal": "the slope of each shop",
+    "why": "Each shop gets its own table, its own line, and then the tables can go.",
+    "code": [
+      "ads |>",
+      "  nest(.by = shop) |>",
+      "  mutate(slope = map_dbl(",
+      "    data, \\(d)",
+      "    coef(lm(sold ~ ad, d))[2])) |>",
+      "  select(-data)"
+    ],
+    "early": {
+      "5": "There is no data yet: nest() has to make it first.",
+      "6": "The tables in data are needed until lm() has used them."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(slope = map_dbl(",
+          "  data, \\(d)",
+          "  coef(lm(sold ~ ad, ads))[2]))"
+        ],
+        "why": "This takes the whole table ads each time, not d."
+      }
+    ]
+  }
+}

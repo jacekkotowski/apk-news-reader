@@ -1,0 +1,70 @@
+{
+  "id": "tm-174",
+  "topic": "model_profile() and groups",
+  "title": "Flat, because two slopes meet",
+  "setup": [
+    "shops <- tibble(eur = c(1, 3, 1, 3), town = c(\"A\", \"A\", \"B\", \"B\"), sold = c(2, 8, 8, 2))"
+  ],
+  "code": [
+    "lm(sold ~ eur * town, shops) |>",
+    "  explain(shops[1:2], shops$sold,",
+    "    verbose = FALSE) |>",
+    "  model_profile(variables = \"eur\",",
+    "    grid_points = 2) |>",
+    "  pluck(\"agr_profiles\") |>",
+    "  as_tibble() |>",
+    "  select(x = \"_x_\", y = \"_yhat_\")"
+  ],
+  "look": {
+    "1": "select(tidy(out), term, estimate)",
+    "3": "tibble(model = class(out$model), rows = nrow(out$data))",
+    "5": "as_tibble(out$agr_profiles) |> select(x = \"_x_\", y = \"_yhat_\")",
+    "6": "as_tibble(out) |> select(x = \"_x_\", y = \"_yhat_\")",
+    "7": "select(out, x = \"_x_\", y = \"_yhat_\")"
+  },
+  "notes": {
+    "1": "In A more is sold when the price goes up, in B less.",
+    "5": "The price is changed for all shops, and the mean of the predictions is taken."
+  },
+  "ask": "In town A 8 are sold at a price of 3. What does the average profile say at 3?",
+  "answer": "round(out$y[out$x == 3], 1)",
+  "why": "The profile is a mean over all rows: up in A and down in B make a flat line. It looks as if the price did not matter. Look at the groups too: groups = \"town\", or at the single lines, geom = \"profiles\" in plot().",
+  "wrong": [
+    {
+      "code": [
+        "shops |>",
+        "  filter(town == \"A\", eur == 3) |>",
+        "  select(y = sold)"
+      ],
+      "answer": "out$y",
+      "why": "8 is town A alone."
+    },
+    {
+      "code": [
+        "shops |>",
+        "  filter(town == \"B\", eur == 3) |>",
+        "  select(y = sold)"
+      ],
+      "answer": "out$y",
+      "why": "2 is town B alone."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "groups = \"town\"",
+      "code": [
+        "lm(sold ~ eur * town, shops) |>",
+        "  explain(shops[1:2], shops$sold,",
+        "    verbose = FALSE) |>",
+        "  model_profile(variables = \"eur\",",
+        "    groups = \"town\",",
+        "    grid_points = 2) |>",
+        "  pluck(\"agr_profiles\") |>",
+        "  as_tibble() |>",
+        "  select(\"_x_\", \"_groups_\",",
+        "    \"_yhat_\")"
+      ],
+      "say": "One line for each town: now the two slopes are there."
+    }
+  ]
+}

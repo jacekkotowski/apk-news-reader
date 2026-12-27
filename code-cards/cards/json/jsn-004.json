@@ -1,0 +1,56 @@
+{
+  "id": "jsn-004",
+  "topic": "fromJSON(bigint_as_char = TRUE)",
+  "title": "Two payments become one",
+  "setup": [],
+  "texts": {
+    "answer": [
+      "[{\"id\": 12345678901234567, \"eur\": 50},",
+      " {\"id\": 12345678901234568, \"eur\": 70}]"
+    ]
+  },
+  "code": [
+    "answer |>",
+    "  fromJSON() |>",
+    "  as_tibble() |>",
+    "  summarise(eur = sum(eur),",
+    "    .by = id)"
+  ],
+  "notes": {
+    "3": "The numbers look alike already here."
+  },
+  "ask": "Two payments with two ids. How many rows are left?",
+  "answer": "nrow(out)",
+  "why": "A number in R is exact up to 16 digits. The two ids differ in the 17th, so they become the same number, and 120 € stand on one id. bigint_as_char = TRUE keeps long ids as text. An id is never a number for you: you do not add ids.",
+  "wrong": [
+    {
+      "code": [
+        "answer |>",
+        "  fromJSON(",
+        "    bigint_as_char = TRUE) |>",
+        "  as_tibble() |>",
+        "  summarise(eur = sum(eur),",
+        "    .by = id)"
+      ],
+      "why": "That needs bigint_as_char = TRUE."
+    },
+    {
+      "code": [
+        "tibble(eur = numeric())"
+      ],
+      "why": "0 would be an empty answer."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "as text",
+      "code": [
+        "answer |>",
+        "  fromJSON(",
+        "    bigint_as_char = TRUE) |>",
+        "  as_tibble()"
+      ],
+      "say": "Both ids, digit by digit. A join with another table needs text there too."
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "id": "dax-010",
+  "topic": "USERELATIONSHIP",
+  "title": "An order without a date",
+  "setup": [
+    "Orders <- tibble(Ordered = as.Date(c(\"2026-04-02\", \"2026-04-20\", \"2026-05-05\")), Shipped = as.Date(c(\"2026-04-20\", \"2026-05-05\", NA)), Eur = c(10, 20, 40))",
+    "Dates <- tibble(Day = as.Date(c(\"2026-04-02\", \"2026-04-20\", \"2026-05-05\")), Month = c(\"Apr\", \"Apr\", \"May\"))"
+  ],
+  "relations": [
+    {
+      "from": "Dates[Day]",
+      "to": "Orders[Ordered]"
+    },
+    {
+      "from": "Dates[Day]",
+      "to": "Orders[Shipped]",
+      "active": false
+    }
+  ],
+  "measures": [
+    "Sold = SUM(Orders[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Dates[Month]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "Shipped = CALCULATE(",
+    "  [Sold],",
+    "  USERELATIONSHIP(",
+    "    Dates[Day],",
+    "    Orders[Shipped])",
+    ")"
+  ],
+  "ask": "One order is not shipped yet. In a table by Month, what is Shipped in the total?",
+  "answer": "out$Shipped[which(out$Month == \"Total\")]",
+  "why": "The total has no filter on Dates, so every order counts, with a date or without: 10 + 20 + 40.",
+  "steps": [
+    {
+      "lines": [
+        3,
+        5
+      ],
+      "run": [
+        "EVALUATE",
+        "Orders",
+        "ORDER BY Orders[Ordered]"
+      ],
+      "note": "For this measure Dates filters by the day of shipping. The last order has none."
+    },
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "note": "That order belongs to no month, so it gets a row without a name."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Shipped = CALCULATE(",
+        "  [Sold],",
+        "  USERELATIONSHIP(",
+        "    Dates[Day],",
+        "    Orders[Shipped]),",
+        "  NOT ISBLANK(Orders[Shipped])",
+        ")"
+      ],
+      "why": "30 is what was shipped. A relationship does not leave the open order out, a filter does."
+    },
+    {
+      "code": [
+        "Shipped = CALCULATE(",
+        "  [Sold],",
+        "  ISBLANK(Orders[Shipped])",
+        ")"
+      ],
+      "why": "40 is only the open order."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "only shipped",
+      "code": [
+        "Shipped = CALCULATE(",
+        "  [Sold],",
+        "  USERELATIONSHIP(",
+        "    Dates[Day],",
+        "    Orders[Shipped]),",
+        "  NOT ISBLANK(Orders[Shipped])",
+        ")"
+      ],
+      "say": "The open order is gone, from the total and from the table."
+    },
+    {
+      "label": "without it",
+      "code": [
+        "Shipped = [Sold]"
+      ],
+      "say": "The active relationship counts by the day of the order."
+    }
+  ],
+  "write": {
+    "goal": "what was shipped, by the month of shipping",
+    "why": "The relationship moves the orders to their day of shipping, the filter leaves the open one out.",
+    "code": [
+      "Shipped = CALCULATE(",
+      "  [Sold],",
+      "  USERELATIONSHIP(",
+      "    Dates[Day],",
+      "    Orders[Shipped]),",
+      "  NOT ISBLANK(Orders[Shipped])",
+      ")"
+    ],
+    "lines": [
+      3,
+      6
+    ],
+    "wrong": [
+      {
+        "code": [
+          "NOT ISBLANK(Orders[Ordered])"
+        ],
+        "why": "Every order has this date."
+      },
+      {
+        "code": [
+          "Orders[Shipped] <= TODAY()"
+        ],
+        "why": "A blank date is smaller than any other, so the open order stays."
+      }
+    ]
+  }
+}

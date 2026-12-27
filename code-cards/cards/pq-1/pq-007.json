@@ -1,0 +1,73 @@
+{
+  "id": "pq-007",
+  "topic": "one Error and a sum",
+  "title": "Counted, but not added",
+  "setup": [
+    "menu <- tibble(item = c(\"tea\", \"jam\", \"milk\"), eur = c(\"4\", \"n/a\", \"1.5\"))"
+  ],
+  "code": [
+    "let",
+    "  Typed =",
+    "    Table.TransformColumnTypes(",
+    "      menu, {\"eur\", type number}),",
+    "  All = Table.Group(Typed, {}, {",
+    "    {\"n\", Table.RowCount}, {\"sum\",",
+    "      each List.Sum([eur])}})",
+    "in All"
+  ],
+  "notes": {
+    "4": "One cell is an Error.",
+    "7": "The number of rows needs no cell. The sum needs them all."
+  },
+  "ask": "What are n and sum?",
+  "answer": "paste(out$n, \"and\", out$sum)",
+  "why": "Table.RowCount() never looks into a cell. List.Sum() skips null, but not an Error: one bad cell spoils the sum.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Typed =",
+        "    Table.TransformColumnTypes(",
+        "      menu, {\"eur\", type number}),",
+        "  Ok = Table.RemoveRowsWithErrors(",
+        "    Typed),",
+        "  All = Table.Group(Ok, {}, {",
+        "    {\"n\", Table.RowCount}, {\"sum\",",
+        "      each List.Sum([eur])}})",
+        "in All"
+      ],
+      "why": "This needs Table.RemoveRowsWithErrors() first. Jam is not counted then either."
+    },
+    {
+      "code": [
+        "let",
+        "  Typed =",
+        "    Table.TransformColumnTypes(",
+        "      menu, {\"eur\", type number}),",
+        "  Ok = Table.ReplaceErrorValues(",
+        "    Typed, {\"eur\", null}),",
+        "  All = Table.Group(Ok, {}, {",
+        "    {\"n\", Table.RowCount}, {\"sum\",",
+        "      each List.Sum([eur])}})",
+        "in All"
+      ],
+      "why": "This needs Table.ReplaceErrorValues() with null: jam is counted, and the sum passes over it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a filter",
+      "code": [
+        "let",
+        "  Typed =",
+        "    Table.TransformColumnTypes(",
+        "      menu, {\"eur\", type number}),",
+        "  Dear = Table.SelectRows(Typed,",
+        "    each [eur] > 2)",
+        "in Dear"
+      ],
+      "stops": true,
+      "say": "A filter needs the cell to decide about the row. Here one bad cell stops the whole query."
+    }
+  ]
+}

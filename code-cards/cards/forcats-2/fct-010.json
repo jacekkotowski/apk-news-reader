@@ -1,0 +1,84 @@
+{
+  "id": "fct-010",
+  "topic": "fct_relevel()",
+  "title": "Only the one that you name",
+  "setup": [
+    "shirts <- tibble(size = factor(c(\"S\", \"M\", \"L\", \"M\")), sold = c(5, 8, 3, 2))"
+  ],
+  "code": [
+    "shirts |>",
+    "  mutate(size =",
+    "    fct_relevel(size, \"S\")) |>",
+    "  count(size, wt = sold)"
+  ],
+  "notes": {
+    "1": "The levels are in the order of the alphabet: L, M, S.",
+    "3": "S goes to the front. L and M stay as they were.",
+    "4": "The rows come in the order of the levels."
+  },
+  "ask": "You want S, M, L. Which size is in the second row?",
+  "answer": "as.character(out$size[2])",
+  "why": "fct_relevel() moves the levels that you name to the front and leaves the others in their old order. Name all of them when all have a place.",
+  "wrong": [
+    {
+      "code": [
+        "shirts |>",
+        "  mutate(size = fct_relevel(",
+        "    size, \"S\", \"M\")) |>",
+        "  count(size, wt = sold)"
+      ],
+      "why": "M needs both names: fct_relevel(size, \"S\", \"M\")."
+    },
+    {
+      "code": [
+        "shirts |>",
+        "  mutate(size = fct_relevel(",
+        "    size, \"S\", after = 1)) |>",
+        "  count(size, wt = sold)"
+      ],
+      "why": "S is second with after = 1: one level stays before it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "to the end",
+      "code": [
+        "shirts |>",
+        "  mutate(size = fct_relevel(",
+        "    size, \"L\", after = Inf)) |>",
+        "  count(size, wt = sold)"
+      ],
+      "say": "after = Inf is the last place. Good for “other” and “unknown”."
+    }
+  ],
+  "write": {
+    "goal": "shirts sold, in the order S, M, L",
+    "why": "All levels are named, so the order is sure.",
+    "code": [
+      "shirts |>",
+      "  mutate(",
+      "    size = fct_relevel(size,",
+      "      \"S\", \"M\", \"L\")",
+      "  ) |>",
+      "  count(size, wt = sold)"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "size = fct_relevel(size, \"S\")"
+        ],
+        "why": "L stays before M."
+      },
+      {
+        "code": [
+          "size = fct_infreq(size)"
+        ],
+        "why": "This is the order of the number of rows."
+      }
+    ]
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "id": "fct-011",
+  "topic": "fct_collapse() and NA",
+  "title": "The rest is not everybody",
+  "setup": [
+    "visits <- tibble(land = c(\"PL\", \"DE\", \"FR\", \"US\", NA), n = c(9, 5, 4, 2, 3))"
+  ],
+  "code": [
+    "visits |>",
+    "  mutate(land = fct_collapse(land,",
+    "    EU = c(\"PL\", \"DE\", \"FR\"),",
+    "    other_level = \"rest\")) |>",
+    "  count(land, wt = n)"
+  ],
+  "notes": {
+    "4": "The US is now “rest”. The missing one is no level, so it stays missing.",
+    "5": "Three rows, not two."
+  },
+  "ask": "Everything that is not EU should be “rest”. How many visits has “rest”?",
+  "answer": "out$n[2]",
+  "why": "other_level takes all levels that you have not named, but NA is not a level. If the missing ones belong to the rest, make a level of them: fct_na_value_to_level().",
+  "wrong": [
+    {
+      "code": [
+        "visits |>",
+        "  mutate(land = fct_collapse(land,",
+        "    EU = c(\"PL\", \"DE\", \"FR\"),",
+        "    other_level = \"rest\"),",
+        "    land = fct_na_value_to_level(",
+        "      land, \"rest\")) |>",
+        "  count(land, wt = n)"
+      ],
+      "why": "5 needs the missing one made a level too."
+    },
+    {
+      "code": [
+        "visits |>",
+        "  mutate(land = fct_collapse(land,",
+        "    EU = c(\"PL\", \"DE\"),",
+        "    other_level = \"rest\")) |>",
+        "  count(land, wt = n)"
+      ],
+      "why": "6 is what you get when you forget France."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a name of its own",
+      "code": [
+        "visits |>",
+        "  mutate(land =",
+        "    fct_na_value_to_level(",
+        "      land, \"unknown\")) |>",
+        "  count(land, wt = n)"
+      ],
+      "say": "Often better: unknown is not the same as other."
+    },
+    {
+      "label": "fct_other()",
+      "code": [
+        "visits |>",
+        "  mutate(land = fct_other(land,",
+        "    keep = \"PL\")) |>",
+        "  count(land, wt = n)"
+      ],
+      "say": "The same trap: the missing one stays apart."
+    }
+  ],
+  "write": {
+    "goal": "EU, and all others as rest",
+    "why": "First the groups, then the missing one goes to the rest.",
+    "code": [
+      "visits |>",
+      "  mutate(",
+      "    land = fct_collapse(land,",
+      "      EU = c(\"PL\", \"DE\", \"FR\"),",
+      "      other_level = \"rest\"),",
+      "    land = fct_na_value_to_level(",
+      "      land, \"rest\")",
+      "  ) |>",
+      "  count(land, wt = n)"
+    ],
+    "lines": [
+      6,
+      7
+    ],
+    "wrong": [
+      {
+        "code": [
+          "land = fct_drop(land)"
+        ],
+        "why": "This removes empty levels. NA stays."
+      },
+      {
+        "code": [
+          "land = fct_other(land, \"EU\")"
+        ],
+        "why": "This only gives the rest another name."
+      }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "id": "tm-084",
+  "topic": "mn_log_loss()",
+  "title": "Sure, and wrong",
+  "setup": [
+    "tests <- tibble(ill = factor(c(\"yes\", \"yes\", \"no\"), c(\"yes\", \"no\")), .pred_yes = c(0.9, 0.01, 0.1))"
+  ],
+  "code": [
+    "tests |>",
+    "  mn_log_loss(ill, .pred_yes)"
+  ],
+  "notes": {
+    "1": "The second one is ill, and the model was 99 % sure that they are not.",
+    "2": "The mean of -log(p), where p is the chance that the model gave to the truth."
+  },
+  "ask": "A model that knows nothing has 0.69. What does this one have?",
+  "answer": "round(out$.estimate, 2)",
+  "why": "Two rows cost 0.11 each, the one in the middle 4.6. Being sure and wrong costs more than many good answers bring. A chance of 0 for what happens would cost without limit.",
+  "wrong": [
+    {
+      "code": [
+        "tests |>",
+        "  slice(-2) |>",
+        "  mn_log_loss(ill, .pred_yes)"
+      ],
+      "why": "0.11 is the loss without the second row."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  brier_class(ill, .pred_yes)"
+      ],
+      "why": "0.33 is brier_class(): the mean of the squared distance, at most 1 for a row."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the cost of each row",
+      "code": [
+        "tests |>",
+        "  mutate(p = if_else(ill == \"yes\",",
+        "      .pred_yes, 1 - .pred_yes),",
+        "    cost = -log(p))"
+      ],
+      "say": "One row makes nearly all of it."
+    },
+    {
+      "label": "a bit less sure",
+      "code": [
+        "tests |>",
+        "  mutate(.pred_yes = pmax(",
+        "    .pred_yes, 0.1)) |>",
+        "  mn_log_loss(ill, .pred_yes)"
+      ],
+      "say": "With 10 % in place of 1 % the loss is nearly half."
+    }
+  ]
+}

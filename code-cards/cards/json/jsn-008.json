@@ -1,0 +1,86 @@
+{
+  "id": "jsn-008",
+  "topic": "pages of a web service",
+  "title": "The page that moved",
+  "setup": [
+    "pages <- tibble(page = 1:3, body = c('[{\"id\": 9}, {\"id\": 8}]', '[{\"id\": 8}, {\"id\": 7}]', '[]'))"
+  ],
+  "code": [
+    "pages |>",
+    "  pull(body) |>",
+    "  map(fromJSON) |>",
+    "  bind_rows()"
+  ],
+  "look": {
+    "2": "tibble(body = out)",
+    "3": "tibble(page = 1:3, rows = map_int(out, NROW))"
+  },
+  "notes": {
+    "1": "You ask for page after page until one is empty. While you asked, a new order came, and all moved down by one.",
+    "3": "The empty page is an empty list, not a table."
+  },
+  "ask": "There are three orders: 9, 8 and 7. How many rows do you get?",
+  "answer": "nrow(out)",
+  "why": "The newest orders come first, so a new one pushes order 8 from page 1 to page 2, and you read it twice. Nothing is wrong in your code. So always distinct(id) after the pages, or ask for the orders before a fixed time.",
+  "wrong": [
+    {
+      "code": [
+        "pages |>",
+        "  pull(body) |>",
+        "  map(fromJSON) |>",
+        "  bind_rows() |>",
+        "  distinct(id)"
+      ],
+      "why": "That needs distinct(id)."
+    },
+    {
+      "code": [
+        "pages |>",
+        "  pull(body) |>",
+        "  map(fromJSON) |>",
+        "  bind_rows() |>",
+        "  filter(n() > 1, .by = id)"
+      ],
+      "why": "Those are the two rows of order 8."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with list_rbind()",
+      "code": [
+        "pages |>",
+        "  pull(body) |>",
+        "  map(fromJSON) |>",
+        "  list_rbind()"
+      ],
+      "stops": true,
+      "say": "list_rbind() wants a table from every page, so the empty one stops it. bind_rows() lets it pass."
+    }
+  ],
+  "write": {
+    "goal": "every order once, from all pages",
+    "why": "distinct(id) takes the order out that was read twice.",
+    "code": [
+      "pages |>",
+      "  pull(body) |>",
+      "  map(fromJSON) |>",
+      "  bind_rows() |>",
+      "  distinct(id)"
+    ],
+    "lines": [
+      4,
+      5
+    ],
+    "early": {
+      "5": "This is still a list of pages."
+    },
+    "wrong": [
+      {
+        "code": [
+          "list_rbind()"
+        ],
+        "why": "The empty page is no table."
+      }
+    ]
+  }
+}

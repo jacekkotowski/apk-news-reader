@@ -1,0 +1,89 @@
+{
+  "id": "tm-127",
+  "topic": "step_novel() and step_unknown()",
+  "title": "Unknown is not new",
+  "setup": [
+    "old <- tibble(shop = c(\"A\", \"B\"))",
+    "now <- tibble(shop = c(\"A\", NA, \"Z\"))"
+  ],
+  "code": [
+    "recipe(~ shop, data = old) |>",
+    "  step_unknown(shop) |>",
+    "  prep() |>",
+    "  bake(now) |>",
+    "  count(shop)"
+  ],
+  "look": {
+    "2": "tibble(steps = length(out$steps))",
+    "3": "tibble(levels = levels(bake(out, NULL)$shop))"
+  },
+  "notes": {
+    "1": "In the new rows one shop is missing, and one was not there before.",
+    "3": "The missing one gets a level of its own, unknown.",
+    "4": "Z is still missing, with a warning."
+  },
+  "ask": "Two of the three new rows have a problem. How many are NA after the step?",
+  "answer": "sum(out$n[is.na(out$shop)])",
+  "why": "step_unknown() is for gaps, step_novel() for values that were not in the training rows. step_novel() must come first: after step_unknown() a new value is already NA.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ shop, data = old) |>",
+        "  step_novel(shop) |>",
+        "  step_unknown(shop) |>",
+        "  prep() |>",
+        "  bake(now) |>",
+        "  count(shop)"
+      ],
+      "why": "0 needs both steps, step_novel() first."
+    },
+    {
+      "code": [
+        "recipe(~ shop, data = old) |>",
+        "  prep() |>",
+        "  bake(now) |>",
+        "  count(shop)"
+      ],
+      "why": "2 would be no step at all."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "both",
+      "code": [
+        "recipe(~ shop, data = old) |>",
+        "  step_novel(shop) |>",
+        "  step_unknown(shop) |>",
+        "  prep() |>",
+        "  bake(now)"
+      ],
+      "say": "Now each of them has a level, and step_dummy() can work."
+    }
+  ],
+  "write": {
+    "goal": "a level for the gap and one for the new shop",
+    "why": "First what is new, then what is missing.",
+    "code": [
+      "recipe(~ shop, data = old) |>",
+      "  step_novel(shop) |>",
+      "  step_unknown(shop) |>",
+      "  prep() |>",
+      "  bake(now)"
+    ],
+    "lines": [
+      2,
+      3
+    ],
+    "early": {
+      "3": "After this step the new shop is NA. What is new comes first."
+    },
+    "wrong": [
+      {
+        "code": [
+          "step_other(shop)"
+        ],
+        "why": "This is for rare values of the training rows. The gap stays."
+      }
+    ]
+  }
+}

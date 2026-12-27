@@ -1,0 +1,82 @@
+{
+  "id": "tv-001",
+  "topic": "group_by + mutate",
+  "title": "Share within a store",
+  "setup": [
+    "sales <- tibble(store = c(\"A\", \"A\", \"B\"), amount = c(10, 30, 20))"
+  ],
+  "code": [
+    "sales |>",
+    "  group_by(store) |>",
+    "  mutate(",
+    "    share = amount / sum(amount)",
+    "  )"
+  ],
+  "ask": "What is share in the first row?",
+  "answer": "out$share[1]",
+  "why": "sum() works inside each store. Store A sold 10 + 30 = 40, so the first row is 10 / 40.",
+  "notes": {
+    "1": "The table as it is.",
+    "2": "Nothing looks different yet. The rows are only marked as belonging to a store.",
+    "5": "Every row stays, and each is divided by its own store's total."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(",
+        "    share = amount / sum(amount)",
+        "  )"
+      ],
+      "why": "This divides by the total of all stores, 60. It is the answer without group_by()."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  group_by(store) |>",
+        "  mutate(",
+        "    share = amount / max(amount)",
+        "  )"
+      ],
+      "why": "This divides by the biggest sale in the store, 30, not by the store's sum. That is max(), not sum()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "summarise instead of mutate",
+      "code": [
+        "sales |>",
+        "  group_by(store) |>",
+        "  summarise(total = sum(amount))"
+      ],
+      "say": "summarise() gives one row per store. mutate() keeps every row."
+    },
+    {
+      "label": "no group_by",
+      "code": [
+        "sales |>",
+        "  mutate(",
+        "    share = amount / sum(amount)",
+        "  )"
+      ],
+      "say": "Now the three shares add up to 1 over the whole table (0.17 + 0.5 + 0.33)."
+    }
+  ],
+  "write": {
+    "goal": "each sale's share of its store",
+    "why": "group_by() comes first, so sum() is the store's own total: 40 for A and 20 for B.",
+    "early": {
+      "5": "Without group_by() first, sum() is the total of all stores, 60."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(",
+          "  share = amount / max(amount)",
+          ")"
+        ],
+        "why": "max() is the biggest sale, not the total."
+      }
+    ]
+  }
+}

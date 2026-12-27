@@ -1,0 +1,56 @@
+{
+  "id": "chk-009",
+  "topic": "col_vals_make_set()",
+  "title": "The shop that sent nothing",
+  "setup": [
+    "sales <- tibble(shop = c(\"A\", \"B\", \"A\"), eur = c(5, 7, 6))"
+  ],
+  "code": [
+    "sales |>",
+    "  create_agent() |>",
+    "  col_vals_in_set(shop,",
+    "    c(\"A\", \"B\", \"C\")) |>",
+    "  interrogate()"
+  ],
+  "notes": {
+    "1": "Today’s file. There are three shops: A, B and C.",
+    "4": "Only these names are allowed."
+  },
+  "ask": "Shop C is not in the file. How many failures does the check find?",
+  "answer": "sum(out$validation_set$n_failed)",
+  "why": "col_vals_in_set() asks whether every value is allowed, and it is. It does not ask whether every shop is there. col_vals_make_set() does: every name has to come up, and no other one. A missing shop is the mistake that makes the total too small without a single wrong row.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_make_set(shop,",
+        "    c(\"A\", \"B\", \"C\")) |>",
+        "  interrogate()"
+      ],
+      "why": "That is with col_vals_make_set()."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_in_set(shop, \"B\") |>",
+        "  interrogate()"
+      ],
+      "why": "That would be if only B were allowed."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "col_vals_make_set()",
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_make_set(shop,",
+        "    c(\"A\", \"B\", \"C\")) |>",
+        "  interrogate()"
+      ],
+      "say": "Four questions: is A there, B, C, and is there nothing else? One fails."
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "tm-087",
+  "topic": "a balanced sample",
+  "title": "Half of them, says the model",
+  "setup": [
+    "set.seed(1)",
+    "tests <- tibble(ill = factor(c(\"yes\", \"no\"), c(\"no\", \"yes\")), n = c(10, 90))"
+  ],
+  "code": [
+    "tests |>",
+    "  uncount(n) |>",
+    "  slice_sample(n = 10,",
+    "    by = ill) |>",
+    "  fit(logistic_reg(), ill ~ 1,",
+    "    data = _) |>",
+    "  predict(tests, type = \"prob\") |>",
+    "  slice(1)"
+  ],
+  "look": {
+    "2": "count(out, ill)",
+    "4": "count(out, ill)",
+    "6": "select(tidy(out), term, estimate)"
+  },
+  "notes": {
+    "2": "10 of 100 are ill.",
+    "4": "The healthy ones are cut down to 10, so that both classes have the same weight.",
+    "6": "~ 1 is a model that knows only how many are ill."
+  },
+  "ask": "In truth 1 of 10 is ill. Which chance does the model give?",
+  "answer": "round(out$.pred_yes, 2)",
+  "why": "A balanced sample helps a model to see the rare class, but it learns that half are ill. The order of the people stays right, the probabilities are far too high. Or keep all rows and move the cutoff.",
+  "wrong": [
+    {
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  fit(logistic_reg(), ill ~ 1,",
+        "    data = _) |>",
+        "  predict(tests, type = \"prob\") |>",
+        "  slice(1)"
+      ],
+      "why": "0.1 needs all rows."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  fit(logistic_reg(), ill ~ 1,",
+        "    data = _) |>",
+        "  predict(tests, type = \"prob\") |>",
+        "  slice(1) |>",
+        "  mutate(.pred_yes = .pred_no)"
+      ],
+      "why": "0.9 is the chance of being healthy."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "back to real chances",
+      "code": [
+        "tibble(p = c(0.5, 0.9)) |>",
+        "  mutate(odds = p / (1 - p),",
+        "    real = odds * 10 / 90,",
+        "    chance = real / (1 + real))"
+      ],
+      "say": "Multiply the odds by ill / healthy: 0.5 becomes 0.1, and even 0.9 is a half only."
+    }
+  ]
+}

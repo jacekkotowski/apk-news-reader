@@ -1,0 +1,81 @@
+{
+  "id": "txt-009",
+  "topic": "str_replace_all() with pairs",
+  "title": "A became C",
+  "setup": [
+    "tests <- tibble(id = 1:3, grade = c(\"A\", \"B\", \"C\"))"
+  ],
+  "code": [
+    "tests |>",
+    "  mutate(grade =",
+    "    str_replace_all(grade,",
+    "      c(\"A\" = \"B\", \"B\" = \"C\")))"
+  ],
+  "notes": {
+    "4": "First every A becomes B. Then every B becomes C, the new ones too."
+  },
+  "ask": "How many people have a C now?",
+  "answer": "sum(out$grade == \"C\")",
+  "why": "The pairs are worked through one after another, each on the result of the one before. For values that change places use replace_values(), which looks at the old value only.",
+  "wrong": [
+    {
+      "code": [
+        "tests |>",
+        "  mutate(grade = replace_values(",
+        "    grade, \"A\" ~ \"B\", \"B\" ~ \"C\"))"
+      ],
+      "why": "2 needs replace_values(): every row changes once."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  mutate(grade = str_replace_all(",
+        "    grade, \"A\", \"B\"))"
+      ],
+      "why": "1 is what the first pair alone gives."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the pairs turned round",
+      "code": [
+        "tests |>",
+        "  mutate(grade =",
+        "    str_replace_all(grade,",
+        "      c(\"B\" = \"C\", \"A\" = \"B\")))"
+      ],
+      "say": "In this order it works. But two values that change places with each other cannot be done this way at all."
+    }
+  ],
+  "write": {
+    "goal": "every A is now B, every B is now C",
+    "why": "replace_values() reads the old value only.",
+    "code": [
+      "tests |>",
+      "  mutate(",
+      "    grade = replace_values(grade,",
+      "      \"A\" ~ \"B\", \"B\" ~ \"C\")",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "grade = str_replace_all(grade,",
+          "  c(\"A\" = \"B\", \"B\" = \"C\"))"
+        ],
+        "why": "Here A becomes B and then C."
+      },
+      {
+        "code": [
+          "grade = replace_values(grade,",
+          "  \"A\" ~ \"B\")"
+        ],
+        "why": "This leaves the old B as it is."
+      }
+    ]
+  }
+}

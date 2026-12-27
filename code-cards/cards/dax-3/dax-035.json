@@ -1,0 +1,130 @@
+{
+ "id": "dax-035",
+ "topic": "DATEADD(…, -364, DAY)",
+ "title": "Monday meets Monday",
+ "setup": [
+  "Sales <- tibble(Day = as.Date(c(\"2025-04-11\", \"2025-04-12\", \"2025-04-14\", \"2026-04-11\", \"2026-04-13\")), Eur = c(40, 80, 30, 90, 35))",
+  "Dates <- tibble(Day = seq(as.Date(\"2025-01-01\"), as.Date(\"2026-12-31\"), \"day\"), Wday = c(\"Sun\", \"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\")[as.POSIXlt(Day)$wday + 1])"
+ ],
+ "relations": [
+  {
+   "from": "Dates[Day]",
+   "to": "Sales[Day]"
+  }
+ ],
+ "measures": [
+  "Sold = SUM(Sales[Eur])"
+ ],
+ "visual": {
+  "by": [
+   "Dates[Day]",
+   "Dates[Wday]"
+  ],
+  "show": [
+   "Sold"
+  ],
+  "slicer": [
+   "FILTER(ALL(Dates[Day]), Dates[Day] >= DATE(2026, 4, 11) && Dates[Day] <= DATE(2026, 4, 13))"
+  ]
+ },
+ "code": [
+  "LY = CALCULATE(",
+  "  [Sold],",
+  "  DATEADD(Dates[Day], -364, DAY)",
+  ")"
+ ],
+ "ask": "The shop is closed on Sundays. In a table by Day, what is LY for Monday, 13 April 2026?",
+ "answer": "c(out$LY[out$Day == \"13 Apr 26\"], NA)[1]",
+ "why": "364 days are 52 whole weeks, so Monday is compared with Monday, 14 April 2025. The same date one year before was a Sunday.",
+ "steps": [
+  {
+   "lines": [
+    3,
+    3
+   ],
+   "run": [
+    "EVALUATE",
+    "SELECTCOLUMNS(",
+    "  GENERATE(",
+    "    FILTER(ALL(Dates[Day]), Dates[Day] >= DATE(2026, 4, 11) && Dates[Day] <= DATE(2026, 4, 13)),",
+    "    SELECTCOLUMNS(CALCULATETABLE(DATEADD(Dates[Day], -364, DAY)), \"d\", [Day])),",
+    "  \"Day\", Dates[Day], \"Then\", [d], \"Wday_then\", FORMAT([d], \"ddd\"))",
+    "ORDER BY [Day]"
+   ],
+   "note": "For each row the day 52 weeks before."
+  },
+  {
+   "lines": [
+    2,
+    2
+   ],
+   "note": "Sold on that day."
+  }
+ ],
+ "wrong": [
+  {
+   "code": [
+    "LY = CALCULATE(",
+    "  [Sold],",
+    "  SAMEPERIODLASTYEAR(Dates[Day])",
+    ")"
+   ],
+   "why": "blank is what SAMEPERIODLASTYEAR gives: 13 April 2025 was a Sunday."
+  },
+  {
+   "code": [
+    "LY = CALCULATE(",
+    "  [Sold],",
+    "  PREVIOUSYEAR(Dates[Day])",
+    ")"
+   ],
+   "why": "150 is the whole of 2025."
+  }
+ ],
+ "whatif": [
+  {
+   "label": "the same date",
+   "code": [
+    "LY = CALCULATE(",
+    "  [Sold],",
+    "  SAMEPERIODLASTYEAR(Dates[Day])",
+    ")"
+   ],
+   "say": "Saturday is compared with a Friday, and the closed Sunday with a Saturday. For whole months that hardly matters, for days it does."
+  }
+ ],
+ "write": {
+  "goal": "last year, on the same day of the week",
+  "why": "52 weeks back is always the same day of the week.",
+  "code": [
+   "LY = CALCULATE(",
+   "  [Sold],",
+   "  DATEADD(Dates[Day], -364, DAY)",
+   ")"
+  ],
+  "lines": [
+   3,
+   3
+  ],
+  "wrong": [
+   {
+    "code": [
+     "DATEADD(Dates[Day], -365, DAY)"
+    ],
+    "why": "365 days are 52 weeks and one day."
+   },
+   {
+    "code": [
+     "DATEADD(Dates[Day], -1, YEAR)"
+    ],
+    "why": "This is the same date, on another day of the week."
+   },
+   {
+    "code": [
+     "DATEADD(Dates[Day], -7, DAY)"
+    ],
+    "why": "This is one week back."
+   }
+  ]
+ }
+}

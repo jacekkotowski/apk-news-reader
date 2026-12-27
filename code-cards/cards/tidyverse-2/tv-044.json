@@ -1,0 +1,77 @@
+{
+  "id": "tv-044",
+  "topic": "distinct + .keep_all",
+  "title": "Which of the rows stays?",
+  "setup": [
+    "log <- tibble(id = c(1, 2, 2, 2), day = c(1, 1, 2, 3), status = c(\"open\", \"open\", \"paid\", \"back\"))"
+  ],
+  "code": [
+    "log |>",
+    "  distinct(id, .keep_all = TRUE)"
+  ],
+  "ask": "What is status for order 2?",
+  "answer": "out$status[out$id == 2]",
+  "why": "distinct() keeps the first row of each id, as the table stands now. For order 2 that is day 1.",
+  "notes": {
+    "1": "Order 2 was paid on day 2 and sent back on day 3.",
+    "2": "One row per order, but the oldest one."
+  },
+  "wrong": [
+    {
+      "code": [
+        "log |>",
+        "  arrange(desc(day)) |>",
+        "  distinct(id, .keep_all = TRUE)"
+      ],
+      "why": "back is the newest status. For that the newest row has to stand first."
+    },
+    {
+      "code": [
+        "log |>",
+        "  summarise(",
+        "    status = max(status), .by = id",
+        "  )"
+      ],
+      "why": "paid is only the last one in the alphabet: max() on text knows nothing about days."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "newest first",
+      "code": [
+        "log |>",
+        "  arrange(desc(day)) |>",
+        "  distinct(id, .keep_all = TRUE)"
+      ],
+      "say": "Sort first, and the first row of each order is its newest."
+    },
+    {
+      "label": "slice_max",
+      "code": [
+        "log |>",
+        "  slice_max(day, by = id)"
+      ],
+      "say": "This says it more clearly: the row with the largest day, for each id."
+    }
+  ],
+  "write": {
+    "goal": "the newest status of each order",
+    "why": "After sorting, the first row of each order is the newest, and distinct() keeps the first.",
+    "code": [
+      "log |>",
+      "  arrange(desc(day)) |>",
+      "  distinct(id, .keep_all = TRUE)"
+    ],
+    "early": {
+      "3": "This keeps the oldest rows, and sorting cannot bring the others back."
+    },
+    "wrong": [
+      {
+        "code": [
+          "distinct(id)"
+        ],
+        "why": "Without .keep_all only id is left."
+      }
+    ]
+  }
+}

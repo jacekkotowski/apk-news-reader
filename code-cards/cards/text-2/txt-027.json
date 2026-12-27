@@ -1,0 +1,72 @@
+{
+  "id": "txt-027",
+  "topic": "a delimiter with a space",
+  "title": "Two kinds of new",
+  "setup": [
+    "posts <- tibble(id = 1:3, tag = c(\"new, bio\", \"bio\", \"bio, new\"))"
+  ],
+  "code": [
+    "posts |>",
+    "  separate_longer_delim(",
+    "    tag, \",\") |>",
+    "  count(tag)"
+  ],
+  "notes": {
+    "3": "The space stays with the second tag.",
+    "4": "Two rows look the same as two others."
+  },
+  "ask": "There are two tags. How many rows does the result have?",
+  "answer": "nrow(out)",
+  "why": "The text is cut exactly at the comma, and the space after it belongs to the next piece. Cut at \", \" or, when people have typed it in different ways, clean with str_trim() after the cut.",
+  "wrong": [
+    {
+      "code": [
+        "posts |>",
+        "  separate_longer_delim(",
+        "    tag, \", \") |>",
+        "  count(tag)"
+      ],
+      "why": "2 needs \", \" with the space."
+    },
+    {
+      "code": [
+        "posts |>",
+        "  count(tag)"
+      ],
+      "why": "3 is what you get without the split: each list is a value of its own."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a pattern for the cut",
+      "code": [
+        "tibble(tag = \"new , bio,old\") |>",
+        "  separate_longer_delim(tag,",
+        "    regex(\"\\\\s*,\\\\s*\"))"
+      ],
+      "say": "Any spaces before and after the comma go with it."
+    }
+  ],
+  "write": {
+    "goal": "how often each tag is used",
+    "why": "Cut, clean, count.",
+    "code": [
+      "posts |>",
+      "  separate_longer_delim(tag, \",\") |>",
+      "  mutate(tag = str_trim(tag)) |>",
+      "  count(tag)"
+    ],
+    "early": {
+      "3": "There is nothing to trim before the cut.",
+      "4": "The tags are not ready to be counted."
+    },
+    "wrong": [
+      {
+        "code": [
+          "distinct(tag)"
+        ],
+        "why": "Then every tag would be counted once."
+      }
+    ]
+  }
+}

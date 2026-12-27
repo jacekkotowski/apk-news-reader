@@ -1,0 +1,91 @@
+{
+  "id": "tv-023",
+  "topic": "summarise",
+  "title": "The name used twice",
+  "setup": [
+    "sales <- tibble(amount = c(10, 20, 30))"
+  ],
+  "code": [
+    "sales |>",
+    "  summarise(",
+    "    amount = mean(amount),",
+    "    sd = sd(amount)",
+    "  )"
+  ],
+  "ask": "What is sd?",
+  "answer": "out$sd",
+  "why": "The first line replaces amount by one number, 20. The second line works on that one number, and one number has no spread.",
+  "notes": {
+    "5": "amount is the mean now, and sd was worked out from it alone."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  summarise(",
+        "    avg = mean(amount),",
+        "    sd = sd(amount)",
+        "  )"
+      ],
+      "why": "This is the spread of 10, 20 and 30. You get it when the mean has a name of its own."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  mutate(amount = mean(amount)) |>",
+        "  summarise(sd = sd(amount))"
+      ],
+      "why": "For a 0 the mean must stand in all three rows, as mutate() would write it. summarise() has one row left."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a new name",
+      "code": [
+        "sales |>",
+        "  summarise(",
+        "    avg = mean(amount),",
+        "    sd = sd(amount)",
+        "  )"
+      ],
+      "say": "amount is untouched, and both numbers are right."
+    },
+    {
+      "label": "sd first",
+      "code": [
+        "sales |>",
+        "  summarise(",
+        "    sd = sd(amount),",
+        "    amount = mean(amount)",
+        "  )"
+      ],
+      "say": "The other order works too, until someone moves a line."
+    }
+  ],
+  "write": {
+    "goal": "the spread and the mean of the sales",
+    "why": "sd() still sees the three sales, because amount is replaced after it.",
+    "code": [
+      "sales |>",
+      "  summarise(",
+      "    sd = sd(amount),",
+      "    amount = mean(amount)",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "early": {
+      "4": "amount is one number after this, and sd() has nothing left to compare."
+    },
+    "wrong": [
+      {
+        "code": [
+          "sd = sd(mean(amount))"
+        ],
+        "why": "mean() gives one number, and one number has no spread."
+      }
+    ]
+  }
+}

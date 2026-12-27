@@ -1,0 +1,59 @@
+{
+  "id": "st-015",
+  "topic": "the order in anova()",
+  "title": "Who is asked first takes more",
+  "setup": [
+    "runs <- tibble(km = c(3, 5, 4, 8, 7, 9), age = c(1, 2, 3, 4, 5, 6), kg = c(2, 3, 1, 5, 4, 6))"
+  ],
+  "code": [
+    "lm(km ~ kg + age, runs) |>",
+    "  anova() |>",
+    "  tidy() |>",
+    "  select(term, sumsq)"
+  ],
+  "look": {
+    "2": "tidy(out) |> select(term, sumsq)",
+    "3": "select(out, term, df, sumsq)"
+  },
+  "notes": {
+    "1": "kg and age say nearly the same about km.",
+    "2": "kg is asked first, and age only about what is left.",
+    "3": "As a table.",
+    "4": "Most of it goes to kg."
+  },
+  "ask": "With km ~ age + kg, age explains most. Which one does here?",
+  "answer": "out$term[which.max(out$sumsq)]",
+  "why": "anova() adds the columns one after the other. What two of them share goes to the first. The coefficients of the model do not depend on the order, this table does.",
+  "wrong": [
+    {
+      "code": [
+        "lm(km ~ age + kg, runs) |>",
+        "  anova() |>",
+        "  tidy() |>",
+        "  select(term, sumsq)"
+      ],
+      "why": "age is right when age stands first."
+    },
+    {
+      "code": [
+        "lm(km ~ 1, runs) |>",
+        "  anova() |>",
+        "  tidy() |>",
+        "  select(term, sumsq)"
+      ],
+      "why": "Residuals is what nothing explains: a model without columns."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "drop1()",
+      "code": [
+        "lm(km ~ kg + age, runs) |>",
+        "  drop1() |>",
+        "  tidy() |>",
+        "  select(term, sumsq)"
+      ],
+      "say": "drop1() asks each one last: what is lost without it? The order plays no part, and both look small."
+    }
+  ]
+}

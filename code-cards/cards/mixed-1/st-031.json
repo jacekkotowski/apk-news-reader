@@ -1,0 +1,82 @@
+{
+  "id": "st-031",
+  "topic": "coef() of lmer()",
+  "title": "The best seller has three deals",
+  "setup": [
+    "set.seed(5)",
+    "deals <- tibble(seller = rep(c(\"Ana\", \"Bo\", \"Cy\", \"Dee\", \"Eli\", \"Fay\"), c(40, 35, 30, 25, 20, 3)), eur = round(rep(c(52, 48, 55, 45, 50, 53), c(40, 35, 30, 25, 20, 3)) + rnorm(153, 0, 12)))"
+  ],
+  "long": {
+    "deals": "6 sellers; Fay is new and has only 3 deals"
+  },
+  "code": [
+    "lmer(eur ~ 1 + (1 | seller),",
+    "    data = deals) |>",
+    "  coef() |>",
+    "  pluck(\"seller\") |>",
+    "  rownames_to_column(\"seller\") |>",
+    "  rename(model = 2) |>",
+    "  slice_max(model)"
+  ],
+  "look": {
+    "2": "summarise(deals, n = n(), mean = mean(eur), .by = seller)",
+    "3": "rownames_to_column(out$seller, \"seller\")",
+    "4": "rownames_to_column(out, \"seller\")"
+  },
+  "notes": {
+    "2": "What the data say: Fay has the highest mean, from three deals.",
+    "3": "coef() gives the height of each seller by the model.",
+    "7": "Fay went from 57.7 to 52.3."
+  },
+  "ask": "Fay has the highest mean, 57.7, from three deals. Whom does the model call the best?",
+  "answer": "out$seller",
+  "why": "With three deals a high mean is easily luck. The model pulls each seller towards the mean of all, and the fewer deals, the more. Take such numbers for a ranking, a bonus or a list of the worst shops.",
+  "wrong": [
+    {
+      "code": [
+        "deals |>",
+        "  summarise(mean = mean(eur),",
+        "    .by = seller) |>",
+        "  slice_max(mean)"
+      ],
+      "why": "Fay has the highest plain mean."
+    },
+    {
+      "code": [
+        "deals |>",
+        "  count(seller) |>",
+        "  slice_max(n)"
+      ],
+      "why": "Ana has the most deals, not the best ones."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "all of them",
+      "code": [
+        "lmer(eur ~ 1 + (1 | seller),",
+        "    data = deals) |>",
+        "  coef() |>",
+        "  pluck(\"seller\") |>",
+        "  rownames_to_column(\"seller\") |>",
+        "  rename(model = 2) |>",
+        "  left_join(summarise(deals,",
+        "    n = n(), mean = mean(eur),",
+        "    .by = seller), by = \"seller\")"
+      ],
+      "say": "Ana with 40 deals hardly moves, Fay with 3 moves most of the way."
+    },
+    {
+      "label": "how sure?",
+      "code": [
+        "lmer(eur ~ 1 + (1 | seller),",
+        "    data = deals) |>",
+        "  tidy(effects = \"ran_vals\",",
+        "    conf.int = TRUE) |>",
+        "  select(level, estimate,",
+        "    conf.low, conf.high)"
+      ],
+      "say": "The distance from the mean of all. Only Cy and Dee are clearly not average: their range does not hold 0."
+    }
+  ]
+}

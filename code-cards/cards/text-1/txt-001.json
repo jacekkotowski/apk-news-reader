@@ -1,0 +1,82 @@
+{
+  "id": "txt-001",
+  "topic": "str_trim() and capitals",
+  "title": "Three names for two cities",
+  "setup": [
+    "sales <- tibble(city = c(\"Rome\", \"Rome \", \"rome\", \"Oslo\"), eur = c(5, 3, 2, 8))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(city = str_trim(city)) |>",
+    "  count(city, wt = eur)"
+  ],
+  "notes": {
+    "1": "The second Rome has a space at its end. You cannot see it here either.",
+    "2": "The space is gone.",
+    "3": "A capital letter and a small one are two different letters."
+  },
+  "ask": "The sales come from Rome and Oslo. How many rows does the result have?",
+  "answer": "nrow(out)",
+  "why": "Text is equal only when every sign is equal. Before you count, group or join, take away the spaces and bring all names to the same capitals.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(city = str_to_title(",
+        "    str_trim(city))) |>",
+        "  count(city, wt = eur)"
+      ],
+      "why": "2 needs the same capitals as well: str_to_title()."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  count(city, wt = eur)"
+      ],
+      "why": "4 is what you get without str_trim()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "find the hidden space",
+      "code": [
+        "sales |>",
+        "  mutate(n = str_length(city))"
+      ],
+      "say": "Five signs in a word of four letters: something is hidden there."
+    },
+    {
+      "label": "str_squish()",
+      "code": [
+        "tibble(city = \" New   York \") |>",
+        "  mutate(new = str_squish(city),",
+        "    n = str_length(new))"
+      ],
+      "say": "It also makes one space out of many inside the text."
+    }
+  ],
+  "write": {
+    "goal": "the total of each real city",
+    "why": "First clean the names, then count.",
+    "code": [
+      "sales |>",
+      "  mutate(",
+      "    city = str_trim(city),",
+      "    city = str_to_title(city)",
+      "  ) |>",
+      "  count(city, wt = eur)"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "city = str_to_upper(city),"
+        ],
+        "why": "The goal has names like Rome, not ROME."
+      }
+    ]
+  }
+}

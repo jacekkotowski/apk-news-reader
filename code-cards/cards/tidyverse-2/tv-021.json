@@ -1,0 +1,81 @@
+{
+  "id": "tv-021",
+  "topic": "select",
+  "title": "Taken out, then back in",
+  "setup": [
+    "people <- tibble(name = c(\"Ana\", \"Bo\"), age = c(30, 40), q1 = c(4, 2), q2 = c(5, 3), q3 = c(1, 6))"
+  ],
+  "code": [
+    "people |>",
+    "  select(-q2, starts_with(\"q\"))"
+  ],
+  "ask": "How many columns come out?",
+  "answer": "ncol(out)",
+  "why": "select() works from left to right. -q2 first keeps the other four, then starts_with(\"q\") puts q2 back, at the end.",
+  "notes": {
+    "1": "Five columns.",
+    "2": "All five columns are there, q2 is only last now."
+  },
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  select(starts_with(\"q\"), -q2)"
+      ],
+      "why": "This is the other order: first the three q columns, then q2 is taken out. Only q1 and q3 are left."
+    },
+    {
+      "code": [
+        "people |>",
+        "  select(-q2)"
+      ],
+      "why": "This is -q2 alone. The second part of the select() brings q2 back."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the other order",
+      "code": [
+        "people |>",
+        "  select(starts_with(\"q\"), -q2)"
+      ],
+      "say": "Now q2 stays out, but name and age are gone too. A select() that begins with something to keep starts from nothing."
+    },
+    {
+      "label": "one condition",
+      "code": [
+        "people |>",
+        "  select(!q2)"
+      ],
+      "say": "To leave out one column and keep the rest, this is all you need."
+    }
+  ],
+  "write": {
+    "goal": "the names and all q columns except q2",
+    "why": "What to keep comes first, what to take out comes last.",
+    "code": [
+      "people |>",
+      "  select(",
+      "    name,",
+      "    starts_with(\"q\"),",
+      "    -q2",
+      "  )"
+    ],
+    "lines": [
+      3,
+      5
+    ],
+    "early": {
+      "4": "The order here is the order of the columns, and name comes first.",
+      "5": "q2 is taken out too early: starts_with(\"q\") would put it back."
+    },
+    "wrong": [
+      {
+        "code": [
+          "everything()"
+        ],
+        "why": "everything() brings age along, and age is not in the goal."
+      }
+    ]
+  }
+}

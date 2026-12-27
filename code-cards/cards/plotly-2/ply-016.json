@@ -1,0 +1,91 @@
+{
+  "id": "ply-016",
+  "topic": "subplot()",
+  "title": "The titles of the axes are gone",
+  "setup": [
+    "sales <- tibble(day = c(\"Mon\", \"Tue\"), eur = c(3, 5), kg = c(20, 10))"
+  ],
+  "code": [
+    "subplot(",
+    "  plot_ly(sales, x = ~day,",
+    "    y = ~eur, type = \"bar\"),",
+    "  plot_ly(sales, x = ~day,",
+    "    y = ~kg, type = \"bar\"))"
+  ],
+  "notes": {
+    "5": "Two charts, and nobody knows which one is in euros and which one in kilos."
+  },
+  "ask": "What stands beside the y axis on the left?",
+  "answer": "if (nzchar(axis(out)$title)) axis(out)$title else \"nothing\"",
+  "why": "subplot() drops the titles of the axes unless it is told to keep them: titleX = TRUE, titleY = TRUE.",
+  "wrong": [
+    {
+      "code": [
+        "subplot(",
+        "  plot_ly(sales, x = ~day,",
+        "    y = ~eur, type = \"bar\"),",
+        "  plot_ly(sales, x = ~day,",
+        "    y = ~kg, type = \"bar\"),",
+        "  titleY = TRUE)"
+      ],
+      "why": "eur is there in each chart alone. Here it needs titleY = TRUE."
+    },
+    {
+      "code": [
+        "subplot(",
+        "  plot_ly(sales, x = ~day,",
+        "    y = ~kg, type = \"bar\"),",
+        "  plot_ly(sales, x = ~day,",
+        "    y = ~eur, type = \"bar\"),",
+        "  titleY = TRUE)"
+      ],
+      "why": "kg would be the other order of the two charts, with titleY = TRUE."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "one above the other",
+      "code": [
+        "subplot(",
+        "  plot_ly(sales, x = ~day,",
+        "    y = ~eur, type = \"bar\"),",
+        "  plot_ly(sales, x = ~day,",
+        "    y = ~kg, type = \"bar\"),",
+        "  nrows = 2, titleY = TRUE,",
+        "  shareX = TRUE)"
+      ],
+      "say": "With shareX = TRUE both charts move together when you zoom, and the days stand only once."
+    }
+  ],
+  "write": {
+    "goal": "both charts, each y axis with its title",
+    "why": "titleY = TRUE keeps the titles that the charts had.",
+    "code": [
+      "subplot(",
+      "  plot_ly(sales, x = ~day,",
+      "    y = ~eur, type = \"bar\"),",
+      "  plot_ly(sales, x = ~day,",
+      "    y = ~kg, type = \"bar\"),",
+      "  titleY = TRUE",
+      ")"
+    ],
+    "lines": [
+      6,
+      6
+    ],
+    "wrong": [
+      {
+        "code": [
+          "shareY = TRUE"
+        ],
+        "why": "This gives both charts one y axis, so euros and kilos are measured alike."
+      },
+      {
+        "code": [
+          "titleX = TRUE"
+        ],
+        "why": "This keeps the titles under the x axes."
+      }
+    ]
+  }
+}

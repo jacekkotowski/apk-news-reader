@@ -1,0 +1,61 @@
+{
+  "id": "tm-158",
+  "topic": "gain_curve()",
+  "title": "Call only the first fifth",
+  "setup": [
+    "tests <- tibble(.pred_yes = c(0.8, 0.8, 0.5, 0.5, 0.2, 0.2), buys = factor(c(\"yes\", \"no\", \"yes\", \"no\", \"yes\", \"no\"), c(\"yes\", \"no\")), n = c(12, 8, 6, 24, 2, 48))"
+  ],
+  "code": [
+    "tests |>",
+    "  uncount(n) |>",
+    "  gain_curve(buys, .pred_yes) |>",
+    "  filter(.percent_tested == 20) |>",
+    "  select(.n, .percent_found)"
+  ],
+  "look": {
+    "2": "count(out, .pred_yes, buys)",
+    "3": "select(out, .n, .percent_tested, .percent_found)",
+    "4": "select(out, .n, .percent_tested, .percent_found)"
+  },
+  "notes": {
+    "2": "100 customers, 20 of them would buy.",
+    "3": "You go down the list, the best chances first."
+  },
+  "ask": "You call 20 of 100 customers, those with the best chances. Which share of all buyers do you reach, in %?",
+  "answer": "out$.percent_found",
+  "why": "By chance 20 calls would reach 20 % of the buyers. So the list is three times as good, and that is the lift. For a call centre this says more than roc_auc(), which also counts the part of the list that nobody will ever call.",
+  "wrong": [
+    {
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  gain_curve(buys, .pred_yes) |>",
+        "  filter(.percent_tested == 50) |>",
+        "  select(.n, .percent_found)"
+      ],
+      "answer": "out$.percent_found",
+      "why": "90 % needs 50 calls."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  slice_sample(n = 20) |>",
+        "  summarise(found = 20)"
+      ],
+      "answer": "out$found",
+      "why": "20 % is what calls by chance bring."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "lift_curve()",
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  lift_curve(buys, .pred_yes)"
+      ],
+      "say": "How many times better than by chance. At the end of the list it is always 1."
+    }
+  ]
+}

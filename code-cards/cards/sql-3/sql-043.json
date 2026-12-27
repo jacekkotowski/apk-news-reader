@@ -1,0 +1,81 @@
+{
+  "id": "sql-043",
+  "topic": "ORDER BY … LIMIT + NULL",
+  "title": "Where the unknown stands",
+  "setup": [
+    "tests <- tibble(who = c(\"Ada\", \"Ben\", \"Cem\"), points = c(7, NA, 9))"
+  ],
+  "order": [
+    "points"
+  ],
+  "code": [
+    "SELECT who, points",
+    "FROM tests",
+    "ORDER BY points DESC",
+    "LIMIT 2"
+  ],
+  "ask": "Who is not among the first two?",
+  "answer": "setdiff(c(\"Ada\", \"Ben\", \"Cem\"), out$who)",
+  "why": "In DuckDB NULL comes last in both directions. In PostgreSQL and Oracle NULL comes first with DESC, and Ben would lead. Write NULLS LAST, then it is the same everywhere.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "run": [
+        "FROM tests"
+      ],
+      "note": "Ben has no result yet."
+    },
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "run": [
+        "FROM tests"
+      ],
+      "note": "DuckDB puts NULL last, up or down."
+    },
+    {
+      "lines": [
+        1,
+        4
+      ],
+      "note": "The two best with a result."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT who, points",
+        "FROM tests",
+        "ORDER BY points DESC NULLS FIRST",
+        "LIMIT 2"
+      ],
+      "why": "Ada would be out with NULLS FIRST: Ben, then Cem."
+    },
+    {
+      "code": [
+        "SELECT who, points",
+        "FROM tests",
+        "ORDER BY points NULLS FIRST",
+        "LIMIT 2"
+      ],
+      "why": "Cem would be out when the smallest come first, and NULL before them."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "NULLS FIRST",
+      "code": [
+        "SELECT who, points",
+        "FROM tests",
+        "ORDER BY points DESC NULLS FIRST",
+        "LIMIT 2"
+      ],
+      "say": "What the same query without NULLS … gives in PostgreSQL."
+    }
+  ]
+}

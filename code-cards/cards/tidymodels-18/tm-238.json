@@ -1,0 +1,89 @@
+{
+  "id": "tm-238",
+  "topic": "gm_clust()",
+  "title": "Groups that are not round",
+  "setup": [
+    "set.seed(6)",
+    "clients <- tibble(group = rep(1:2, each = 80), visits = rnorm(160, 10, 4), eur = 5 * visits + 25 * (group == 2) + rnorm(160, 0, 3)) |>",
+    "  mutate(visits = as.numeric(scale(visits)), eur = as.numeric(scale(eur)))"
+  ],
+  "long": {
+    "clients": "normalized; 5 € a visit, and half of them pay 25 € on top"
+  },
+  "code": [
+    "gm_clust(num_clusters = 2) |>",
+    "  fit(~ visits + eur, clients) |>",
+    "  augment(clients) |>",
+    "  summarise(right =",
+    "    mean(group == as.integer(",
+    "      .pred_cluster))) |>",
+    "  mutate(right =",
+    "    pmax(right, 1 - right))"
+  ],
+  "look": {
+    "2": "augment(out, clients) |> ggplot(aes(visits, eur, colour = .pred_cluster)) + geom_point()",
+    "3": "slice(out, c(1:3, 81:83))"
+  },
+  "notes": {
+    "2": "Two long stripes. The colours are the clusters it finds.",
+    "8": "The numbers of the clusters may be swapped."
+  },
+  "ask": "gm_clust() can fit long clusters. Which share of the clients does it put right with its defaults?",
+  "answer": "round(out$right, 2)",
+  "why": "By default gm_clust() has circular = TRUE and zero_covariance = TRUE: round clusters, the same as k_means(). For long ones say FALSE to both. These arguments can be tuned, but not by the silhouette, that likes round clusters.",
+  "wrong": [
+    {
+      "code": [
+        "gm_clust(num_clusters = 2,",
+        "    circular = FALSE,",
+        "    zero_covariance = FALSE) |>",
+        "  fit(~ visits + eur, clients) |>",
+        "  augment(clients) |>",
+        "  summarise(right =",
+        "    mean(group == as.integer(",
+        "      .pred_cluster))) |>",
+        "  mutate(right =",
+        "    pmax(right, 1 - right))"
+      ],
+      "why": "All of them, but only with circular and zero_covariance = FALSE."
+    },
+    {
+      "code": [
+        "tibble(right = 0.75)"
+      ],
+      "why": "With two groups half of them are right by pure luck, and it is hardly better."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with FALSE",
+      "code": [
+        "gm_clust(num_clusters = 2,",
+        "    circular = FALSE,",
+        "    zero_covariance = FALSE) |>",
+        "  fit(~ visits + eur, clients) |>",
+        "  augment(clients) |>",
+        "  ggplot(aes(visits, eur,",
+        "    colour = .pred_cluster)) +",
+        "  geom_point()"
+      ],
+      "say": "The two stripes."
+    },
+    {
+      "label": "the silhouette says no",
+      "code": [
+        "tibble(round = c(TRUE, FALSE)) |>",
+        "  mutate(width = map_dbl(round,",
+        "    \\(c) gm_clust(",
+        "        num_clusters = 2,",
+        "        circular = c,",
+        "        zero_covariance = c) |>",
+        "      fit(~ visits + eur,",
+        "        clients) |>",
+        "      silhouette_avg_vec(clients[",
+        "        c(\"visits\", \"eur\")])))"
+      ],
+      "say": "The wrong clusters have the better number."
+    }
+  ]
+}

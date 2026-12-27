@@ -1,0 +1,76 @@
+{
+  "id": "st-030",
+  "topic": "lmer() and (1 | shop)",
+  "title": "Ten shops are not 400 days",
+  "setup": [
+    "set.seed(1)",
+    "days <- tibble(shop = rep(1:10, each = 40), new = if_else(shop > 5, 1, 0), eur = round(500 + 20 * new + rnorm(10, 0, 40)[shop] + rnorm(400, 0, 50)))"
+  ],
+  "long": {
+    "days": "40 days of 10 shops; 5 shops have a new layout"
+  },
+  "code": [
+    "lmer(eur ~ new + (1 | shop),",
+    "    data = days) |>",
+    "  tidy(effects = \"fixed\") |>",
+    "  filter(term == \"new\") |>",
+    "  select(estimate, std.error)"
+  ],
+  "look": {
+    "2": "summarise(days, eur = mean(eur), .by = c(new, shop)) |> ggplot(aes(factor(new), eur)) + geom_point(size = 3) + labs(x = \"new layout\")",
+    "3": "select(out, any_of(c(\"term\", \"estimate\", \"std.error\")))",
+    "4": "select(out, term, estimate, std.error)"
+  },
+  "notes": {
+    "2": "(1 | shop) gives each shop a height of its own. Each point is the mean of one shop.",
+    "3": "The effect of the layout and its standard error, for all shops."
+  },
+  "ask": "The new layout brings 18 € a day. How sure is that: what is the standard error?",
+  "answer": "round(out$std.error, 1)",
+  "why": "The layout was chosen for 10 shops, not for 400 days. The days of one shop are alike, so they add little. lm() counts them all as new information and calls 18 € certain. But the shops differ so much that it may well be chance.",
+  "wrong": [
+    {
+      "code": [
+        "lm(eur ~ new, data = days) |>",
+        "  tidy() |>",
+        "  filter(term == \"new\") |>",
+        "  select(estimate, std.error)"
+      ],
+      "why": "5.6 is what lm() says, almost four times too small. Its p-value is 0.001."
+    },
+    {
+      "code": [
+        "days |>",
+        "  summarise(eur = mean(eur),",
+        "    .by = c(shop, new)) |>",
+        "  summarise(std.error = sd(eur))"
+      ],
+      "why": "That is how much the shops scatter, layout or not."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "one row for each shop",
+      "code": [
+        "days |>",
+        "  summarise(eur = mean(eur),",
+        "    .by = c(shop, new)) |>",
+        "  lm(eur ~ new, data = _) |>",
+        "  tidy() |>",
+        "  filter(term == \"new\") |>",
+        "  select(estimate, std.error)"
+      ],
+      "say": "The same answer, because each shop has 40 days. When the shops have different numbers of days, lmer() weighs them rightly."
+    },
+    {
+      "label": "lm() on the days",
+      "code": [
+        "lm(eur ~ new, data = days) |>",
+        "  tidy() |>",
+        "  filter(term == \"new\") |>",
+        "  select(std.error, p.value)"
+      ],
+      "say": "A p-value of 0.001 for something that may be chance."
+    }
+  ]
+}

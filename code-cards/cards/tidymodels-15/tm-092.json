@@ -1,0 +1,69 @@
+{
+  "id": "tm-092",
+  "topic": "roc_auc() sees only the order",
+  "title": "Ten times too low, and the same score",
+  "setup": [
+    "tests <- tibble(ill = factor(c(\"yes\", \"yes\", \"no\", \"no\", \"no\"), c(\"yes\", \"no\")), .pred_yes = c(0.9, 0.6, 0.7, 0.2, 0.1))"
+  ],
+  "code": [
+    "tests |>",
+    "  mutate(.pred_yes =",
+    "    .pred_yes / 10) |>",
+    "  roc_auc(ill, .pred_yes)"
+  ],
+  "notes": {
+    "3": "Now the model says 9 % where it said 90 %.",
+    "4": "Of six pairs, one ill and one healthy, five are in the right order."
+  },
+  "ask": "Before, the AUC was 0.83. What is it now?",
+  "answer": "round(out$.estimate, 2)",
+  "why": "The AUC asks only who stands before whom. For choosing the ten riskiest that is enough. When you use the probability itself, as in a cost, check it too: brier_class(), or predicted against real shares.",
+  "wrong": [
+    {
+      "code": [
+        "tests |>",
+        "  mutate(.pred_yes =",
+        "    .pred_yes / 10) |>",
+        "  roc_auc(ill, .pred_yes) |>",
+        "  mutate(.estimate =",
+        "    .estimate / 10)"
+      ],
+      "why": "0.08 would be a tenth. But the AUC looks at the order, not at the numbers."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  mutate(.pred_yes =",
+        "    .pred_yes / 10) |>",
+        "  brier_class(ill, .pred_yes)"
+      ],
+      "why": "0.34 is brier_class(), which looks at the numbers themselves."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "brier_class()",
+      "code": [
+        "list(before = tests,",
+        "    now = mutate(tests,",
+        "      .pred_yes = .pred_yes / 10)",
+        "    ) |>",
+        "  map(\\(d) brier_class(d,",
+        "    ill, .pred_yes)) |>",
+        "  list_rbind(names_to = \"when\") |>",
+        "  select(when, .estimate)"
+      ],
+      "say": "The Brier score sees it: smaller is better."
+    },
+    {
+      "label": "said and seen",
+      "code": [
+        "tests |>",
+        "  mutate(low = .pred_yes / 10) |>",
+        "  summarise(said = mean(low),",
+        "    seen = mean(ill == \"yes\"))"
+      ],
+      "say": "It says 5 % on average, and 40 % are ill."
+    }
+  ]
+}

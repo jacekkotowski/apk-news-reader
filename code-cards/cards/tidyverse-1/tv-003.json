@@ -1,0 +1,84 @@
+{
+  "id": "tv-003",
+  "topic": "filter + NA",
+  "title": "The row that vanished",
+  "setup": [
+    "shops <- tibble(shop = c(\"P\", \"Q\", \"R\", \"S\"), city = c(\"Rome\", NA, \"Oslo\", \"Oslo\"))"
+  ],
+  "code": [
+    "shops |>",
+    "  filter(city != \"Rome\")"
+  ],
+  "ask": "How many rows are left?",
+  "answer": "nrow(out)",
+  "why": "NA != \"Rome\" is not TRUE, it is NA: R cannot know. filter() keeps only TRUE, so shop Q is dropped too.",
+  "notes": {
+    "1": "Shop Q has no city.",
+    "2": "Rome is gone, and so is the shop with the unknown city."
+  },
+  "wrong": [
+    {
+      "code": [
+        "shops |>",
+        "  filter(",
+        "    city != \"Rome\" | is.na(city)",
+        "  )"
+      ],
+      "why": "Three rows is what you get if you ask to keep the NA with is.na(). filter() does not do it by itself."
+    },
+    {
+      "code": [
+        "shops"
+      ],
+      "why": "Four rows is the whole table: nothing was filtered."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "keep the unknown city",
+      "code": [
+        "shops |>",
+        "  filter(",
+        "    city != \"Rome\" | is.na(city)",
+        "  )"
+      ],
+      "say": "Say it openly with is.na() when unknown should stay."
+    },
+    {
+      "label": "only the unknown",
+      "code": [
+        "shops |>",
+        "  filter(is.na(city))"
+      ],
+      "say": "city == NA would never be TRUE. is.na() is the way to ask."
+    }
+  ],
+  "write": {
+    "goal": "the shops outside Rome and those with no city",
+    "why": "is.na() is TRUE where the city is unknown, and | means or. So filter() keeps shop Q.",
+    "code": [
+      "shops |>",
+      "  filter(",
+      "    city != \"Rome\" | is.na(city)",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "city != \"Rome\""
+        ],
+        "why": "NA != \"Rome\" is NA, not TRUE, and filter() keeps only TRUE. So shop Q is lost."
+      },
+      {
+        "code": [
+          "is.na(city)"
+        ],
+        "why": "This keeps only the shop with no city."
+      }
+    ]
+  }
+}

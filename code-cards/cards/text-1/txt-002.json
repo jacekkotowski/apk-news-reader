@@ -1,0 +1,77 @@
+{
+  "id": "txt-002",
+  "topic": "str_remove()",
+  "title": "One comma is left",
+  "setup": [
+    "sales <- tibble(shop = c(\"A\", \"B\"), eur = c(\"1,250,000\", \"900,500\"))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(",
+    "    eur = str_remove(eur, \",\"))"
+  ],
+  "notes": {
+    "3": "Shop B is fine, shop A still has a comma."
+  },
+  "ask": "What is left of 1,250,000?",
+  "answer": "out$eur[1]",
+  "why": "str_remove() and str_replace() change only the first place that they find. The forms with _all change every place. With small numbers the mistake does not show.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(eur =",
+        "    str_remove_all(eur, \",\"))"
+      ],
+      "why": "1250000 needs str_remove_all()."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  mutate(",
+        "    eur = str_remove(eur, \",.*\"))"
+      ],
+      "why": "1 is what is left when everything from the first comma on goes."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "only shop B",
+      "code": [
+        "sales |>",
+        "  filter(shop == \"B\") |>",
+        "  mutate(n = as.numeric(",
+        "    str_remove(eur, \",\")))"
+      ],
+      "say": "Below a million it works. So a test with small numbers finds nothing."
+    }
+  ],
+  "write": {
+    "goal": "the euros with digits only",
+    "why": "All commas go. Now as.numeric() can read it.",
+    "code": [
+      "sales |>",
+      "  mutate(",
+      "    eur = str_remove_all(eur, \",\")",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "eur = str_remove(eur, \",\")"
+        ],
+        "why": "This takes away only the first comma."
+      },
+      {
+        "code": [
+          "eur = str_remove(eur, \",.*\")"
+        ],
+        "why": "This takes away everything from the first comma on."
+      }
+    ]
+  }
+}

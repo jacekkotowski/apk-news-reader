@@ -1,0 +1,98 @@
+{
+  "id": "pur-005",
+  "topic": "possibly",
+  "title": "The broken file counts as zero",
+  "setup": [
+    "files <- tibble(id = 1:3, data = list(c(1, 2), \"error\", 3))"
+  ],
+  "code": [
+    "files |>",
+    "  mutate(num = map_dbl(",
+    "    data, possibly(sum, 0)",
+    "  )) |>",
+    "  summarise(avg = mean(num))"
+  ],
+  "ask": "What is avg?",
+  "answer": "out$avg",
+  "why": "sum(\"error\") would stop, and possibly() puts 0 in its place. So the broken file counts as an empty one: (3 + 0 + 3) / 3.",
+  "notes": {
+    "1": "File 2 holds a text instead of numbers.",
+    "4": "Nothing stops, and nothing says that file 2 is broken.",
+    "5": "The average of the two good files is 3."
+  },
+  "wrong": [
+    {
+      "code": [
+        "files |>",
+        "  mutate(num = map_dbl(",
+        "    data, possibly(sum, NA)",
+        "  )) |>",
+        "  summarise(avg = mean(num))"
+      ],
+      "why": "NA comes out when possibly() puts NA in place of the error. Then the average says that something is missing."
+    },
+    {
+      "code": [
+        "files |>",
+        "  mutate(num = map_dbl(",
+        "    data, possibly(sum, NA)",
+        "  )) |>",
+        "  summarise(",
+        "    avg = mean(num, na.rm = TRUE)",
+        "  )"
+      ],
+      "why": "Three is the average of the good files. It needs NA for the broken one, and na.rm = TRUE."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "NA for an error",
+      "code": [
+        "files |>",
+        "  mutate(num = map_dbl(",
+        "    data, possibly(sum, NA)",
+        "  ))"
+      ],
+      "say": "You can see which file failed, and decide what to do with it."
+    },
+    {
+      "label": "ask first",
+      "code": [
+        "files |>",
+        "  mutate(",
+        "    ok = map_lgl(data, is.numeric)",
+        "  )"
+      ],
+      "say": "A check before the sum says what is wrong, not only that something is."
+    }
+  ],
+  "write": {
+    "goal": "the average of the files that can be read",
+    "why": "NA marks the broken file, and na.rm = TRUE leaves it out.",
+    "code": [
+      "files |>",
+      "  mutate(num = map_dbl(data,",
+      "    possibly(sum, NA))) |>",
+      "  summarise(",
+      "    avg = mean(num, na.rm = TRUE))"
+    ],
+    "early": {
+      "5": "There is no num yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(num = map_dbl(data,",
+          "  possibly(sum, 0)))"
+        ],
+        "why": "0 looks like a real result, and mean() counts it."
+      },
+      {
+        "code": [
+          "mutate(num = map_dbl(data, sum))"
+        ],
+        "why": "One bad file stops everything."
+      }
+    ]
+  }
+}

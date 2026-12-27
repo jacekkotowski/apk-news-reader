@@ -1,0 +1,105 @@
+{
+  "id": "sql-029",
+  "topic": "QUALIFY and LIMIT",
+  "title": "A fair choice of one",
+  "setup": [
+    "prices <- tibble(item = c(\"tea\", \"tea\", \"jam\", \"jam\"), shop = c(\"Oslo\", \"Rome\", \"Oslo\", \"Rome\"), eur = c(4, 4, 6, 5))"
+  ],
+  "order": [
+    "item",
+    "shop"
+  ],
+  "code": [
+    "SELECT item, shop, eur",
+    "FROM prices",
+    "QUALIFY row_number() OVER (",
+    "  PARTITION BY item",
+    "  ORDER BY eur, shop) = 1"
+  ],
+  "ask": "The cheapest shop for each item. How many rows does this give?",
+  "answer": "nrow(out)",
+  "why": "row_number() gives each item exactly one 1. shop decides between equal prices. Without it DuckDB may take either, and another one tomorrow.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "run": [
+        "FROM prices"
+      ],
+      "note": "Tea costs 4 in both shops."
+    },
+    {
+      "lines": [
+        1,
+        5
+      ],
+      "note": "With shop in the order it is always the same one."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT item, shop, eur",
+        "FROM prices",
+        "QUALIFY rank() OVER (",
+        "  PARTITION BY item",
+        "  ORDER BY eur) = 1"
+      ],
+      "why": "3 is rank(): both shops with the cheapest tea."
+    },
+    {
+      "code": [
+        "SELECT item, shop, eur",
+        "FROM prices",
+        "ORDER BY eur, shop",
+        "LIMIT 1"
+      ],
+      "why": "1 is LIMIT 1: the cheapest of the whole table, not of each item."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "arg_min()",
+      "code": [
+        "SELECT item,",
+        "  arg_min(shop, (eur, shop)) AS s",
+        "FROM prices",
+        "GROUP BY item"
+      ],
+      "say": "arg_min() gives the shop that goes with the smallest price. (eur, shop) decides about ties here too."
+    }
+  ],
+  "write": {
+    "goal": "one cheapest shop for each item",
+    "why": "Numbered by price, and by shop where the price is the same.",
+    "code": [
+      "SELECT item, shop, eur",
+      "FROM prices",
+      "QUALIFY row_number() OVER (",
+      "  PARTITION BY item",
+      "  ORDER BY eur, shop) = 1"
+    ],
+    "lines": [
+      3,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "QUALIFY rank() OVER (",
+          "  PARTITION BY item ORDER BY eur) = 1"
+        ],
+        "why": "Tea comes twice: both prices are in place 1."
+      },
+      {
+        "code": [
+          "QUALIFY row_number() OVER (",
+          "  ORDER BY eur, shop) = 1"
+        ],
+        "why": "Without PARTITION BY only one row is left."
+      }
+    ]
+  }
+}

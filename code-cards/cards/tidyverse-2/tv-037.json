@@ -1,0 +1,78 @@
+{
+  "id": "tv-037",
+  "topic": "fill",
+  "title": "The price that walked next door",
+  "setup": [
+    "prices <- tibble(store = c(\"A\", \"A\", \"B\", \"B\"), day = c(1, 2, 1, 2), price = c(5, NA, NA, 8))"
+  ],
+  "code": [
+    "prices |>",
+    "  fill(price)"
+  ],
+  "ask": "What is price in the third row (store B, day 1)?",
+  "answer": "out$price[3]",
+  "why": "fill() carries the last known price down and does not look at store. The 5 of store A walks into store B.",
+  "notes": {
+    "1": "For day 1 of store B no price is known.",
+    "2": "No gap is left, and one price is wrong."
+  },
+  "wrong": [
+    {
+      "code": [
+        "prices |>",
+        "  group_by(store) |>",
+        "  fill(price)"
+      ],
+      "why": "The gap stays only when fill() works inside each store. That needs group_by(store)."
+    },
+    {
+      "code": [
+        "prices |>",
+        "  fill(price, .direction = \"up\")"
+      ],
+      "why": "8 is the next known price. fill() goes down unless .direction says otherwise."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "inside each store",
+      "code": [
+        "prices |>",
+        "  group_by(store) |>",
+        "  fill(price)"
+      ],
+      "say": "Store B keeps its gap on day 1, because there is no earlier price of its own."
+    },
+    {
+      "label": "down, then up",
+      "code": [
+        "prices |>",
+        "  group_by(store) |>",
+        "  fill(",
+        "    price, .direction = \"downup\"",
+        "  )"
+      ],
+      "say": "Now day 1 of store B gets 8, the first price known for it."
+    }
+  ],
+  "write": {
+    "goal": "gaps filled down, but never from another store",
+    "why": "group_by() keeps the 5 of store A inside store A.",
+    "code": [
+      "prices |>",
+      "  group_by(store) |>",
+      "  fill(price)"
+    ],
+    "early": {
+      "3": "Without groups the 5 of store A goes into store B."
+    },
+    "wrong": [
+      {
+        "code": [
+          "arrange(day)"
+        ],
+        "why": "This mixes the stores, and store A stands right above store B."
+      }
+    ]
+  }
+}

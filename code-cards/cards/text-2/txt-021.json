@@ -1,0 +1,74 @@
+{
+  "id": "txt-021",
+  "topic": "\\\\b, the edge of a word",
+  "title": "There is tea in a steak",
+  "setup": [
+    "orders <- tibble(id = 1:4, item = c(\"tea\", \"steak\", \"green tea\", \"coffee\"))"
+  ],
+  "code": [
+    "orders |>",
+    "  filter(str_detect(item, \"tea\"))"
+  ],
+  "notes": {
+    "2": "s-tea-k has the three letters too."
+  },
+  "ask": "How many orders come back?",
+  "answer": "nrow(out)",
+  "why": "str_detect() looks for the letters anywhere, also inside other words. \\\\b is the edge of a word: \"\\\\btea\\\\b\" finds tea only as a word of its own.",
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  filter(str_detect(",
+        "    item, \"\\\\btea\\\\b\"))"
+      ],
+      "why": "2 needs the edges of the word: \"\\\\btea\\\\b\"."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  filter(item == \"tea\")"
+      ],
+      "why": "1 compares the whole text, so green tea is lost."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "capitals too",
+      "code": [
+        "tibble(item = c(\"Tea\", \"TEA\")) |>",
+        "  filter(str_detect(item, regex(",
+        "    \"tea\", ignore_case = TRUE)))"
+      ],
+      "say": "Text that people have typed has capitals in every place."
+    }
+  ],
+  "write": {
+    "goal": "all orders of tea, no steak",
+    "why": "\\\\b stands at the edge of a word.",
+    "code": [
+      "orders |>",
+      "  filter(",
+      "    str_detect(item, \"\\\\btea\\\\b\")",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "str_detect(item, \"tea\")"
+        ],
+        "why": "This finds the steak as well."
+      },
+      {
+        "code": [
+          "str_detect(item, \"^tea\")"
+        ],
+        "why": "This wants tea at the start and loses green tea."
+      }
+    ]
+  }
+}

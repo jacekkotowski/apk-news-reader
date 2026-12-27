@@ -1,0 +1,107 @@
+{
+  "id": "gg-016",
+  "topic": "element_geom()",
+  "title": "Ink, accent and colour",
+  "setup": [
+    "visits <- tibble(day = 1:5, n = c(2, 4, 3, 6, 5))"
+  ],
+  "code": [
+    "ggplot(visits, aes(day, n)) +",
+    "  geom_point(size = 3) +",
+    "  geom_smooth(method = \"lm\",",
+    "    se = FALSE) +",
+    "  theme(geom = element_geom(",
+    "    accent = \"tomato\"))"
+  ],
+  "notes": {
+    "1": "Only the axes.",
+    "2": "Points take the colour that the theme calls ink.",
+    "4": "The line takes the one that it calls accent.",
+    "6": "So only the line turns red."
+  },
+  "ask": "What is red now?",
+  "answer": "{ a <- c(\"the points\", \"the line\")[vapply(1:2, function(i) all(get_layer_data(out, i)$colour == \"tomato\"), NA)]; if (length(a) == 2) \"both\" else a }",
+  "why": "Since 4.0 the theme holds the colours of the layers. Points and bars take ink; accent is for lines worked out from the data, such as geom_smooth().",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(visits, aes(day, n)) +",
+        "  geom_point(size = 3) +",
+        "  geom_smooth(method = \"lm\",",
+        "    se = FALSE) +",
+        "  theme(geom = element_geom(",
+        "    ink = \"tomato\"))"
+      ],
+      "why": "the points take ink. This would colour them and leave the line blue."
+    },
+    {
+      "code": [
+        "ggplot(visits, aes(day, n)) +",
+        "  geom_point(size = 3) +",
+        "  geom_smooth(method = \"lm\",",
+        "    se = FALSE) +",
+        "  theme(geom = element_geom(",
+        "    colour = \"tomato\"))"
+      ],
+      "why": "both needs colour. It beats ink and accent."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "from_theme()",
+      "code": [
+        "ggplot(visits, aes(day, n)) +",
+        "  geom_point(aes(colour =",
+        "    from_theme(accent)),",
+        "    size = 3) +",
+        "  geom_smooth(method = \"lm\",",
+        "    se = FALSE)"
+      ],
+      "say": "A layer can ask for another colour of the theme. The points take the blue of the line."
+    },
+    {
+      "label": "ink",
+      "code": [
+        "ggplot(visits, aes(day, n)) +",
+        "  geom_point(size = 3) +",
+        "  geom_smooth(method = \"lm\",",
+        "    se = FALSE) +",
+        "  theme(geom = element_geom(",
+        "    ink = \"tomato\"))"
+      ],
+      "say": "Only the points. The texts and axes have their own ink: theme_gray(ink = ) changes all of it."
+    }
+  ],
+  "write": {
+    "goal": "red points and a grey line",
+    "why": "ink is for the points, accent for the line of geom_smooth().",
+    "code": [
+      "ggplot(visits, aes(day, n)) +",
+      "  geom_point(size = 3) +",
+      "  geom_smooth(method = \"lm\",",
+      "    se = FALSE) +",
+      "  theme(geom = element_geom(",
+      "    ink = \"tomato\",",
+      "    accent = \"gray50\"",
+      "  ))"
+    ],
+    "lines": [
+      6,
+      7
+    ],
+    "wrong": [
+      {
+        "code": [
+          "colour = \"tomato\""
+        ],
+        "why": "This beats both, so the line turns red too."
+      },
+      {
+        "code": [
+          "paper = \"gray50\""
+        ],
+        "why": "paper is the background colour of the layers, for example inside a boxplot."
+      }
+    ]
+  }
+}

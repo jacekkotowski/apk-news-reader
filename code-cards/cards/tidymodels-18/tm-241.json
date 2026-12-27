@@ -1,0 +1,81 @@
+{
+  "id": "tm-241",
+  "topic": "select_by_one_std_err() for clusters",
+  "title": "The fewest clusters that will do",
+  "setup": [
+    "set.seed(10)",
+    "clients <- tibble(g = rep(1:4, each = 40), visits = rnorm(160, c(5, 15, 25, 25)[g], 2), eur = rnorm(160, c(80, 20, 50, 78)[g], 7)) |>",
+    "  mutate(visits = as.numeric(scale(visits)), eur = as.numeric(scale(eur))) |>",
+    "  select(-g)"
+  ],
+  "long": {
+    "clients": "normalized; two of the groups are near each other"
+  },
+  "code": [
+    "k_means(num_clusters = tune()) |>",
+    "  set_engine(\"stats\",",
+    "    nstart = 20) |>",
+    "  tune_cluster(~ visits + eur,",
+    "    vfold_cv(clients, 5),",
+    "    grid = tibble(",
+    "      num_clusters = 2:7),",
+    "    metrics = cluster_metric_set(",
+    "      silhouette_avg)) |>",
+    "  select_by_one_std_err(",
+    "    num_clusters,",
+    "    metric = \"silhouette_avg\")"
+  ],
+  "look": {
+    "9": "collect_metrics(out) |> select(num_clusters, mean, std_err)"
+  },
+  "notes": {
+    "9": "std_err: how much the five folds differ. 3 and 4 are equally good, within that error."
+  },
+  "ask": "The best silhouette belongs to 4 clusters: 0.695 against 0.692 for 3. How many does this rule take?",
+  "answer": "out$num_clusters",
+  "why": "It takes the best score, goes one standard error down, and there the simplest model wins: the first argument says what is simple. Every cluster costs a letter, a price list, a person who looks after it. So a third digit is no reason for a fourth one.",
+  "wrong": [
+    {
+      "code": [
+        "k_means(num_clusters = tune()) |>",
+        "  set_engine(\"stats\",",
+        "    nstart = 20) |>",
+        "  tune_cluster(~ visits + eur,",
+        "    vfold_cv(clients, 5),",
+        "    grid = tibble(",
+        "      num_clusters = 2:7),",
+        "    metrics = cluster_metric_set(",
+        "      silhouette_avg)) |>",
+        "  select_best(",
+        "    metric = \"silhouette_avg\")"
+      ],
+      "why": "That is select_best(): the best number, however small the difference."
+    },
+    {
+      "code": [
+        "tibble(num_clusters = 2L)"
+      ],
+      "why": "2 is simpler, but clearly worse: 0.51."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the other way round",
+      "code": [
+        "k_means(num_clusters = tune()) |>",
+        "  set_engine(\"stats\",",
+        "    nstart = 20) |>",
+        "  tune_cluster(~ visits + eur,",
+        "    vfold_cv(clients, 5),",
+        "    grid = tibble(",
+        "      num_clusters = 2:7),",
+        "    metrics = cluster_metric_set(",
+        "      silhouette_avg)) |>",
+        "  select_by_one_std_err(",
+        "    desc(num_clusters),",
+        "    metric = \"silhouette_avg\")"
+      ],
+      "say": "desc() says that many clusters are simple. Now it takes 4: the direction is your job."
+    }
+  ]
+}

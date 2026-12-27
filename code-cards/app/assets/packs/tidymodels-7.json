@@ -1,0 +1,4647 @@
+{
+  "format": 2,
+  "id": "tidymodels-7",
+  "lang": "tidymodels",
+  "title": "7 · Dates and time",
+  "subject": "Tidymodels",
+  "about": "timetk and the steps for dates: missing days, lags, moving means, seasons, the future.",
+  "rules": [
+    "pad_by_time() first: a lag counts rows, not days.",
+    "group_by() before every function of timetk, or one shop gets the yesterday of another.",
+    "A moving mean is centred by default and knows tomorrow. As a predictor: .align = \"right\".",
+    "time_series_cv() begins with the newest slice, rsample with the oldest.",
+    "Weeks begin on Sunday unless you say .week_start = 1.",
+    "Take the season away before you look for outliers."
+  ],
+  "cards": [
+    {
+      "id": "tm-052",
+      "topic": "step_date() and dummies",
+      "title": "Two days, eleven columns",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-05-30",
+              "5"
+            ],
+            [
+              "2026-06-02",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(eur ~ day, data = sales) |>",
+        "  step_date(day,",
+        "    features = \"month\") |>",
+        "  step_dummy(day_month) |>",
+        "  prep() |>",
+        "  bake(NULL, contains(\"month\")) |>",
+        "  summarise(columns =",
+        "    ncol(pick(everything())))"
+      ],
+      "ask": "There are two dates. How many columns does the month make?",
+      "right": "11",
+      "why": "A factor brings its levels along, also those that no row has. Columns full of zeros slow the model down and give NA as coefficients. step_zv() after step_dummy() drops them.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "recipe(eur ~ day, data = sales) |>",
+            "  step_date(day,",
+            "    features = \"month\") |>",
+            "  step_dummy(day_month) |>",
+            "  step_zv(all_predictors()) |>",
+            "  prep() |>",
+            "  bake(NULL, contains(\"month\")) |>",
+            "  summarise(columns =",
+            "    ncol(pick(everything())))"
+          ],
+          "why": "2 needs step_zv() after it.",
+          "cols": [
+            "columns"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "recipe(eur ~ day, data = sales) |>",
+            "  step_date(day, label = FALSE,",
+            "    features = \"month\") |>",
+            "  prep() |>",
+            "  bake(NULL, contains(\"month\")) |>",
+            "  summarise(columns =",
+            "    ncol(pick(everything())))"
+          ],
+          "why": "1 is the month as a number: label = FALSE.",
+          "cols": [
+            "columns"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 3,
+          "note": "The month becomes a factor with all twelve levels.",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 4,
+          "note": "",
+          "words": "a recipe with 2 steps, not trained yet"
+        },
+        {
+          "line": 5,
+          "note": "",
+          "words": "a recipe with 2 steps, trained"
+        },
+        {
+          "line": 6,
+          "note": "The first four of the names. January is the first level and has no column.",
+          "cols": [
+            "column"
+          ],
+          "rows": [
+            [
+              "day_month_Feb"
+            ],
+            [
+              "day_month_Mar"
+            ],
+            [
+              "day_month_Apr"
+            ],
+            [
+              "day_month_May"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            "columns"
+          ],
+          "rows": [
+            [
+              "11"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "step_zv()",
+          "code": [
+            "recipe(eur ~ day, data = sales) |>",
+            "  step_date(day,",
+            "    features = \"month\") |>",
+            "  step_dummy(day_month) |>",
+            "  step_zv(all_predictors()) |>",
+            "  prep() |>",
+            "  bake(NULL, contains(\"month\"))"
+          ],
+          "say": "Only the months that are there.",
+          "cols": [
+            "day_month_May",
+            "day_month_Jun"
+          ],
+          "rows": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "the month as a number",
+          "code": [
+            "recipe(eur ~ day, data = sales) |>",
+            "  step_date(day, label = FALSE,",
+            "    features = \"month\") |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "say": "One column, but for the model December is then twelve times January.",
+          "cols": [
+            "day",
+            "eur",
+            "day_month"
+          ],
+          "rows": [
+            [
+              "2026-05-30",
+              "5",
+              "5"
+            ],
+            [
+              "2026-06-02",
+              "8",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-137",
+      "topic": "step_timeseries_signature()",
+      "title": "One date, 27 columns",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "d",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-02",
+              "10"
+            ],
+            [
+              "2026-03-12",
+              "12"
+            ],
+            [
+              "2026-04-11",
+              "11"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(eur ~ d, data = sales) |>",
+        "  step_timeseries_signature(d) |>",
+        "  step_zv(all_predictors()) |>",
+        "  prep() |>",
+        "  summary() |>",
+        "  filter(variable != \"d\",",
+        "    role == \"predictor\") |>",
+        "  summarise(columns = n())"
+      ],
+      "ask": "The step makes 27 columns of a date. How many are left after step_zv()?",
+      "right": "18",
+      "why": "A date has no hour, no minute and here only one year, so those columns are constant. Many of the others say the same twice, such as d_month and d_month.lbl, and a linear model gives them NA. Choose the few that you mean.",
+      "wrong": [
+        {
+          "text": "27",
+          "code": [
+            "recipe(eur ~ d, data = sales) |>",
+            "  step_timeseries_signature(d) |>",
+            "  prep() |>",
+            "  summary() |>",
+            "  filter(variable != \"d\",",
+            "    role == \"predictor\") |>",
+            "  summarise(columns = n())"
+          ],
+          "why": "27 are all of them, without step_zv().",
+          "cols": [
+            "columns"
+          ],
+          "rows": [
+            [
+              "27"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "recipe(eur ~ d, data = sales) |>",
+            "  step_date(d) |>",
+            "  prep() |>",
+            "  summary() |>",
+            "  filter(variable != \"d\",",
+            "    role == \"predictor\") |>",
+            "  summarise(columns = n())"
+          ],
+          "why": "3 is step_date(): weekday, month, year.",
+          "cols": [
+            "columns"
+          ],
+          "rows": [
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "The year, the quarter, the week, the weekday, the hour, the minute and more.",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Columns with one value only go away: the hour, the minute, the year.",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "d_month",
+            "d_wday",
+            "d_mday",
+            "d_week"
+          ],
+          "rows": [
+            [
+              "3",
+              "2",
+              "2",
+              "9"
+            ],
+            [
+              "3",
+              "5",
+              "12",
+              "11"
+            ],
+            [
+              "4",
+              "7",
+              "11",
+              "15"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "variable",
+            "role"
+          ],
+          "rows": [
+            [
+              "d",
+              "predictor"
+            ],
+            [
+              "eur",
+              "outcome"
+            ],
+            [
+              "d_index.num",
+              "predictor"
+            ],
+            [
+              "d_quarter",
+              "predictor"
+            ],
+            [
+              "d_month",
+              "predictor"
+            ],
+            [
+              "d_month.xts",
+              "predictor"
+            ],
+            [
+              "d_month.lbl",
+              "predictor"
+            ],
+            [
+              "d_day",
+              "predictor"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "variable",
+            "role"
+          ],
+          "rows": [
+            [
+              "d_index.num",
+              "predictor"
+            ],
+            [
+              "d_quarter",
+              "predictor"
+            ],
+            [
+              "d_month",
+              "predictor"
+            ],
+            [
+              "d_month.xts",
+              "predictor"
+            ],
+            [
+              "d_month.lbl",
+              "predictor"
+            ],
+            [
+              "d_day",
+              "predictor"
+            ],
+            [
+              "d_wday",
+              "predictor"
+            ],
+            [
+              "d_wday.xts",
+              "predictor"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            "columns"
+          ],
+          "rows": [
+            [
+              "18"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the ones that vanish",
+          "code": [
+            "recipe(eur ~ d, data = sales) |>",
+            "  step_timeseries_signature(d) |>",
+            "  prep() |> bake(NULL) |>",
+            "  select(d_year, d_hour, d_minute)"
+          ],
+          "say": "The same value in each row.",
+          "cols": [
+            "d_year",
+            "d_hour",
+            "d_minute"
+          ],
+          "rows": [
+            [
+              "2026",
+              "0",
+              "0"
+            ],
+            [
+              "2026",
+              "0",
+              "0"
+            ],
+            [
+              "2026",
+              "0",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-138",
+      "topic": "step_harmonic()",
+      "title": "December is far from January",
+      "data": [
+        {
+          "name": "months",
+          "cols": [
+            "month"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "6"
+            ],
+            [
+              "12"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ month, data = months) |>",
+        "  step_harmonic(month,",
+        "    frequency = 1,",
+        "    cycle_size = 12) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  dist() |>",
+        "  tidy() |>",
+        "  filter(item1 == 1, item2 == 3)"
+      ],
+      "ask": "As numbers, January and December are 11 apart. How far are they on the circle?",
+      "right": "0.5",
+      "why": "As a number the month jumps from 12 to 1, and a linear model or a neighbour model believes it. On a circle the year has no end. June is the farthest from December, as it should be.",
+      "wrong": [
+        {
+          "text": "11",
+          "code": [
+            "months |>",
+            "  dist() |>",
+            "  tidy() |>",
+            "  filter(item1 == 1, item2 == 3)"
+          ],
+          "why": "11 is the distance as numbers.",
+          "cols": [
+            "item1",
+            "item2",
+            "distance"
+          ],
+          "rows": [
+            [
+              "1",
+              "3",
+              "11"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "recipe(~ month, data = months) |>",
+            "  step_harmonic(month,",
+            "    frequency = 1,",
+            "    cycle_size = 12) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL) |>",
+            "  dist() |>",
+            "  tidy() |>",
+            "  filter(item1 == 2, item2 == 3)"
+          ],
+          "why": "2 is June and December: the two ends of the circle.",
+          "cols": [
+            "item1",
+            "item2",
+            "distance"
+          ],
+          "rows": [
+            [
+              "2",
+              "3",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 4,
+          "note": "The month becomes a place on a circle: a sine and a cosine.",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "December and January are neighbours now.",
+          "cols": [
+            "month_sin_1",
+            "month_cos_1"
+          ],
+          "rows": [
+            [
+              "0.5",
+              "0.87"
+            ],
+            [
+              "0",
+              "-1"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "How far are the rows from each other?",
+          "cols": [
+            "item1",
+            "item2",
+            "distance"
+          ],
+          "rows": [
+            [
+              "1",
+              "2",
+              "1.93"
+            ],
+            [
+              "1",
+              "3",
+              "0.52"
+            ],
+            [
+              "2",
+              "3",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            "item1",
+            "item2",
+            "distance"
+          ],
+          "rows": [
+            [
+              "1",
+              "2",
+              "1.93"
+            ],
+            [
+              "1",
+              "3",
+              "0.52"
+            ],
+            [
+              "2",
+              "3",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "",
+          "cols": [
+            "item1",
+            "item2",
+            "distance"
+          ],
+          "rows": [
+            [
+              "1",
+              "3",
+              "0.52"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "on the circle",
+          "code": [
+            "recipe(~ month, data = months) |>",
+            "  step_harmonic(month,",
+            "    frequency = 1,",
+            "    cycle_size = 12,",
+            "    keep_original_cols = TRUE) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "say": "January and December differ a little, June stands on the other side.",
+          "cols": [
+            "month",
+            "month_sin_1",
+            "month_cos_1"
+          ],
+          "rows": [
+            [
+              "1",
+              "0.5",
+              "0.87"
+            ],
+            [
+              "6",
+              "0",
+              "-1"
+            ],
+            [
+              "12",
+              "0",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-131",
+      "topic": "pad_by_time()",
+      "title": "Yesterday was Friday",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-05",
+              "10"
+            ],
+            [
+              "2026-03-06",
+              "20"
+            ],
+            [
+              "2026-03-09",
+              "30"
+            ],
+            [
+              "2026-03-10",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  pad_by_time(day, .by = \"day\") |>",
+        "  tk_augment_lags(eur,",
+        "    .lags = 1) |>",
+        "  filter(eur == 30)"
+      ],
+      "ask": "On Monday the shop sold 30. Which eur_lag1 does Monday get?",
+      "right": "NA",
+      "why": "A lag counts rows, not days. Without pad_by_time() Monday would get the 20 of Friday, silently, and “yesterday” means something else on Mondays. With .pad_value = 0 the closed days count as 0.",
+      "wrong": [
+        {
+          "text": "20",
+          "code": [
+            "sales |>",
+            "  tk_augment_lags(eur,",
+            "    .lags = 1) |>",
+            "  filter(eur == 30)"
+          ],
+          "why": "20 is Friday. That is what you get without pad_by_time().",
+          "cols": [
+            "day",
+            "eur",
+            "eur_lag1"
+          ],
+          "rows": [
+            [
+              "2026-03-09",
+              "30",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "sales |>",
+            "  pad_by_time(day, .by = \"day\",",
+            "    .pad_value = 0) |>",
+            "  tk_augment_lags(eur,",
+            "    .lags = 1) |>",
+            "  filter(eur == 30)"
+          ],
+          "why": "0 needs .pad_value = 0.",
+          "cols": [
+            "day",
+            "eur",
+            "eur_lag1"
+          ],
+          "rows": [
+            [
+              "2026-03-09",
+              "30",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The shop is closed at the weekend. 9 March is a Monday.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-05",
+              "10"
+            ],
+            [
+              "2026-03-06",
+              "20"
+            ],
+            [
+              "2026-03-09",
+              "30"
+            ],
+            [
+              "2026-03-10",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "The two days without sales now have a row, with NA.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-05",
+              "10"
+            ],
+            [
+              "2026-03-06",
+              "20"
+            ],
+            [
+              "2026-03-07",
+              "NA"
+            ],
+            [
+              "2026-03-08",
+              "NA"
+            ],
+            [
+              "2026-03-09",
+              "30"
+            ],
+            [
+              "2026-03-10",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The row before is now really the day before.",
+          "cols": [
+            "day",
+            "eur",
+            "eur_lag1"
+          ],
+          "rows": [
+            [
+              "2026-03-05",
+              "10",
+              "NA"
+            ],
+            [
+              "2026-03-06",
+              "20",
+              "10"
+            ],
+            [
+              "2026-03-07",
+              "NA",
+              "20"
+            ],
+            [
+              "2026-03-08",
+              "NA",
+              "NA"
+            ],
+            [
+              "2026-03-09",
+              "30",
+              "NA"
+            ],
+            [
+              "2026-03-10",
+              "40",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "day",
+            "eur",
+            "eur_lag1"
+          ],
+          "rows": [
+            [
+              "2026-03-09",
+              "30",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "closed days are 0",
+          "code": [
+            "sales |>",
+            "  pad_by_time(day, .by = \"day\",",
+            "    .pad_value = 0) |>",
+            "  tk_augment_lags(eur,",
+            "    .lags = 1)"
+          ],
+          "say": "Use this when “no row” means “nothing sold”, not when it means “nobody knows”.",
+          "cols": [
+            "day",
+            "eur",
+            "eur_lag1"
+          ],
+          "rows": [
+            [
+              "2026-03-05",
+              "10",
+              "NA"
+            ],
+            [
+              "2026-03-06",
+              "20",
+              "10"
+            ],
+            [
+              "2026-03-07",
+              "0",
+              "20"
+            ],
+            [
+              "2026-03-08",
+              "0",
+              "0"
+            ],
+            [
+              "2026-03-09",
+              "30",
+              "0"
+            ],
+            [
+              "2026-03-10",
+              "40",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the sales of the day before, 0 when closed",
+        "why": "First a row for each day, then the lag.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "day",
+            "eur",
+            "eur_lag1"
+          ],
+          "rows": [
+            [
+              "2026-03-05",
+              "10",
+              "NA"
+            ],
+            [
+              "2026-03-06",
+              "20",
+              "10"
+            ],
+            [
+              "2026-03-07",
+              "0",
+              "20"
+            ],
+            [
+              "2026-03-08",
+              "0",
+              "0"
+            ],
+            [
+              "2026-03-09",
+              "30",
+              "0"
+            ],
+            [
+              "2026-03-10",
+              "40",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-05",
+              "10"
+            ],
+            [
+              "2026-03-06",
+              "20"
+            ],
+            [
+              "2026-03-09",
+              "30"
+            ],
+            [
+              "2026-03-10",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "pad_by_time(day, .by = \"day\",",
+              "  .pad_value = 0)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "tk_augment_lags(eur,",
+              "  .lags = 1)"
+            ],
+            "why": "The closed days have no row yet, so the row before is not the day before."
+          },
+          {
+            "code": [
+              "pad_by_time(day, .by = \"day\")"
+            ],
+            "why": "The closed days get NA, not 0."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2026-03-05",
+                "10"
+              ],
+              [
+                "2026-03-06",
+                "20"
+              ],
+              [
+                "2026-03-07",
+                "0"
+              ],
+              [
+                "2026-03-08",
+                "0"
+              ],
+              [
+                "2026-03-09",
+                "30"
+              ],
+              [
+                "2026-03-10",
+                "40"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "eur",
+              "eur_lag1"
+            ],
+            "rows": [
+              [
+                "2026-03-05",
+                "10",
+                "NA"
+              ],
+              [
+                "2026-03-06",
+                "20",
+                "10"
+              ],
+              [
+                "2026-03-07",
+                "0",
+                "20"
+              ],
+              [
+                "2026-03-08",
+                "0",
+                "0"
+              ],
+              [
+                "2026-03-09",
+                "30",
+                "0"
+              ],
+              [
+                "2026-03-10",
+                "40",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2026-03-05",
+                "10"
+              ],
+              [
+                "2026-03-06",
+                "20"
+              ],
+              [
+                "2026-03-07",
+                "0"
+              ],
+              [
+                "2026-03-08",
+                "0"
+              ],
+              [
+                "2026-03-09",
+                "30"
+              ],
+              [
+                "2026-03-10",
+                "40"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "eur_lag1"
+            ],
+            "rows": [
+              [
+                "2026-03-05",
+                "10",
+                "NA"
+              ],
+              [
+                "2026-03-06",
+                "20",
+                "10"
+              ],
+              [
+                "2026-03-09",
+                "30",
+                "20"
+              ],
+              [
+                "2026-03-10",
+                "40",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2026-03-05",
+                "10"
+              ],
+              [
+                "2026-03-06",
+                "20"
+              ],
+              [
+                "2026-03-07",
+                "NA"
+              ],
+              [
+                "2026-03-08",
+                "NA"
+              ],
+              [
+                "2026-03-09",
+                "30"
+              ],
+              [
+                "2026-03-10",
+                "40"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-132",
+      "topic": "pad_by_time() and groups",
+      "title": "A day that belongs to no shop",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "2026-03-02",
+              "1"
+            ],
+            [
+              "A",
+              "2026-03-04",
+              "2"
+            ],
+            [
+              "B",
+              "2026-03-02",
+              "3"
+            ],
+            [
+              "B",
+              "2026-03-04",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  pad_by_time(day, .by = \"day\") |>",
+        "  filter(is.na(eur))"
+      ],
+      "ask": "Both shops lack one day. How many rows are added?",
+      "right": "1",
+      "why": "Without groups the calendar is the only thing that is filled, and the new row has no shop. If one shop has the day, nothing is added at all. group_by(shop) first, as in all functions of timetk.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "sales |>",
+            "  group_by(shop) |>",
+            "  pad_by_time(day, .by = \"day\") |>",
+            "  filter(is.na(eur))"
+          ],
+          "why": "2 needs group_by(shop).",
+          "cols": [
+            "shop",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "2026-03-03",
+              "NA"
+            ],
+            [
+              "B",
+              "2026-03-03",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": [
+            "shop"
+          ]
+        },
+        {
+          "text": "0",
+          "code": [
+            "sales |>",
+            "  filter(is.na(eur))"
+          ],
+          "why": "0 are the gaps before: a missing row is no NA.",
+          "cols": [
+            "shop",
+            "day",
+            "eur"
+          ],
+          "rows": [],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Both shops have no row for 3 March.",
+          "cols": [
+            "shop",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "2026-03-02",
+              "1"
+            ],
+            [
+              "A",
+              "2026-03-04",
+              "2"
+            ],
+            [
+              "B",
+              "2026-03-02",
+              "3"
+            ],
+            [
+              "B",
+              "2026-03-04",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "timetk looks at the column day only.",
+          "cols": [
+            "shop",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "2026-03-02",
+              "1"
+            ],
+            [
+              "B",
+              "2026-03-02",
+              "3"
+            ],
+            [
+              "NA",
+              "2026-03-03",
+              "NA"
+            ],
+            [
+              "A",
+              "2026-03-04",
+              "2"
+            ],
+            [
+              "B",
+              "2026-03-04",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "shop",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "NA",
+              "2026-03-03",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with groups",
+          "code": [
+            "sales |>",
+            "  group_by(shop) |>",
+            "  pad_by_time(day, .by = \"day\")"
+          ],
+          "say": "Each shop has its own calendar.",
+          "cols": [
+            "shop",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "2026-03-02",
+              "1"
+            ],
+            [
+              "A",
+              "2026-03-03",
+              "NA"
+            ],
+            [
+              "A",
+              "2026-03-04",
+              "2"
+            ],
+            [
+              "B",
+              "2026-03-02",
+              "3"
+            ],
+            [
+              "B",
+              "2026-03-03",
+              "NA"
+            ],
+            [
+              "B",
+              "2026-03-04",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": [
+            "shop"
+          ]
+        }
+      ],
+      "write": {
+        "goal": "a row for each shop on each day",
+        "why": "The gaps are looked for in each shop.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "shop",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "2026-03-02",
+              "1"
+            ],
+            [
+              "A",
+              "2026-03-03",
+              "NA"
+            ],
+            [
+              "A",
+              "2026-03-04",
+              "2"
+            ],
+            [
+              "B",
+              "2026-03-02",
+              "3"
+            ],
+            [
+              "B",
+              "2026-03-03",
+              "NA"
+            ],
+            [
+              "B",
+              "2026-03-04",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "shop",
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "2026-03-02",
+              "1"
+            ],
+            [
+              "A",
+              "2026-03-04",
+              "2"
+            ],
+            [
+              "B",
+              "2026-03-02",
+              "3"
+            ],
+            [
+              "B",
+              "2026-03-04",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "group_by(shop)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "pad_by_time(day, .by = \"day\")"
+            ],
+            "why": "Without groups the new row belongs to no shop."
+          },
+          {
+            "code": [
+              "arrange(shop, day)"
+            ],
+            "why": "The order changes nothing. The shops are still one calendar."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "A",
+                "2026-03-02",
+                "1"
+              ],
+              [
+                "A",
+                "2026-03-04",
+                "2"
+              ],
+              [
+                "B",
+                "2026-03-02",
+                "3"
+              ],
+              [
+                "B",
+                "2026-03-04",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": [
+              "shop"
+            ]
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "A",
+                "2026-03-02",
+                "1"
+              ],
+              [
+                "A",
+                "2026-03-03",
+                "NA"
+              ],
+              [
+                "A",
+                "2026-03-04",
+                "2"
+              ],
+              [
+                "B",
+                "2026-03-02",
+                "3"
+              ],
+              [
+                "B",
+                "2026-03-03",
+                "NA"
+              ],
+              [
+                "B",
+                "2026-03-04",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": [
+              "shop"
+            ]
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "A",
+                "2026-03-02",
+                "1"
+              ],
+              [
+                "A",
+                "2026-03-04",
+                "2"
+              ],
+              [
+                "B",
+                "2026-03-02",
+                "3"
+              ],
+              [
+                "B",
+                "2026-03-04",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": [
+              "shop"
+            ]
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "A",
+                "2026-03-02",
+                "1"
+              ],
+              [
+                "B",
+                "2026-03-02",
+                "3"
+              ],
+              [
+                "NA",
+                "2026-03-03",
+                "NA"
+              ],
+              [
+                "A",
+                "2026-03-04",
+                "2"
+              ],
+              [
+                "B",
+                "2026-03-04",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "A",
+                "2026-03-02",
+                "1"
+              ],
+              [
+                "A",
+                "2026-03-04",
+                "2"
+              ],
+              [
+                "B",
+                "2026-03-02",
+                "3"
+              ],
+              [
+                "B",
+                "2026-03-04",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-049",
+      "topic": "step_lag()",
+      "title": "A new day has no yesterday",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "12"
+            ],
+            [
+              "3",
+              "14"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "new",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "4",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ ., data = sales) |>",
+        "  step_lag(eur, lag = 1) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "ask": "What is lag_1_eur for day 4?",
+      "right": "NA",
+      "why": "step_lag() learns nothing in prep(): it looks at the row above in the table that you give to bake(). Give the last known days together with the new ones.",
+      "wrong": [
+        {
+          "text": "14",
+          "code": [
+            "recipe(~ ., data = sales) |>",
+            "  step_lag(eur, lag = 1) |>",
+            "  prep() |>",
+            "  bake(bind_rows(sales, new)) |>",
+            "  slice_tail()"
+          ],
+          "why": "14 needs the last days above the new one: bind_rows(sales, new).",
+          "cols": [
+            "day",
+            "eur",
+            "lag_1_eur"
+          ],
+          "rows": [
+            [
+              "4",
+              "NA",
+              "14"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "12",
+          "code": [
+            "recipe(~ ., data = sales) |>",
+            "  step_lag(eur, lag = 1) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL) |>",
+            "  slice_tail()"
+          ],
+          "why": "12 belongs to day 3.",
+          "cols": [
+            "day",
+            "eur",
+            "lag_1_eur"
+          ],
+          "rows": [
+            [
+              "3",
+              "14",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "It puts the value of the row before beside each row.",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a recipe with 1 step, trained"
+        },
+        {
+          "line": 4,
+          "note": "new has one row. There is no row before it.",
+          "cols": [
+            "day",
+            "eur",
+            "lag_1_eur"
+          ],
+          "rows": [
+            [
+              "4",
+              "NA",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with the days before",
+          "code": [
+            "recipe(~ ., data = sales) |>",
+            "  step_lag(eur, lag = 1) |>",
+            "  prep() |>",
+            "  bake(bind_rows(sales, new))"
+          ],
+          "say": "Take the last row of it for the prediction.",
+          "cols": [
+            "day",
+            "eur",
+            "lag_1_eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "NA"
+            ],
+            [
+              "2",
+              "12",
+              "10"
+            ],
+            [
+              "3",
+              "14",
+              "12"
+            ],
+            [
+              "4",
+              "NA",
+              "14"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "default = 0",
+          "code": [
+            "recipe(~ ., data = sales) |>",
+            "  step_lag(eur, lag = 1,",
+            "    default = 0) |>",
+            "  prep() |>",
+            "  bake(new_data = new)"
+          ],
+          "say": "This is worse than NA: the model gets a day without sales, and nobody sees it.",
+          "cols": [
+            "day",
+            "eur",
+            "lag_1_eur"
+          ],
+          "rows": [
+            [
+              "4",
+              "NA",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "day 4 with the sales of day 3",
+        "why": "The rows before it have to be in the same table.",
+        "first": [
+          "recipe(~ ., data = sales) |>",
+          "  step_lag(eur, lag = 1) |>",
+          "  prep() |>"
+        ],
+        "last": [
+          "  slice_tail()"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "eur",
+            "lag_1_eur"
+          ],
+          "rows": [
+            [
+              "4",
+              "NA",
+              "14"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe with 1 step, trained"
+        },
+        "lines": [
+          {
+            "code": [
+              "bake(bind_rows(sales, new))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "bake(new_data = new)"
+            ],
+            "why": "Nothing stands above day 4 here."
+          },
+          {
+            "code": [
+              "bake(new_data = NULL)"
+            ],
+            "why": "The last row of it is day 3."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "eur",
+              "lag_1_eur"
+            ],
+            "rows": [
+              [
+                "4",
+                "NA",
+                "14"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "lag_1_eur"
+            ],
+            "rows": [
+              [
+                "4",
+                "NA",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "lag_1_eur"
+            ],
+            "rows": [
+              [
+                "3",
+                "14",
+                "12"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-134",
+      "topic": "tk_augment_slidify()",
+      "title": "The mean that knows tomorrow",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-03",
+              "20"
+            ],
+            [
+              "2026-03-04",
+              "30"
+            ],
+            [
+              "2026-03-05",
+              "40"
+            ],
+            [
+              "2026-03-06",
+              "80"
+            ],
+            [
+              "2026-03-07",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  tk_augment_slidify(eur,",
+        "    .period = 3,",
+        "    .f = mean) |>",
+        "  filter(eur == 40)"
+      ],
+      "ask": "Which mean of three days stands beside the 40?",
+      "right": "50",
+      "why": "The window is centred by default, so the mean of today already holds the 80 of tomorrow. For a chart that is fine. As a predictor it is a leak: use .align = \"right\". step_window() of recipes is centred too.",
+      "wrong": [
+        {
+          "text": "30",
+          "code": [
+            "sales |>",
+            "  tk_augment_slidify(eur,",
+            "    .period = 3,",
+            "    .f = mean,",
+            "    .align = \"right\") |>",
+            "  filter(eur == 40)"
+          ],
+          "why": "30 needs .align = \"right\": the day and the two before.",
+          "cols": [
+            "day",
+            "eur",
+            "eur_roll_3"
+          ],
+          "rows": [
+            [
+              "2026-03-05",
+              "40",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "60",
+          "code": [
+            "sales |>",
+            "  filter(eur >= 40) |>",
+            "  summarise(eur = mean(eur))"
+          ],
+          "why": "60 is the day and the next one.",
+          "cols": [
+            "eur"
+          ],
+          "rows": [
+            [
+              "60"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-03",
+              "20"
+            ],
+            [
+              "2026-03-04",
+              "30"
+            ],
+            [
+              "2026-03-05",
+              "40"
+            ],
+            [
+              "2026-03-06",
+              "80"
+            ],
+            [
+              "2026-03-07",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Three days: one before, the day itself, and one after.",
+          "cols": [
+            "day",
+            "eur",
+            "eur_roll_3"
+          ],
+          "rows": [
+            [
+              "2026-03-03",
+              "20",
+              "NA"
+            ],
+            [
+              "2026-03-04",
+              "30",
+              "30"
+            ],
+            [
+              "2026-03-05",
+              "40",
+              "50"
+            ],
+            [
+              "2026-03-06",
+              "80",
+              "46.67"
+            ],
+            [
+              "2026-03-07",
+              "20",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "day",
+            "eur",
+            "eur_roll_3"
+          ],
+          "rows": [
+            [
+              "2026-03-05",
+              "40",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": ".align = \"right\"",
+          "code": [
+            "sales |>",
+            "  tk_augment_slidify(eur,",
+            "    .period = 3,",
+            "    .f = mean,",
+            "    .align = \"right\")"
+          ],
+          "say": "Only days that are known. The first two have no full window.",
+          "cols": [
+            "day",
+            "eur",
+            "eur_roll_3"
+          ],
+          "rows": [
+            [
+              "2026-03-03",
+              "20",
+              "NA"
+            ],
+            [
+              "2026-03-04",
+              "30",
+              "NA"
+            ],
+            [
+              "2026-03-05",
+              "40",
+              "30"
+            ],
+            [
+              "2026-03-06",
+              "80",
+              "50"
+            ],
+            [
+              "2026-03-07",
+              "20",
+              "46.67"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the mean of the day and the two before",
+        "why": "With right the window ends at the day itself.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "eur",
+            "eur_roll_3"
+          ],
+          "rows": [
+            [
+              "2026-03-03",
+              "20",
+              "NA"
+            ],
+            [
+              "2026-03-04",
+              "30",
+              "NA"
+            ],
+            [
+              "2026-03-05",
+              "40",
+              "30"
+            ],
+            [
+              "2026-03-06",
+              "80",
+              "50"
+            ],
+            [
+              "2026-03-07",
+              "20",
+              "46.67"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-03",
+              "20"
+            ],
+            [
+              "2026-03-04",
+              "30"
+            ],
+            [
+              "2026-03-05",
+              "40"
+            ],
+            [
+              "2026-03-06",
+              "80"
+            ],
+            [
+              "2026-03-07",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "tk_augment_slidify(eur,",
+              "  .period = 3, .f = mean,",
+              "  .align = \"right\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "tk_augment_slidify(eur,",
+              "  .period = 3, .f = mean)"
+            ],
+            "why": "This is centred: one day before and one after."
+          },
+          {
+            "code": [
+              "tk_augment_lags(eur, .lags = 3)"
+            ],
+            "why": "This is one value from three days ago, not a mean."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "eur",
+              "eur_roll_3"
+            ],
+            "rows": [
+              [
+                "2026-03-03",
+                "20",
+                "NA"
+              ],
+              [
+                "2026-03-04",
+                "30",
+                "NA"
+              ],
+              [
+                "2026-03-05",
+                "40",
+                "30"
+              ],
+              [
+                "2026-03-06",
+                "80",
+                "50"
+              ],
+              [
+                "2026-03-07",
+                "20",
+                "46.67"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "eur_roll_3"
+            ],
+            "rows": [
+              [
+                "2026-03-03",
+                "20",
+                "NA"
+              ],
+              [
+                "2026-03-04",
+                "30",
+                "30"
+              ],
+              [
+                "2026-03-05",
+                "40",
+                "50"
+              ],
+              [
+                "2026-03-06",
+                "80",
+                "46.67"
+              ],
+              [
+                "2026-03-07",
+                "20",
+                "NA"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "eur_lag3"
+            ],
+            "rows": [
+              [
+                "2026-03-03",
+                "20",
+                "NA"
+              ],
+              [
+                "2026-03-04",
+                "30",
+                "NA"
+              ],
+              [
+                "2026-03-05",
+                "40",
+                "NA"
+              ],
+              [
+                "2026-03-06",
+                "80",
+                "20"
+              ],
+              [
+                "2026-03-07",
+                "20",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-133",
+      "topic": "summarise_by_time()",
+      "title": "The week begins on Sunday",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-06",
+              "10"
+            ],
+            [
+              "2026-03-07",
+              "10"
+            ],
+            [
+              "2026-03-08",
+              "50"
+            ],
+            [
+              "2026-03-09",
+              "10"
+            ],
+            [
+              "2026-03-10",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  summarise_by_time(day,",
+        "    .by = \"week\",",
+        "    eur = sum(eur))"
+      ],
+      "ask": "Friday, Saturday and Sunday are one weekend here. What is the total of the first week?",
+      "right": "20",
+      "why": "For timetk a week begins on Sunday, so the 50 of Sunday goes to the next week. .week_start = 1 begins on Monday, as in Europe. floor_date() of lubridate has the same default.",
+      "wrong": [
+        {
+          "text": "70",
+          "code": [
+            "sales |>",
+            "  summarise_by_time(day,",
+            "    .by = \"week\",",
+            "    .week_start = 1,",
+            "    eur = sum(eur))"
+          ],
+          "why": "70 needs .week_start = 1.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-02",
+              "70"
+            ],
+            [
+              "2026-03-09",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "90",
+          "code": [
+            "sales |>",
+            "  summarise(eur = sum(eur))"
+          ],
+          "why": "90 is the total of all days.",
+          "cols": [
+            "eur"
+          ],
+          "rows": [
+            [
+              "90"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "6 March is a Friday, 8 March the Sunday with 50.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-06",
+              "10"
+            ],
+            [
+              "2026-03-07",
+              "10"
+            ],
+            [
+              "2026-03-08",
+              "50"
+            ],
+            [
+              "2026-03-09",
+              "10"
+            ],
+            [
+              "2026-03-10",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Both labels are Sundays.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-01",
+              "20"
+            ],
+            [
+              "2026-03-08",
+              "70"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": ".week_start = 1",
+          "code": [
+            "sales |>",
+            "  summarise_by_time(day,",
+            "    .by = \"week\",",
+            "    .week_start = 1,",
+            "    eur = sum(eur))"
+          ],
+          "say": "The labels are Mondays, and Sunday belongs to the week before.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-02",
+              "70"
+            ],
+            [
+              "2026-03-09",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the totals of weeks from Monday to Sunday",
+        "why": "1 is Monday, 7 is Sunday, the default.",
+        "first": [
+          "sales |>",
+          "  summarise_by_time(day,"
+        ],
+        "last": [
+          "    eur = sum(eur))"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": ",",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-02",
+              "70"
+            ],
+            [
+              "2026-03-09",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-06",
+              "10"
+            ],
+            [
+              "2026-03-07",
+              "10"
+            ],
+            [
+              "2026-03-08",
+              "50"
+            ],
+            [
+              "2026-03-09",
+              "10"
+            ],
+            [
+              "2026-03-10",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              ".by = \"week\""
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              ".week_start = 1"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              ".by = \"month\","
+            ],
+            "why": "A month is no week."
+          },
+          {
+            "code": [
+              ".week_start = 7,"
+            ],
+            "why": "This is Sunday, as without it."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2026-03-01",
+                "20"
+              ],
+              [
+                "2026-03-08",
+                "70"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2026-03-02",
+                "70"
+              ],
+              [
+                "2026-03-09",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": ".by is given twice"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2026-03-01",
+                "20"
+              ],
+              [
+                "2026-03-08",
+                "70"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2026-03-06",
+                "10"
+              ],
+              [
+                "2026-03-07",
+                "10"
+              ],
+              [
+                "2026-03-08",
+                "50"
+              ],
+              [
+                "2026-03-09",
+                "10"
+              ],
+              [
+                "2026-03-10",
+                "10"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2026-03-02",
+                "70"
+              ],
+              [
+                "2026-03-09",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2026-03-01",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": ".week_start is given twice"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2026-03-01",
+                "90"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2026-03-06",
+                "10"
+              ],
+              [
+                "2026-03-07",
+                "10"
+              ],
+              [
+                "2026-03-08",
+                "50"
+              ],
+              [
+                "2026-03-09",
+                "10"
+              ],
+              [
+                "2026-03-10",
+                "10"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-135",
+      "topic": "time_series_cv()",
+      "title": "The first slice is the last one",
+      "data": [
+        {
+          "name": "start",
+          "cols": [
+            "day"
+          ],
+          "rows": [
+            [
+              "2026-01-01"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "start |>",
+        "  reframe(day = day + 0:29) |>",
+        "  time_series_cv(day,",
+        "    initial = 10, assess = 5,",
+        "    skip = 5) |>",
+        "  tk_time_series_cv_plan() |>",
+        "  filter(.id == \"Slice1\",",
+        "    .key == \"testing\") |>",
+        "  slice(1)"
+      ],
+      "ask": "On which day of January does the test of the first slice begin?",
+      "right": "26",
+      "why": "timetk starts with the newest days and goes back. Slice1 is the most recent, and slice_limit keeps the newest ones. In rsample, sliding_window() starts with the oldest. If you plot a score by slice, time runs backwards.",
+      "wrong": [
+        {
+          "text": "11",
+          "code": [
+            "start |>",
+            "  reframe(day = day + 0:29) |>",
+            "  slice(11)"
+          ],
+          "why": "11 is Slice4, the oldest window: it learns from day 1 to 10.",
+          "cols": [
+            "day"
+          ],
+          "rows": [
+            [
+              "2026-01-11"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "16",
+          "code": [
+            "start |>",
+            "  reframe(day = day + 0:29) |>",
+            "  slice(16)"
+          ],
+          "why": "16 is where the test of Slice3 begins.",
+          "cols": [
+            "day"
+          ],
+          "rows": [
+            [
+              "2026-01-16"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "day"
+          ],
+          "rows": [
+            [
+              "2026-01-01"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "30 days of January.",
+          "cols": [
+            "days",
+            "first",
+            "last"
+          ],
+          "rows": [
+            [
+              "30",
+              "2026-01-01",
+              "2026-01-30"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "Ten days to train, the next five to test.",
+          "cols": [
+            "id",
+            "train",
+            "test"
+          ],
+          "rows": [
+            [
+              "Slice1",
+              "10",
+              "5"
+            ],
+            [
+              "Slice2",
+              "10",
+              "5"
+            ],
+            [
+              "Slice3",
+              "10",
+              "5"
+            ],
+            [
+              "Slice4",
+              "10",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "The tests of all slices. They go back in time.",
+          "cols": [
+            ".id",
+            "from",
+            "to"
+          ],
+          "rows": [
+            [
+              "Slice1",
+              "2026-01-26",
+              "2026-01-30"
+            ],
+            [
+              "Slice2",
+              "2026-01-21",
+              "2026-01-25"
+            ],
+            [
+              "Slice3",
+              "2026-01-16",
+              "2026-01-20"
+            ],
+            [
+              "Slice4",
+              "2026-01-11",
+              "2026-01-15"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            ".id",
+            ".key",
+            "day"
+          ],
+          "rows": [
+            [
+              "Slice1",
+              "testing",
+              "2026-01-26"
+            ],
+            [
+              "Slice1",
+              "testing",
+              "2026-01-27"
+            ],
+            [
+              "Slice1",
+              "testing",
+              "2026-01-28"
+            ],
+            [
+              "Slice1",
+              "testing",
+              "2026-01-29"
+            ],
+            [
+              "Slice1",
+              "testing",
+              "2026-01-30"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "",
+          "cols": [
+            ".id",
+            ".key",
+            "day"
+          ],
+          "rows": [
+            [
+              "Slice1",
+              "testing",
+              "2026-01-26"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without skip",
+          "code": [
+            "start |>",
+            "  reframe(day = day + 0:29) |>",
+            "  time_series_cv(day,",
+            "    initial = 10, assess = 5) |>",
+            "  as_tibble() |>",
+            "  summarise(slices = n())"
+          ],
+          "say": "By default the window moves by one day, so nearly the same test comes again and again.",
+          "cols": [
+            "slices"
+          ],
+          "rows": [
+            [
+              "16"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-136",
+      "topic": "future_frame()",
+      "title": "Saturday is a working day",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-09",
+              "10"
+            ],
+            [
+              "2026-03-10",
+              "12"
+            ],
+            [
+              "2026-03-11",
+              "11"
+            ],
+            [
+              "2026-03-12",
+              "13"
+            ],
+            [
+              "2026-03-13",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  future_frame(day,",
+        "    .length_out = 3) |>",
+        "  mutate(d = format(day, \"%a\"))"
+      ],
+      "ask": "The shop is open from Monday to Friday. On how many of the three days is it closed?",
+      "right": "2",
+      "why": "future_frame() sees one row a day and goes on day by day. It does not know your weekends, and the model will predict sales for a closed shop. Ask for more days and filter, or use tk_make_weekday_sequence().",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "sales |>",
+            "  future_frame(day,",
+            "    .length_out = 5) |>",
+            "  mutate(d = format(day, \"%a\")) |>",
+            "  filter(!d %in% c(\"Sat\", \"Sun\"))"
+          ],
+          "why": "0 needs a filter for the weekend.",
+          "cols": [
+            "day",
+            "d"
+          ],
+          "rows": [
+            [
+              "2026-03-16",
+              "Mon"
+            ],
+            [
+              "2026-03-17",
+              "Tue"
+            ],
+            [
+              "2026-03-18",
+              "Wed"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "sales |>",
+            "  future_frame(day,",
+            "    .length_out = 1) |>",
+            "  mutate(d = format(day, \"%a\"))"
+          ],
+          "why": "1 is only the first day, the Saturday.",
+          "cols": [
+            "day",
+            "d"
+          ],
+          "rows": [
+            [
+              "2026-03-14",
+              "Sat"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Monday to Friday.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-09",
+              "10"
+            ],
+            [
+              "2026-03-10",
+              "12"
+            ],
+            [
+              "2026-03-11",
+              "11"
+            ],
+            [
+              "2026-03-12",
+              "13"
+            ],
+            [
+              "2026-03-13",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The three days after the last one.",
+          "cols": [
+            "day"
+          ],
+          "rows": [
+            [
+              "2026-03-14"
+            ],
+            [
+              "2026-03-15"
+            ],
+            [
+              "2026-03-16"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "day",
+            "d"
+          ],
+          "rows": [
+            [
+              "2026-03-14",
+              "Sat"
+            ],
+            [
+              "2026-03-15",
+              "Sun"
+            ],
+            [
+              "2026-03-16",
+              "Mon"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "tk_make_weekday_sequence()",
+          "code": [
+            "tibble(",
+            "  day = tk_make_weekday_sequence(",
+            "    \"2026-03-14\", \"2026-03-18\"))"
+          ],
+          "say": "The days from Monday to Friday between two dates.",
+          "cols": [
+            "day"
+          ],
+          "rows": [
+            [
+              "2026-03-16"
+            ],
+            [
+              "2026-03-17"
+            ],
+            [
+              "2026-03-18"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the next three working days",
+        "why": "Ask for the weekend too, then throw it away.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "day",
+            "d"
+          ],
+          "rows": [
+            [
+              "2026-03-16",
+              "Mon"
+            ],
+            [
+              "2026-03-17",
+              "Tue"
+            ],
+            [
+              "2026-03-18",
+              "Wed"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-09",
+              "10"
+            ],
+            [
+              "2026-03-10",
+              "12"
+            ],
+            [
+              "2026-03-11",
+              "11"
+            ],
+            [
+              "2026-03-12",
+              "13"
+            ],
+            [
+              "2026-03-13",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "future_frame(day,",
+              "  .length_out = 5)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(d = format(day, \"%a\"))"
+            ],
+            "why": "Which days come next? They have to be made first."
+          },
+          {
+            "code": [
+              "filter(!d %in% c(\"Sat\", \"Sun\"))"
+            ],
+            "why": "There is no column d yet."
+          },
+          {
+            "code": [
+              "future_frame(day,",
+              "  .length_out = 3)"
+            ],
+            "why": "Two of these three days are a weekend."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day"
+            ],
+            "rows": [
+              [
+                "2026-03-14"
+              ],
+              [
+                "2026-03-15"
+              ],
+              [
+                "2026-03-16"
+              ],
+              [
+                "2026-03-17"
+              ],
+              [
+                "2026-03-18"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "d"
+            ],
+            "rows": [
+              [
+                "2026-03-14",
+                "Sat"
+              ],
+              [
+                "2026-03-15",
+                "Sun"
+              ],
+              [
+                "2026-03-16",
+                "Mon"
+              ],
+              [
+                "2026-03-17",
+                "Tue"
+              ],
+              [
+                "2026-03-18",
+                "Wed"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "d"
+            ],
+            "rows": [
+              [
+                "2026-03-16",
+                "Mon"
+              ],
+              [
+                "2026-03-17",
+                "Tue"
+              ],
+              [
+                "2026-03-18",
+                "Wed"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day"
+            ],
+            "rows": [
+              [
+                "2026-03-19"
+              ],
+              [
+                "2026-03-20"
+              ],
+              [
+                "2026-03-21"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column d"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day"
+            ],
+            "rows": [
+              [
+                "2026-03-19"
+              ],
+              [
+                "2026-03-20"
+              ],
+              [
+                "2026-03-21"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "d"
+            ],
+            "rows": [
+              [
+                "2026-03-09",
+                "10",
+                "Mon"
+              ],
+              [
+                "2026-03-10",
+                "12",
+                "Tue"
+              ],
+              [
+                "2026-03-11",
+                "11",
+                "Wed"
+              ],
+              [
+                "2026-03-12",
+                "13",
+                "Thu"
+              ],
+              [
+                "2026-03-13",
+                "15",
+                "Fri"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column d"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day"
+            ],
+            "rows": [
+              [
+                "2026-03-14"
+              ],
+              [
+                "2026-03-15"
+              ],
+              [
+                "2026-03-16"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-139",
+      "topic": "anomalize()",
+      "title": "Thirty is strange only on a Wednesday",
+      "data": [
+        {
+          "name": "start",
+          "cols": [
+            "day"
+          ],
+          "rows": [
+            [
+              "2026-03-02"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "start |>",
+        "  reframe(day = day + 0:41,",
+        "    eur = rep(c(10, 11, 12, 13,",
+        "      14, 40, 41), 6) + rnorm(42),",
+        "    eur = replace(eur, 24, 30)) |>",
+        "  anomalize(day, eur, .trend = 42,",
+        "    .message = FALSE) |>",
+        "  filter(anomaly == \"Yes\") |>",
+        "  select(day, observed, season)"
+      ],
+      "ask": "Six weekends with 40 and one Wednesday with 30. How many days are called strange?",
+      "right": "1",
+      "why": "30 is an everyday number for the whole table, so a rule such as mean ± 2 sd finds nothing. Against a normal Wednesday it is far too high. Take the season away before you look for outliers.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "start |>",
+            "  reframe(day = day + 0:41,",
+            "    eur = rep(c(10, 11, 12, 13,",
+            "      14, 40, 41), 6) + rnorm(42),",
+            "    eur = replace(eur, 24, 30)) |>",
+            "  filter(abs(eur - mean(eur)) >",
+            "    2 * sd(eur))"
+          ],
+          "why": "0 is the rule mean ± 2 sd: nothing is far enough.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "12",
+          "code": [
+            "start |>",
+            "  reframe(day = day + 0:41,",
+            "    eur = rep(c(10, 11, 12, 13,",
+            "      14, 40, 41), 6) + rnorm(42),",
+            "    eur = replace(eur, 24, 30)) |>",
+            "  summarise(days = sum(eur > 35))"
+          ],
+          "why": "12 are the weekend days. High, but not strange.",
+          "cols": [
+            "days"
+          ],
+          "rows": [
+            [
+              "12"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "day"
+          ],
+          "rows": [
+            [
+              "2026-03-02"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "One of six weeks. At the weekend the shop sells 40, else about 12. 25 March is a Wednesday, and it sold 30.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-23",
+              "10.78"
+            ],
+            [
+              "2026-03-24",
+              "11.07"
+            ],
+            [
+              "2026-03-25",
+              "30"
+            ],
+            [
+              "2026-03-26",
+              "13.62"
+            ],
+            [
+              "2026-03-27",
+              "13.94"
+            ],
+            [
+              "2026-03-28",
+              "39.84"
+            ],
+            [
+              "2026-03-29",
+              "39.53"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "First the week and the trend are taken away, then it looks at what is left.",
+          "cols": [
+            "day",
+            "observed",
+            "season",
+            "anomaly"
+          ],
+          "rows": [
+            [
+              "2026-03-23",
+              "10.78",
+              "-10.08",
+              "No"
+            ],
+            [
+              "2026-03-24",
+              "11.07",
+              "-9.13",
+              "No"
+            ],
+            [
+              "2026-03-25",
+              "30",
+              "-8.35",
+              "Yes"
+            ],
+            [
+              "2026-03-26",
+              "13.62",
+              "-6.28",
+              "No"
+            ],
+            [
+              "2026-03-27",
+              "13.94",
+              "-5.81",
+              "No"
+            ],
+            [
+              "2026-03-28",
+              "39.84",
+              "19.55",
+              "No"
+            ],
+            [
+              "2026-03-29",
+              "39.53",
+              "20.11",
+              "No"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            "day",
+            "observed",
+            "season",
+            "anomaly"
+          ],
+          "rows": [
+            [
+              "2026-03-25",
+              "30",
+              "-8.35",
+              "Yes"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "",
+          "cols": [
+            "day",
+            "observed",
+            "season"
+          ],
+          "rows": [
+            [
+              "2026-03-25",
+              "30",
+              "-8.35"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the other Wednesdays",
+          "code": [
+            "start |>",
+            "  reframe(day = day + 0:41,",
+            "    eur = rep(c(10, 11, 12, 13,",
+            "      14, 40, 41), 6) + rnorm(42),",
+            "    eur = replace(eur, 24, 30)) |>",
+            "  slice(seq(3, 42, 7))"
+          ],
+          "say": "About 12 on each of them but one.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-03-04",
+              "11.16"
+            ],
+            [
+              "2026-03-11",
+              "11.69"
+            ],
+            [
+              "2026-03-18",
+              "11.98"
+            ],
+            [
+              "2026-03-25",
+              "30"
+            ],
+            [
+              "2026-04-01",
+              "13.36"
+            ],
+            [
+              "2026-04-08",
+              "11.94"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

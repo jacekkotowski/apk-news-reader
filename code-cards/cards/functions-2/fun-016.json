@@ -1,0 +1,69 @@
+{
+  "id": "fun-016",
+  "topic": "expect_equal(got)",
+  "title": "Same rows, other order",
+  "setup": [
+    "sales <- tibble(shop = c(\"B\", \"A\", \"B\"), eur = c(3, 5, 4))"
+  ],
+  "code": [
+    "test_that(\"euros by shop\", {",
+    "  got <- sales |>",
+    "    summarise(eur = sum(eur),",
+    "      .by = shop)",
+    "  expect_equal(got, tibble(",
+    "    shop = c(\"A\", \"B\"),",
+    "    eur = c(5, 7)))",
+    "})"
+  ],
+  "notes": {
+    "8": "You write down the table you expect, and the numbers in it are right."
+  },
+  "ask": "What does the test say?",
+  "answer": "out$result[1]",
+  "why": ".by keeps the order of the first rows: B, A. group_by() sorts: A, B. So a test turns red although every number is right, because somebody changed group_by() to .by. End got with arrange().",
+  "wrong": [
+    {
+      "code": [
+        "test_that(\"euros by shop\", {",
+        "  got <- sales |>",
+        "    group_by(shop) |>",
+        "    summarise(eur = sum(eur))",
+        "  expect_equal(got, tibble(",
+        "    shop = c(\"A\", \"B\"),",
+        "    eur = c(5, 7)))",
+        "})"
+      ],
+      "why": "That is with group_by(), which sorts the groups."
+    },
+    {
+      "code": [
+        "test_that(\"euros by shop\", {",
+        "  got <- sales |>",
+        "    summarise(eur = sum(eu),",
+        "      .by = shop)",
+        "  expect_equal(got, tibble(",
+        "    shop = c(\"A\", \"B\"),",
+        "    eur = c(5, 7)))",
+        "})"
+      ],
+      "why": "It can compare them. They are only not the same."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with arrange()",
+      "code": [
+        "test_that(\"euros by shop\", {",
+        "  got <- sales |>",
+        "    summarise(eur = sum(eur),",
+        "      .by = shop) |>",
+        "    arrange(shop)",
+        "  expect_equal(got, tibble(",
+        "    shop = c(\"A\", \"B\"),",
+        "    eur = c(5, 7)))",
+        "})"
+      ],
+      "say": "The order is fixed, and only the numbers can turn it red."
+    }
+  ]
+}

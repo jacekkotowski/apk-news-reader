@@ -1,0 +1,98 @@
+{
+  "id": "tv-028",
+  "topic": "case_when + NA",
+  "title": "The default takes the missing too",
+  "setup": [
+    "orders <- tibble(id = 1:4, amount = c(5, 50, NA, 200))"
+  ],
+  "code": [
+    "orders |>",
+    "  mutate(size = case_when(",
+    "    amount > 100 ~ \"big\",",
+    "    amount > 10 ~ \"medium\",",
+    "    .default = \"small\"",
+    "  ))"
+  ],
+  "ask": "What is size for order 3, whose amount is missing?",
+  "answer": "out$size[3]",
+  "why": "NA > 100 and NA > 10 are both NA, not TRUE, so no line matches and .default is used. An unknown amount is now called small.",
+  "notes": {
+    "1": "Order 3 has no amount.",
+    "6": "Orders 1 and 3 look the same now, one small and one unknown."
+  },
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  mutate(size = case_when(",
+        "    amount > 100 ~ \"big\",",
+        "    amount > 10 ~ \"medium\",",
+        "    amount <= 10 ~ \"small\"",
+        "  ))"
+      ],
+      "why": "NA comes out when there is no .default and the last line has a condition of its own."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  mutate(size = case_when(",
+        "    amount <= 10 ~ \"small\",",
+        "    amount <= 100 ~ \"medium\",",
+        "    .default = \"big\"",
+        "  ))"
+      ],
+      "why": "This happens when the lines go upwards and big is the default: the missing amount lands there."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a line for the missing",
+      "code": [
+        "orders |>",
+        "  mutate(size = case_when(",
+        "    is.na(amount) ~ \"unknown\",",
+        "    amount > 10 ~ \"big\",",
+        "    .default = \"small\"",
+        "  ))"
+      ],
+      "say": "Name the missing case, and .default means small again."
+    },
+    {
+      "label": "if_else",
+      "code": [
+        "orders |>",
+        "  mutate(size = if_else(",
+        "    amount > 10, \"big\", \"small\"",
+        "  ))"
+      ],
+      "say": "if_else() has no default: an unknown amount gives an unknown size."
+    }
+  ],
+  "write": {
+    "goal": "the size of each order, unknown where missing",
+    "why": "is.na() catches the missing amount before .default can call it small.",
+    "code": [
+      "orders |>",
+      "  mutate(size = case_when(",
+      "    is.na(amount) ~ \"unknown\",",
+      "    amount > 10 ~ \"big\",",
+      "    .default = \"small\"",
+      "  ))"
+    ],
+    "lines": [
+      3,
+      5
+    ],
+    "early": {
+      "5": "case_when() wants at least one condition before the default."
+    },
+    "wrong": [
+      {
+        "code": [
+          "amount == NA ~ \"unknown\""
+        ],
+        "why": "A comparison with NA gives NA, never TRUE, so this line catches nothing."
+      }
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "id": "pur-001",
+  "topic": "list-column + length",
+  "title": "Four orders, not four items",
+  "setup": [
+    "orders <- tibble(id = 1:4, items = list(c(\"milk\", \"tea\"), \"jam\", character(), c(\"tea\", \"jam\", \"rice\")))"
+  ],
+  "code": [
+    "orders |>",
+    "  mutate(n = length(items))"
+  ],
+  "ask": "items is a list-column. What is n in the first row?",
+  "answer": "out$n[1]",
+  "why": "length() sees the whole column, a list of four orders, and gives 4 to every row. It does not look into an order.",
+  "notes": {
+    "1": "Each cell holds a vector of its own. Order 3 is empty.",
+    "2": "The same 4 everywhere: the number of rows, not of items."
+  },
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  mutate(",
+        "    n = map_int(items, length)",
+        "  )"
+      ],
+      "why": "Two is right for the first order, but length() must be called once for each order: map_int()."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  mutate(",
+        "    n = length(unlist(items))",
+        "  )"
+      ],
+      "why": "Six is the number of all items: unlist() puts the orders together."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "one by one",
+      "code": [
+        "orders |>",
+        "  mutate(",
+        "    n = map_int(items, length)",
+        "  )"
+      ],
+      "say": "map_int() calls length() for each order and gives whole numbers back."
+    },
+    {
+      "label": "lengths",
+      "code": [
+        "orders |>",
+        "  mutate(n = lengths(items))"
+      ],
+      "say": "Base R has a function for this. The s at the end is easy to overlook."
+    }
+  ],
+  "write": {
+    "goal": "orders with something in them, and how many items",
+    "why": "map_int() counts inside each order, so the empty one has 0 and can go.",
+    "code": [
+      "orders |>",
+      "  mutate(num =",
+      "    map_int(items, length)) |>",
+      "  filter(num > 0)"
+    ],
+    "early": {
+      "4": "There is no num yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(num = length(items))"
+        ],
+        "why": "This is 4 for every order, also for the empty one."
+      },
+      {
+        "code": [
+          "filter(length(items) > 0)"
+        ],
+        "why": "length() of the column is 4, so this is TRUE for all rows."
+      }
+    ]
+  }
+}

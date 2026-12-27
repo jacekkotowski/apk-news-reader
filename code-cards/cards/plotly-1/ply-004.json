@@ -1,0 +1,82 @@
+{
+  "id": "ply-004",
+  "topic": "add_lines() and groups",
+  "title": "One line for two shops",
+  "setup": [
+    "sales <- tibble(day = c(1, 2, 3, 1, 2, 3), eur = c(2, 3, 5, 7, 6, 8), shop = c(\"Oslo\", \"Oslo\", \"Oslo\", \"Rome\", \"Rome\", \"Rome\"))"
+  ],
+  "code": [
+    "plot_ly(sales,",
+    "    x = ~day, y = ~eur) |>",
+    "  add_lines()"
+  ],
+  "notes": {
+    "2": "Six points, three for each shop.",
+    "3": "Nothing told plotly about the shops, so it joins all six."
+  },
+  "ask": "How many separate lines are drawn?",
+  "answer": "trace(out)$pieces * length(facts(out)$traces)",
+  "why": "A column that you do not name is not used. After sorting by day each day has two rows, and the line jumps between them.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  group_by(shop) |>",
+        "  plot_ly(x = ~day, y = ~eur) |>",
+        "  add_lines()"
+      ],
+      "why": "2 needs the groups. plotly respects group_by(), which ggplot2 does not."
+    },
+    {
+      "code": [
+        "plot_ly(sales,",
+        "    x = ~day, y = ~eur) |>",
+        "  add_lines(split = ~day)"
+      ],
+      "why": "3 is one for each day. split = makes a trace of each value, here of the wrong column."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "group_by(shop)",
+      "code": [
+        "sales |>",
+        "  group_by(shop) |>",
+        "  plot_ly(x = ~day, y = ~eur) |>",
+        "  add_lines()"
+      ],
+      "say": "Two lines in one trace: the same colour, no legend. Good for many grey lines."
+    },
+    {
+      "label": "color = ~shop",
+      "code": [
+        "plot_ly(sales,",
+        "    x = ~day, y = ~eur) |>",
+        "  add_lines(color = ~shop)"
+      ],
+      "say": "Two traces: two colours and a legend that can be tapped."
+    }
+  ],
+  "write": {
+    "goal": "a line for each shop, all in one colour",
+    "why": "group_by() keeps the lines apart and leaves them one trace.",
+    "code": [
+      "sales |>",
+      "  group_by(shop) |>",
+      "  plot_ly(x = ~day, y = ~eur) |>",
+      "  add_lines()"
+    ],
+    "early": {
+      "3": "The rows have to be grouped before the chart takes them.",
+      "4": "There is no chart yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "group_by(day)"
+        ],
+        "why": "This joins the two shops of each day."
+      }
+    ]
+  }
+}

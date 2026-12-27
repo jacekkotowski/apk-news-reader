@@ -1,0 +1,75 @@
+{
+  "id": "tm-202",
+  "topic": "the sign in step_lencode_glm()",
+  "title": "Mostly manual, and below zero",
+  "setup": [],
+  "code": [
+    "mtcars |>",
+    "  mutate(am = factor(am),",
+    "    cyl = factor(cyl)) |>",
+    "  recipe(am ~ cyl, data = _) |>",
+    "  step_lencode_glm(cyl,",
+    "    outcome = vars(am)) |>",
+    "  prep() |>",
+    "  tidy(1) |>",
+    "  select(level, value)"
+  ],
+  "look": {
+    "1": "tibble(cars = nrow(out))",
+    "3": "count(out, cyl, am)",
+    "4": "select(summary(out), variable, role)",
+    "6": "tibble(steps = length(out$steps))",
+    "7": "tibble(trained = out$steps[[1]]$trained)",
+    "8": "select(out, level, value)"
+  },
+  "notes": {
+    "3": "am = 1 is a manual gearbox. Of the cars with 4 cylinders 8 are manual and 3 are not.",
+    "9": "Two classes: the numbers are log odds. Zero means half and half."
+  },
+  "ask": "Of 11 cars with 4 cylinders 8 are manual (am = 1). Which number does the 4 get?",
+  "answer": "round(out$value[1], 2)",
+  "why": "embed describes the first level of the outcome, and that is 0 here, the automatic cars: log(3 / 8). A logistic model describes the second level. The predictions stay right, but whoever reads the signs is misled. factor(am, c(1, 0)) turns them.",
+  "wrong": [
+    {
+      "code": [
+        "mtcars |>",
+        "  mutate(am = factor(am, c(1, 0)),",
+        "    cyl = factor(cyl)) |>",
+        "  recipe(am ~ cyl, data = _) |>",
+        "  step_lencode_glm(cyl,",
+        "    outcome = vars(am)) |>",
+        "  prep() |>",
+        "  tidy(1) |>",
+        "  select(level, value)"
+      ],
+      "answer": "round(out$value[1], 2)",
+      "why": "0.98 needs 1 as the first level."
+    },
+    {
+      "code": [
+        "mtcars |>",
+        "  filter(cyl == 4) |>",
+        "  summarise(value = mean(am))"
+      ],
+      "answer": "round(out$value, 2)",
+      "why": "0.73 is the share. The step takes the log odds."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "factor(am, c(1, 0))",
+      "code": [
+        "mtcars |>",
+        "  mutate(am = factor(am, c(1, 0)),",
+        "    cyl = factor(cyl)) |>",
+        "  recipe(am ~ cyl, data = _) |>",
+        "  step_lencode_glm(cyl,",
+        "    outcome = vars(am)) |>",
+        "  prep() |>",
+        "  tidy(1) |>",
+        "  select(level, value)"
+      ],
+      "say": "The same numbers with the other sign: now they speak about manual cars."
+    }
+  ]
+}

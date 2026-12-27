@@ -1,0 +1,74 @@
+{
+  "id": "tm-211",
+  "topic": "step_discretize_cart() on chance",
+  "title": "Borders in pure chance",
+  "setup": [
+    "set.seed(3)"
+  ],
+  "code": [
+    "tibble(x = runif(300),",
+    "    y = rnorm(300)) |>",
+    "  recipe(y ~ x, data = _) |>",
+    "  step_discretize_cart(x,",
+    "    outcome = vars(y)) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL) |>",
+    "  count(x)"
+  ],
+  "look": {
+    "2": "tibble(rows = nrow(out), columns = ncol(out))",
+    "3": "select(summary(out), variable, role)",
+    "5": "tibble(steps = length(out$steps))",
+    "6": "tibble(borders = nrow(tidy(out, 1)))",
+    "7": "head(out, 4)"
+  },
+  "notes": {
+    "2": "Two columns that have nothing to do with each other.",
+    "5": "A tree looks for borders where y changes.",
+    "8": "A bin of 7 rows is not a rule."
+  },
+  "ask": "x has nothing to do with y. How many bins does the step make out of 300 rows?",
+  "answer": "nrow(out)",
+  "why": "The help page calls this step resistant to overfitting and step_discretize_xgb() prone to it. On 20 more tables of pure chance it was the other way round: 9 bins here, 2 there, in the middle. Raise cost_complexity (0.01), or tune it on folds.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(x = runif(300),",
+        "    y = rnorm(300)) |>",
+        "  recipe(y ~ x, data = _) |>",
+        "  step_discretize_xgb(x,",
+        "    outcome = vars(y)) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  count(x)"
+      ],
+      "answer": "nrow(out)",
+      "why": "3 is step_discretize_xgb(). It checks its borders on rows it has put aside."
+    },
+    {
+      "code": [
+        "tibble(x = \"[-Inf, Inf]\")"
+      ],
+      "answer": "nrow(out)",
+      "why": "1 would be right: no border at all."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "cost_complexity = 0.05",
+      "code": [
+        "tibble(x = runif(300),",
+        "    y = rnorm(300)) |>",
+        "  recipe(y ~ x, data = _) |>",
+        "  step_discretize_cart(x,",
+        "    outcome = vars(y),",
+        "    cost_complexity = 0.05) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  summarise(values =",
+        "    n_distinct(x))"
+      ],
+      "say": "No border is worth it any more. x stays a number with 300 values."
+    }
+  ]
+}

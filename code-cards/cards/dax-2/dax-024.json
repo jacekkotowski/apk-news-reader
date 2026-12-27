@@ -1,0 +1,109 @@
+{
+  "id": "dax-024",
+  "topic": "a filter in both directions",
+  "title": "A plan that depends on the day of a sale",
+  "setup": [
+    "Sales <- tibble(Day = as.Date(c(\"2026-04-01\", \"2026-04-20\", \"2026-05-01\")), Item = c(\"tea\", \"jam\", \"tea\"), Eur = c(10, 30, 20))",
+    "Dates <- tibble(Day = as.Date(c(\"2026-04-01\", \"2026-04-20\", \"2026-05-01\")), Month = c(\"Apr\", \"Apr\", \"May\"))",
+    "Budget <- tibble(Start = as.Date(c(\"2026-04-01\", \"2026-05-01\")), Plan = c(50, 40))"
+  ],
+  "relations": [
+    {
+      "both": true,
+      "from": "Dates[Day]",
+      "to": "Sales[Day]"
+    },
+    {
+      "from": "Dates[Day]",
+      "to": "Budget[Start]"
+    }
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Sales[Item]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "Planned =",
+    "SUM(Budget[Plan])"
+  ],
+  "ask": "Sales and Dates filter each other. In a table by Item, what is Planned for jam?",
+  "answer": "out$Planned[out$Item == \"jam\"]",
+  "why": "jam was sold on 20 April. In both directions this filters Dates to that day, and no plan stands there. Whether an item has a plan depends on the day of its sale: nonsense that looks like a result.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "run": [
+        "EVALUATE",
+        "CALCULATETABLE(Dates, Sales[Item] = \"jam\")"
+      ],
+      "note": "For jam: the filter goes up to Dates. Only the day on which jam was sold is left."
+    },
+    {
+      "lines": [
+        1,
+        1
+      ],
+      "note": "On 20 April no plan stands, so jam has none. tea was sold on both first days and gets everything."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Planned =",
+        "SUM(Budget[Plan])"
+      ],
+      "relations": [
+        {
+          "from": "Dates[Day]",
+          "to": "Sales[Day]"
+        },
+        {
+          "from": "Dates[Day]",
+          "to": "Budget[Start]"
+        }
+      ],
+      "why": "90 is the whole budget. With a filter in one direction every item shows it."
+    },
+    {
+      "code": [
+        "Planned =",
+        "VAR m = VALUES(Dates[Month])",
+        "RETURN CALCULATE(",
+        "  SUM(Budget[Plan]),",
+        "  CROSSFILTER(Dates[Day],",
+        "    Sales[Day], ONEWAY), m)"
+      ],
+      "why": "50 is the plan of the month in which jam was sold. For that the measure has to look the month up first."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "one direction",
+      "code": [
+        "Planned =",
+        "SUM(Budget[Plan])"
+      ],
+      "relations": [
+        {
+          "from": "Dates[Day]",
+          "to": "Sales[Day]"
+        },
+        {
+          "from": "Dates[Day]",
+          "to": "Budget[Start]"
+        }
+      ],
+      "say": "The arrow goes from Dates to Sales only. Every item shows the whole budget, and you see at once that it does not know items."
+    }
+  ]
+}

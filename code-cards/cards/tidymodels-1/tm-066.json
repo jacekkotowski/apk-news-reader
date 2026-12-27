@@ -1,0 +1,107 @@
+{
+  "id": "tm-066",
+  "topic": "vfold_cv() and days",
+  "title": "It has seen the future",
+  "setup": [
+    "set.seed(2)",
+    "sales <- tibble(day = 1:6, eur = c(3, 4, 6, 7, 9, 12))"
+  ],
+  "code": [
+    "sales |>",
+    "  vfold_cv(v = 3) |>",
+    "  mutate(test = map_int(splits,",
+    "    \\(s) min(assessment(s)$day)),",
+    "    last = map_int(splits,",
+    "    \\(s) max(analysis(s)$day)))"
+  ],
+  "notes": {
+    "2": "Rows are put into folds by chance.",
+    "6": "test is the first day that has to be predicted, last the newest day that the model has learned from."
+  },
+  "ask": "In how many of the folds does the model learn from days after the first test day?",
+  "answer": "sum(out$last > out$test)",
+  "why": "Folds by chance mix the days, and the model learns from tomorrow to predict today. In real life it cannot, so the score is too good. rolling_origin() and sliding_period() keep the order.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  rolling_origin(initial = 3,",
+        "    assess = 1) |>",
+        "  mutate(test = map_int(splits,",
+        "    \\(s) min(assessment(s)$day)),",
+        "    last = map_int(splits,",
+        "    \\(s) max(analysis(s)$day)))"
+      ],
+      "why": "0 needs folds in the order of time, such as rolling_origin()."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  vfold_cv(v = 2) |>",
+        "  mutate(test = map_int(splits,",
+        "    \\(s) min(assessment(s)$day)),",
+        "    last = map_int(splits,",
+        "    \\(s) max(analysis(s)$day)))"
+      ],
+      "why": "2 would be all of two folds."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "rolling_origin()",
+      "code": [
+        "sales |>",
+        "  rolling_origin(initial = 3,",
+        "    assess = 1) |>",
+        "  mutate(test = map_int(splits,",
+        "    \\(s) min(assessment(s)$day)),",
+        "    last = map_int(splits,",
+        "    \\(s) max(analysis(s)$day)))"
+      ],
+      "say": "It learns from day 1 to 3 and predicts day 4, then from 1 to 4 and predicts 5."
+    },
+    {
+      "label": "cumulative = FALSE",
+      "code": [
+        "sales |>",
+        "  rolling_origin(initial = 3,",
+        "    assess = 1,",
+        "    cumulative = FALSE) |>",
+        "  mutate(from = map_int(splits,",
+        "    \\(s) min(analysis(s)$day)))"
+      ],
+      "say": "The window moves on: old days are forgotten, always three to learn from."
+    }
+  ],
+  "write": {
+    "goal": "test days that come after all learned days",
+    "why": "rolling_origin() goes through the rows in their order.",
+    "code": [
+      "sales |>",
+      "  rolling_origin(initial = 3,",
+      "    assess = 1) |>",
+      "  mutate(test = map_int(splits,",
+      "    \\(s) min(assessment(s)$day)),",
+      "    last = map_int(splits,",
+      "    \\(s) max(analysis(s)$day)))"
+    ],
+    "lines": [
+      2,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "vfold_cv(v = 3)"
+        ],
+        "why": "Chance mixes the days."
+      },
+      {
+        "code": [
+          "mc_cv(prop = 0.5, times = 3)"
+        ],
+        "why": "This draws the test days by chance as well."
+      }
+    ]
+  }
+}

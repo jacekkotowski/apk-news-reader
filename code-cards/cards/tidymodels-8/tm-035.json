@@ -1,0 +1,68 @@
+{
+  "id": "tm-035",
+  "topic": "collect_metrics()",
+  "title": "The smallest R² wins",
+  "setup": [
+    "results <- tibble(penalty = c(0.1, 1, 3, 0.1, 1, 3), .metric = rep(c(\"rmse\", \"rsq\"), each = 3), mean = c(4.2, 3.9, 6.8, 0.71, 0.74, 0.32))"
+  ],
+  "code": [
+    "results |>",
+    "  slice_min(mean)"
+  ],
+  "notes": {
+    "1": "This is what collect_metrics() gives after tune_grid(): two metrics for each penalty.",
+    "2": "The smallest number of all is the worst R²."
+  },
+  "ask": "Which penalty comes out as the best?",
+  "answer": "out$penalty",
+  "why": "Two metrics stand in one column: a small rmse is good, a small R² is bad. show_best(metric = \"rmse\") and select_best() filter first and know the direction.",
+  "wrong": [
+    {
+      "code": [
+        "results |>",
+        "  filter(.metric == \"rmse\") |>",
+        "  slice_min(mean)"
+      ],
+      "why": "1 needs one metric at a time."
+    },
+    {
+      "code": [
+        "results |>",
+        "  slice_min(penalty, n = 1,",
+        "    with_ties = FALSE)"
+      ],
+      "why": "0.1 is only the smallest penalty."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "one column for each metric",
+      "code": [
+        "results |>",
+        "  pivot_wider(values_from = mean,",
+        "    names_from = .metric)"
+      ],
+      "say": "Side by side you see at once that both agree on 1."
+    }
+  ],
+  "write": {
+    "goal": "the best penalty by R²",
+    "why": "One metric first, then its own direction.",
+    "code": [
+      "results |>",
+      "  filter(.metric == \"rsq\") |>",
+      "  slice_max(mean)"
+    ],
+    "early": {
+      "3": "The greatest number of all is an rmse, the worst one."
+    },
+    "wrong": [
+      {
+        "code": [
+          "slice_min(mean)"
+        ],
+        "why": "A small R² is a bad one."
+      }
+    ]
+  }
+}

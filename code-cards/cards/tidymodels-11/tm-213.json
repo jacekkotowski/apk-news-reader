@@ -1,0 +1,71 @@
+{
+  "id": "tm-213",
+  "topic": "twins in a race",
+  "title": "Three of them are the same tree",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "decision_tree(\"regression\",",
+    "    cost_complexity = tune()) |>",
+    "  tune_race_anova(mpg ~ .,",
+    "    vfold_cv(mtcars, 10),",
+    "    grid = tibble(",
+    "      cost_complexity =",
+    "        10^-c(10, 7, 4, 0)),",
+    "    metrics = metric_set(rmse)) |>",
+    "  collect_metrics(",
+    "    all_configs = TRUE) |>",
+    "  transmute(mean, n, power =",
+    "    log10(cost_complexity))"
+  ],
+  "look": {
+    "2": "tibble(engine = out$engine, mode = out$mode)",
+    "8": "tibble(folds = nrow(out))",
+    "10": "transmute(out, power = log10(cost_complexity), mean, n, std_err)"
+  },
+  "notes": {
+    "2": "cost_complexity: how much better a tree has to get to be allowed one more split.",
+    "8": "All candidates run on three folds first (burn_in = 3). After that the clearly poor ones stop.",
+    "12": "n is the number of folds a candidate has seen. power = -7 means 10^-7."
+  },
+  "ask": "Four candidates start. How many of them run on all ten folds?",
+  "answer": "sum(out$n == 10)",
+  "why": "The three small values give one and the same tree, so no test can ever part them, and they all run to the end. The default range of cost_complexity() goes down to 10^-10: most of them are twins. Look at a small grid first, then give a tighter range.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(n = 1)"
+      ],
+      "answer": "out$n",
+      "why": "1 would be a race with a winner. Twins cannot beat each other."
+    },
+    {
+      "code": [
+        "tibble(n = 4)"
+      ],
+      "answer": "out$n",
+      "why": "4 is a grid. The largest value is clearly worse and goes home."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a tighter range",
+      "code": [
+        "decision_tree(\"regression\",",
+        "    cost_complexity = tune()) |>",
+        "  tune_race_anova(mpg ~ .,",
+        "    vfold_cv(mtcars, 10),",
+        "    grid = tibble(",
+        "      cost_complexity =",
+        "        10^-c(1.5, 1, 0.5, 0)),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics(",
+        "    all_configs = TRUE) |>",
+        "  transmute(mean, n, power =",
+        "    log10(cost_complexity))"
+      ],
+      "say": "Three different trees now, but with 32 cars ten folds cannot part them. A race drops only what is clearly worse."
+    }
+  ]
+}

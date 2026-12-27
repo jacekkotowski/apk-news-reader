@@ -1,0 +1,2043 @@
+{
+  "format": 2,
+  "id": "big-files",
+  "lang": "R",
+  "title": "Big files with duckplyr",
+  "subject": "Tidyverse",
+  "about": "dplyr on files that are too large for the memory: DuckDB does the work, and what goes wrong silently.",
+  "rules": [
+    "filename = TRUE, then count the rows of each file.",
+    "union_by_name = TRUE for files that grow.",
+    "nullstr for “-” and “n/a”.",
+    "prudence = \"stingy\" tells you what DuckDB cannot do.",
+    "filter() and summarise(.by) first, collect() after.",
+    "Parquet keeps types, but no factors."
+  ],
+  "cards": [
+    {
+      "id": "big-001",
+      "topic": "read_csv_duckdb(\"sales*.csv\")",
+      "title": "The file that was downloaded twice",
+      "data": [],
+      "model": [
+        "sales-1.csv:",
+        "shop,eur",
+        "A,5",
+        "B,7",
+        "sales-2.csv:",
+        "shop,eur",
+        "A,6",
+        "sales-2 (1).csv:",
+        "shop,eur",
+        "A,6"
+      ],
+      "code": [
+        "\"sales*.csv\" |>",
+        "  read_csv_duckdb() |>",
+        "  summarise(eur = sum(eur),",
+        "    .by = shop) |>",
+        "  arrange(shop)"
+      ],
+      "ask": "What does shop A get?",
+      "right": "17",
+      "why": "The star also takes “sales-2 (1).csv”, the copy your browser made. Nothing in the table tells which row came from which file. Add options = list(filename = TRUE) and count the rows of each file before you believe a sum.",
+      "wrong": [
+        {
+          "text": "11",
+          "code": [
+            "\"sales-?.csv\" |>",
+            "  read_csv_duckdb() |>",
+            "  summarise(eur = sum(eur),",
+            "    .by = shop) |>",
+            "  arrange(shop)"
+          ],
+          "why": "That is with sales-?.csv. The question mark stands for one character only, so the copy stays out.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "11"
+            ],
+            [
+              "B",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "5",
+          "code": [
+            "\"sales-1.csv\" |>",
+            "  read_csv_duckdb() |>",
+            "  summarise(eur = sum(eur),",
+            "    .by = shop) |>",
+            "  arrange(shop)"
+          ],
+          "why": "That is the first file alone.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "5"
+            ],
+            [
+              "B",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The star stands for any text in a file name.",
+          "cols": [
+            "files"
+          ],
+          "rows": [
+            [
+              "sales*.csv"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "DuckDB reads all the files as one table. A thousand files are no problem, and no loop is needed.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "5"
+            ],
+            [
+              "B",
+              "7"
+            ],
+            [
+              "A",
+              "6"
+            ],
+            [
+              "A",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "17"
+            ],
+            [
+              "B",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "17"
+            ],
+            [
+              "B",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "which file is it from?",
+          "code": [
+            "\"sales*.csv\" |>",
+            "  read_csv_duckdb(options =",
+            "    list(filename = TRUE)) |>",
+            "  count(filename)"
+          ],
+          "say": "One row for each file, and the copy is seen at once.",
+          "cols": [
+            "filename",
+            "n"
+          ],
+          "rows": [
+            [
+              "sales-1.csv",
+              "2"
+            ],
+            [
+              "sales-2 (1).csv",
+              "1"
+            ],
+            [
+              "sales-2.csv",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "how many rows each file gives",
+        "why": "filename = TRUE adds a column with the name of the file.",
+        "first": [
+          "\"sales*.csv\" |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "filename",
+            "n"
+          ],
+          "rows": [
+            [
+              "sales-1.csv",
+              "2"
+            ],
+            [
+              "sales-2 (1).csv",
+              "1"
+            ],
+            [
+              "sales-2.csv",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "read_csv_duckdb(options =",
+              "  list(filename = TRUE))"
+            ],
+            "why": "This needs the names of the files."
+          },
+          {
+            "code": [
+              "count(filename)"
+            ],
+            "why": "There is no column filename yet."
+          },
+          {
+            "code": [
+              "count(shop)"
+            ],
+            "why": "That counts the rows of each shop."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur",
+              "filename"
+            ],
+            "rows": [
+              [
+                "A",
+                "5",
+                "sales-1.csv"
+              ],
+              [
+                "B",
+                "7",
+                "sales-1.csv"
+              ],
+              [
+                "A",
+                "6",
+                "sales-2 (1).csv"
+              ],
+              [
+                "A",
+                "6",
+                "sales-2.csv"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "filename",
+              "n"
+            ],
+            "rows": [
+              [
+                "sales-1.csv",
+                "2"
+              ],
+              [
+                "sales-2 (1).csv",
+                "1"
+              ],
+              [
+                "sales-2.csv",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "n"
+            ],
+            "rows": [
+              [
+                "A",
+                "3"
+              ],
+              [
+                "B",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "no applicable method for 'count' applied to an object of class \"character\""
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "no applicable method for 'count' applied to an object of class \"character\""
+          }
+        ]
+      }
+    },
+    {
+      "id": "big-002",
+      "topic": "options = list(union_by_name = TRUE)",
+      "title": "The new column nobody saw",
+      "data": [],
+      "model": [
+        "may.csv:",
+        "shop,eur",
+        "A,5",
+        "B,7",
+        "june.csv:",
+        "shop,eur,tip",
+        "A,6,1",
+        "B,8,2"
+      ],
+      "code": [
+        "c(\"may.csv\", \"june.csv\") |>",
+        "  read_csv_duckdb() |>",
+        "  collect()"
+      ],
+      "ask": "How many columns come out?",
+      "right": "2",
+      "why": "The first file has two columns, so the tips of June are left out without a word. With union_by_name = TRUE DuckDB takes every column of every file and puts NA where a file has none. For files that grow over the years, write it always.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "c(\"may.csv\", \"june.csv\") |>",
+            "  read_csv_duckdb(options = list(",
+            "    union_by_name = TRUE)) |>",
+            "  collect()"
+          ],
+          "why": "That needs union_by_name = TRUE.",
+          "cols": [
+            "shop",
+            "eur",
+            "tip"
+          ],
+          "rows": [
+            [
+              "A",
+              "5",
+              "NA"
+            ],
+            [
+              "B",
+              "7",
+              "NA"
+            ],
+            [
+              "A",
+              "6",
+              "1"
+            ],
+            [
+              "B",
+              "8",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "c(\"may.csv\", \"june.csv\") |>",
+            "  read_csv_duckdb(options = list(",
+            "    union_by_name = TRUE,",
+            "    filename = TRUE)) |>",
+            "  collect()"
+          ],
+          "why": "That is with filename = TRUE on top.",
+          "cols": [
+            "shop",
+            "eur",
+            "tip",
+            "filename"
+          ],
+          "rows": [
+            [
+              "A",
+              "5",
+              "NA",
+              "may.csv"
+            ],
+            [
+              "B",
+              "7",
+              "NA",
+              "may.csv"
+            ],
+            [
+              "A",
+              "6",
+              "1",
+              "june.csv"
+            ],
+            [
+              "B",
+              "8",
+              "2",
+              "june.csv"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Since June the tills also write down the tips.",
+          "cols": [
+            "files"
+          ],
+          "rows": [
+            [
+              "may.csv"
+            ],
+            [
+              "june.csv"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "The first file decides which columns there are.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "5"
+            ],
+            [
+              "B",
+              "7"
+            ],
+            [
+              "A",
+              "6"
+            ],
+            [
+              "B",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "5"
+            ],
+            [
+              "B",
+              "7"
+            ],
+            [
+              "A",
+              "6"
+            ],
+            [
+              "B",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "union_by_name",
+          "code": [
+            "c(\"may.csv\", \"june.csv\") |>",
+            "  read_csv_duckdb(options = list(",
+            "    union_by_name = TRUE)) |>",
+            "  collect()"
+          ],
+          "say": "All columns, and NA for the time before the tips.",
+          "cols": [
+            "shop",
+            "eur",
+            "tip"
+          ],
+          "rows": [
+            [
+              "A",
+              "5",
+              "NA"
+            ],
+            [
+              "B",
+              "7",
+              "NA"
+            ],
+            [
+              "A",
+              "6",
+              "1"
+            ],
+            [
+              "B",
+              "8",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "June first",
+          "code": [
+            "c(\"june.csv\", \"may.csv\") |>",
+            "  read_csv_duckdb() |>",
+            "  collect()"
+          ],
+          "say": "Now it stops: the first file promises a tip that the second one does not have. So the order of the files decides between an error and silence.",
+          "stop": "schema mismatch between globbed files"
+        }
+      ]
+    },
+    {
+      "id": "big-003",
+      "topic": "options = list(nullstr = \"-\")",
+      "title": "Nine is more than twelve",
+      "data": [],
+      "model": [
+        "may.csv:",
+        "shop,eur",
+        "A,9",
+        "B,12",
+        "june.csv:",
+        "shop,eur",
+        "A,-",
+        "B,10"
+      ],
+      "code": [
+        "c(\"may.csv\", \"june.csv\") |>",
+        "  read_csv_duckdb() |>",
+        "  summarise(top = max(eur))"
+      ],
+      "ask": "What is the highest value?",
+      "right": "9",
+      "why": "As texts, \"9\" comes after \"12\", because the first letter decides. sum() would have stopped, max(), arrange() and count() do not. nullstr tells which text means “nothing”. Look at the types after reading, before you calculate.",
+      "wrong": [
+        {
+          "text": "12",
+          "code": [
+            "c(\"may.csv\", \"june.csv\") |>",
+            "  read_csv_duckdb(options =",
+            "    list(nullstr = \"-\")) |>",
+            "  summarise(top =",
+            "    max(eur, na.rm = TRUE))"
+          ],
+          "why": "That needs nullstr = \"-\", so that eur is a number.",
+          "cols": [
+            "top"
+          ],
+          "rows": [
+            [
+              "12"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "10",
+          "code": [
+            "\"june.csv\" |>",
+            "  read_csv_duckdb(options =",
+            "    list(nullstr = \"-\")) |>",
+            "  summarise(top =",
+            "    max(eur, na.rm = TRUE))"
+          ],
+          "why": "That is June alone.",
+          "cols": [
+            "top"
+          ],
+          "rows": [
+            [
+              "10"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "In June shop A was closed: a “-” instead of a number.",
+          "cols": [
+            "files"
+          ],
+          "rows": [
+            [
+              "may.csv"
+            ],
+            [
+              "june.csv"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "One “-” makes the whole column a text.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "9"
+            ],
+            [
+              "B",
+              "12"
+            ],
+            [
+              "A",
+              "-"
+            ],
+            [
+              "B",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "top"
+          ],
+          "rows": [
+            [
+              "9"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with nullstr",
+          "code": [
+            "c(\"may.csv\", \"june.csv\") |>",
+            "  read_csv_duckdb(options =",
+            "    list(nullstr = \"-\")) |>",
+            "  collect()"
+          ],
+          "say": "eur is a number now, and the closed month is NA.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "9"
+            ],
+            [
+              "B",
+              "12"
+            ],
+            [
+              "A",
+              "NA"
+            ],
+            [
+              "B",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "sum(eur)",
+          "code": [
+            "c(\"may.csv\", \"june.csv\") |>",
+            "  read_csv_duckdb() |>",
+            "  summarise(sum = sum(eur))"
+          ],
+          "say": "A sum of texts stops. That is the lucky case.",
+          "stop": "invalid 'type' (character) of argument"
+        }
+      ]
+    },
+    {
+      "id": "big-004",
+      "topic": "prudence = \"stingy\"",
+      "title": "What DuckDB does not know",
+      "data": [],
+      "model": [
+        "sales.csv:",
+        "shop,eur",
+        "ada,9",
+        "bo,12",
+        "ada,3"
+      ],
+      "code": [
+        "\"sales.csv\" |>",
+        "  read_csv_duckdb(",
+        "    prudence = \"stingy\") |>",
+        "  filter(eur > 10) |>",
+        "  collect() |>",
+        "  mutate(shop =",
+        "    str_to_upper(shop))"
+      ],
+      "ask": "How many rows does R itself get to see?",
+      "right": "1",
+      "why": "duckplyr gives to DuckDB what it can. At the first function that DuckDB does not know, everything goes back into R. By default that is silent up to a million values. With stingy it always stops there, and you see where to put collect(): after the filter, not before it.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "\"sales.csv\" |>",
+            "  read_csv_duckdb(",
+            "    prudence = \"stingy\") |>",
+            "  collect() |>",
+            "  mutate(shop =",
+            "    str_to_upper(shop))"
+          ],
+          "why": "That is with collect() before the filter: the whole file.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "ADA",
+              "9"
+            ],
+            [
+              "BO",
+              "12"
+            ],
+            [
+              "ADA",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "\"sales.csv\" |>",
+            "  read_csv_duckdb(",
+            "    prudence = \"stingy\") |>",
+            "  filter(eur < 10) |>",
+            "  collect()"
+          ],
+          "why": "Two are the rows that the filter leaves in the file.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "ada",
+              "9"
+            ],
+            [
+              "ada",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "file"
+          ],
+          "rows": [
+            [
+              "sales.csv"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "stingy: never bring rows into R unless I say so. Think of a file with ten million.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "ada",
+              "9"
+            ],
+            [
+              "bo",
+              "12"
+            ],
+            [
+              "ada",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "DuckDB can do this one, inside the file.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "bo",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "collect() is the moment when rows come into R.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "bo",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "DuckDB does not know str_to_upper(), so R has to do it.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "BO",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "str_to_upper() before collect()",
+          "code": [
+            "\"sales.csv\" |>",
+            "  read_csv_duckdb(",
+            "    prudence = \"stingy\") |>",
+            "  mutate(shop =",
+            "    str_to_upper(shop)) |>",
+            "  collect()"
+          ],
+          "say": "It stops instead of loading the file. slice_max(), paste() and group_by() stop too; summarise(.by) works.",
+          "stop": "can't translate function `str_to_upper()`"
+        },
+        {
+          "label": "a function of DuckDB",
+          "code": [
+            "\"sales.csv\" |>",
+            "  read_csv_duckdb(",
+            "    prudence = \"stingy\") |>",
+            "  mutate(shop =",
+            "    dd$upper(shop)) |>",
+            "  collect()"
+          ],
+          "say": "dd$ calls any function that DuckDB has. The work stays in the file.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "ADA",
+              "9"
+            ],
+            [
+              "BO",
+              "12"
+            ],
+            [
+              "ADA",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "filter in the file, the rest in R",
+        "why": "collect() stands after what DuckDB can do.",
+        "first": [
+          "\"sales.csv\" |>",
+          "  read_csv_duckdb(",
+          "    prudence = \"stingy\") |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "BO",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "filter(eur > 10)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "collect()"
+            ],
+            "why": "There is something that DuckDB can still do in the file."
+          },
+          {
+            "code": [
+              "mutate(shop =",
+              "  str_to_upper(shop))"
+            ],
+            "why": "DuckDB does not know str_to_upper(): collect() first."
+          },
+          {
+            "code": [
+              "filter(eur < 10)"
+            ],
+            "why": "Those are the small ones."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "bo",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "bo",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "BO",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "can't translate function `str_to_upper()`"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "ada",
+                "9"
+              ],
+              [
+                "bo",
+                "12"
+              ],
+              [
+                "ada",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "bo",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1,
+              0
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "BO",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1,
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "ADA",
+                "9"
+              ],
+              [
+                "BO",
+                "12"
+              ],
+              [
+                "ADA",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1,
+              2
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "BO",
+                "12"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1,
+              2
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "ADA",
+                "9"
+              ],
+              [
+                "ADA",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "ada",
+                "9"
+              ],
+              [
+                "ada",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "can't translate function `str_to_upper()`"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "eur"
+            ],
+            "rows": [
+              [
+                "ada",
+                "9"
+              ],
+              [
+                "ada",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "big-005",
+      "topic": "compute_parquet() and factors",
+      "title": "Large comes before small",
+      "data": [
+        {
+          "name": "shirts",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [
+            [
+              "S",
+              "3"
+            ],
+            [
+              "M",
+              "9"
+            ],
+            [
+              "L",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "shirts |>",
+        "  as_duckdb_tibble() |>",
+        "  compute_parquet(\"s.parquet\") |>",
+        "  arrange(size)"
+      ],
+      "ask": "Which size comes first?",
+      "right": "L",
+      "why": "Parquet has no factors. size comes back as a text, and texts are sorted by the alphabet: L, M, S. Your chart then has the sizes in the wrong order. Set the levels again after reading, or keep a column with the number of the size.",
+      "wrong": [
+        {
+          "text": "S",
+          "code": [
+            "shirts |>",
+            "  as_duckdb_tibble() |>",
+            "  arrange(size)"
+          ],
+          "why": "That is without the file in between: the factor is still there.",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [
+            [
+              "S",
+              "3"
+            ],
+            [
+              "M",
+              "9"
+            ],
+            [
+              "L",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "M",
+          "code": [
+            "shirts |>",
+            "  arrange(desc(sold))"
+          ],
+          "why": "M is what sold best.",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [
+            [
+              "M",
+              "9"
+            ],
+            [
+              "L",
+              "5"
+            ],
+            [
+              "S",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "A factor with the order S, M, L.",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [
+            [
+              "S",
+              "3"
+            ],
+            [
+              "M",
+              "9"
+            ],
+            [
+              "L",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [
+            [
+              "S",
+              "3"
+            ],
+            [
+              "M",
+              "9"
+            ],
+            [
+              "L",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Written into a file, and read from it again. A parquet file keeps numbers, dates and texts as they are. That is why it is better than a CSV.",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [
+            [
+              "S",
+              "3"
+            ],
+            [
+              "M",
+              "9"
+            ],
+            [
+              "L",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [
+            [
+              "L",
+              "5"
+            ],
+            [
+              "M",
+              "9"
+            ],
+            [
+              "S",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the levels again",
+          "code": [
+            "shirts |>",
+            "  as_duckdb_tibble() |>",
+            "  compute_parquet(\"s.parquet\") |>",
+            "  collect() |>",
+            "  mutate(size = factor(size,",
+            "    c(\"S\", \"M\", \"L\"))) |>",
+            "  arrange(size)"
+          ],
+          "say": "The order is back.",
+          "cols": [
+            "size",
+            "sold"
+          ],
+          "rows": [
+            [
+              "S",
+              "3"
+            ],
+            [
+              "M",
+              "9"
+            ],
+            [
+              "L",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "big-006",
+      "topic": "partition_by = \"year\"",
+      "title": "No sales in 2025",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "year",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025",
+              "5"
+            ],
+            [
+              "2025",
+              "7"
+            ],
+            [
+              "2026",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  as_duckdb_tibble() |>",
+        "  compute_parquet(\"sales\",",
+        "    options = list(",
+        "      partition_by = \"year\")) |>",
+        "  filter(year == 2025) |>",
+        "  collect()"
+      ],
+      "ask": "How many sales of 2025 are found?",
+      "right": "0",
+      "why": "The year is no longer in the file, it is in the name of the folder. And 2025 in R is a number with a point, so the folder is called 2025.0. That is no whole number, so year comes back as a text, and \"2025.0\" is not 2025. as.integer(year) before writing solves it.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "sales |>",
+            "  mutate(year =",
+            "    as.integer(year)) |>",
+            "  as_duckdb_tibble() |>",
+            "  compute_parquet(\"sales\",",
+            "    options = list(",
+            "      partition_by = \"year\")) |>",
+            "  filter(year == 2025) |>",
+            "  collect()"
+          ],
+          "why": "That needs as.integer(year) before writing.",
+          "cols": [
+            "eur",
+            "year"
+          ],
+          "rows": [
+            [
+              "5",
+              "2025"
+            ],
+            [
+              "7",
+              "2025"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "sales |>",
+            "  filter(year == 2026)"
+          ],
+          "why": "That is 2026.",
+          "cols": [
+            "year",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "year",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025",
+              "5"
+            ],
+            [
+              "2025",
+              "7"
+            ],
+            [
+              "2026",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "year",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025",
+              "5"
+            ],
+            [
+              "2025",
+              "7"
+            ],
+            [
+              "2026",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "One folder for each year. A filter on the year then opens only the folders it needs: the largest gain there is for big data.",
+          "cols": [
+            "file"
+          ],
+          "rows": [
+            [
+              "year=2025.0/data_0.parquet"
+            ],
+            [
+              "year=2026.0/data_0.parquet"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "eur",
+            "year"
+          ],
+          "rows": [],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "eur",
+            "year"
+          ],
+          "rows": [],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "as.integer(year) first",
+          "code": [
+            "sales |>",
+            "  mutate(year =",
+            "    as.integer(year)) |>",
+            "  as_duckdb_tibble() |>",
+            "  compute_parquet(\"sales\",",
+            "    options = list(",
+            "      partition_by = \"year\")) |>",
+            "  filter(year == 2025) |>",
+            "  collect()"
+          ],
+          "say": "The folders are 2025 and 2026, and year is a number.",
+          "cols": [
+            "eur",
+            "year"
+          ],
+          "rows": [
+            [
+              "5",
+              "2025"
+            ],
+            [
+              "7",
+              "2025"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "all of it, read back",
+          "code": [
+            "sales |>",
+            "  as_duckdb_tibble() |>",
+            "  compute_parquet(\"sales\",",
+            "    options = list(",
+            "      partition_by = \"year\")) |>",
+            "  collect()"
+          ],
+          "say": "Look at year: 2025.0 is a text here. The column has also moved to the end.",
+          "cols": [
+            "eur",
+            "year"
+          ],
+          "rows": [
+            [
+              "5",
+              "2025.0"
+            ],
+            [
+              "7",
+              "2025.0"
+            ],
+            [
+              "6",
+              "2026.0"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "sql-041",
+  "topic": "UNPIVOT",
+  "title": "The month that is gone",
+  "setup": [
+    "plan <- tibble(shop = c(\"Oslo\", \"Rome\"), may = c(5, 8), june = c(NA, 9))"
+  ],
+  "order": [
+    "shop",
+    "month"
+  ],
+  "code": [
+    "UNPIVOT plan",
+    "ON may, june",
+    "INTO NAME month VALUE eur"
+  ],
+  "ask": "Two shops, two months. How many rows come back?",
+  "answer": "nrow(out)",
+  "why": "UNPIVOT leaves NULL out, unlike pivot_longer() of tidyr. UNPIVOT … INCLUDE NULLS keeps the row.",
+  "steps": [
+    {
+      "lines": [
+        1,
+        1
+      ],
+      "run": [
+        "FROM plan"
+      ],
+      "note": "Oslo has no number for June."
+    },
+    {
+      "lines": [
+        2,
+        3
+      ],
+      "note": "A row for each value, and NULL is not a value."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "FROM plan UNPIVOT INCLUDE NULLS (",
+        "  eur FOR month IN (may, june))"
+      ],
+      "why": "4 needs INCLUDE NULLS."
+    },
+    {
+      "code": [
+        "UNPIVOT plan",
+        "ON may",
+        "INTO NAME month VALUE eur"
+      ],
+      "why": "2 is one month only."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "INCLUDE NULLS",
+      "code": [
+        "FROM plan UNPIVOT INCLUDE NULLS (",
+        "  eur FOR month IN (may, june))"
+      ],
+      "say": "The longer form, from the SQL standard. June of Oslo is there, with NULL."
+    }
+  ]
+}

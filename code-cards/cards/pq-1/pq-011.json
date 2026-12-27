@@ -1,0 +1,90 @@
+{
+  "id": "pq-011",
+  "topic": "type number as a label",
+  "title": "A number that is still a text",
+  "setup": [
+    "bags <- tibble(box = c(\"a\", \"b\", \"c\"), kg = c(\"9\", \"10\", \"25\"))"
+  ],
+  "code": [
+    "let",
+    "  Num = Table.AddColumn(bags, \"n\",",
+    "    each [kg], type number),",
+    "  Sorted = Table.Sort(Num, \"n\")",
+    "in Sorted"
+  ],
+  "notes": {
+    "3": "The type is written on the column. The cells are texts as before.",
+    "4": "Texts are sorted sign by sign: 1, 2, 9."
+  },
+  "ask": "n is sorted from small to large. What is in the last row?",
+  "answer": "out$n[3]",
+  "why": "The type in Table.AddColumn() is only a label. It converts nothing and checks nothing, so \"9\" comes after \"25\".",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Num = Table.AddColumn(bags, \"n\",",
+        "    each Number.From([kg])),",
+        "  Sorted = Table.Sort(Num, \"n\")",
+        "in Sorted"
+      ],
+      "why": "25 needs Number.From([kg])."
+    },
+    {
+      "code": [
+        "let",
+        "  Num = Table.AddColumn(bags, \"n\",",
+        "    each [kg], type number),",
+        "  Sorted = Table.Sort(Num,",
+        "    {\"n\", Order.Descending})",
+        "in Sorted"
+      ],
+      "why": "10 is last when the texts are sorted the other way round."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a sum",
+      "code": [
+        "let",
+        "  Num = Table.AddColumn(bags, \"n\",",
+        "    each [kg], type number),",
+        "  All = Table.Group(Num, {},",
+        "    {\"sum\", each List.Sum([n])})",
+        "in All"
+      ],
+      "say": "The column says number, the cells are texts, and the sum is an Error."
+    }
+  ],
+  "write": {
+    "goal": "the bags from the lightest to the heaviest",
+    "why": "Number.From() makes a number of each text, and then 9 is the smallest.",
+    "code": [
+      "let",
+      "  Num = Table.AddColumn(bags, \"n\",",
+      "    each Number.From([kg])),",
+      "  Sorted = Table.Sort(Num, \"n\")",
+      "in Sorted"
+    ],
+    "lines": [
+      2,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Num = Table.AddColumn(bags, \"n\",",
+          "  each [kg], type number)"
+        ],
+        "why": "The type is only a label."
+      },
+      {
+        "code": [
+          "Num = Table.AddColumn(bags, \"n\",",
+          "  each Text.PadStart([kg], 3))"
+        ],
+        "why": "This sorts well, but the cells are texts with spaces in front."
+      }
+    ]
+  }
+}

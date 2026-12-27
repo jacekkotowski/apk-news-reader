@@ -1,0 +1,64 @@
+{
+  "id": "tm-069",
+  "topic": "null_model()",
+  "title": "Is 3.2 a good error?",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "null_model(\"regression\") |>",
+    "  set_engine(\"parsnip\") |>",
+    "  fit_resamples(mpg ~ wt,",
+    "    vfold_cv(mtcars, 5),",
+    "    metrics = metric_set(rmse)) |>",
+    "  collect_metrics() |>",
+    "  select(.metric, mean)"
+  ],
+  "look": {
+    "1": "tibble(model = class(out)[1])",
+    "2": "tibble(engine = out$engine)",
+    "5": "tibble(fold = out$id, rmse = map_dbl(out$.metrics, \\(m) m$.estimate))",
+    "6": "select(out, .metric, mean, n)"
+  },
+  "notes": {
+    "1": "It ignores wt and always says the mean of the cars it has learned from.",
+    "7": "This error you get for nothing."
+  },
+  "ask": "A line through wt has an rmse of 3.16. What does a model reach that always says the mean?",
+  "answer": "round(out$mean, 2)",
+  "why": "An error alone says little. Put the model that knows nothing beside it, on the same folds: 5.73 to 3.16 is what wt is worth. For classes null_model() says the most frequent one.",
+  "wrong": [
+    {
+      "code": [
+        "linear_reg() |>",
+        "  fit_resamples(mpg ~ wt,",
+        "    vfold_cv(mtcars, 5),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics() |>",
+        "  select(.metric, mean)"
+      ],
+      "why": "3.16 is the line."
+    },
+    {
+      "code": [
+        "mtcars |>",
+        "  summarise(mean = mean(mpg))"
+      ],
+      "why": "20.09 is the mean itself, not its error."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the line",
+      "code": [
+        "linear_reg() |>",
+        "  fit_resamples(mpg ~ wt,",
+        "    vfold_cv(mtcars, 5),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics() |>",
+        "  select(.metric, mean)"
+      ],
+      "say": "The seed is the same, so the folds are the same too."
+    }
+  ]
+}

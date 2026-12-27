@@ -1,0 +1,102 @@
+{
+  "id": "pq-013",
+  "topic": "Table.Sort() + Table.Distinct()",
+  "title": "The sort that is forgotten",
+  "setup": [
+    "sales <- tibble(shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Oslo\", \"Rome\"), eur = c(7, 9, 4, 5, 8))"
+  ],
+  "code": [
+    "let",
+    "  Sorted = Table.Sort(sales,",
+    "    {\"eur\", Order.Descending}),",
+    "  Best = Table.Distinct(Sorted,",
+    "    \"shop\")",
+    "in Best"
+  ],
+  "notes": {
+    "3": "The largest sales stand on top.",
+    "5": "One row for each shop, but not the largest."
+  },
+  "ask": "Which sale of Oslo is kept?",
+  "answer": "out$eur[out$shop == \"Oslo\"]",
+  "why": "Table.Distinct() does not promise to look at the rows in their sorted order. Here it took the first row of the table as it was before.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Sorted = Table.Buffer(",
+        "    Table.Sort(sales,",
+        "      {\"eur\", Order.Descending})),",
+        "  Best = Table.Distinct(Sorted,",
+        "    \"shop\")",
+        "in Best"
+      ],
+      "why": "9 needs Table.Buffer(), which keeps the sorted rows in memory."
+    },
+    {
+      "code": [
+        "let",
+        "  Sorted = Table.Buffer(",
+        "    Table.Sort(sales, \"eur\")),",
+        "  Best = Table.Distinct(Sorted,",
+        "    \"shop\")",
+        "in Best"
+      ],
+      "why": "5 is the smallest: Table.Buffer() with the other order."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "Table.Group()",
+      "code": [
+        "let",
+        "  Top = Table.Group(sales, \"shop\",",
+        "    {\"eur\", each List.Max([eur])})",
+        "in Top"
+      ],
+      "say": "Without any sort: ask for the largest of each group."
+    },
+    {
+      "label": "the first of a sorted group",
+      "code": [
+        "let",
+        "  Desc = Table.Sort(sales,",
+        "    {\"eur\", Order.Descending}),",
+        "  Top = Table.Group(Desc, \"shop\",",
+        "    {\"first\", each [eur]{0}})",
+        "in Top"
+      ],
+      "say": "The same trap: the group has its rows in the old order."
+    }
+  ],
+  "write": {
+    "goal": "the largest sale of each shop",
+    "why": "Table.Buffer() works out the sorted table first, and Table.Distinct() then takes the first rows of it.",
+    "code": [
+      "let",
+      "  Sorted = Table.Sort(sales,",
+      "    {\"eur\", Order.Descending}),",
+      "  Kept = Table.Buffer(Sorted),",
+      "  Best = Table.Distinct(Kept, \"shop\")",
+      "in Best"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Kept = Sorted"
+        ],
+        "why": "This is only another name for the same step."
+      },
+      {
+        "code": [
+          "Kept = Table.ReverseRows(Sorted)"
+        ],
+        "why": "This turns the order round."
+      }
+    ]
+  }
+}

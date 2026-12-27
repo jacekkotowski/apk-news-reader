@@ -1,0 +1,114 @@
+{
+  "id": "big-004",
+  "topic": "prudence = \"stingy\"",
+  "title": "What DuckDB does not know",
+  "setup": [],
+  "texts": {
+    "sales.csv": [
+      "shop,eur",
+      "ada,9",
+      "bo,12",
+      "ada,3"
+    ]
+  },
+  "code": [
+    "\"sales.csv\" |>",
+    "  read_csv_duckdb(",
+    "    prudence = \"stingy\") |>",
+    "  filter(eur > 10) |>",
+    "  collect() |>",
+    "  mutate(shop =",
+    "    str_to_upper(shop))"
+  ],
+  "look": {
+    "1": "tibble(file = out)"
+  },
+  "notes": {
+    "3": "stingy: never bring rows into R unless I say so. Think of a file with ten million.",
+    "4": "DuckDB can do this one, inside the file.",
+    "5": "collect() is the moment when rows come into R.",
+    "7": "DuckDB does not know str_to_upper(), so R has to do it."
+  },
+  "ask": "How many rows does R itself get to see?",
+  "answer": "nrow(out)",
+  "why": "duckplyr gives to DuckDB what it can. At the first function that DuckDB does not know, everything goes back into R. By default that is silent up to a million values. With stingy it always stops there, and you see where to put collect(): after the filter, not before it.",
+  "wrong": [
+    {
+      "code": [
+        "\"sales.csv\" |>",
+        "  read_csv_duckdb(",
+        "    prudence = \"stingy\") |>",
+        "  collect() |>",
+        "  mutate(shop =",
+        "    str_to_upper(shop))"
+      ],
+      "why": "That is with collect() before the filter: the whole file."
+    },
+    {
+      "code": [
+        "\"sales.csv\" |>",
+        "  read_csv_duckdb(",
+        "    prudence = \"stingy\") |>",
+        "  filter(eur < 10) |>",
+        "  collect()"
+      ],
+      "why": "Two are the rows that the filter leaves in the file."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "str_to_upper() before collect()",
+      "code": [
+        "\"sales.csv\" |>",
+        "  read_csv_duckdb(",
+        "    prudence = \"stingy\") |>",
+        "  mutate(shop =",
+        "    str_to_upper(shop)) |>",
+        "  collect()"
+      ],
+      "stops": true,
+      "say": "It stops instead of loading the file. slice_max(), paste() and group_by() stop too; summarise(.by) works."
+    },
+    {
+      "label": "a function of DuckDB",
+      "code": [
+        "\"sales.csv\" |>",
+        "  read_csv_duckdb(",
+        "    prudence = \"stingy\") |>",
+        "  mutate(shop =",
+        "    dd$upper(shop)) |>",
+        "  collect()"
+      ],
+      "say": "dd$ calls any function that DuckDB has. The work stays in the file."
+    }
+  ],
+  "write": {
+    "goal": "filter in the file, the rest in R",
+    "why": "collect() stands after what DuckDB can do.",
+    "code": [
+      "\"sales.csv\" |>",
+      "  read_csv_duckdb(",
+      "    prudence = \"stingy\") |>",
+      "  filter(eur > 10) |>",
+      "  collect() |>",
+      "  mutate(shop =",
+      "    str_to_upper(shop))"
+    ],
+    "lines": [
+      4,
+      7
+    ],
+    "early": {
+      "5": "There is something that DuckDB can still do in the file.",
+      "7": "DuckDB does not know str_to_upper(): collect() first."
+    },
+    "wrong": [
+      {
+        "code": [
+          "filter(eur < 10)"
+        ],
+        "why": "Those are the small ones."
+      }
+    ]
+  }
+}

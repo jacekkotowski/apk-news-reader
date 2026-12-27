@@ -1,0 +1,72 @@
+{
+  "id": "tv-026",
+  "topic": "filter_out",
+  "title": "Drop Rome, keep the unknown",
+  "setup": [
+    "shops <- tibble(shop = c(1, 2, 3, 4), city = c(\"Rome\", \"Oslo\", NA, \"Lima\"))"
+  ],
+  "code": [
+    "shops |>",
+    "  filter_out(city == \"Rome\")"
+  ],
+  "ask": "How many rows are left?",
+  "answer": "nrow(out)",
+  "why": "filter_out() drops only rows where the condition is TRUE. For the missing city it is NA, so shop 3 stays. It is new in dplyr 1.2.",
+  "notes": {
+    "2": "Only shop 1 is gone. The shop without a city is still there."
+  },
+  "wrong": [
+    {
+      "code": [
+        "shops |>",
+        "  filter(city != \"Rome\")"
+      ],
+      "why": "Two rows is what filter() with != keeps: it also loses shop 3, whose city is missing."
+    },
+    {
+      "code": [
+        "shops |>",
+        "  filter(city == \"Rome\")"
+      ],
+      "why": "This is the row that filter_out() takes away, not what it leaves."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "filter with !=",
+      "code": [
+        "shops |>",
+        "  filter(city != \"Rome\")"
+      ],
+      "say": "filter() keeps only TRUE. NA != \"Rome\" is NA, so shop 3 disappears without a word."
+    },
+    {
+      "label": "drop the unknown too",
+      "code": [
+        "shops |>",
+        "  filter_out(",
+        "    city == \"Rome\" | is.na(city)",
+        "  )"
+      ],
+      "say": "Now it is written in the code that a shop without a city goes too."
+    }
+  ],
+  "write": {
+    "goal": "every shop that is not known to be in Rome",
+    "why": "filter_out() removes what is surely in Rome and leaves the unknown.",
+    "wrong": [
+      {
+        "code": [
+          "filter(city != \"Rome\")"
+        ],
+        "why": "filter() drops the missing city as well."
+      },
+      {
+        "code": [
+          "filter_out(city != \"Rome\")"
+        ],
+        "why": "This takes out the other cities and leaves Rome."
+      }
+    ]
+  }
+}

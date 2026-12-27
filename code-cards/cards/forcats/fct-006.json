@@ -1,0 +1,90 @@
+{
+  "id": "fct-006",
+  "topic": "factor + ifelse",
+  "title": "Rome is 2",
+  "setup": [
+    "people <- tibble(name = c(\"Ana\", \"Bo\", \"Cy\"), city = factor(c(\"Rome\", NA, \"Lima\")))"
+  ],
+  "code": [
+    "people |>",
+    "  mutate(city = ifelse(",
+    "    is.na(city), \"none\", city",
+    "  ))"
+  ],
+  "ask": "city is a factor. What is city for Ana now?",
+  "answer": "out$city[1]",
+  "why": "ifelse() from base R takes the numbers behind the levels: Lima is 1, Rome is 2. R does not warn.",
+  "notes": {
+    "1": "The city of Bo is not known.",
+    "4": "The gap is filled, and the two good values are lost."
+  },
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  mutate(city = if_else(",
+        "    is.na(city), \"none\", city",
+        "  ))"
+      ],
+      "why": "Rome stays Rome with if_else() from dplyr. One underscore makes the difference."
+    },
+    {
+      "code": [
+        "people |>",
+        "  mutate(city = ifelse(",
+        "    is.na(city), city, \"none\"",
+        "  ))"
+      ],
+      "why": "none is for a missing city. Ana would get it if the last two arguments were swapped."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "if_else",
+      "code": [
+        "people |>",
+        "  mutate(city = if_else(",
+        "    is.na(city), \"none\", city",
+        "  ))"
+      ],
+      "say": "if_else() looks at both types first, and a text and a factor become text."
+    },
+    {
+      "label": "a level for the gap",
+      "code": [
+        "people |>",
+        "  mutate(",
+        "    city = fct_na_value_to_level(",
+        "      city, \"none\")",
+        "  )"
+      ],
+      "say": "This adds none as a level, and city stays a factor."
+    }
+  ],
+  "write": {
+    "goal": "how many people per city, NA counted as none",
+    "why": "The gap gets a name of its own, and the other levels stay as they are.",
+    "code": [
+      "people |>",
+      "  mutate(city =",
+      "    fct_na_value_to_level(",
+      "      city, \"none\")) |>",
+      "  count(city)"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "mutate(city = ifelse(",
+          "  is.na(city), \"none\", city))"
+        ],
+        "why": "ifelse() turns Lima and Rome into 1 and 2."
+      },
+      {
+        "code": [
+          "drop_na(city)"
+        ],
+        "why": "This throws Bo away instead of counting the unknown city."
+      }
+    ]
+  }
+}

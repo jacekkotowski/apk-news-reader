@@ -1,0 +1,91 @@
+{
+  "id": "fct-015",
+  "topic": "cut() and the edge",
+  "title": "Eighteen, and still a child",
+  "setup": [
+    "people <- tibble(name = c(\"Ann\", \"Ben\", \"Eva\"), age = c(17, 18, 40))"
+  ],
+  "code": [
+    "people |>",
+    "  mutate(group = cut(age,",
+    "    c(0, 18, 120),",
+    "    labels = c(\"child\", \"adult\")))"
+  ],
+  "notes": {
+    "4": "The first group is “over 0, up to 18”."
+  },
+  "ask": "Ben is 18. In which group is he?",
+  "answer": "as.character(out$group[2])",
+  "why": "cut() counts the upper edge in: (0, 18]. For “from 18 on” write right = FALSE. Test your breaks with a value that lies exactly on the edge.",
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  mutate(group = cut(age,",
+        "    c(0, 18, 120), right = FALSE,",
+        "    labels = c(\"child\", \"adult\")))"
+      ],
+      "why": "adult needs right = FALSE."
+    },
+    {
+      "code": [
+        "people |>",
+        "  mutate(group = cut(age,",
+        "    c(18, 120),",
+        "    labels = \"adult\"))"
+      ],
+      "why": "NA would be the answer if 18 were the lowest edge: it is not counted in."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without labels",
+      "code": [
+        "people |>",
+        "  mutate(group = cut(age,",
+        "    c(0, 18, 120), right = FALSE))"
+      ],
+      "say": "The brackets tell it: [ counts in, ) does not."
+    },
+    {
+      "label": "case_when()",
+      "code": [
+        "people |>",
+        "  mutate(group = case_when(",
+        "    age < 18 ~ \"child\",",
+        "    .default = \"adult\"))"
+      ],
+      "say": "Two groups are easier to read this way. But the result is a text."
+    }
+  ],
+  "write": {
+    "goal": "each person, adult from 18 on",
+    "why": "right = FALSE gives the edge to the upper group.",
+    "code": [
+      "people |>",
+      "  mutate(group = cut(age,",
+      "    c(0, 18, 120),",
+      "    right = FALSE,",
+      "    labels = c(\"child\", \"adult\")",
+      "  ))"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "right = TRUE,"
+        ],
+        "why": "18 counts for the lower group."
+      },
+      {
+        "code": [
+          "include.lowest = TRUE,"
+        ],
+        "why": "This is about the first edge, 0."
+      }
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "id": "pur-020",
+  "topic": "modify_if()",
+  "title": "The year went up too",
+  "setup": [
+    "sales <- tibble(year = c(2025, 2026), shop = c(\"A\", \"B\"), eur = c(100, 200))"
+  ],
+  "code": [
+    "sales |>",
+    "  modify_if(is.numeric, \\(x)",
+    "    x * 1.1)"
+  ],
+  "notes": {
+    "3": "Every number is 10 % higher. The year is a number."
+  },
+  "ask": "The prices go up by 10 %. How many columns change?",
+  "answer": "sum(out$year[1] != 2025, out$shop[1] != \"A\", out$eur[1] != 100)",
+  "why": "Years, ids and postcodes are stored as numbers, but nobody calculates with them. “All numeric columns” takes them too. Name the columns, or make text of the ids when you read them.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  modify_at(\"eur\", \\(x)",
+        "    x * 1.1)"
+      ],
+      "why": "1 needs the name of the column: modify_at(\"eur\", …)."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  modify_if(is.integer, \\(x)",
+        "    x * 1.1)"
+      ],
+      "why": "0 looks for whole numbers of the type integer, and here is none."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "across()",
+      "code": [
+        "sales |>",
+        "  mutate(across(",
+        "    where(is.numeric) & !year,",
+        "    \\(x) x * 1.1))"
+      ],
+      "say": "The same in dplyr, with an exception."
+    },
+    {
+      "label": "map() in place of modify()",
+      "code": [
+        "sales |>",
+        "  map(\\(x) x[1]) |>",
+        "  as_tibble()"
+      ],
+      "say": "map() gives a list, modify() gives back what came in: here a table."
+    }
+  ],
+  "write": {
+    "goal": "only the euros, 10 % higher",
+    "why": "A name is safer than a type.",
+    "code": [
+      "sales |>",
+      "  modify_at(\"eur\", \\(x) x * 1.1)"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "modify_if(is.numeric, \\(x) x * 1.1)"
+        ],
+        "why": "This changes the year as well."
+      },
+      {
+        "code": [
+          "modify(\\(x) x * 1.1)"
+        ],
+        "why": "This tries the text too, and stops."
+      }
+    ]
+  }
+}

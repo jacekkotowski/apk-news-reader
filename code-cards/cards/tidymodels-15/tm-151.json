@@ -1,0 +1,69 @@
+{
+  "id": "tm-151",
+  "topic": "calibration",
+  "title": "It says 90 %, and 60 % are ill",
+  "setup": [
+    "tests <- tibble(.pred_yes = c(0.9, 0.9, 0.5, 0.5, 0.1, 0.1), ill = factor(c(\"yes\", \"no\", \"yes\", \"no\", \"yes\", \"no\"), c(\"yes\", \"no\")), n = c(60, 40, 15, 85, 2, 98))"
+  ],
+  "code": [
+    "tests |>",
+    "  uncount(n) |>",
+    "  summarise(real =",
+    "      mean(ill == \"yes\"),",
+    "    .by = .pred_yes)"
+  ],
+  "look": {
+    "2": "count(out, .pred_yes, ill)"
+  },
+  "notes": {
+    "1": "n people for each line.",
+    "5": "What the model says, and how often it happens."
+  },
+  "ask": "The model gives 100 people a chance of 90 %. Which share of them is really ill?",
+  "answer": "out$real[1]",
+  "why": "roc_auc() is good here, because the order is right. The chances are far too high, so a price or a decision worked out from them is wrong. Look at this table whenever you use the number itself and not only the order.",
+  "wrong": [
+    {
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  roc_auc(ill, .pred_yes)"
+      ],
+      "answer": "round(out$.estimate, 2)",
+      "why": "This is roc_auc(): only the order counts for it."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  summarise(real =",
+        "    mean(ill == \"yes\"))"
+      ],
+      "answer": "round(out$real, 2)",
+      "why": "0.26 is the share of the ill among all."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "roc_auc()",
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  roc_auc(ill, .pred_yes)"
+      ],
+      "say": "A good score, and it does not see the problem."
+    },
+    {
+      "label": "a second model",
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  fit(logistic_reg(),",
+        "    ill ~ .pred_yes, data = _) |>",
+        "  predict(tests, type = \"prob\") |>",
+        "  distinct()"
+      ],
+      "say": "A small model from the chance to the truth moves the numbers. Learn it on rows of its own, not on the test."
+    }
+  ]
+}

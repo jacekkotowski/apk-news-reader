@@ -1,0 +1,77 @@
+{
+  "id": "tm-147",
+  "topic": "step_upsample() before the folds",
+  "title": "The same patient on both sides",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "tibble(id = 1:12,",
+    "    ill = factor(id <= 3)) |>",
+    "  recipe(ill ~ id, data = _) |>",
+    "  step_upsample(ill) |>",
+    "  prep() |> bake(NULL) |>",
+    "  vfold_cv(v = 3) |>",
+    "  mutate(known = map_int(splits,",
+    "    \\(s) sum(testing(s)$id %in%",
+    "      training(s)$id))) |>",
+    "  as_tibble() |>",
+    "  summarise(known = sum(known))"
+  ],
+  "look": {
+    "2": "count(out, ill)",
+    "3": "select(summary(out), variable, role)",
+    "4": "tibble(steps = length(out$steps))",
+    "5": "summarise(out, people = n_distinct(id), rows = n(), .by = ill)",
+    "6": "tibble(id = out$id, test = map_int(out$splits, \\(s) nrow(testing(s))))",
+    "9": "tibble(id = out$id, test = map_int(out$splits, \\(s) nrow(testing(s))), known = out$known)"
+  },
+  "notes": {
+    "2": "Three of twelve are ill.",
+    "5": "Three ill people have nine rows now: copies.",
+    "9": "For each fold: test rows whose person is in the training too."
+  },
+  "ask": "18 rows are tested once each. How many of them does the model know from training?",
+  "answer": "out$known",
+  "why": "Copies are made first, then the folds are cut, so nearly every ill person sits on both sides. The model only has to remember. Put step_upsample() or step_smote() into the recipe of the workflow: then each fold makes its own copies.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(id = 1:12) |>",
+        "  vfold_cv(v = 3) |>",
+        "  mutate(known = map_int(splits,",
+        "    \\(s) sum(testing(s)$id %in%",
+        "      training(s)$id))) |>",
+        "  as_tibble() |>",
+        "  summarise(known = sum(known))"
+      ],
+      "why": "0 is the right way: first the folds, then the copies."
+    },
+    {
+      "code": [
+        "tibble(known = 18)"
+      ],
+      "why": "18 would be all. A healthy person has only one row."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "inside the workflow",
+      "code": [
+        "tibble(id = 1:12,",
+        "    ill = factor(id <= 3)) |>",
+        "  vfold_cv(v = 3, strata = ill) |>",
+        "  mutate(known = map_int(splits,",
+        "    \\(s) recipe(ill ~ id,",
+        "        training(s)) |>",
+        "      step_upsample(ill) |>",
+        "      prep() |> bake(NULL) |>",
+        "      with(sum(testing(s)$id %in%",
+        "        id)))) |>",
+        "  as_tibble() |>",
+        "  select(id, known)"
+      ],
+      "say": "Copies are made from the training rows of each fold only."
+    }
+  ]
+}

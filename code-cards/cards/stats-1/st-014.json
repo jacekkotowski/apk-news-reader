@@ -1,0 +1,53 @@
+{
+  "id": "st-014",
+  "topic": "cor() and one point",
+  "title": "One point makes the trend",
+  "setup": [
+    "sales <- tibble(ads = c(1, 2, 3, 4, 20), eur = c(4, 3, 2, 1, 20))"
+  ],
+  "code": [
+    "sales |>",
+    "  summarise(r = cor(ads, eur)) |>",
+    "  mutate(r = round(r, 2))"
+  ],
+  "notes": {
+    "2": "Four shops go down, one large shop pulls everything up.",
+    "3": "Nearly 1."
+  },
+  "ask": "Four of the five shops: more ads, less sold. What is r?",
+  "answer": "out$r",
+  "why": "cor() measures distances from the mean, and one far point has the greatest. Look at a picture before you believe a number.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  summarise(r = cor(ads, eur,",
+        "    method = \"spearman\")) |>",
+        "  mutate(r = round(r, 2))"
+      ],
+      "why": "0 is Spearman: only the order counts, and the large shop is one place more."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  filter(ads < 20) |>",
+        "  summarise(r = cor(ads, eur)) |>",
+        "  mutate(r = round(r, 2))"
+      ],
+      "why": "-1 is the four small shops alone."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with a gap",
+      "code": [
+        "sales |>",
+        "  add_row(ads = 5, eur = NA) |>",
+        "  summarise(r = cor(ads, eur),",
+        "    r2 = cor(ads, eur,",
+        "      use = \"complete.obs\"))"
+      ],
+      "say": "One gap makes r unknown. use = \"complete.obs\" leaves the row out."
+    }
+  ]
+}

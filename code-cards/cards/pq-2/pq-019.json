@@ -1,0 +1,65 @@
+{
+  "id": "pq-019",
+  "topic": "Table.UnpivotOtherColumns()",
+  "title": "The month that is gone",
+  "setup": [
+    "plan <- tibble(shop = c(\"Oslo\", \"Rome\"), Jan = c(5, 3), Feb = c(NA, 4))"
+  ],
+  "code": [
+    "let",
+    "  Long =",
+    "    Table.UnpivotOtherColumns(",
+    "      plan, {\"shop\"},",
+    "      \"month\", \"eur\")",
+    "in Long"
+  ],
+  "notes": {
+    "5": "There is no row for Oslo in February."
+  },
+  "ask": "How many rows does this give?",
+  "answer": "nrow(out)",
+  "why": "Unpivoting drops every null without a word. pivot_longer() in tidyr keeps it.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Full = Table.ReplaceValue(",
+        "    plan, null, 0,",
+        "    Replacer.ReplaceValue,",
+        "    {\"Jan\", \"Feb\"}),",
+        "  Long =",
+        "    Table.UnpivotOtherColumns(",
+        "      Full, {\"shop\"},",
+        "      \"month\", \"eur\")",
+        "in Long"
+      ],
+      "why": "4 needs a value in every cell first, for example 0."
+    },
+    {
+      "code": [
+        "let",
+        "  Long = Table.Unpivot(plan,",
+        "    {\"Jan\"}, \"month\", \"eur\")",
+        "in Long"
+      ],
+      "why": "2 is Table.Unpivot() with Jan alone. Feb stays a column."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "and back again",
+      "code": [
+        "let",
+        "  Long =",
+        "    Table.UnpivotOtherColumns(",
+        "      plan, {\"shop\"},",
+        "      \"month\", \"eur\"),",
+        "  Wide = Table.Pivot(Long,",
+        "    {\"Jan\", \"Feb\"}, \"month\",",
+        "    \"eur\")",
+        "in Wide"
+      ],
+      "say": "Pivoted again the gap comes back. A shop with nothing but gaps would not."
+    }
+  ]
+}

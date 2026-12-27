@@ -1,0 +1,89 @@
+{
+  "id": "fun-004",
+  "topic": "\"{name}\" :=",
+  "title": "The column called name",
+  "setup": [
+    "sales <- tibble(day = 1:2, eur = c(5, 8))"
+  ],
+  "code": [
+    "add <- function(d, name) {",
+    "  d |> mutate(name = eur * 2)",
+    "}",
+    "sales |>",
+    "  add(\"double\")"
+  ],
+  "notes": {
+    "4": "The function is known now.",
+    "5": "What stands left of = is always the name itself."
+  },
+  "ask": "What is the new column called?",
+  "answer": "names(out)[ncol(out)]",
+  "why": "Left of = nothing is looked up. Write the name as a text with braces and use :=, as in \"{name}\" := eur * 2.",
+  "wrong": [
+    {
+      "code": [
+        "add <- function(d, name) {",
+        "  d |> mutate(\"{name}\" := eur * 2)",
+        "}",
+        "sales |>",
+        "  add(\"double\")"
+      ],
+      "why": "double needs \"{name}\" :=."
+    },
+    {
+      "code": [
+        "add <- function(d, name) {",
+        "  d |> mutate(eur * 2)",
+        "}",
+        "sales |>",
+        "  add(\"double\")"
+      ],
+      "why": "eur * 2 is the name when none is given."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "two in one text",
+      "code": [
+        "add <- function(d, name, k) {",
+        "  d |> mutate(",
+        "    \"{name}_{k}\" := eur * k)",
+        "}",
+        "sales |>",
+        "  add(\"eur\", 3)"
+      ],
+      "say": "The braces work as in glue(), so a name can be put together."
+    }
+  ],
+  "write": {
+    "goal": "a new column double",
+    "why": "With := the left side may be a text with braces.",
+    "code": [
+      "add <- function(d, name) {",
+      "  d |> mutate(",
+      "    \"{name}\" := eur * 2",
+      "  )",
+      "}",
+      "sales |>",
+      "  add(\"double\")"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "name = eur * 2"
+        ],
+        "why": "The column would be called name."
+      },
+      {
+        "code": [
+          "name := eur * 2"
+        ],
+        "why": "Without the quotes and braces it is the word name again."
+      }
+    ]
+  }
+}

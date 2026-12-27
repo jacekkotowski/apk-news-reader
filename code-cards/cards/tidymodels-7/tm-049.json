@@ -1,0 +1,96 @@
+{
+  "id": "tm-049",
+  "topic": "step_lag()",
+  "title": "A new day has no yesterday",
+  "setup": [
+    "sales <- tibble(day = 1:3, eur = c(10, 12, 14))",
+    "new <- tibble(day = 4L, eur = NA_real_)"
+  ],
+  "code": [
+    "recipe(~ ., data = sales) |>",
+    "  step_lag(eur, lag = 1) |>",
+    "  prep() |>",
+    "  bake(new_data = new)"
+  ],
+  "notes": {
+    "2": "It puts the value of the row before beside each row.",
+    "4": "new has one row. There is no row before it."
+  },
+  "ask": "What is lag_1_eur for day 4?",
+  "answer": "out$lag_1_eur",
+  "why": "step_lag() learns nothing in prep(): it looks at the row above in the table that you give to bake(). Give the last known days together with the new ones.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ ., data = sales) |>",
+        "  step_lag(eur, lag = 1) |>",
+        "  prep() |>",
+        "  bake(bind_rows(sales, new)) |>",
+        "  slice_tail()"
+      ],
+      "why": "14 needs the last days above the new one: bind_rows(sales, new)."
+    },
+    {
+      "code": [
+        "recipe(~ ., data = sales) |>",
+        "  step_lag(eur, lag = 1) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  slice_tail()"
+      ],
+      "why": "12 belongs to day 3."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with the days before",
+      "code": [
+        "recipe(~ ., data = sales) |>",
+        "  step_lag(eur, lag = 1) |>",
+        "  prep() |>",
+        "  bake(bind_rows(sales, new))"
+      ],
+      "say": "Take the last row of it for the prediction."
+    },
+    {
+      "label": "default = 0",
+      "code": [
+        "recipe(~ ., data = sales) |>",
+        "  step_lag(eur, lag = 1,",
+        "    default = 0) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "say": "This is worse than NA: the model gets a day without sales, and nobody sees it."
+    }
+  ],
+  "write": {
+    "goal": "day 4 with the sales of day 3",
+    "why": "The rows before it have to be in the same table.",
+    "code": [
+      "recipe(~ ., data = sales) |>",
+      "  step_lag(eur, lag = 1) |>",
+      "  prep() |>",
+      "  bake(bind_rows(sales, new)) |>",
+      "  slice_tail()"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "bake(new_data = new)"
+        ],
+        "why": "Nothing stands above day 4 here."
+      },
+      {
+        "code": [
+          "bake(new_data = NULL)"
+        ],
+        "why": "The last row of it is day 3."
+      }
+    ]
+  }
+}

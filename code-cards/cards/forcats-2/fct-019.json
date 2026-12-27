@@ -1,0 +1,93 @@
+{
+  "id": "fct-019",
+  "topic": "the 80 % that count",
+  "title": "One product too few",
+  "setup": [
+    "sales <- tibble(item = c(\"tea\", \"rice\", \"milk\", \"salt\"), eur = c(50, 25, 15, 10))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(cum = cumsum(eur) /",
+    "    sum(eur)) |>",
+    "  filter(cum <= 0.8)"
+  ],
+  "notes": {
+    "3": "Sorted by euros, the share up to and with this row.",
+    "4": "Milk takes the share from 75 % to 90 %, so it is out."
+  },
+  "ask": "You want the products that together make at least 80 %. How many do you get?",
+  "answer": "nrow(out)",
+  "why": "cum <= 0.8 stops before the line is crossed: tea and rice are 75 %. The product that crosses the line belongs to it, so ask what was there before: lag(cum, default = 0) < 0.8.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(cum = cumsum(eur) /",
+        "    sum(eur)) |>",
+        "  filter(lag(cum, default = 0)",
+        "    < 0.8)"
+      ],
+      "why": "3 needs the share before the row: lag(cum, default = 0) < 0.8."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  filter(eur / sum(eur) > 0.8)"
+      ],
+      "why": "0 looks for one product that makes 80 % alone."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the others in one bar",
+      "code": [
+        "sales |>",
+        "  mutate(item = fct_lump_n(item,",
+        "    2, w = eur)) |>",
+        "  count(item, wt = eur)"
+      ],
+      "say": "For a chart: the first ones by name, the rest as Other."
+    },
+    {
+      "label": "not sorted",
+      "code": [
+        "sales |>",
+        "  arrange(eur) |>",
+        "  mutate(cum = cumsum(eur) /",
+        "    sum(eur))"
+      ],
+      "say": "cumsum() goes by the rows. Sort by the biggest first, or the share means nothing."
+    }
+  ],
+  "write": {
+    "goal": "the products that make at least 80 %",
+    "why": "The one that crosses the line is still in.",
+    "code": [
+      "sales |>",
+      "  mutate(",
+      "    cum = cumsum(eur) / sum(eur)",
+      "  ) |>",
+      "  filter(",
+      "    lag(cum, default = 0) < 0.8",
+      "  )"
+    ],
+    "lines": [
+      6,
+      6
+    ],
+    "wrong": [
+      {
+        "code": [
+          "cum <= 0.8"
+        ],
+        "why": "This stops before the line is crossed."
+      },
+      {
+        "code": [
+          "cum >= 0.8"
+        ],
+        "why": "These are the products after the line."
+      }
+    ]
+  }
+}

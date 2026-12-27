@@ -1,0 +1,66 @@
+{
+  "id": "st-023",
+  "topic": "s(month, bs = \"cc\")",
+  "title": "December is not January",
+  "setup": [
+    "set.seed(6)",
+    "months <- tibble(month = rep(1:12, 5), sold = round(200 + 70 * cos(2 * pi * (month - 10.5) / 12) + rnorm(60, 0, 15)))"
+  ],
+  "long": {
+    "months": "five years"
+  },
+  "code": [
+    "gam(sold ~ s(month, bs = \"cc\"),",
+    "    data = months) |>",
+    "  augment(newdata = tibble(",
+    "    month = c(12, 1))) |>",
+    "  select(month, .fitted)"
+  ],
+  "look": {
+    "2": "curve_of(out, months, \"month\", \"sold\")"
+  },
+  "notes": {
+    "2": "cc is a circle: the end of the curve meets its beginning."
+  },
+  "ask": "December sells about 40 pieces more than January. What does this curve say?",
+  "answer": "round(out$.fitted[1] - out$.fitted[2])",
+  "why": "The circle closes at the first and the last value of the data, so month 12 and month 1 become the same point. Give the ends yourself: from 0.5 to 12.5, half a month before January and after December.",
+  "wrong": [
+    {
+      "code": [
+        "gam(sold ~ s(month, bs = \"cc\"),",
+        "    knots = list(",
+        "      month = c(0.5, 12.5)),",
+        "    data = months) |>",
+        "  augment(newdata = tibble(",
+        "    month = c(12, 1))) |>",
+        "  select(month, .fitted)"
+      ],
+      "why": "This needs knots = list(month = c(0.5, 12.5))."
+    },
+    {
+      "code": [
+        "gam(sold ~ s(month),",
+        "    data = months) |>",
+        "  augment(newdata = tibble(",
+        "    month = c(12, 1))) |>",
+        "  select(month, .fitted)"
+      ],
+      "why": "That is a curve without a circle. Its two ends know nothing of each other."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with the right ends",
+      "code": [
+        "gam(sold ~ s(month, bs = \"cc\"),",
+        "    knots = list(",
+        "      month = c(0.5, 12.5)),",
+        "    data = months) |>",
+        "  augment(newdata = tibble(",
+        "    month = c(0.5, 1, 12, 12.5)))"
+      ],
+      "say": "The ends meet at the turn of the year, and both months keep their own value."
+    }
+  ]
+}

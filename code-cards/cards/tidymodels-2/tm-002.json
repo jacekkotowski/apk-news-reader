@@ -1,0 +1,93 @@
+{
+  "id": "tm-002",
+  "topic": "step_naomit()",
+  "title": "New rows are not dropped",
+  "setup": [
+    "train <- tibble(kg = c(1, NA, 3, 5), eur = c(5, 6, 7, 9))",
+    "new <- tibble(kg = c(NA, 4))"
+  ],
+  "code": [
+    "recipe(eur ~ kg, data = train) |>",
+    "  step_naomit(kg) |>",
+    "  prep() |>",
+    "  bake(new_data = new)"
+  ],
+  "look": {
+    "3": "bake(out, new_data = NULL)"
+  },
+  "notes": {
+    "1": "eur is the outcome, kg is there to predict it.",
+    "2": "One step in the plan.",
+    "3": "In prep() the row without kg is dropped. These rows train the model.",
+    "4": "Both new rows are still there."
+  },
+  "ask": "How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "step_naomit() has skip = TRUE by itself: it drops rows only in the training. New rows all stay, because each of them waits for a prediction.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_naomit(kg,",
+        "    skip = FALSE) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "why": "1 needs skip = FALSE. Then you get fewer predictions than new rows, and nothing says which one is missing."
+    },
+    {
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_naomit(kg) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "3 is bake(new_data = NULL): the rows of train as prep() left them."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the predictions",
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_naomit(kg) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  predict(new)"
+      ],
+      "say": "The row without kg is not lost, but its prediction is NA."
+    },
+    {
+      "label": "step_impute_mean()",
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_impute_mean(kg) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "say": "The gap gets 3, the mean of 1, 3 and 5 in train. Now every new row can have a prediction."
+    }
+  ],
+  "write": {
+    "goal": "both new rows, the gap filled from train",
+    "why": "step_impute_mean() keeps the mean of train and puts it into every gap, in new rows too.",
+    "code": [
+      "recipe(eur ~ kg, data = train) |>",
+      "  step_impute_mean(kg) |>",
+      "  prep() |>",
+      "  bake(new_data = new)"
+    ],
+    "early": {
+      "3": "prep() trains the steps that are there, and there is none yet.",
+      "4": "bake() uses what was learned, and nothing was learned yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "step_naomit(kg)"
+        ],
+        "why": "This drops rows in the training only. The gap in the new row stays."
+      }
+    ]
+  }
+}

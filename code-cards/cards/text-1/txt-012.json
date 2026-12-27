@@ -1,0 +1,58 @@
+{
+  "id": "txt-012",
+  "topic": "str_trunc()",
+  "title": "The dots count too",
+  "setup": [
+    "items <- tibble(item = c(\"Chocolate\", \"Tea\"), eur = c(4, 3))"
+  ],
+  "code": [
+    "items |>",
+    "  mutate(item =",
+    "    str_trunc(item, 6))"
+  ],
+  "notes": {
+    "3": "Six signs with the three dots. A short text stays as it is."
+  },
+  "ask": "How many letters of Chocolate are left?",
+  "answer": "str_count(out$item[1], \"[A-Za-z]\")",
+  "why": "The width is that of the finished text, dots included. Long names in a chart become short with str_trunc(), but two of them can become equal, and then their bars are added up.",
+  "wrong": [
+    {
+      "code": [
+        "items |>",
+        "  mutate(item =",
+        "    str_sub(item, 1, 6))"
+      ],
+      "why": "6 is str_sub(): it cuts without a sign that something is missing."
+    },
+    {
+      "code": [
+        "items |>",
+        "  mutate(item = str_trunc(item, 6,",
+        "    ellipsis = \"…\"))"
+      ],
+      "why": "5 needs the one sign … in place of three dots."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "two names become one",
+      "code": [
+        "tibble(item = c(\"Chocolate\",",
+        "    \"Chocomilk\"), eur = 4:5) |>",
+        "  count(item = str_trunc(item, 8),",
+        "    wt = eur)"
+      ],
+      "say": "Shorten a name only after you have counted."
+    },
+    {
+      "label": "cut in the middle",
+      "code": [
+        "items |>",
+        "  mutate(item = str_trunc(item, 6,",
+        "    side = \"center\"))"
+      ],
+      "say": "Useful for paths and codes, where the end matters."
+    }
+  ]
+}

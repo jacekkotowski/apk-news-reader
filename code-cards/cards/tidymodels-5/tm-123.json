@@ -1,0 +1,68 @@
+{
+  "id": "tm-123",
+  "topic": "learning a category from the outcome",
+  "title": "It explains half of pure chance",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "tibble(id = factor(rep(1:50, 2)),",
+    "    luck = rnorm(100)) |>",
+    "  recipe(luck ~ id, data = _) |>",
+    "  step_lencode_glm(id,",
+    "    outcome = vars(luck)) |>",
+    "  prep() |> bake(NULL) |>",
+    "  rsq(luck, id)"
+  ],
+  "look": {
+    "2": "head(out, 4)",
+    "5": "tibble(steps = length(out$steps))",
+    "6": "head(out, 4)"
+  },
+  "notes": {
+    "2": "50 customers with two rows each. The outcome is random.",
+    "5": "Each customer becomes the mean of their own two rows.",
+    "6": "So the predictor has seen the outcome of its own row."
+  },
+  "ask": "There is nothing to find. Which R² do the training rows show?",
+  "answer": "round(out$.estimate, 2)",
+  "why": "With few rows for each value the new column is a copy of the outcome. On other rows nothing is left of it. So put this step inside a workflow and look only at folds, and use step_lencode_mixed() for small groups.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(id = factor(rep(1:50, 2)),",
+        "    luck = rnorm(100)) |>",
+        "  mutate(id = as.numeric(id)) |>",
+        "  rsq(luck, id)"
+      ],
+      "why": "This is near to 0: the numbers of the customers say nothing."
+    },
+    {
+      "code": [
+        "tibble(luck = rnorm(100)) |>",
+        "  mutate(id = luck) |>",
+        "  rsq(luck, id)"
+      ],
+      "why": "1 would be the outcome itself."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "on folds",
+      "code": [
+        "tibble(id = factor(rep(1:50, 2)),",
+        "    luck = rnorm(100)) |>",
+        "  recipe(luck ~ id, data = _) |>",
+        "  step_lencode_glm(id,",
+        "    outcome = vars(luck)) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit_resamples(vfold_cv(tibble(",
+        "    id = factor(rep(1:50, 2)),",
+        "    luck = rnorm(100)), 5)) |>",
+        "  collect_metrics() |>",
+        "  select(.metric, mean)"
+      ],
+      "say": "On rows that the step has not seen, R² is near to 0."
+    }
+  ]
+}

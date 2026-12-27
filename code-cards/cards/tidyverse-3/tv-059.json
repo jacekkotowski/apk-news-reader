@@ -1,0 +1,87 @@
+{
+  "id": "tv-059",
+  "topic": "rows_upsert()",
+  "title": "The update that erased a city",
+  "setup": [
+    "old <- tibble(id = 1:3, city = c(\"Rome\", \"Oslo\", \"Bern\"), eur = c(5, 7, 9))",
+    "new <- tibble(id = c(2, 4), city = c(NA, \"Bari\"), eur = c(8, 3))"
+  ],
+  "code": [
+    "old |>",
+    "  rows_upsert(new, by = \"id\")"
+  ],
+  "notes": {
+    "2": "Client 2 is changed, client 4 is added."
+  },
+  "ask": "The new table does not know the city of client 2. What is it afterwards?",
+  "answer": "as.character(out$city[2])",
+  "why": "rows_upsert() writes over every column, also with a gap. What was known is gone. The function that only fills gaps is rows_patch().",
+  "wrong": [
+    {
+      "code": [
+        "old |>",
+        "  rows_patch(new, by = \"id\",",
+        "    unmatched = \"ignore\")"
+      ],
+      "why": "Oslo stays with rows_patch(), but then the new 8 euros are lost too: 7 was no gap."
+    },
+    {
+      "code": [
+        "old |>",
+        "  mutate(city = replace(",
+        "    city, 2, \"Bari\"))"
+      ],
+      "why": "Bari belongs to client 4. The rows are matched by id, not by their place."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "only what is known",
+      "code": [
+        "bind_rows(new, old) |>",
+        "  summarise(across(everything(),",
+        "    \\(x) first(x, na_rm = TRUE)),",
+        "    .by = id) |>",
+        "  arrange(id)"
+      ],
+      "say": "The newest known value of each column: the new table on top, then the first that is no gap."
+    },
+    {
+      "label": "only change, add nobody",
+      "code": [
+        "old |>",
+        "  rows_update(new, by = \"id\",",
+        "    unmatched = \"ignore\")"
+      ],
+      "say": "rows_update() stops when an id is not there. With \"ignore\" it passes over it."
+    }
+  ],
+  "write": {
+    "goal": "the old table with the new clients added",
+    "why": "Only the ids that are not there yet are added; the old rows stay as they were.",
+    "code": [
+      "old |>",
+      "  bind_rows(",
+      "    anti_join(new, old, by = \"id\")",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "semi_join(new, old, by = \"id\")"
+        ],
+        "why": "These are the clients who are there already."
+      },
+      {
+        "code": [
+          "anti_join(old, new, by = \"id\")"
+        ],
+        "why": "These are old rows once more."
+      }
+    ]
+  }
+}

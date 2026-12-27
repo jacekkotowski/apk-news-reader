@@ -1,0 +1,65 @@
+{
+  "id": "lf-017",
+  "topic": "colorNumeric() and its domain",
+  "title": "Too much for the scale",
+  "setup": [
+    "shops <- tribble(~city, ~lat, ~lng, ~eur,",
+    "  \"Rome\", 41.9, 12.5, 10,",
+    "  \"Bern\", 46.9, 7.4, 40,",
+    "  \"Oslo\", 59.9, 10.8, 90)"
+  ],
+  "code": [
+    "leaflet(shops) |>",
+    "  addTiles() |>",
+    "  addCircleMarkers(",
+    "    color = colorNumeric(",
+    "      \"viridis\",",
+    "      c(0, 50))(shops$eur))"
+  ],
+  "notes": {
+    "1": "Nothing to see yet.",
+    "2": "The background.",
+    "6": "The scale ends at 50. Oslo sold for 90 and gets the colour of a missing value."
+  },
+  "ask": "Oslo sold most, 90. Which colour does it get?",
+  "answer": "c(\"#808080\" = \"grey\", \"#fde725\" = \"yellow\", \"#440154\" = \"violet\")[[tolower(shape(out, 3)$colour)]]",
+  "why": "colorNumeric() does not stretch: a value outside the domain is grey, as if it were unknown. Take the domain from the data, or cut the values with pmin().",
+  "wrong": [
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addCircleMarkers(",
+        "    color = colorNumeric(",
+        "      \"viridis\",",
+        "      c(0, 90))(shops$eur))"
+      ],
+      "why": "Yellow is the top of viridis: the domain has to reach 90."
+    },
+    {
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addCircleMarkers(",
+        "    color = colorNumeric(",
+        "      \"viridis\", c(0, 90),",
+        "      reverse = TRUE)(shops$eur))"
+      ],
+      "why": "Violet is the top with reverse = TRUE."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "pmin()",
+      "code": [
+        "leaflet(shops) |>",
+        "  addTiles() |>",
+        "  addCircleMarkers(",
+        "    color = colorNumeric(",
+        "      \"viridis\", c(0, 50))(",
+        "        pmin(shops$eur, 50)))"
+      ],
+      "say": "Everything above 50 gets the last colour. The legend should then say “50 and more”."
+    }
+  ]
+}

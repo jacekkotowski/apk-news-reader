@@ -1,0 +1,54 @@
+{
+  "id": "big-005",
+  "topic": "compute_parquet() and factors",
+  "title": "Large comes before small",
+  "setup": [
+    "shirts <- tibble(size = factor(c(\"S\", \"M\", \"L\"), levels = c(\"S\", \"M\", \"L\")), sold = c(3, 9, 5))"
+  ],
+  "texts": {},
+  "code": [
+    "shirts |>",
+    "  as_duckdb_tibble() |>",
+    "  compute_parquet(\"s.parquet\") |>",
+    "  arrange(size)"
+  ],
+  "notes": {
+    "1": "A factor with the order S, M, L.",
+    "3": "Written into a file, and read from it again. A parquet file keeps numbers, dates and texts as they are. That is why it is better than a CSV."
+  },
+  "ask": "Which size comes first?",
+  "answer": "as.character(out$size[1])",
+  "why": "Parquet has no factors. size comes back as a text, and texts are sorted by the alphabet: L, M, S. Your chart then has the sizes in the wrong order. Set the levels again after reading, or keep a column with the number of the size.",
+  "wrong": [
+    {
+      "code": [
+        "shirts |>",
+        "  as_duckdb_tibble() |>",
+        "  arrange(size)"
+      ],
+      "why": "That is without the file in between: the factor is still there."
+    },
+    {
+      "code": [
+        "shirts |>",
+        "  arrange(desc(sold))"
+      ],
+      "why": "M is what sold best."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the levels again",
+      "code": [
+        "shirts |>",
+        "  as_duckdb_tibble() |>",
+        "  compute_parquet(\"s.parquet\") |>",
+        "  collect() |>",
+        "  mutate(size = factor(size,",
+        "    c(\"S\", \"M\", \"L\"))) |>",
+        "  arrange(size)"
+      ],
+      "say": "The order is back."
+    }
+  ]
+}

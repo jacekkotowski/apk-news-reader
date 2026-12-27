@@ -1,0 +1,129 @@
+{
+  "id": "dax-001",
+  "topic": "CALCULATE(…, column = value)",
+  "title": "One number in every row",
+  "setup": [
+    "Sales <- tibble(Shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\"), Item = c(\"tea\", \"jam\", \"tea\", \"jam\"), Eur = c(10, 20, 5, 15))"
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Sales[Item]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "Tea = CALCULATE(",
+    "  [Sold],",
+    "  Sales[Item] = \"tea\"",
+    ")"
+  ],
+  "ask": "In a table by Item, what is Tea for jam?",
+  "answer": "out$Tea[out$Item == \"jam\"]",
+  "why": "Sales[Item] = \"tea\" is short for FILTER(ALL(Sales[Item]), …). It takes the place of the filter that the row jam has, so every row shows the tea sales.",
+  "steps": [
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "run": [
+        "EVALUATE",
+        "FILTER(ALL(Sales[Item]), Sales[Item] = \"tea\")"
+      ],
+      "note": "First the filter: a table with one column. It takes the place of any other filter on Item."
+    },
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "note": "Then Sold, once for each row of the report, always with the filter tea."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Tea = CALCULATE(",
+        "  [Sold],",
+        "  KEEPFILTERS(Sales[Item] = \"tea\")",
+        ")"
+      ],
+      "why": "blank needs both filters at once, jam and tea. CALCULATE does not add its filter to the one of the row, unless it is told to."
+    },
+    {
+      "code": [
+        "Tea = [Sold]"
+      ],
+      "why": "35 are the jam sales, the filter of the row alone. CALCULATE has replaced it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "KEEPFILTERS",
+      "code": [
+        "Tea = CALCULATE(",
+        "  [Sold],",
+        "  KEEPFILTERS(Sales[Item] = \"tea\")",
+        ")"
+      ],
+      "say": "KEEPFILTERS adds the filter to the one of the row. No sale is jam and tea."
+    },
+    {
+      "label": "by Shop",
+      "code": [
+        "Tea = CALCULATE(",
+        "  [Sold],",
+        "  Sales[Item] = \"tea\"",
+        ")"
+      ],
+      "visual": {
+        "by": [
+          "Sales[Shop]"
+        ],
+        "show": [
+          "Sold"
+        ]
+      },
+      "say": "The filter is only on Item. The rows filter Shop, and that stays."
+    }
+  ],
+  "write": {
+    "goal": "the tea sales, only in the row of tea",
+    "why": "KEEPFILTERS keeps the filter of the row as well, and only tea fits both.",
+    "code": [
+      "Tea = CALCULATE(",
+      "  [Sold],",
+      "  KEEPFILTERS(Sales[Item] = \"tea\")",
+      ")"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Sales[Item] = \"tea\""
+        ],
+        "why": "This replaces the filter of the row, so jam shows the tea sales too."
+      },
+      {
+        "code": [
+          "ALL(Sales[Item])"
+        ],
+        "why": "ALL takes the filter on Item away and puts nothing in its place."
+      },
+      {
+        "code": [
+          "VALUES(Sales[Item])"
+        ],
+        "why": "VALUES gives back the item of the row, so nothing changes."
+      }
+    ]
+  }
+}

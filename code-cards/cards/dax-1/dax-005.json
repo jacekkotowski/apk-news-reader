@@ -1,0 +1,100 @@
+{
+  "id": "dax-005",
+  "topic": "a total with IF",
+  "title": "The total does not add up the rows",
+  "setup": [
+    "Sales <- tibble(Shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\"), Item = c(\"tea\", \"jam\", \"tea\", \"jam\"), Eur = c(10, 20, 5, 15))"
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Sales[Item]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "Bonus =",
+    "IF([Sold] > 20, 5, 1)"
+  ],
+  "ask": "In a table by Item, what is Bonus in the total?",
+  "answer": "out$Bonus[out$Item == \"Total\"]",
+  "why": "The total uses the same formula without a filter on Item. All sales are 50, more than 20, so it gives 5. It does not look at the rows above.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "note": "The formula runs three times: for jam, for tea, and for both together."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Bonus = SUMX(",
+        "  VALUES(Sales[Item]),",
+        "  IF([Sold] > 20, 5, 1)",
+        ")"
+      ],
+      "why": "6 is 5 + 1. A total never adds up the rows by itself."
+    },
+    {
+      "code": [
+        "Bonus =",
+        "IF(",
+        "  HASONEVALUE(Sales[Item]),",
+        "  IF([Sold] > 20, 5, 1)",
+        ")"
+      ],
+      "why": "blank needs a test such as HASONEVALUE. Without one the total gets a number too."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "over 40",
+      "code": [
+        "Bonus =",
+        "IF([Sold] > 40, 5, 1)"
+      ],
+      "say": "No item sells more than 40, but both together do."
+    }
+  ],
+  "write": {
+    "goal": "a bonus whose total adds up the rows",
+    "why": "SUMX goes through the items and adds up. In a row there is one item, in the total there are two.",
+    "code": [
+      "Bonus = SUMX(",
+      "  VALUES(Sales[Item]),",
+      "  IF([Sold] > 20, 5, 1)",
+      ")"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Sales"
+        ],
+        "why": "This goes through single sales. None of them is over 20."
+      },
+      {
+        "code": [
+          "ALL(Sales[Item])"
+        ],
+        "why": "ALL gives both items in every row, so each row shows the total."
+      },
+      {
+        "code": [
+          "VALUES(Sales[Shop])"
+        ],
+        "why": "This goes through the shops, not the items."
+      }
+    ]
+  }
+}

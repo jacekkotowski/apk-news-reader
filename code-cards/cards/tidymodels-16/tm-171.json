@@ -1,0 +1,76 @@
+{
+  "id": "tm-171",
+  "topic": "model_parts()",
+  "title": "The loss is not the importance",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "lm(mpg ~ wt + hp, mtcars) |>",
+    "  explain(select(mtcars, wt, hp),",
+    "    mtcars$mpg,",
+    "    verbose = FALSE) |>",
+    "  model_parts() |>",
+    "  as_tibble() |>",
+    "  filter(permutation == 0) |>",
+    "  select(variable, dropout_loss)"
+  ],
+  "look": {
+    "1": "select(tidy(out), term, estimate)",
+    "4": "tibble(model = class(out$model), rows = nrow(out$data))",
+    "5": "as_tibble(out) |> filter(permutation == 0) |> select(variable, dropout_loss)",
+    "6": "head(select(out, variable, permutation, dropout_loss), 4)",
+    "7": "select(out, variable, dropout_loss)"
+  },
+  "notes": {
+    "4": "The explainer of DALEX: the model, the data and the truth in one object.",
+    "5": "Each column is shuffled, and the model predicts again. The loss is the rmse. _full_model_ is without shuffling, _baseline_ with everything shuffled.",
+    "6": "Ten shuffles for each column. permutation 0 is their mean."
+  },
+  "ask": "By how much does the error grow when hp is shuffled?",
+  "answer": "round(out$dropout_loss[out$variable == \"hp\"] - out$dropout_loss[out$variable == \"_full_model_\"], 1)",
+  "why": "dropout_loss is the whole error after shuffling, not the harm. A column that does nothing has the loss of the full model, not 0. Subtract it, or say type = \"difference\".",
+  "wrong": [
+    {
+      "code": [
+        "lm(mpg ~ wt + hp, mtcars) |>",
+        "  explain(select(mtcars, wt, hp),",
+        "    mtcars$mpg,",
+        "    verbose = FALSE) |>",
+        "  model_parts() |>",
+        "  as_tibble() |>",
+        "  filter(permutation == 0) |>",
+        "  select(variable, dropout_loss)"
+      ],
+      "answer": "round(out$dropout_loss[out$variable == \"hp\"], 1)",
+      "why": "3.8 is dropout_loss itself: the whole error, not the growth."
+    },
+    {
+      "code": [
+        "lm(mpg ~ wt + hp, mtcars) |>",
+        "  augment() |>",
+        "  summarise(loss =",
+        "    sqrt(mean(.resid^2)))"
+      ],
+      "answer": "round(out$loss, 1)",
+      "why": "2.5 is the error of the full model."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "type = \"difference\"",
+      "code": [
+        "lm(mpg ~ wt + hp, mtcars) |>",
+        "  explain(select(mtcars, wt, hp),",
+        "    mtcars$mpg,",
+        "    verbose = FALSE) |>",
+        "  model_parts(",
+        "    type = \"difference\") |>",
+        "  as_tibble() |>",
+        "  filter(permutation == 0) |>",
+        "  select(variable, dropout_loss)"
+      ],
+      "say": "Now a column that does nothing has 0."
+    }
+  ]
+}

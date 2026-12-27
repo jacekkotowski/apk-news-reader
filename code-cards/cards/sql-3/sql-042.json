@@ -1,0 +1,79 @@
+{
+  "id": "sql-042",
+  "topic": "LATERAL",
+  "title": "The last two of each",
+  "setup": [
+    "shops <- tibble(shop = c(\"Oslo\", \"Rome\", \"Bern\"))",
+    "sales <- tibble(shop = c(\"Oslo\", \"Rome\", \"Rome\", \"Rome\"), day = c(4L, 1L, 2L, 3L))"
+  ],
+  "order": [
+    "shop",
+    "day"
+  ],
+  "code": [
+    "SELECT s.shop, day",
+    "FROM shops s, LATERAL (",
+    "  SELECT day FROM sales",
+    "  WHERE shop = s.shop",
+    "  ORDER BY day DESC LIMIT 2)"
+  ],
+  "ask": "The last two sales of each shop. How many rows?",
+  "answer": "nrow(out)",
+  "why": "LATERAL may use s.shop, the row on its left, so LIMIT counts for each shop: 1 for Oslo, 2 for Rome. A comma is an inner join, so a shop without a sale is dropped.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "run": [
+        "FROM shops"
+      ],
+      "note": "Three shops. Bern sold nothing."
+    },
+    {
+      "lines": [
+        1,
+        5
+      ],
+      "note": "The query in brackets runs for each shop. For Bern it gives nothing, and Bern goes."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT shop, day",
+        "FROM sales",
+        "ORDER BY day DESC LIMIT 2"
+      ],
+      "why": "2 is a LIMIT for the whole table."
+    },
+    {
+      "code": [
+        "SELECT s.shop, day",
+        "FROM shops s",
+        "LEFT JOIN LATERAL (",
+        "  SELECT day FROM sales",
+        "  WHERE shop = s.shop",
+        "  ORDER BY day DESC LIMIT 2",
+        ") ON true"
+      ],
+      "why": "4 needs LEFT JOIN LATERAL … ON true, which keeps Bern."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "LEFT JOIN LATERAL",
+      "code": [
+        "SELECT s.shop, day",
+        "FROM shops s",
+        "LEFT JOIN LATERAL (",
+        "  SELECT day FROM sales",
+        "  WHERE shop = s.shop",
+        "  ORDER BY day DESC LIMIT 2",
+        ") ON true"
+      ],
+      "say": "Bern stays, with NULL."
+    }
+  ]
+}

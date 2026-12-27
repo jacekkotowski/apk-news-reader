@@ -1,0 +1,82 @@
+{
+  "id": "mov-002",
+  "topic": "slide_dbl + .complete",
+  "title": "The window is not full yet",
+  "setup": [
+    "sales <- tibble(day = 1:4, sold = c(10, 20, 60, 30))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(avg = slide_dbl(",
+    "    sold, mean, .before = 2",
+    "  ))"
+  ],
+  "ask": "What is avg on day 2?",
+  "answer": "out$avg[2]",
+  "why": "Only two days exist so far, and slide_dbl() takes what is there: (10 + 20) / 2. The first averages come from fewer days than the others.",
+  "notes": {
+    "1": "Nothing is known about the days before day 1.",
+    "4": "Day 1 is an average of one day, day 2 of two, the rest of three."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, mean, .before = 2,",
+        "    .complete = TRUE",
+        "  ))"
+      ],
+      "why": "NA needs .complete = TRUE. Then a window that is not full gives no value."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, sum, .before = 2) / 3",
+        "  )"
+      ],
+      "why": "10 is the sum so far divided by 3, although there are only two days."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "only full windows",
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, mean, .before = 2,",
+        "    .complete = TRUE",
+        "  ))"
+      ],
+      "say": "Now all averages are from three days and can be compared."
+    }
+  ],
+  "write": {
+    "goal": "the days that beat their own 3-day average",
+    "why": "First each day needs its average, then it can be compared with it.",
+    "code": [
+      "sales |>",
+      "  mutate(avg = slide_dbl(",
+      "    sold, mean, .before = 2)) |>",
+      "  filter(sold > avg)"
+    ],
+    "early": {
+      "4": "There is no avg yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(avg = mean(sold))"
+        ],
+        "why": "This is one average for the whole table, the same for every day."
+      },
+      {
+        "code": [
+          "filter(sold > mean(sold))"
+        ],
+        "why": "This compares with the average of all days, and it takes days out before the window can use them."
+      }
+    ]
+  }
+}

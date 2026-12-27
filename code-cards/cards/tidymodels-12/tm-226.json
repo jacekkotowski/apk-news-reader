@@ -1,0 +1,71 @@
+{
+  "id": "tm-226",
+  "topic": "stop_iter without a validation set",
+  "title": "It watches the wrong rows",
+  "setup": [
+    "set.seed(1)"
+  ],
+  "code": [
+    "tibble(x = runif(300, 0, 10),",
+    "    y = 5 * sin(x) +",
+    "      rnorm(300, sd = 2)) |>",
+    "  fit(boost_tree(\"regression\",",
+    "      trees = 2000,",
+    "      stop_iter = 10) |>",
+    "    set_engine(\"xgboost\"),",
+    "    y ~ x, data = _) |>",
+    "  extract_fit_engine() |>",
+    "  xgboost::xgb.attributes() |>",
+    "  as_tibble()"
+  ],
+  "look": {
+    "3": "tibble(rows = nrow(out), columns = ncol(out))",
+    "8": "tibble(engine = out$spec$engine)",
+    "9": "tibble(value = \"the model of xgboost itself\")",
+    "10": "as_tibble(out)"
+  },
+  "notes": {
+    "3": "A wave with noise: no model can be better than about 2.",
+    "8": "stop_iter = 10: stop when ten trees in a row bring nothing.",
+    "11": "best_score is the rmse the engine has watched."
+  },
+  "ask": "The noise is 2. Why does the engine believe in an rmse far below 2?",
+  "answer": "if (out$best_score < 1.7) \"it watches the training rows\" else \"?\"",
+  "why": "Without validation = the engine watches the rows it learns from, and there each tree helps, so it goes on for hundreds of trees. With validation = 0.2 in set_engine() it puts a fifth aside, stops after a few trees, and you need not tune trees at all.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(x = \"it found the wave\")"
+      ],
+      "answer": "out$x",
+      "why": "The wave explains everything but the noise of 2. Below that it learns the noise."
+    },
+    {
+      "code": [
+        "tibble(x = \"it stopped too early\")"
+      ],
+      "answer": "out$x",
+      "why": "It went on far too long: look at best_iteration."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "validation = 0.2",
+      "code": [
+        "tibble(x = runif(300, 0, 10),",
+        "    y = 5 * sin(x) +",
+        "      rnorm(300, sd = 2)) |>",
+        "  fit(boost_tree(\"regression\",",
+        "      trees = 2000,",
+        "      stop_iter = 10) |>",
+        "    set_engine(\"xgboost\",",
+        "      validation = 0.2),",
+        "    y ~ x, data = _) |>",
+        "  extract_fit_engine() |>",
+        "  xgboost::xgb.attributes() |>",
+        "  as_tibble()"
+      ],
+      "say": "It stops early, and the rmse is an honest one."
+    }
+  ]
+}

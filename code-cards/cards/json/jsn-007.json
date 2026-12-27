@@ -1,0 +1,65 @@
+{
+  "id": "jsn-007",
+  "topic": "toJSON(na = \"null\")",
+  "title": "Please forget my phone number",
+  "setup": [
+    "clients <- tibble(id = 1:2, phone = c(\"12 34\", NA))"
+  ],
+  "code": [
+    "clients |>",
+    "  toJSON() |>",
+    "  fromJSON(",
+    "    simplifyVector = FALSE) |>",
+    "  map(names) |>",
+    "  tibble(keys = _)"
+  ],
+  "look": {
+    "4": "tibble(sent = map_chr(out, \\(x) as.character(toJSON(x, auto_unbox = TRUE))))",
+    "5": "tibble(keys = out)"
+  },
+  "notes": {
+    "1": "Client 2 wants the number deleted.",
+    "4": "What the service gets for each client.",
+    "6": "The keys that it sees."
+  },
+  "ask": "Which keys does the service see for client 2?",
+  "answer": "str_flatten_comma(out$keys[[2]])",
+  "why": "A row with NA is sent without that key. Many services read this as “leave it as it is”, so the old number stays. na = \"null\" sends the key with null: that means “empty it”.",
+  "wrong": [
+    {
+      "code": [
+        "clients |>",
+        "  toJSON(na = \"null\") |>",
+        "  fromJSON(",
+        "    simplifyVector = FALSE) |>",
+        "  map(names) |>",
+        "  tibble(keys = _)"
+      ],
+      "why": "That needs na = \"null\"."
+    },
+    {
+      "code": [
+        "tibble(keys = list(1, \"phone\"))"
+      ],
+      "why": "id is there, and it is the phone that is missing."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "what is sent",
+      "code": [
+        "clients |>",
+        "  toJSON()"
+      ],
+      "say": "The second one has only an id."
+    },
+    {
+      "label": "with na = \"null\"",
+      "code": [
+        "clients |>",
+        "  toJSON(na = \"null\")"
+      ],
+      "say": "Now the service knows that the number has to go."
+    }
+  ]
+}

@@ -1,0 +1,3069 @@
+{
+  "format": 2,
+  "id": "pointblank",
+  "lang": "tidymodels",
+  "title": "Checking data with pointblank",
+  "subject": "Tidyverse",
+  "about": "Rules for a table that comes every day: what the checks count, and what they let through.",
+  "rules": [
+    "NA fails unless na_pass = TRUE.",
+    "Name the key: rows_distinct(id).",
+    "warn_at below 1 is a share, from 1 on a number of rows.",
+    "0 rows checked is no success.",
+    "A check takes no row away.",
+    "row_count_match() after each join.",
+    "all_passed() first: a check that could not run has NA."
+  ],
+  "cards": [
+    {
+      "id": "chk-001",
+      "topic": "col_vals_gt(na_pass = )",
+      "title": "Is a gap a mistake?",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "-1"
+            ],
+            [
+              "3",
+              "NA"
+            ],
+            [
+              "4",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  interrogate()"
+      ],
+      "ask": "Rows 1 and 4 are above 0, row 2 is not, row 3 is NA. How many rows pass?",
+      "right": "2",
+      "why": "NA does not pass, because na_pass = FALSE is the default of every col_vals_ check. That is strict and mostly right. If a gap is allowed, say na_pass = TRUE and check the gaps on their own with col_vals_not_null(), so that you see which of the two went wrong.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "sales |>",
+            "  create_agent() |>",
+            "  col_vals_gt(eur, 0,",
+            "    na_pass = TRUE) |>",
+            "  interrogate()"
+          ],
+          "why": "That needs na_pass = TRUE.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gt",
+              "eur",
+              "4",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "sales |>",
+            "  create_agent() |>",
+            "  col_vals_gt(id, 0) |>",
+            "  interrogate()"
+          ],
+          "why": "All four rows would pass a check of id.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gt",
+              "id",
+              "4",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "-1"
+            ],
+            [
+              "3",
+              "NA"
+            ],
+            [
+              "4",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "An agent collects checks for this table.",
+          "words": "a plan without checks"
+        },
+        {
+          "line": 3,
+          "note": "Only a plan. Nothing has been checked yet.",
+          "words": "a plan with 1 check, not run yet"
+        },
+        {
+          "line": 4,
+          "note": "Now the checks run, and none of them stops your code.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gt",
+              "eur",
+              "4",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "which rows are bad?",
+          "code": [
+            "sales |>",
+            "  create_agent() |>",
+            "  col_vals_gt(eur, 0) |>",
+            "  interrogate() |>",
+            "  get_data_extracts(i = 1)"
+          ],
+          "say": "i is the number of the check. The rows come as a table: send them to whoever can repair them.",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2",
+              "-1"
+            ],
+            [
+              "3",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "two questions",
+          "code": [
+            "sales |>",
+            "  create_agent() |>",
+            "  col_vals_gt(eur, 0,",
+            "    na_pass = TRUE) |>",
+            "  col_vals_not_null(eur) |>",
+            "  interrogate()"
+          ],
+          "say": "One value is wrong, and one is missing.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gt",
+              "eur",
+              "4",
+              "3"
+            ],
+            [
+              "col_vals_not_null",
+              "eur",
+              "4",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "without interrogate()",
+          "code": [
+            "sales |>",
+            "  create_agent() |>",
+            "  col_vals_gt(eur, 0) |>",
+            "  all_passed()"
+          ],
+          "say": "A forgotten interrogate() is found here.",
+          "stop": "the agent hasn't performed an interrogation"
+        }
+      ],
+      "write": {
+        "goal": "the rows whose eur is not above 0",
+        "why": "Plan, run, then take the rows of check 1.",
+        "first": [
+          "sales |>",
+          "  create_agent() |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2",
+              "-1"
+            ],
+            [
+              "3",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a plan without checks"
+        },
+        "lines": [
+          {
+            "code": [
+              "col_vals_gt(eur, 0)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "interrogate()"
+            ],
+            "why": "The plan has no check yet."
+          },
+          {
+            "code": [
+              "get_data_extracts(i = 1)"
+            ],
+            "why": "Nothing has been checked yet."
+          },
+          {
+            "code": [
+              "col_vals_lt(eur, 0)"
+            ],
+            "why": "Then the good rows are the bad ones."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "words": "a plan with 1 check, not run yet"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "check",
+              "column",
+              "rows",
+              "pass"
+            ],
+            "rows": [
+              [
+                "col_vals_gt",
+                "eur",
+                "4",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2",
+                "-1"
+              ],
+              [
+                "3",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "check",
+              "column",
+              "rows",
+              "pass"
+            ],
+            "rows": [
+              [
+                "col_vals_gt",
+                "eur",
+                "4",
+                "2"
+              ],
+              [
+                "col_vals_lt",
+                "eur",
+                "NA",
+                "NA"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "the `agent` has not yet performed an interrogation"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "words": "a plan with 2 checks, not run yet"
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "check",
+              "rows",
+              "pass"
+            ],
+            "rows": [],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "the `agent` has not yet performed an interrogation"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "words": "a plan with 1 check, not run yet"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chk-002",
+      "topic": "rows_distinct(id)",
+      "title": "The same order twice, but not quite",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "2",
+              "9"
+            ],
+            [
+              "3",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "orders |>",
+        "  create_agent() |>",
+        "  rows_distinct() |>",
+        "  interrogate()"
+      ],
+      "ask": "Order 2 is there twice. How many rows pass?",
+      "right": "4",
+      "why": "Without a column rows_distinct() asks whether whole rows are equal, and 7 is not 9. The dangerous doubles are those with the same key and other values, because a join multiplies them. So name the key.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "orders |>",
+            "  create_agent() |>",
+            "  rows_distinct(id) |>",
+            "  interrogate()"
+          ],
+          "why": "That is rows_distinct(id): both rows of order 2 fail.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "rows_distinct",
+              "id",
+              "4",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "orders |>",
+            "  distinct(id) |>",
+            "  create_agent() |>",
+            "  rows_distinct() |>",
+            "  interrogate()"
+          ],
+          "why": "That is after distinct(id), which has already taken one out.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "rows_distinct",
+              "id",
+              "3",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Order 2 came twice, the second time with another price.",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "2",
+              "9"
+            ],
+            [
+              "3",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a plan without checks"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a plan with 1 check, not run yet"
+        },
+        {
+          "line": 4,
+          "note": "Checked over all columns together.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "rows_distinct",
+              "id, eur",
+              "4",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "which rows?",
+          "code": [
+            "orders |>",
+            "  create_agent() |>",
+            "  rows_distinct(id) |>",
+            "  interrogate() |>",
+            "  get_data_extracts(i = 1)"
+          ],
+          "say": "Both of them, so you can see what is different.",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2",
+              "7"
+            ],
+            [
+              "2",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "chk-003",
+      "topic": "action_levels(warn_at = )",
+      "title": "A warning at one hundred percent?",
+      "data": [],
+      "model": [
+        "payments: id, eur; 100 rows, two of them below 0"
+      ],
+      "code": [
+        "payments |>",
+        "  create_agent(actions =",
+        "    action_levels(warn_at = 1)) |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  interrogate() |>",
+        "  get_agent_report(",
+        "    display_table = FALSE) |>",
+        "  select(units, n_pass, W)"
+      ],
+      "ask": "2 of 100 rows are bad, and warn_at is 1. Is there a warning?",
+      "right": "TRUE",
+      "why": "A number below 1 is a share, and 1 or more is a number of rows. So 1 means “one bad row”, not “all of them”, and 0.99 means 99 %. The same goes for stop_at and for threshold in the test_ functions.",
+      "wrong": [
+        {
+          "text": "FALSE",
+          "code": [
+            "payments |>",
+            "  create_agent(actions =",
+            "    action_levels(",
+            "      warn_at = 0.05)) |>",
+            "  col_vals_gt(eur, 0) |>",
+            "  interrogate() |>",
+            "  get_agent_report(",
+            "    display_table = FALSE) |>",
+            "  select(units, n_pass, W)"
+          ],
+          "why": "That is with 0.05, five percent. Here only two percent are bad.",
+          "cols": [
+            "units",
+            "n_pass",
+            "W"
+          ],
+          "rows": [
+            [
+              "100",
+              "98",
+              "FALSE"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "NA",
+          "code": [
+            "payments |>",
+            "  create_agent() |>",
+            "  col_vals_gt(eur, 0) |>",
+            "  interrogate() |>",
+            "  get_agent_report(",
+            "    display_table = FALSE) |>",
+            "  select(units, n_pass, W)"
+          ],
+          "why": "That is without action_levels(): the rows are counted, and nobody judges them.",
+          "cols": [
+            "units",
+            "n_pass",
+            "W"
+          ],
+          "rows": [
+            [
+              "100",
+              "98",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "rows",
+            "below_0"
+          ],
+          "rows": [
+            [
+              "100",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a plan without checks"
+        },
+        {
+          "line": 4,
+          "note": "",
+          "words": "a plan with 1 check, not run yet"
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gt",
+              "eur",
+              "100",
+              "98"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "The report as a table instead of a page. W is TRUE when there is a warning.",
+          "cols": [
+            "type",
+            "units",
+            "n_pass",
+            "W"
+          ],
+          "rows": [
+            [
+              "col_vals_gt",
+              "100",
+              "98",
+              "TRUE"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            "units",
+            "n_pass",
+            "W"
+          ],
+          "rows": [
+            [
+              "100",
+              "98",
+              "TRUE"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "two levels",
+          "code": [
+            "payments |>",
+            "  create_agent(actions =",
+            "    action_levels(warn_at = 1,",
+            "      stop_at = 0.05)) |>",
+            "  col_vals_gt(eur, 0) |>",
+            "  interrogate() |>",
+            "  get_agent_report(",
+            "    display_table = FALSE) |>",
+            "  select(n_pass, W, S)"
+          ],
+          "say": "One bad row is worth a look, five percent are a reason to stop.",
+          "cols": [
+            "n_pass",
+            "W",
+            "S"
+          ],
+          "rows": [
+            [
+              "98",
+              "TRUE",
+              "FALSE"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "chk-004",
+      "topic": "segments = vars(shop)",
+      "title": "Ninety percent are fine",
+      "data": [],
+      "model": [
+        "sales: shop, eur; 300 rows, a hundred from each shop"
+      ],
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_gt(eur, 0,",
+        "    segments = vars(shop)) |>",
+        "  interrogate()"
+      ],
+      "ask": "10 % of the rows are bad. What percent of the rows pass in the worst shop?",
+      "right": "70",
+      "why": "All bad rows come from shop C, and there it is nearly every third one. A limit of 10 % for the whole table would have let that pass. Check by source: a till, a country, a day.",
+      "wrong": [
+        {
+          "text": "90",
+          "code": [
+            "sales |>",
+            "  create_agent() |>",
+            "  col_vals_gt(eur, 0) |>",
+            "  interrogate()"
+          ],
+          "why": "That is all shops together.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gt",
+              "eur",
+              "300",
+              "270"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "100",
+          "code": [
+            "sales |>",
+            "  filter(shop == \"A\") |>",
+            "  create_agent() |>",
+            "  col_vals_gt(eur, 0) |>",
+            "  interrogate()"
+          ],
+          "why": "That is the best shop.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gt",
+              "eur",
+              "100",
+              "100"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "30 of 300 rows are bad, 10 %.",
+          "cols": [
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "0",
+              "30"
+            ],
+            [
+              "5",
+              "270"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a plan without checks"
+        },
+        {
+          "line": 4,
+          "note": "One line, but three checks.",
+          "words": "a plan with 3 checks, not run yet"
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "check",
+            "part",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gt",
+              "A",
+              "100",
+              "100"
+            ],
+            [
+              "col_vals_gt",
+              "B",
+              "100",
+              "100"
+            ],
+            [
+              "col_vals_gt",
+              "C",
+              "100",
+              "70"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "all shops together",
+          "code": [
+            "sales |>",
+            "  create_agent() |>",
+            "  col_vals_gt(eur, 0) |>",
+            "  interrogate()"
+          ],
+          "say": "One check, and the answer is a mean over good and bad shops.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gt",
+              "eur",
+              "300",
+              "270"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "chk-005",
+      "topic": "preconditions = ",
+      "title": "All of nothing passed",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "id",
+            "state",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "Paid",
+              "5"
+            ],
+            [
+              "2",
+              "Paid",
+              "-2"
+            ],
+            [
+              "3",
+              "Open",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "orders |>",
+        "  create_agent() |>",
+        "  col_vals_gt(eur, 0,",
+        "    preconditions = \\(d) d |>",
+        "      filter(state == \"paid\")) |>",
+        "  interrogate()"
+      ],
+      "ask": "How many rows are checked?",
+      "right": "0",
+      "why": "“Paid” has a capital letter, so nothing is left, and 0 of 0 rows fail. all_passed() says TRUE. An empty check looks like a good one, so look at the number of rows, not only at the result.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "orders |>",
+            "  create_agent() |>",
+            "  col_vals_gt(eur, 0,",
+            "    preconditions = \\(d) d |>",
+            "      filter(state == \"Paid\")) |>",
+            "  interrogate()"
+          ],
+          "why": "That is with \"Paid\".",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gt",
+              "eur",
+              "2",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "orders |>",
+            "  create_agent() |>",
+            "  col_vals_gt(eur, 0) |>",
+            "  interrogate()"
+          ],
+          "why": "That is without the precondition.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gt",
+              "eur",
+              "3",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "state",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "Paid",
+              "5"
+            ],
+            [
+              "2",
+              "Paid",
+              "-2"
+            ],
+            [
+              "3",
+              "Open",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a plan without checks"
+        },
+        {
+          "line": 5,
+          "note": "Only the paid orders have to be above 0. The precondition is applied before the check, and only for it.",
+          "words": "a plan with 1 check, not run yet"
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gt",
+              "eur",
+              "0",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with \"Paid\"",
+          "code": [
+            "orders |>",
+            "  create_agent() |>",
+            "  col_vals_gt(eur, 0,",
+            "    preconditions = \\(d) d |>",
+            "      filter(state == \"Paid\")) |>",
+            "  interrogate()"
+          ],
+          "say": "One of the two fails, and that is order 2.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gt",
+              "eur",
+              "2",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "is every state known?",
+          "code": [
+            "orders |>",
+            "  create_agent() |>",
+            "  col_vals_in_set(state,",
+            "    c(\"Paid\", \"Open\")) |>",
+            "  interrogate()"
+          ],
+          "say": "With this check you hear of it when somebody starts to write “paid”.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_in_set",
+              "state",
+              "3",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "chk-006",
+      "topic": "warn_on_fail()",
+      "title": "A guard in the middle of a pipeline",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "-1"
+            ],
+            [
+              "3",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  col_vals_gt(eur, 0,",
+        "    actions = warn_on_fail()) |>",
+        "  summarise(eur = sum(eur))"
+      ],
+      "ask": "Row 2 fails the check. What is the sum?",
+      "right": "12",
+      "why": "A check takes nothing away. With warn_on_fail() it warns, and the bad row is still in the sum. Without actions one bad row is enough to stop it, and that is what you want in a report that runs at night: better none than a wrong one.",
+      "wrong": [
+        {
+          "text": "13",
+          "code": [
+            "sales |>",
+            "  filter(eur > 0) |>",
+            "  col_vals_gt(eur, 0) |>",
+            "  summarise(eur = sum(eur))"
+          ],
+          "why": "That needs a filter(). A check is not one.",
+          "cols": [
+            "eur"
+          ],
+          "rows": [
+            [
+              "13"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "8",
+          "code": [
+            "sales |>",
+            "  slice_max(eur) |>",
+            "  summarise(eur = sum(eur))"
+          ],
+          "why": "That is the best row alone.",
+          "cols": [
+            "eur"
+          ],
+          "rows": [
+            [
+              "8"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "-1"
+            ],
+            [
+              "3",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Without an agent the check stands in the pipeline and hands the table on.",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "-1"
+            ],
+            [
+              "3",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": [],
+          "says": "Exceedance of failed test units where values in `eur` should have been > `0`."
+        },
+        {
+          "line": 4,
+          "note": "And the pipeline goes on.",
+          "cols": [
+            "eur"
+          ],
+          "rows": [
+            [
+              "12"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": [],
+          "says": "Exceedance of failed test units where values in `eur` should have been > `0`."
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without actions",
+          "code": [
+            "sales |>",
+            "  col_vals_gt(eur, 0) |>",
+            "  summarise(eur = sum(eur))"
+          ],
+          "say": "It stops, and tells the column and the number of bad rows.",
+          "stop": "exceedance of failed test units where values in `eur` should have been > `0`"
+        }
+      ]
+    },
+    {
+      "id": "chk-007",
+      "topic": "get_sundered_data()",
+      "title": "The good part with the doubles in it",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "2",
+              "9"
+            ],
+            [
+              "3",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "orders |>",
+        "  create_agent() |>",
+        "  rows_distinct(id) |>",
+        "  interrogate() |>",
+        "  get_sundered_data(\"pass\")"
+      ],
+      "ask": "How many rows are in the good part?",
+      "right": "4",
+      "why": "get_sundered_data() knows only checks that look at one row alone, such as col_vals_gt(). Whether a row is a double depends on the others, so rows_distinct() is passed over without a word. Take doubles out yourself with distinct().",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "orders |>",
+            "  filter(n() == 1, .by = id)"
+          ],
+          "why": "Those are the rows that pass, and it is what one expects here.",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "3",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "orders |>",
+            "  distinct(id, .keep_all = TRUE)"
+          ],
+          "why": "That is with distinct(id): one of the two stays.",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "3",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "2",
+              "9"
+            ],
+            [
+              "3",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a plan without checks"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a plan with 1 check, not run yet"
+        },
+        {
+          "line": 4,
+          "note": "Two rows fail.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "rows_distinct",
+              "id",
+              "4",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "It cuts the table in two: the rows that pass every check, and the others.",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "2",
+              "9"
+            ],
+            [
+              "3",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a check of single rows",
+          "code": [
+            "orders |>",
+            "  create_agent() |>",
+            "  col_vals_lt(eur, 8) |>",
+            "  interrogate() |>",
+            "  get_sundered_data(\"pass\")"
+          ],
+          "say": "Here it works: the 9 is out.",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "3",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "the bad part",
+          "code": [
+            "orders |>",
+            "  create_agent() |>",
+            "  col_vals_lt(eur, 8) |>",
+            "  interrogate() |>",
+            "  get_sundered_data(\"fail\")"
+          ],
+          "say": "For the person who has to repair it.",
+          "cols": [
+            "id",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "chk-008",
+      "topic": "conjointly()",
+      "title": "Two checks, two different rows",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "id",
+            "eur",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "Rome"
+            ],
+            [
+              "2",
+              "-1",
+              "Oslo"
+            ],
+            [
+              "3",
+              "6",
+              "NA"
+            ],
+            [
+              "4",
+              "8",
+              "Bern"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  conjointly(",
+        "    ~ col_vals_gt(., eur, 0),",
+        "    ~ col_vals_not_null(.,",
+        "        city)) |>",
+        "  interrogate()"
+      ],
+      "ask": "Each of the two checks has one bad row. How many rows are good?",
+      "right": "2",
+      "why": "Row 2 has a wrong price, row 3 no city. Two single checks say 3 of 4 each, and one easily reads “75 % are good”. What you can really use is what passes everything, and that is half.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "sales |>",
+            "  create_agent() |>",
+            "  col_vals_gt(eur, 0) |>",
+            "  col_vals_not_null(city) |>",
+            "  interrogate()"
+          ],
+          "why": "That is what each check says alone.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gt",
+              "eur",
+              "4",
+              "3"
+            ],
+            [
+              "col_vals_not_null",
+              "city",
+              "4",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "sales |>",
+            "  create_agent() |>",
+            "  col_vals_not_null(id) |>",
+            "  interrogate()"
+          ],
+          "why": "That would need a table without a bad row.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_not_null",
+              "id",
+              "4",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "eur",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "Rome"
+            ],
+            [
+              "2",
+              "-1",
+              "Oslo"
+            ],
+            [
+              "3",
+              "6",
+              "NA"
+            ],
+            [
+              "4",
+              "8",
+              "Bern"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a plan without checks"
+        },
+        {
+          "line": 6,
+          "note": "A row passes only when it passes all of them.",
+          "words": "a plan with 1 check, not run yet"
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "check",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "conjointly",
+              "4",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "two single checks",
+          "code": [
+            "sales |>",
+            "  create_agent() |>",
+            "  col_vals_gt(eur, 0) |>",
+            "  col_vals_not_null(city) |>",
+            "  interrogate()"
+          ],
+          "say": "They tell you what is wrong. conjointly() tells you how much is left.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gt",
+              "eur",
+              "4",
+              "3"
+            ],
+            [
+              "col_vals_not_null",
+              "city",
+              "4",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "chk-009",
+      "topic": "col_vals_make_set()",
+      "title": "The shop that sent nothing",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "5"
+            ],
+            [
+              "B",
+              "7"
+            ],
+            [
+              "A",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_in_set(shop,",
+        "    c(\"A\", \"B\", \"C\")) |>",
+        "  interrogate()"
+      ],
+      "ask": "Shop C is not in the file. How many failures does the check find?",
+      "right": "0",
+      "why": "col_vals_in_set() asks whether every value is allowed, and it is. It does not ask whether every shop is there. col_vals_make_set() does: every name has to come up, and no other one. A missing shop is the mistake that makes the total too small without a single wrong row.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "sales |>",
+            "  create_agent() |>",
+            "  col_vals_make_set(shop,",
+            "    c(\"A\", \"B\", \"C\")) |>",
+            "  interrogate()"
+          ],
+          "why": "That is with col_vals_make_set().",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_make_set",
+              "shop",
+              "4",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "sales |>",
+            "  create_agent() |>",
+            "  col_vals_in_set(shop, \"B\") |>",
+            "  interrogate()"
+          ],
+          "why": "That would be if only B were allowed.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_in_set",
+              "shop",
+              "3",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Today’s file. There are three shops: A, B and C.",
+          "cols": [
+            "shop",
+            "eur"
+          ],
+          "rows": [
+            [
+              "A",
+              "5"
+            ],
+            [
+              "B",
+              "7"
+            ],
+            [
+              "A",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a plan without checks"
+        },
+        {
+          "line": 4,
+          "note": "Only these names are allowed.",
+          "words": "a plan with 1 check, not run yet"
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_in_set",
+              "shop",
+              "3",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "col_vals_make_set()",
+          "code": [
+            "sales |>",
+            "  create_agent() |>",
+            "  col_vals_make_set(shop,",
+            "    c(\"A\", \"B\", \"C\")) |>",
+            "  interrogate()"
+          ],
+          "say": "Four questions: is A there, B, C, and is there nothing else? One fails.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_make_set",
+              "shop",
+              "4",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "chk-010",
+      "topic": "row_count_match()",
+      "title": "The join that made money",
+      "data": [
+        {
+          "name": "orders",
+          "cols": [
+            "client",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "3",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "clients",
+          "cols": [
+            "client",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "Rome"
+            ],
+            [
+              "2",
+              "Oslo"
+            ],
+            [
+              "2",
+              "Bern"
+            ],
+            [
+              "3",
+              "Rome"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "orders |>",
+        "  left_join(clients, \"client\") |>",
+        "  row_count_match(orders,",
+        "    actions = warn_on_fail()) |>",
+        "  summarise(eur = sum(eur))"
+      ],
+      "ask": "What is the sum after the join?",
+      "right": "25",
+      "why": "The order of client 2 is counted twice. dplyr is silent, because one order with several addresses is allowed. row_count_match() after each join costs one line. Leave actions away, and the wrong sum never gets into the report.",
+      "wrong": [
+        {
+          "text": "18",
+          "code": [
+            "orders |>",
+            "  left_join(clients |> distinct(",
+            "    client, .keep_all = TRUE),",
+            "    \"client\") |>",
+            "  row_count_match(orders) |>",
+            "  summarise(eur = sum(eur))"
+          ],
+          "why": "That is with one address for each client.",
+          "cols": [
+            "eur"
+          ],
+          "rows": [
+            [
+              "18"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "11",
+          "code": [
+            "orders |>",
+            "  semi_join(clients |>",
+            "    filter(city == \"Rome\"),",
+            "    \"client\") |>",
+            "  summarise(eur = sum(eur))"
+          ],
+          "why": "Those are the clients in Rome.",
+          "cols": [
+            "eur"
+          ],
+          "rows": [
+            [
+              "11"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Three orders, 18 € in all.",
+          "cols": [
+            "client",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "3",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Client 2 has two addresses.",
+          "cols": [
+            "client",
+            "eur",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "Rome"
+            ],
+            [
+              "2",
+              "7",
+              "Oslo"
+            ],
+            [
+              "2",
+              "7",
+              "Bern"
+            ],
+            [
+              "3",
+              "6",
+              "Rome"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Are there as many rows as in orders? It warns.",
+          "cols": [
+            "client",
+            "eur",
+            "city"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "Rome"
+            ],
+            [
+              "2",
+              "7",
+              "Oslo"
+            ],
+            [
+              "2",
+              "7",
+              "Bern"
+            ],
+            [
+              "3",
+              "6",
+              "Rome"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": [],
+          "says": "Row counts for the two tables did not match."
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "eur"
+          ],
+          "rows": [
+            [
+              "25"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": [],
+          "says": "Row counts for the two tables did not match."
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without actions",
+          "code": [
+            "orders |>",
+            "  left_join(clients, \"client\") |>",
+            "  row_count_match(orders) |>",
+            "  summarise(eur = sum(eur))"
+          ],
+          "say": "It stops right after the join, where the mistake is.",
+          "stop": "row counts for the two tables did not match"
+        },
+        {
+          "label": "the rule in the join",
+          "code": [
+            "orders |>",
+            "  left_join(clients, \"client\",",
+            "    relationship =",
+            "      \"many-to-one\") |>",
+            "  summarise(eur = sum(eur))"
+          ],
+          "say": "dplyr can do it too: many orders, one client.",
+          "stop": "each row in `x` must match at most 1 row in `y`"
+        }
+      ]
+    },
+    {
+      "id": "chk-011",
+      "topic": "col_vals_gte(got, vars(sent))",
+      "title": "Arrived before it was sent",
+      "data": [
+        {
+          "name": "parcels",
+          "cols": [
+            "id",
+            "sent",
+            "got"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-05",
+              "2026-01-06"
+            ],
+            [
+              "2",
+              "2026-01-07",
+              "2026-01-05"
+            ],
+            [
+              "3",
+              "2026-01-09",
+              "NA"
+            ],
+            [
+              "4",
+              "2026-01-09",
+              "2026-01-11"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "parcels |>",
+        "  create_agent() |>",
+        "  col_vals_gte(got, vars(sent),",
+        "    na_pass = TRUE) |>",
+        "  interrogate()"
+      ],
+      "ask": "How many parcels fail?",
+      "right": "1",
+      "why": "Only parcel 2. na_pass = TRUE lets the one that is still travelling pass, because an empty date is right there. Rules between two columns find what no check of one column can: both dates look perfectly normal.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "parcels |>",
+            "  create_agent() |>",
+            "  col_vals_gte(got,",
+            "    vars(sent)) |>",
+            "  interrogate()"
+          ],
+          "why": "That is without na_pass: the parcel on its way counts as a mistake.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gte",
+              "got",
+              "4",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "parcels |>",
+            "  create_agent() |>",
+            "  col_vals_gte(got,",
+            "    as.Date(\"2026-01-01\"),",
+            "    na_pass = TRUE) |>",
+            "  interrogate()"
+          ],
+          "why": "That is a check of got alone. Each date by itself is possible.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gte",
+              "got",
+              "4",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Parcel 2 arrived before it was sent. Parcel 3 is still on its way.",
+          "cols": [
+            "id",
+            "sent",
+            "got"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-05",
+              "2026-01-06"
+            ],
+            [
+              "2",
+              "2026-01-07",
+              "2026-01-05"
+            ],
+            [
+              "3",
+              "2026-01-09",
+              "NA"
+            ],
+            [
+              "4",
+              "2026-01-09",
+              "2026-01-11"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a plan without checks"
+        },
+        {
+          "line": 4,
+          "note": "vars() compares with another column, row by row.",
+          "words": "a plan with 1 check, not run yet"
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gte",
+              "got",
+              "4",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "which parcel?",
+          "code": [
+            "parcels |>",
+            "  create_agent() |>",
+            "  col_vals_gte(got, vars(sent),",
+            "    na_pass = TRUE) |>",
+            "  interrogate() |>",
+            "  get_data_extracts(i = 1)"
+          ],
+          "say": "Now you can ask what happened to it.",
+          "cols": [
+            "id",
+            "sent",
+            "got"
+          ],
+          "rows": [
+            [
+              "2",
+              "2026-01-07",
+              "2026-01-05"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "chk-012",
+      "topic": "a check that could not run",
+      "title": "The column has a new name",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "id",
+            "price"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "3",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  create_agent() |>",
+        "  col_vals_gt(id, 0) |>",
+        "  col_vals_gt(eur, 0) |>",
+        "  interrogate() |>",
+        "  get_agent_report(",
+        "    display_table = FALSE) |>",
+        "  filter(n_pass < units) |>",
+        "  select(columns, n_pass)"
+      ],
+      "ask": "How many problems does your filter find?",
+      "right": "0",
+      "why": "A check that cannot run does not stop the agent, and its numbers are NA. filter() throws NA away, so the worst problem is the one you do not see. all_passed() says FALSE here: ask that first, and look at eval.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "sales |>",
+            "  create_agent() |>",
+            "  col_vals_gt(id, 0) |>",
+            "  col_vals_gt(eur, 0) |>",
+            "  interrogate() |>",
+            "  get_agent_report(",
+            "    display_table = FALSE) |>",
+            "  filter(eval != \"OK\") |>",
+            "  select(columns, eval)"
+          ],
+          "why": "That is with a filter for eval.",
+          "cols": [
+            "columns",
+            "eval"
+          ],
+          "rows": [
+            [
+              "eur",
+              "ERROR"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "sales |>",
+            "  create_agent() |>",
+            "  col_vals_gt(id, 0) |>",
+            "  col_vals_gt(eur, 0) |>",
+            "  interrogate() |>",
+            "  get_agent_report(",
+            "    display_table = FALSE) |>",
+            "  select(columns, eval)"
+          ],
+          "why": "That is the number of checks.",
+          "cols": [
+            "columns",
+            "eval"
+          ],
+          "rows": [
+            [
+              "id",
+              "OK"
+            ],
+            [
+              "eur",
+              "ERROR"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Since this week eur is called price.",
+          "cols": [
+            "id",
+            "price"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "3",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a plan without checks"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a plan with 1 check, not run yet"
+        },
+        {
+          "line": 4,
+          "note": "",
+          "words": "a plan with 2 checks, not run yet"
+        },
+        {
+          "line": 5,
+          "note": "The second check has no rows.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_vals_gt",
+              "id",
+              "3",
+              "3"
+            ],
+            [
+              "col_vals_gt",
+              "eur",
+              "NA",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "eval says how it went: ERROR.",
+          "cols": [
+            "columns",
+            "eval",
+            "units",
+            "n_pass"
+          ],
+          "rows": [
+            [
+              "id",
+              "OK",
+              "3",
+              "3"
+            ],
+            [
+              "eur",
+              "ERROR",
+              "NA",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "You look for the checks with bad rows.",
+          "cols": [
+            "columns",
+            "eval",
+            "units",
+            "n_pass"
+          ],
+          "rows": [],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "",
+          "cols": [
+            "columns",
+            "n_pass"
+          ],
+          "rows": [],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "look at eval",
+          "code": [
+            "sales |>",
+            "  create_agent() |>",
+            "  col_vals_gt(id, 0) |>",
+            "  col_vals_gt(eur, 0) |>",
+            "  interrogate() |>",
+            "  get_agent_report(",
+            "    display_table = FALSE) |>",
+            "  filter(eval != \"OK\") |>",
+            "  select(columns, eval)"
+          ],
+          "say": "The check of eur could not run.",
+          "cols": [
+            "columns",
+            "eval"
+          ],
+          "rows": [
+            [
+              "eur",
+              "ERROR"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "ask for the columns first",
+          "code": [
+            "sales |>",
+            "  create_agent() |>",
+            "  col_exists(c(id, eur)) |>",
+            "  interrogate()"
+          ],
+          "say": "One check for each column, and the missing one fails like any other.",
+          "cols": [
+            "check",
+            "column",
+            "rows",
+            "pass"
+          ],
+          "rows": [
+            [
+              "col_exists",
+              "id",
+              "1",
+              "1"
+            ],
+            [
+              "col_exists",
+              "eur",
+              "1",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

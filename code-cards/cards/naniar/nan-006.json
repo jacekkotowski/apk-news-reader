@@ -1,0 +1,74 @@
+{
+  "id": "nan-006",
+  "topic": "impute_mean()",
+  "title": "Everybody becomes average",
+  "setup": [
+    "set.seed(2)",
+    "clients <- tibble(shop = rep(c(\"A\", \"B\"), 100), eur = round(rnorm(200, if_else(shop == \"A\", 80, 120), 10))) |> mutate(eur = replace(eur, sample(200, 80), NA))"
+  ],
+  "long": {
+    "clients": "one for each client of two shops, 80 without eur"
+  },
+  "code": [
+    "clients |>",
+    "  mutate(eur =",
+    "    impute_mean(eur)) |>",
+    "  summarise(sd = sd(eur))"
+  ],
+  "look": {
+    "1": "summarise(out, gaps = n_miss(eur), eur = mean(eur, na.rm = TRUE), .by = shop)",
+    "3": "summarise(out, eur = mean(eur), .by = shop)"
+  },
+  "notes": {
+    "1": "The clients of A spend about 80 €, those of B about 120 €.",
+    "3": "The gaps are filled with one number for both shops, about 100 €. The shops have moved together."
+  },
+  "ask": "The clients scatter by 22 €. What is the scatter after the filling?",
+  "answer": "round(out$sd)",
+  "why": "80 clients now have exactly the same value, right in the middle. The scatter is too small, so every standard error is too small as well, and the difference between the shops shrinks. For a forecast it is often good enough, for a statement about differences it is not.",
+  "wrong": [
+    {
+      "code": [
+        "clients |>",
+        "  summarise(sd =",
+        "    sd(eur, na.rm = TRUE))"
+      ],
+      "why": "That is the scatter of the measured values."
+    },
+    {
+      "code": [
+        "clients |>",
+        "  mutate(eur = impute_mean(eur),",
+        "    .by = shop) |>",
+        "  summarise(sd = sd(eur))"
+      ],
+      "why": "That is with the mean of each shop."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the mean of each shop",
+      "code": [
+        "clients |>",
+        "  mutate(eur = impute_mean(eur),",
+        "    .by = shop) |>",
+        "  summarise(sd = sd(eur),",
+        "    eur = mean(eur), .by = shop)"
+      ],
+      "say": "The shops keep their distance. Inside a shop the scatter is still too small."
+    },
+    {
+      "label": "drawn",
+      "code": [
+        "clients |>",
+        "  nabular() |>",
+        "  mutate(eur =",
+        "    impute_mean(eur)) |>",
+        "  ggplot(aes(eur,",
+        "    fill = eur_NA)) +",
+        "  geom_histogram(bins = 30)"
+      ],
+      "say": "A tower where nobody was measured."
+    }
+  ]
+}

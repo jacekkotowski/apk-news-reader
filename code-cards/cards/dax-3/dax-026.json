@@ -1,0 +1,140 @@
+{
+ "id": "dax-026",
+ "topic": "DIVIDE([Sold] - [LY], [LY])",
+ "title": "A month that has not come yet",
+ "setup": [
+  "Sales <- tibble(Day = as.Date(c(\"2025-02-10\", \"2025-03-10\", \"2025-04-10\", \"2026-02-10\", \"2026-03-10\")), Eur = c(40, 50, 80, 50, 45))",
+  "Dates <- tibble(Day = seq(as.Date(\"2025-01-01\"), as.Date(\"2026-12-31\"), \"day\"), Year = as.integer(format(Day, \"%Y\")), Month = format(Day, \"%Y-%m\"))"
+ ],
+ "relations": [
+  {
+   "from": "Dates[Day]",
+   "to": "Sales[Day]"
+  }
+ ],
+ "measures": [
+  "Sold = SUM(Sales[Eur])",
+  [
+   "LY = CALCULATE([Sold],",
+   "  SAMEPERIODLASTYEAR(Dates[Day]))"
+  ]
+ ],
+ "visual": {
+  "by": [
+   "Dates[Month]"
+  ],
+  "show": [
+   "Sold",
+   "LY"
+  ],
+  "slicer": [
+   "TREATAS({2026}, Dates[Year])"
+  ]
+ },
+ "code": [
+  "Growth = DIVIDE(",
+  "  [Sold] - [LY],",
+  "  [LY]",
+  ")"
+ ],
+ "ask": "Sales end in March 2026. In a table by Month for 2026, what is Growth for 2026-04?",
+ "answer": "out$Growth[out$Month == \"2026-04\"]",
+ "why": "Sold is blank in April, and blank minus 80 is -80. So a month that has not come yet shows a loss of 100 %, and it pulls the total down.",
+ "steps": [
+  {
+   "lines": [
+    2,
+    2
+   ],
+   "run": [
+    "Diff = [Sold] - [LY]"
+   ],
+   "note": "In a subtraction a blank counts as 0."
+  },
+  {
+   "lines": [
+    1,
+    1
+   ],
+   "note": "DIVIDE gives a blank only when the number below is 0 or blank. Here it is 80."
+  }
+ ],
+ "wrong": [
+  {
+   "code": [
+    "Growth = IF(",
+    "  NOT ISBLANK([Sold]),",
+    "  DIVIDE([Sold] - [LY], [LY])",
+    ")"
+   ],
+   "why": "blank needs a test first, such as IF(NOT ISBLANK([Sold]), …)."
+  },
+  {
+   "code": [
+    "Growth = DIVIDE(",
+    "  [Sold] + 0,",
+    "  [LY]",
+    ")"
+   ],
+   "why": "0 is the share of last year that is reached, not the growth."
+  }
+ ],
+ "whatif": [
+  {
+   "label": "only months with sales",
+   "code": [
+    "Growth = IF(",
+    "  NOT ISBLANK([Sold]),",
+    "  DIVIDE([Sold] - [LY], [LY])",
+    ")"
+   ],
+   "say": "April is empty now. The total still compares two months with three."
+  },
+  {
+   "label": "a fair total",
+   "code": [
+    "Growth =",
+    "VAR m = FILTER(",
+    "  VALUES(Dates[Month]),",
+    "  NOT ISBLANK([Sold]))",
+    "RETURN DIVIDE(",
+    "  SUMX(m, [Sold] - [LY]),",
+    "  SUMX(m, [LY]))"
+   ],
+   "say": "The total counts only the months that have sales: 95 against 90."
+  }
+ ],
+ "write": {
+  "goal": "growth, only for months with sales",
+  "why": "The difference stands above the line, last year below it.",
+  "code": [
+   "Growth = IF(",
+   "  NOT ISBLANK([Sold]),",
+   "  DIVIDE(",
+   "    [Sold] - [LY],",
+   "    [LY]",
+   "  ))"
+  ],
+  "lines": [
+   4,
+   5
+  ],
+  "early": {
+   "5": "DIVIDE takes the part above the line first."
+  },
+  "wrong": [
+   {
+    "code": [
+     "[LY] - [Sold],"
+    ],
+    "why": "The sign is turned round: a gain looks like a loss."
+   },
+   {
+    "code": [
+     "[Sold]"
+    ],
+    "why": "This divides by this year. Growth is measured against the year before."
+   }
+  ]
+ }
+}

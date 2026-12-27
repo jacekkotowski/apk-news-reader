@@ -1,0 +1,66 @@
+{
+  "id": "tm-031",
+  "topic": "penalty and the unit of the price",
+  "title": "The same penalty, a thousand times less",
+  "setup": [
+    "cars <- tibble(age = 1:6, km = c(30, 12, 45, 20, 60, 38), eur = c(20, 18, 15, 14, 10, 9) * 1000)"
+  ],
+  "code": [
+    "linear_reg(penalty = 1) |>",
+    "  set_engine(\"glmnet\") |>",
+    "  fit(eur ~ ., cars) |>",
+    "  tidy() |>",
+    "  tally(estimate == 0)"
+  ],
+  "look": {
+    "1": "tibble(penalty = rlang::eval_tidy(out$args$penalty))",
+    "2": "tibble(engine = out$engine)",
+    "4": "select(out, term, estimate)"
+  },
+  "notes": {
+    "1": "Without mixture it is the lasso.",
+    "2": "glmnet does the work.",
+    "3": "The price in euros.",
+    "4": "One euro of penalty is nothing beside 20000: both columns stay.",
+    "5": "tally() adds up TRUE as 1. Nothing is dropped."
+  },
+  "ask": "With the price in thousands, penalty 1 drops km. Now it is in euros. How many columns are dropped?",
+  "answer": "out$n",
+  "why": "The penalty is measured in the unit of the outcome. Its default range ends at 1, so for prices in euros every candidate may be too small. Scale the outcome, or widen the range.",
+  "wrong": [
+    {
+      "code": [
+        "linear_reg(penalty = 1000) |>",
+        "  set_engine(\"glmnet\") |>",
+        "  fit(eur ~ ., cars) |>",
+        "  tidy() |>",
+        "  tally(estimate == 0)"
+      ],
+      "why": "1 needs penalty = 1000, the same as 1 for thousands."
+    },
+    {
+      "code": [
+        "linear_reg(penalty = 9000) |>",
+        "  set_engine(\"glmnet\") |>",
+        "  fit(eur ~ ., cars) |>",
+        "  tidy() |>",
+        "  tally(estimate == 0)"
+      ],
+      "why": "2 needs a penalty so great that only the mean is left."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "km in metres",
+      "code": [
+        "linear_reg(penalty = 1000) |>",
+        "  set_engine(\"glmnet\") |>",
+        "  fit(eur ~ ., cars |>",
+        "    mutate(km = km * 1000)) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "say": "The unit of a predictor plays no part, because glmnet scales the predictors itself: km is dropped again."
+    }
+  ]
+}

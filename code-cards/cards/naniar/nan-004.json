@@ -1,0 +1,60 @@
+{
+  "id": "nan-004",
+  "topic": "nabular()",
+  "title": "The gap tells more than the number",
+  "setup": [
+    "set.seed(1)",
+    "clients <- tibble(phone = replace(rep(\"yes\", 300), sample(300, 90), NA)) |> mutate(left = rbinom(300, 1, if_else(is.na(phone), 0.5, 0.15)))"
+  ],
+  "long": {
+    "clients": "phone is NA when a client gave no number; left is 1 when the client is gone after a year"
+  },
+  "code": [
+    "clients |>",
+    "  nabular(only_miss = TRUE) |>",
+    "  summarise(left = mean(left),",
+    "    n = n(),",
+    "    .by = phone_NA)"
+  ],
+  "look": {
+    "1": "count(out, phone, left)",
+    "2": "count(out, phone, phone_NA)"
+  },
+  "notes": {
+    "2": "A column phone_NA that says whether phone is missing: “NA” or “!NA”."
+  },
+  "ask": "What share of the clients without a phone number left?",
+  "answer": "round(out$left[out$phone_NA == \"NA\"], 2)",
+  "why": "Perhaps those who give no number did not plan to stay. drop_na() or filling in a value would have thrown that away. So look at the gaps first, and give the model a column for them: step_indicate_na() in a recipe.",
+  "wrong": [
+    {
+      "code": [
+        "clients |>",
+        "  drop_na(phone) |>",
+        "  summarise(left = mean(left))"
+      ],
+      "answer": "round(out$left, 2)",
+      "why": "Those are the clients with a number, the ones that drop_na() leaves."
+    },
+    {
+      "code": [
+        "clients |>",
+        "  summarise(left = mean(left))"
+      ],
+      "answer": "round(out$left, 2)",
+      "why": "That is the mean of all."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "without naniar",
+      "code": [
+        "clients |>",
+        "  group_by(",
+        "    none = is.na(phone)) |>",
+        "  summarise(left = mean(left))"
+      ],
+      "say": "For one column is.na() is enough. nabular() does it for all of them."
+    }
+  ]
+}

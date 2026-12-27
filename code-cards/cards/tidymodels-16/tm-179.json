@@ -1,0 +1,74 @@
+{
+  "id": "tm-179",
+  "topic": "a log outcome in explain()",
+  "title": "Euros against logarithms",
+  "setup": [
+    "flats <- tibble(m2 = c(30, 50, 70, 90), eur = c(100, 160, 270, 430))"
+  ],
+  "code": [
+    "lm(log(eur) ~ m2, flats) |>",
+    "  explain(flats[\"m2\"], flats$eur,",
+    "    verbose = FALSE) |>",
+    "  model_performance() |>",
+    "  pluck(\"measures\") |>",
+    "  as_tibble()"
+  ],
+  "look": {
+    "1": "tibble(m2 = c(30, 50, 70, 90), prediction = predict(out))",
+    "3": "tibble(truth = out$y, prediction = out$y_hat)",
+    "4": "as_tibble(out$measures)",
+    "5": "as_tibble(out)"
+  },
+  "notes": {
+    "1": "The model predicts log(eur), so numbers near 5.",
+    "3": "verbose = FALSE also hides the table of residuals, where you would have seen it."
+  },
+  "ask": "In euros the model is wrong by about 3. Which rmse does DALEX report?",
+  "answer": "round(out$rmse)",
+  "why": "The explainer compares 270 euros with a prediction of 5.6. Every importance and every loss is then nonsense, without a warning. Give the truth on the same scale, log(eur), or turn the prediction back with predict_function.",
+  "wrong": [
+    {
+      "code": [
+        "lm(log(eur) ~ m2, flats) |>",
+        "  explain(flats[\"m2\"], flats$eur,",
+        "    predict_function =",
+        "      \\(m, d) exp(predict(m, d)),",
+        "    verbose = FALSE) |>",
+        "  model_performance() |>",
+        "  pluck(\"measures\") |>",
+        "  as_tibble()"
+      ],
+      "answer": "round(out$rmse)",
+      "why": "This is in euros, after exp()."
+    },
+    {
+      "code": [
+        "lm(log(eur) ~ m2, flats) |>",
+        "  explain(flats[\"m2\"],",
+        "    log(flats$eur),",
+        "    verbose = FALSE) |>",
+        "  model_performance() |>",
+        "  pluck(\"measures\") |>",
+        "  as_tibble()"
+      ],
+      "answer": "round(out$rmse, 2)",
+      "why": "This is on the scale of the logarithm."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "predict_function",
+      "code": [
+        "lm(log(eur) ~ m2, flats) |>",
+        "  explain(flats[\"m2\"], flats$eur,",
+        "    predict_function =",
+        "      \\(m, d) exp(predict(m, d)),",
+        "    verbose = FALSE) |>",
+        "  model_performance() |>",
+        "  pluck(\"measures\") |>",
+        "  as_tibble()"
+      ],
+      "say": "Now both sides are euros."
+    }
+  ]
+}

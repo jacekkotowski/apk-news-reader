@@ -1,0 +1,76 @@
+{
+  "id": "pur-002",
+  "topic": "map_dbl + nothing",
+  "title": "A shop without a sale",
+  "setup": [
+    "shops <- tibble(shop = c(\"A\", \"B\", \"C\"), eur = list(c(10, 20), numeric(), 5))"
+  ],
+  "code": [
+    "shops |>",
+    "  mutate(",
+    "    total = map_dbl(eur, sum)",
+    "  )"
+  ],
+  "ask": "What is total for shop B?",
+  "answer": "out$total[2]",
+  "why": "The sum of no numbers is 0. With other functions an empty cell gives something else.",
+  "notes": {
+    "1": "Shop B has sold nothing yet.",
+    "4": "One number for each shop, also for the empty one."
+  },
+  "wrong": [
+    {
+      "code": [
+        "shops |>",
+        "  mutate(",
+        "    total = map_dbl(eur, mean)",
+        "  )"
+      ],
+      "why": "NaN is the mean of nothing: 0 / 0 is not a number."
+    },
+    {
+      "code": [
+        "shops |>",
+        "  mutate(total = map_dbl(",
+        "    eur, \\(x) x[1]",
+        "  ))"
+      ],
+      "why": "NA is the first value of nothing: x[1] looks for it and finds none."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the mean",
+      "code": [
+        "shops |>",
+        "  mutate(",
+        "    avg = map_dbl(eur, mean)",
+        "  )"
+      ],
+      "say": "One NaN makes every later sum or mean NaN. is.na() finds it too."
+    }
+  ],
+  "write": {
+    "goal": "the average sale of each shop that has one",
+    "why": "lengths() looks into each cell, so B is out before mean() can give NaN.",
+    "code": [
+      "shops |>",
+      "  filter(lengths(eur) > 0) |>",
+      "  mutate(avg = map_dbl(eur, mean))"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "filter(length(eur) > 0)"
+        ],
+        "why": "length() without the s counts the shops, and 3 is over 0 for every row."
+      },
+      {
+        "code": [
+          "filter(!is.na(eur))"
+        ],
+        "why": "An empty cell is not NA, so B stays."
+      }
+    ]
+  }
+}

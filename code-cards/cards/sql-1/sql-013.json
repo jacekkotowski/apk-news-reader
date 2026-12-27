@@ -1,0 +1,114 @@
+{
+  "id": "sql-013",
+  "topic": "first_value(x ORDER BY y)",
+  "title": "Two orders in one window",
+  "setup": [
+    "races <- tibble(year = 2021:2024, who = c(\"Ana\", \"Bo\", \"Cy\", \"Di\"), time = c(52, 50, 51, 49))"
+  ],
+  "order": [
+    "year"
+  ],
+  "code": [
+    "SELECT year, who, time,",
+    "  first_value(who ORDER BY time)",
+    "    OVER (ORDER BY year) AS holder",
+    "FROM races"
+  ],
+  "ask": "Who is the holder in 2023?",
+  "answer": "out$holder[out$year == 2023]",
+  "why": "OVER (ORDER BY year) says which races were run by then. ORDER BY time inside first_value() says who of them is first.",
+  "steps": [
+    {
+      "lines": [
+        4,
+        4
+      ],
+      "run": [
+        "FROM races"
+      ],
+      "note": "Bo was faster than Cy."
+    },
+    {
+      "lines": [
+        1,
+        3
+      ],
+      "note": "In every year the fastest of all races so far."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "SELECT year, who, time,",
+        "  first_value(who)",
+        "    OVER (ORDER BY time) AS holder",
+        "FROM races"
+      ],
+      "why": "Di is the fastest of all, but only in 2024. Here the years are not looked at."
+    },
+    {
+      "code": [
+        "SELECT year, who, time,",
+        "  last_value(who)",
+        "    OVER (ORDER BY year) AS holder",
+        "FROM races"
+      ],
+      "why": "Cy ran in 2023, but slower than Bo."
+    },
+    {
+      "code": [
+        "SELECT year, who, time,",
+        "  first_value(who)",
+        "    OVER (ORDER BY year) AS holder",
+        "FROM races"
+      ],
+      "why": "Ana was the first to run. Without its own ORDER BY, first_value() takes the first year."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with arg_min()",
+      "code": [
+        "SELECT year, who, time,",
+        "  arg_min(who, time)",
+        "    OVER (ORDER BY year) AS holder",
+        "FROM races"
+      ],
+      "say": "The same in DuckDB’s short way: the who that has the lowest time."
+    }
+  ],
+  "write": {
+    "goal": "who held the record in each year",
+    "why": "arg_min(who, time) is the who with the lowest time of the races so far.",
+    "code": [
+      "SELECT year, who, time,",
+      "  arg_min(who, time)",
+      "  OVER (ORDER BY year) AS holder",
+      "FROM races"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "min(who)"
+        ],
+        "why": "This is the first name in the alphabet."
+      },
+      {
+        "code": [
+          "first_value(who)"
+        ],
+        "why": "This is the one who ran first, not fastest."
+      },
+      {
+        "code": [
+          "arg_min(time, who)"
+        ],
+        "why": "This is a time: that of the first name."
+      }
+    ]
+  }
+}

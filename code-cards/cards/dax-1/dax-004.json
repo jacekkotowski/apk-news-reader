@@ -1,0 +1,132 @@
+{
+  "id": "dax-004",
+  "topic": "SUMX(table, [measure])",
+  "title": "Equal rows are counted twice",
+  "setup": [
+    "Sales <- tibble(Shop = c(\"Oslo\", \"Oslo\", \"Rome\"), Eur = c(10, 10, 5))"
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Sales[Shop]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "Sum = SUMX(",
+    "  Sales,",
+    "  [Sold]",
+    ")"
+  ],
+  "ask": "In a table by Shop, what is Sum in the total?",
+  "answer": "out$Sum[out$Shop == \"Total\"]",
+  "why": "A measure turns the row into a filter: Shop is Oslo and Eur is 10. Two sales fit, so both rows give 20: 20 + 20 + 5.",
+  "steps": [
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "run": [
+        "EVALUATE",
+        "Sales",
+        "ORDER BY Sales[Shop]"
+      ],
+      "note": "SUMX goes through the rows of Sales. The first two are equal."
+    },
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "run": [
+        "DEFINE MEASURE Sales[Sold] = SUM(Sales[Eur])",
+        "EVALUATE",
+        "ADDCOLUMNS(Sales, \"Sold\", [Sold])",
+        "ORDER BY Sales[Shop]"
+      ],
+      "note": "A measure turns the row into a filter: Shop is Oslo and Eur is 10. Two rows fit, so it gives 20, twice."
+    },
+    {
+      "lines": [
+        1,
+        1
+      ],
+      "note": "Then the results are added up."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Sum = SUMX(",
+        "  Sales,",
+        "  Sales[Eur]",
+        ")"
+      ],
+      "why": "25 is right for the column itself. A measure does not read the row, it looks for all rows like it."
+    },
+    {
+      "code": [
+        "Sum = SUMX(",
+        "  Sales,",
+        "  SUM(Sales[Eur])",
+        ")"
+      ],
+      "why": "75 is 25 three times. SUM without CALCULATE does not look at the row at all, but a measure always has a CALCULATE around it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "by VALUES",
+      "code": [
+        "Sum = SUMX(",
+        "  VALUES(Sales[Shop]),",
+        "  [Sold]",
+        ")"
+      ],
+      "say": "Now there is one row for each shop, so nothing is counted twice."
+    },
+    {
+      "label": "Sales[Eur]",
+      "code": [
+        "Sum = SUMX(",
+        "  Sales,",
+        "  Sales[Eur]",
+        ")"
+      ],
+      "say": "A column reads the row. Equal rows do no harm."
+    }
+  ],
+  "write": {
+    "goal": "in the total, the average of the shops",
+    "why": "One row for each shop, and the measure works out the sales of that shop.",
+    "code": [
+      "Avg = AVERAGEX(",
+      "  VALUES(Sales[Shop]),",
+      "  [Sold]",
+      ")"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Sales"
+        ],
+        "why": "Sales has three rows, so Oslo counts twice."
+      },
+      {
+        "code": [
+          "ALL(Sales[Shop])"
+        ],
+        "why": "ALL gives both shops in every row of the report."
+      }
+    ]
+  }
+}

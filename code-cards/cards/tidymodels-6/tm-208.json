@@ -1,0 +1,78 @@
+{
+  "id": "tm-208",
+  "topic": "percent variance in step_pca_truncated()",
+  "title": "100 % of what it looked at",
+  "setup": [],
+  "code": [
+    "recipe(~ ., data = mtcars) |>",
+    "  step_normalize(",
+    "    all_predictors()) |>",
+    "  step_pca_truncated(",
+    "    all_predictors(),",
+    "    num_comp = 2) |>",
+    "  prep() |>",
+    "  tidy(2, type = \"variance\") |>",
+    "  filter(str_detect(terms,",
+    "    \"cumulative percent\")) |>",
+    "  select(component, value)"
+  ],
+  "look": {
+    "1": "tibble(columns = nrow(summary(out)))",
+    "3": "tibble(steps = length(out$steps))",
+    "6": "tibble(steps = length(out$steps))",
+    "7": "summary(out) |> select(variable, role)",
+    "8": "out |> filter(terms == \"variance\") |> select(terms, component, value)",
+    "10": "select(out, component, value)"
+  },
+  "notes": {
+    "8": "The variance of the two components that were worked out."
+  },
+  "ask": "Eleven columns, two components. How many percent of the variance do they explain, says tidy()?",
+  "answer": "round(out$value[2])",
+  "why": "The step stops after two components, so it only knows their variance and takes that as the whole. The last component always ends at 100. For the true share use step_pca(), or divide by the number of normalized columns.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ ., data = mtcars) |>",
+        "  step_normalize(",
+        "    all_predictors()) |>",
+        "  step_pca(all_predictors(),",
+        "    num_comp = 2) |>",
+        "  prep() |>",
+        "  tidy(2, type = \"variance\") |>",
+        "  filter(component == 2,",
+        "    str_detect(terms,",
+        "      \"cumulative percent\")) |>",
+        "  select(component, value)"
+      ],
+      "answer": "round(out$value)",
+      "why": "84 is the truth. step_pca() works out all components."
+    },
+    {
+      "code": [
+        "tibble(value = 2 / 11 * 100)"
+      ],
+      "answer": "round(out$value)",
+      "why": "18 is two of eleven columns."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_pca()",
+      "code": [
+        "recipe(~ ., data = mtcars) |>",
+        "  step_normalize(",
+        "    all_predictors()) |>",
+        "  step_pca(all_predictors(),",
+        "    num_comp = 2) |>",
+        "  prep() |>",
+        "  tidy(2, type = \"variance\") |>",
+        "  filter(component <= 4,",
+        "    str_detect(terms,",
+        "      \"cumulative percent\")) |>",
+        "  select(component, value)"
+      ],
+      "say": "The true shares. The third component adds six points."
+    }
+  ]
+}

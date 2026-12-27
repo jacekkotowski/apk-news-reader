@@ -1,0 +1,69 @@
+{
+  "id": "st-017",
+  "topic": "edf in tidy()",
+  "title": "Straight or bent?",
+  "setup": [
+    "set.seed(21)",
+    "clients <- tibble(visits = round(runif(250, 0, 20)), age = round(runif(250, 20, 70)), days = round(runif(250, 0, 90))) |> mutate(eur = round(30 + 5 * visits - 0.15 * visits^2 + 9 * sin(age / 5) - 0.3 * days + rnorm(250, 0, 8)))"
+  ],
+  "long": {
+    "clients": "one for each client; days since the last order"
+  },
+  "code": [
+    "gam(eur ~ s(visits) + s(age) +",
+    "      s(days), data = clients,",
+    "    method = \"REML\") |>",
+    "  tidy() |>",
+    "  select(term, edf)"
+  ],
+  "look": {
+    "3": "curve_of(out, clients, \"age\", \"eur\", point = .8)",
+    "4": "transmute(out, term, edf, statistic, p = p.value)"
+  },
+  "notes": {
+    "3": "The curve for age. visits and days stand at their mean.",
+    "4": "edf says how much a curve bends: 1 is a straight line, 2 about one bend."
+  },
+  "ask": "One of the three is a straight line. Which one?",
+  "answer": "out$term[which.min(abs(out$edf - 1))]",
+  "why": "edf of 1 is one slope, as in lm(). So you may write days without s(): then the model gives a number that you can tell your boss, “each day costs 0.3 €”.",
+  "wrong": [
+    {
+      "code": [
+        "gam(eur ~ s(visits) + s(age) +",
+        "      s(days), data = clients,",
+        "    method = \"REML\") |>",
+        "  tidy() |>",
+        "  slice_max(edf) |>",
+        "  select(term, edf)"
+      ],
+      "answer": "out$term",
+      "why": "s(age) has the largest edf. It goes up and down."
+    },
+    {
+      "code": [
+        "gam(eur ~ s(visits) + s(age),",
+        "    data = clients,",
+        "    method = \"REML\") |>",
+        "  tidy() |>",
+        "  slice_min(edf) |>",
+        "  select(term, edf)"
+      ],
+      "answer": "out$term",
+      "why": "s(visits) bends: each visit more brings less than the one before."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "days without s()",
+      "code": [
+        "gam(eur ~ s(visits) + s(age) +",
+        "      days, data = clients,",
+        "    method = \"REML\") |>",
+        "  tidy(parametric = TRUE) |>",
+        "  select(term, estimate, p.value)"
+      ],
+      "say": "parametric = TRUE shows the terms without a curve. Without it tidy() lists only the curves."
+    }
+  ]
+}

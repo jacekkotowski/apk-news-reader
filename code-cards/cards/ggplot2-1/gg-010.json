@@ -1,0 +1,82 @@
+{
+  "id": "gg-010",
+  "topic": "stat_manual()",
+  "title": "Your function gets one group at a time",
+  "setup": [
+    "sales <- tibble(shop = rep(c(\"Oslo\", \"Rome\"), each = 3), day = c(1, 2, 3, 1, 2, 3), eur = c(2, 5, 3, 4, 1, 6))"
+  ],
+  "code": [
+    "ggplot(sales,",
+    "  aes(day, eur, colour = shop)) +",
+    "  geom_line() +",
+    "  stat_manual(geom = \"point\",",
+    "    fun = \\(d) slice_max(d, y),",
+    "    size = 4)"
+  ],
+  "notes": {
+    "2": "Only the axes.",
+    "3": "One line for each shop.",
+    "6": "The function is called once for each shop."
+  },
+  "ask": "How many big points are there?",
+  "answer": "nrow(get_layer_data(out, 2))",
+  "why": "stat_manual() gives your function the rows of one group at a time. Each shop is a group, so each one has a highest point.",
+  "wrong": [
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(day, eur, colour = shop)) +",
+        "  geom_line() +",
+        "  stat_manual(aes(group = 1),",
+        "    fun = \\(d) slice_max(d, y),",
+        "    geom = \"point\", size = 4)"
+      ],
+      "why": "1 is the highest point of all. For that both shops have to be one group: group = 1."
+    },
+    {
+      "code": [
+        "ggplot(sales,",
+        "  aes(day, eur, colour = shop)) +",
+        "  geom_line() +",
+        "  geom_point(size = 4)"
+      ],
+      "why": "6 are all rows. stat_manual() draws only the rows that the function gives back."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "eur instead of y",
+      "code": [
+        "ggplot(sales,",
+        "  aes(day, eur, colour = shop)) +",
+        "  geom_line() +",
+        "  stat_manual(geom = \"point\",",
+        "    fun = \\(d) slice_max(d, eur),",
+        "    size = 4)"
+      ],
+      "say": "The function sees x, y and group, not the names of your table. ggplot2 only warns and draws no points."
+    }
+  ],
+  "write": {
+    "goal": "a big point at the top of each shop",
+    "why": "The function keeps the highest row of each group. The points come after the lines, so they lie over them.",
+    "early": {
+      "6": "The layers are drawn in this order. First the lines, then the points over them."
+    },
+    "wrong": [
+      {
+        "code": [
+          "geom_point(size = 4)"
+        ],
+        "why": "This draws every row."
+      },
+      {
+        "code": [
+          "stat_summary(fun = max,",
+          "    geom = \"point\", size = 4)"
+        ],
+        "why": "stat_summary() works at each day, so every day of every shop has its point."
+      }
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "id": "pq-006",
+  "topic": "try around a step",
+  "title": "try catches nothing",
+  "setup": [
+    "menu <- tibble(item = c(\"tea\", \"jam\"), eur = c(\"4\", \"n/a\"))"
+  ],
+  "code": [
+    "let",
+    "  Typed = try",
+    "    Table.TransformColumnTypes(",
+    "      menu, {\"eur\", type number})",
+    "    otherwise menu",
+    "in Typed"
+  ],
+  "notes": {
+    "5": "The step itself works. One of its cells does not."
+  },
+  "ask": "What is eur for jam?",
+  "answer": "as.character(out$eur[out$item == \"jam\"])",
+  "why": "A step gives a table at once and works out each cell later. For try the table is fine, so the Error in the cell passes it.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Typed =",
+        "    Table.TransformColumnTypes(",
+        "      menu, {\"eur\", type number}),",
+        "  Safe = Table.ReplaceErrorValues(",
+        "    Typed, {\"eur\", 0})",
+        "in Safe"
+      ],
+      "why": "0 needs Table.ReplaceErrorValues(), which looks into the cells."
+    },
+    {
+      "code": [
+        "let",
+        "  Typed =",
+        "    Table.TransformColumnTypes(",
+        "      menu, {\"item\", type text})",
+        "in Typed"
+      ],
+      "why": "n/a is the text as it was: here eur is not converted at all."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "try in each cell",
+      "code": [
+        "let",
+        "  Typed = Table.AddColumn(menu,",
+        "    \"n\", each try",
+        "      Number.From([eur])",
+        "      otherwise null)",
+        "in Typed"
+      ],
+      "say": "Inside each, try is asked once for every cell, and there it catches the error."
+    }
+  ],
+  "write": {
+    "goal": "numbers, and null for what is none",
+    "why": "Table.ReplaceErrorValues() goes through the cells of the column.",
+    "code": [
+      "let",
+      "  Typed =",
+      "    Table.TransformColumnTypes(",
+      "      menu, {\"eur\", type number}),",
+      "  Safe = Table.ReplaceErrorValues(",
+      "    Typed, {\"eur\", null})",
+      "in Safe"
+    ],
+    "lines": [
+      5,
+      6
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Safe = try Typed",
+          "  otherwise null"
+        ],
+        "why": "The table is no error, only one of its cells is."
+      },
+      {
+        "code": [
+          "Safe = Table.RemoveRowsWithErrors(",
+          "  Typed)"
+        ],
+        "why": "This takes out the whole row."
+      }
+    ]
+  }
+}

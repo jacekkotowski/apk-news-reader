@@ -1,0 +1,138 @@
+{
+  "id": "dax-013",
+  "topic": "OFFSET",
+  "title": "One row back is not the last sale",
+  "setup": [
+    "Sales <- tibble(Day = as.Date(c(\"2026-04-01\", \"2026-04-02\", \"2026-04-04\")), Eur = c(30, 60, 90))",
+    "Dates <- tibble(Day = as.Date(\"2026-04-01\") + 0:3)"
+  ],
+  "relations": [
+    {
+      "from": "Dates[Day]",
+      "to": "Sales[Day]"
+    }
+  ],
+  "measures": [
+    "Sold = SUM(Sales[Eur])"
+  ],
+  "visual": {
+    "by": [
+      "Dates[Day]"
+    ],
+    "show": [
+      "Sold"
+    ]
+  },
+  "code": [
+    "Before = CALCULATE(",
+    "  [Sold],",
+    "  OFFSET(-1,",
+    "    ALLSELECTED(Dates[Day]),",
+    "    ORDERBY(Dates[Day]))",
+    ")"
+  ],
+  "ask": "In a table by Day, what is Before for 4 April?",
+  "answer": "out$Before[out$Day == \"4 Apr\"]",
+  "why": "OFFSET goes one row back in the list of days. That is 3 April, and nothing was sold then. It does not look for the last sale.",
+  "steps": [
+    {
+      "lines": [
+        4,
+        5
+      ],
+      "run": [
+        "EVALUATE",
+        "ALL(Dates[Day])",
+        "ORDER BY Dates[Day]"
+      ],
+      "note": "The list: every day of Dates, in order."
+    },
+    {
+      "lines": [
+        3,
+        3
+      ],
+      "run": [
+        "EVALUATE",
+        "CALCULATETABLE(OFFSET(-1, ALL(Dates[Day]), ORDERBY(Dates[Day])), Dates[Day] = DATE(2026, 4, 4))"
+      ],
+      "note": "For 4 April: one row back is 3 April."
+    },
+    {
+      "lines": [
+        2,
+        2
+      ],
+      "note": "Sold on that day."
+    }
+  ],
+  "wrong": [
+    {
+      "code": [
+        "Before = CALCULATE(",
+        "  [Sold],",
+        "  OFFSET(-1, FILTER(",
+        "    ALLSELECTED(Dates[Day]),",
+        "    [Sold]),",
+        "    ORDERBY(Dates[Day]))",
+        ")"
+      ],
+      "why": "60 is the last sale before, on 2 April. For that the list may only have days with a sale."
+    },
+    {
+      "code": [
+        "Before = [Sold]"
+      ],
+      "why": "90 is 4 April itself."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "days with a sale",
+      "code": [
+        "Before = CALCULATE(",
+        "  [Sold],",
+        "  OFFSET(-1, FILTER(",
+        "    ALLSELECTED(Dates[Day]),",
+        "    [Sold]),",
+        "    ORDERBY(Dates[Day]))",
+        ")"
+      ],
+      "say": "FILTER leaves only days with a sale in the list, so one row back is the last sale."
+    }
+  ],
+  "write": {
+    "goal": "the sales of the day before",
+    "why": "PREVIOUSDAY gives the day before the one in the row.",
+    "code": [
+      "Before = CALCULATE(",
+      "  [Sold],",
+      "  PREVIOUSDAY(Dates[Day])",
+      ")"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "DATESYTD(Dates[Day])"
+        ],
+        "why": "This is every day from 1 January to the one in the row."
+      },
+      {
+        "code": [
+          "DATEADD(Dates[Day], 1, DAY)"
+        ],
+        "why": "Plus 1 goes to the day after."
+      },
+      {
+        "code": [
+          "Dates[Day] < MAX(Dates[Day])"
+        ],
+        "why": "This is every day before, not only the last one."
+      }
+    ]
+  }
+}

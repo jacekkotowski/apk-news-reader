@@ -1,0 +1,85 @@
+{
+  "id": "mov-004",
+  "topic": "slide_dbl + .by",
+  "title": "Out of one shop into the next",
+  "setup": [
+    "sales <- tibble(shop = c(\"A\", \"A\", \"B\", \"B\"), day = c(1, 2, 1, 2), sold = c(10, 20, 100, 200))"
+  ],
+  "code": [
+    "sales |>",
+    "  mutate(avg = slide_dbl(",
+    "    sold, mean, .before = 1",
+    "  ))"
+  ],
+  "ask": "What is avg in the third row (shop B, day 1)?",
+  "answer": "out$avg[3]",
+  "why": "The window does not know about shops. It takes the row above, day 2 of shop A: (20 + 100) / 2.",
+  "notes": {
+    "1": "Shop B begins in the third row.",
+    "4": "Only the third row is wrong, and it does not look wrong."
+  },
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(",
+        "    avg = slide_dbl(",
+        "      sold, mean, .before = 1),",
+        "    .by = shop",
+        "  )"
+      ],
+      "why": "100 is right for a first day, and it needs .by = shop."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  mutate(avg = slide_dbl(",
+        "    sold, mean, .after = 1",
+        "  ))"
+      ],
+      "why": "150 is today and the day after: .after instead of .before."
+    }
+  ],
+  "whatif": [
+    {
+      "label": ".by = shop",
+      "code": [
+        "sales |>",
+        "  mutate(",
+        "    avg = slide_dbl(",
+        "      sold, mean, .before = 1),",
+        "    .by = shop",
+        "  )"
+      ],
+      "say": "Every shop starts with a new window. The same is true for lag(), cumsum() and row_number()."
+    }
+  ],
+  "write": {
+    "goal": "the 2-day average inside each shop",
+    "why": "With groups the window ends where the shop ends.",
+    "code": [
+      "sales |>",
+      "  group_by(shop) |>",
+      "  mutate(avg = slide_dbl(",
+      "    sold, mean, .before = 1))"
+    ],
+    "early": {
+      "4": "Without groups the window runs from shop A into shop B."
+    },
+    "wrong": [
+      {
+        "code": [
+          "arrange(day)"
+        ],
+        "why": "This mixes the shops, and the row above is always the other shop."
+      },
+      {
+        "code": [
+          "mutate(avg = slide_dbl(",
+          "  sold, mean, .after = 1))"
+        ],
+        "why": ".after looks at the next day, not at the one before."
+      }
+    ]
+  }
+}

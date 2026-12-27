@@ -1,0 +1,59 @@
+{
+  "id": "tm-159",
+  "topic": "a score from 20 rows",
+  "title": "90 % may be 70 %",
+  "setup": [
+    "tests <- tibble(right = 18, rows = 20)"
+  ],
+  "code": [
+    "tests |>",
+    "  reframe(tidy(",
+    "    binom.test(right, rows))) |>",
+    "  select(estimate, conf.low,",
+    "    conf.high)"
+  ],
+  "look": {
+    "3": "select(out, estimate, conf.low, conf.high)"
+  },
+  "notes": {
+    "1": "A test set of 20 rows, 18 predictions are right."
+  },
+  "ask": "The accuracy is 0.9. What is the lower end of its interval of 95 %?",
+  "answer": "round(out$conf.low, 2)",
+  "why": "Twenty rows cannot tell a model with 70 % from one with 98 %. With 200 rows the lower end is 0.85. The rare class counts here: sens() from eight ill people is such a small sample, even if the table has thousands of rows.",
+  "wrong": [
+    {
+      "code": [
+        "tibble(right = 180, rows = 200) |>",
+        "  reframe(tidy(",
+        "    binom.test(right, rows))) |>",
+        "  select(estimate, conf.low,",
+        "    conf.high)"
+      ],
+      "answer": "round(out$conf.low, 2)",
+      "why": "0.85 would be 180 of 200."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  mutate(conf.low = right / rows -",
+        "    sqrt(0.9 * 0.1 / rows))"
+      ],
+      "answer": "round(out$conf.low, 2)",
+      "why": "This is one standard error below 0.9. An interval of 95 % needs two, and is not symmetric."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "200 rows",
+      "code": [
+        "tibble(right = 180, rows = 200) |>",
+        "  reframe(tidy(",
+        "    binom.test(right, rows))) |>",
+        "  select(estimate, conf.low,",
+        "    conf.high)"
+      ],
+      "say": "The same accuracy, much surer."
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "tm-108",
+  "topic": "step_impute_linear()",
+  "title": "One gap in the helper",
+  "setup": [
+    "people <- tibble(kg = c(60, NA, 80, NA), cm = c(160, 170, 180, NA))"
+  ],
+  "code": [
+    "recipe(~ kg + cm, people) |>",
+    "  step_impute_linear(kg,",
+    "    impute_with = imp_vars(cm)) |>",
+    "  prep() |> bake(NULL) |>",
+    "  summarise(gaps = sum(is.na(kg)))"
+  ],
+  "look": {
+    "3": "tibble(steps = length(out$steps))",
+    "4": "out"
+  },
+  "notes": {
+    "1": "Two weights are missing. One of these people has no height either.",
+    "3": "A line through weight and height should fill the gaps.",
+    "4": "Also the person of 170 cm has no weight."
+  },
+  "ask": "Two weights are missing, one of them has a height. How many are missing after the step?",
+  "answer": "out$gaps",
+  "why": "One missing height among the training rows is enough: the step fills nothing at all and only warns. Fill the helper first, for example with step_impute_mean(cm).",
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  filter(!is.na(cm)) |>",
+        "  summarise(gaps = sum(is.na(kg)))"
+      ],
+      "why": "1 would be left if each row were filled where it can be. The step does all or nothing."
+    },
+    {
+      "code": [
+        "recipe(~ kg + cm, people) |>",
+        "  step_impute_mean(cm) |>",
+        "  step_impute_linear(kg,",
+        "    impute_with = imp_vars(cm)) |>",
+        "  prep() |> bake(NULL) |>",
+        "  summarise(gaps = sum(is.na(kg)))"
+      ],
+      "why": "0 needs the heights to be filled first."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the helper first",
+      "code": [
+        "recipe(~ kg + cm, people) |>",
+        "  step_impute_mean(cm) |>",
+        "  step_impute_linear(kg,",
+        "    impute_with = imp_vars(cm)) |>",
+        "  prep() |> bake(NULL)"
+      ],
+      "say": "Now both weights are filled."
+    }
+  ],
+  "write": {
+    "goal": "no weight missing",
+    "why": "First the helper column, then the line that needs it.",
+    "code": [
+      "recipe(~ kg + cm, people) |>",
+      "  step_impute_mean(cm) |>",
+      "  step_impute_linear(kg,",
+      "    impute_with = imp_vars(cm)) |>",
+      "  prep() |> bake(NULL)"
+    ],
+    "lines": [
+      2,
+      4
+    ],
+    "early": {
+      "4": "One height is still missing, and then this step fills nothing."
+    },
+    "wrong": [
+      {
+        "code": [
+          "step_naomit(kg)"
+        ],
+        "why": "This drops the people without a weight."
+      }
+    ]
+  }
+}

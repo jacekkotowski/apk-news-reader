@@ -1,0 +1,73 @@
+{
+  "id": "nan-010",
+  "topic": "group_by() |> miss_var_summary()",
+  "title": "Which shop is silent?",
+  "setup": [
+    "sales <- tibble(shop = c(\"A\", \"A\", \"B\", \"B\", \"C\", \"C\"), eur = c(5, 7, 6, 4, 8, 3), tip = c(1, 0, NA, NA, 2, 1))"
+  ],
+  "code": [
+    "sales |>",
+    "  group_by(shop) |>",
+    "  miss_var_summary() |>",
+    "  filter(variable == \"tip\")"
+  ],
+  "notes": {
+    "3": "One row for each column of each shop."
+  },
+  "ask": "A third of the tips is missing. What percent is missing in shop B?",
+  "answer": "as.numeric(out$pct_miss[out$shop == \"B\"])",
+  "why": "All gaps come from one shop: its till does not send the tips. That is no matter of statistics, it is a phone call. Always look at the gaps by source, by month and by version before you fill anything.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  miss_var_summary() |>",
+        "  filter(variable == \"tip\")"
+      ],
+      "answer": "round(as.numeric(out$pct_miss))",
+      "why": "That is the share in all shops together."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  replace_na(list(tip = 0)) |>",
+        "  group_by(shop) |>",
+        "  miss_var_summary() |>",
+        "  filter(variable == \"tip\")"
+      ],
+      "why": "That is after replace_na(tip = 0), which turns “the till sends nothing” into “no tips”."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "drawn",
+      "code": [
+        "sales |>",
+        "  gg_miss_fct(fct = shop)"
+      ],
+      "say": "One column for each shop. With forty shops and thirty columns this is how you find the broken ones."
+    }
+  ],
+  "write": {
+    "goal": "the missing tips of each shop",
+    "why": "miss_var_summary() follows group_by(). It has no .by.",
+    "code": [
+      "sales |>",
+      "  group_by(shop) |>",
+      "  miss_var_summary() |>",
+      "  filter(variable == \"tip\")"
+    ],
+    "early": {
+      "3": "That would be one number for all shops.",
+      "4": "There is no column variable yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "drop_na(tip)"
+        ],
+        "why": "That throws away what you want to count."
+      }
+    ]
+  }
+}

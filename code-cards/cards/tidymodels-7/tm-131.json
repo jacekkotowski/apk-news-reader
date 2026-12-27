@@ -1,0 +1,80 @@
+{
+  "id": "tm-131",
+  "topic": "pad_by_time()",
+  "title": "Yesterday was Friday",
+  "setup": [
+    "sales <- tibble(day = as.Date(\"2026-03-05\") + c(0, 1, 4, 5), eur = c(10, 20, 30, 40))"
+  ],
+  "code": [
+    "sales |>",
+    "  pad_by_time(day, .by = \"day\") |>",
+    "  tk_augment_lags(eur,",
+    "    .lags = 1) |>",
+    "  filter(eur == 30)"
+  ],
+  "notes": {
+    "1": "The shop is closed at the weekend. 9 March is a Monday.",
+    "2": "The two days without sales now have a row, with NA.",
+    "4": "The row before is now really the day before."
+  },
+  "ask": "On Monday the shop sold 30. Which eur_lag1 does Monday get?",
+  "answer": "out$eur_lag1",
+  "why": "A lag counts rows, not days. Without pad_by_time() Monday would get the 20 of Friday, silently, and “yesterday” means something else on Mondays. With .pad_value = 0 the closed days count as 0.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  tk_augment_lags(eur,",
+        "    .lags = 1) |>",
+        "  filter(eur == 30)"
+      ],
+      "why": "20 is Friday. That is what you get without pad_by_time()."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  pad_by_time(day, .by = \"day\",",
+        "    .pad_value = 0) |>",
+        "  tk_augment_lags(eur,",
+        "    .lags = 1) |>",
+        "  filter(eur == 30)"
+      ],
+      "why": "0 needs .pad_value = 0."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "closed days are 0",
+      "code": [
+        "sales |>",
+        "  pad_by_time(day, .by = \"day\",",
+        "    .pad_value = 0) |>",
+        "  tk_augment_lags(eur,",
+        "    .lags = 1)"
+      ],
+      "say": "Use this when “no row” means “nothing sold”, not when it means “nobody knows”."
+    }
+  ],
+  "write": {
+    "goal": "the sales of the day before, 0 when closed",
+    "why": "First a row for each day, then the lag.",
+    "code": [
+      "sales |>",
+      "  pad_by_time(day, .by = \"day\",",
+      "    .pad_value = 0) |>",
+      "  tk_augment_lags(eur,",
+      "    .lags = 1)"
+    ],
+    "early": {
+      "5": "The closed days have no row yet, so the row before is not the day before."
+    },
+    "wrong": [
+      {
+        "code": [
+          "pad_by_time(day, .by = \"day\")"
+        ],
+        "why": "The closed days get NA, not 0."
+      }
+    ]
+  }
+}

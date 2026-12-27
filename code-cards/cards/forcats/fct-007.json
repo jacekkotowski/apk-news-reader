@@ -1,0 +1,95 @@
+{
+  "id": "fct-007",
+  "topic": "cut",
+  "title": "Zero points, no level",
+  "setup": [
+    "tests <- tibble(name = c(\"Ana\", \"Bo\", \"Cy\", \"Dee\"), score = c(0, 50, 100, 100))"
+  ],
+  "code": [
+    "tests |>",
+    "  mutate(level = cut(",
+    "    score, c(0, 50, 100),",
+    "    labels = c(\"low\", \"high\")",
+    "  ))"
+  ],
+  "ask": "How many people get a level?",
+  "answer": "sum(!is.na(out$level))",
+  "why": "cut() leaves out the lower end of each interval: over 0 up to 50, over 50 up to 100. The score 0 of Ana is in none of them. R does not warn.",
+  "notes": {
+    "1": "Ana has 0, Bo has exactly 50.",
+    "5": "Bo is low, because the upper end counts. Ana has no level."
+  },
+  "wrong": [
+    {
+      "code": [
+        "tests |>",
+        "  mutate(level = cut(",
+        "    score, c(0, 50, 100),",
+        "    labels = c(\"low\", \"high\"),",
+        "    include.lowest = TRUE",
+        "  ))"
+      ],
+      "why": "Four needs include.lowest = TRUE. Then the first interval has its 0 too."
+    },
+    {
+      "code": [
+        "tests |>",
+        "  mutate(level = cut(",
+        "    score, c(0, 50, 100),",
+        "    labels = c(\"low\", \"high\"),",
+        "    right = FALSE",
+        "  ))"
+      ],
+      "why": "Two is right = FALSE. Then the upper ends are left out, and Cy and Dee with 100 get nothing."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "include.lowest",
+      "code": [
+        "tests |>",
+        "  mutate(level = cut(",
+        "    score, c(0, 50, 100),",
+        "    labels = c(\"low\", \"high\"),",
+        "    include.lowest = TRUE",
+        "  ))"
+      ],
+      "say": "Everybody has a level."
+    },
+    {
+      "label": "open ends",
+      "code": [
+        "tests |>",
+        "  mutate(level = cut(",
+        "    score, c(-Inf, 50, Inf),",
+        "    labels = c(\"low\", \"high\")",
+        "  ))"
+      ],
+      "say": "With -Inf and Inf no score can fall outside, not even one over 100."
+    }
+  ],
+  "write": {
+    "goal": "low up to 50, high above it, nobody left out",
+    "why": "labels names the two intervals, include.lowest gives the 0 to the first.",
+    "code": [
+      "tests |>",
+      "  mutate(level = cut(",
+      "    score, c(0, 50, 100),",
+      "    labels = c(\"low\", \"high\"),",
+      "    include.lowest = TRUE",
+      "  ))"
+    ],
+    "lines": [
+      4,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "right = FALSE"
+        ],
+        "why": "With right = FALSE the 50 of Bo belongs to the upper interval."
+      }
+    ]
+  }
+}

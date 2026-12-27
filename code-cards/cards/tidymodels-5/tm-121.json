@@ -1,0 +1,71 @@
+{
+  "id": "tm-121",
+  "topic": "step_lencode_mixed()",
+  "title": "One car is not a trend",
+  "setup": [],
+  "code": [
+    "mtcars |>",
+    "  mutate(carb = factor(carb)) |>",
+    "  recipe(mpg ~ carb, data = _) |>",
+    "  step_lencode_mixed(carb,",
+    "    outcome = vars(mpg)) |>",
+    "  prep() |>",
+    "  tidy(1) |>",
+    "  select(level, value) |>",
+    "  filter(level == \"8\")"
+  ],
+  "look": {
+    "1": "tibble(cars = nrow(out))",
+    "2": "summarise(out, cars = n(), mpg = round(mean(mpg), 1), .by = carb)",
+    "5": "tibble(steps = length(out$steps))",
+    "6": "tibble(steps = length(out$steps))",
+    "7": "select(out, level, value)"
+  },
+  "notes": {
+    "2": "carb is the number of carburettors. Only one car has 8, and it goes 15 miles.",
+    "5": "Each value becomes one number, learned from the outcome. The step is in the package embed.",
+    "7": "..new is for values never seen before."
+  },
+  "ask": "The only car with 8 carburettors goes 15 miles. Which number does the 8 get?",
+  "answer": "round(out$value, 1)",
+  "why": "One car tells little, so the step pulls its value towards the mean of all. A value with many cars nearly keeps its own mean. step_lencode_glm() believes every single car.",
+  "wrong": [
+    {
+      "code": [
+        "mtcars |>",
+        "  mutate(carb = factor(carb)) |>",
+        "  recipe(mpg ~ carb, data = _) |>",
+        "  step_lencode_glm(carb,",
+        "    outcome = vars(mpg)) |>",
+        "  prep() |>",
+        "  tidy(1) |>",
+        "  select(level, value) |>",
+        "  filter(level == \"8\")"
+      ],
+      "why": "15 is step_lencode_glm(): the bare mean, however few cars there are."
+    },
+    {
+      "code": [
+        "mtcars |>",
+        "  summarise(value = mean(mpg))"
+      ],
+      "why": "20.1 is the mean of all cars."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_lencode_glm()",
+      "code": [
+        "mtcars |>",
+        "  mutate(carb = factor(carb)) |>",
+        "  recipe(mpg ~ carb, data = _) |>",
+        "  step_lencode_glm(carb,",
+        "    outcome = vars(mpg)) |>",
+        "  prep() |>",
+        "  tidy(1) |>",
+        "  select(level, value)"
+      ],
+      "say": "The bare means. 6 and 8 are one car each."
+    }
+  ]
+}

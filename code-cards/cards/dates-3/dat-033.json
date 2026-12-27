@@ -1,0 +1,79 @@
+{
+  "id": "dat-033",
+  "topic": "int_overlaps()",
+  "title": "One leaves, the next comes",
+  "setup": [
+    "rooms <- tibble(id = 1:3, from = as.Date(c(\"2026-05-01\", \"2026-05-03\", \"2026-05-04\")), to = as.Date(c(\"2026-05-03\", \"2026-05-05\", \"2026-05-06\")))"
+  ],
+  "code": [
+    "rooms |>",
+    "  mutate(clash = int_overlaps(",
+    "    interval(from, to),",
+    "    interval(lag(from), lag(to))))"
+  ],
+  "notes": {
+    "4": "Guest 2 comes on the day on which guest 1 leaves."
+  },
+  "ask": "How many guests clash with the one before, as the code sees it?",
+  "answer": "sum(out$clash, na.rm = TRUE)",
+  "why": "int_overlaps() counts both ends, so two stays that only touch overlap. For hotels and shifts the end is free again: from < lag(to). In joins say overlaps(…, bounds = \"[)\").",
+  "wrong": [
+    {
+      "code": [
+        "rooms |>",
+        "  mutate(clash =",
+        "    from < lag(to))"
+      ],
+      "why": "1 needs from < lag(to): the day of leaving is free."
+    },
+    {
+      "code": [
+        "rooms |>",
+        "  mutate(clash =",
+        "    from == lag(from))"
+      ],
+      "why": "0 looks for the same first day only."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "only the row before",
+      "code": [
+        "tibble(from = c(1, 2, 5),",
+        "    to = c(9, 3, 7)) |>",
+        "  mutate(a = from < lag(to),",
+        "    b = from < lag(cummax(to)))"
+      ],
+      "say": "A long stay clashes with later ones too. cummax() remembers the latest end so far."
+    }
+  ],
+  "write": {
+    "goal": "guests who come before the last one left",
+    "why": "The day of leaving is free, so < and not <=.",
+    "code": [
+      "rooms |>",
+      "  filter(",
+      "    from < lag(to)",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "from <= lag(to)"
+        ],
+        "why": "This also takes the guest who comes on the day of leaving."
+      },
+      {
+        "code": [
+          "int_overlaps(interval(from, to),",
+          "  interval(lag(from), lag(to)))"
+        ],
+        "why": "This counts both ends."
+      }
+    ]
+  }
+}

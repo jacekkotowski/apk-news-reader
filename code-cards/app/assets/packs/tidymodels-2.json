@@ -1,0 +1,4133 @@
+{
+  "format": 2,
+  "id": "tidymodels-2",
+  "lang": "tidymodels",
+  "title": "2 · What a recipe learns",
+  "subject": "Tidymodels",
+  "about": "prep() learns, bake() uses. What happens to new rows, to the outcome and to an id.",
+  "rules": [
+    "prep() learns from the training rows, bake() uses what was learned.",
+    "step_mutate() learns nothing: its formula is worked out again for the new rows.",
+    "Steps run in the order they stand, and each one sees what the steps before it have made.",
+    "Steps that drop rows are left out for new rows (skip = TRUE).",
+    "eur ~ . takes the id too. Give it a role of its own.",
+    "Predict with the whole workflow. The model alone does not know the recipe."
+  ],
+  "cards": [
+    {
+      "id": "tm-001",
+      "topic": "step_mutate()",
+      "title": "A formula learns nothing",
+      "data": [
+        {
+          "name": "train",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "4"
+            ],
+            [
+              "6"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "new",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "10"
+            ],
+            [
+              "12"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_mutate(",
+        "    kg = kg - mean(kg)) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "ask": "What is the first kg of the new rows?",
+      "right": "-1",
+      "why": "step_mutate() keeps the formula, not a number. So mean(kg) is the mean of the new rows, 11, and 10 - 11 is -1.",
+      "wrong": [
+        {
+          "text": "6",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_center(kg) |>",
+            "  prep() |>",
+            "  bake(new_data = new)"
+          ],
+          "why": "6 is 10 minus 4, the mean of train. step_center() learns this number in prep() and keeps it for all new rows.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "6"
+            ],
+            [
+              "8"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "10",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_mutate(",
+            "    kg = kg - mean(kg),",
+            "    skip = TRUE) |>",
+            "  prep() |>",
+            "  bake(new_data = new)"
+          ],
+          "why": "10 is what skip = TRUE gives: the step is only for the training rows, and new rows pass untouched.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "10"
+            ],
+            [
+              "12"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "A recipe is a plan. Nothing is worked out yet.",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 3,
+          "note": "One step in the plan.",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 4,
+          "note": "prep() trains the steps on train. What this one keeps is its formula, not a number.",
+          "cols": [
+            "terms",
+            "value"
+          ],
+          "rows": [
+            [
+              "kg",
+              "kg - mean(kg)"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "The formula is worked out again, with the mean of the new rows: 11.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "-1"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "one new row",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_mutate(",
+            "    kg = kg - mean(kg)) |>",
+            "  prep() |>",
+            "  bake(new_data = head(new, 1))"
+          ],
+          "say": "A row that comes alone is its own mean, so it always gives 0. Such a model looks good in the test and fails in daily use.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "step_center()",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_center(kg) |>",
+            "  prep() |>",
+            "  bake(new_data = new)"
+          ],
+          "say": "The mean of train, 4, is taken from every new row, one row or many.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "6"
+            ],
+            [
+              "8"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the new rows minus the mean of train",
+        "why": "step_center() learns the mean in prep(), from the rows of train.",
+        "first": [
+          "recipe(~ kg, data = train) |>"
+        ],
+        "last": [
+          "  bake(new_data = new)"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "6"
+            ],
+            [
+              "8"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe without steps"
+        },
+        "lines": [
+          {
+            "code": [
+              "step_center(kg)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "prep()"
+            ],
+            "why": "prep() trains the steps that are there, and there is none yet."
+          },
+          {
+            "code": [
+              "step_mutate(kg = kg - mean(kg))"
+            ],
+            "why": "This keeps the formula, and mean(kg) is then the mean of the new rows."
+          },
+          {
+            "code": [
+              "prep(training = new)"
+            ],
+            "why": "Then the mean is learned from the new rows."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "6"
+              ],
+              [
+                "8"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "-1"
+              ],
+              [
+                "1"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "10"
+              ],
+              [
+                "12"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "10"
+              ],
+              [
+                "12"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-006",
+      "topic": "all_numeric()",
+      "title": "The outcome is a number too",
+      "data": [
+        {
+          "name": "train",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2",
+              "10"
+            ],
+            [
+              "4",
+              "20"
+            ],
+            [
+              "6",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_normalize(all_numeric()) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "ask": "What is eur in the first row?",
+      "right": "-1",
+      "why": "all_numeric() takes every number, the outcome too. eur has the mean 20 and the standard deviation 10, so 10 becomes -1.",
+      "wrong": [
+        {
+          "text": "10",
+          "code": [
+            "recipe(eur ~ kg, data = train) |>",
+            "  step_normalize(",
+            "    all_numeric_predictors()) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "why": "10 needs all_numeric_predictors(). Then eur is left alone.",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "-1",
+              "10"
+            ],
+            [
+              "0",
+              "20"
+            ],
+            [
+              "1",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "-10",
+          "code": [
+            "recipe(eur ~ kg, data = train) |>",
+            "  step_center(all_numeric()) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "why": "-10 is only 10 minus the mean. That is step_center().",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "-2",
+              "-10"
+            ],
+            [
+              "0",
+              "0"
+            ],
+            [
+              "2",
+              "10"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "eur is the outcome.",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "One step in the plan.",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "It has learned a mean and a standard deviation (sd) for eur too.",
+          "cols": [
+            "terms",
+            "statistic",
+            "value"
+          ],
+          "rows": [
+            [
+              "kg",
+              "mean",
+              "4"
+            ],
+            [
+              "eur",
+              "mean",
+              "20"
+            ],
+            [
+              "kg",
+              "sd",
+              "2"
+            ],
+            [
+              "eur",
+              "sd",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Both columns are normalized.",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "-1",
+              "-1"
+            ],
+            [
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "predict() with it",
+          "code": [
+            "recipe(eur ~ kg, data = train) |>",
+            "  step_normalize(all_numeric()) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(train) |>",
+            "  predict(tibble(kg = 8))"
+          ],
+          "say": "New rows have no eur yet, but the step asks for it. The mistake shows only here, after the fit.",
+          "stop": "the new rows have no column eur."
+        },
+        {
+          "label": "all_numeric_predictors()",
+          "code": [
+            "recipe(eur ~ kg, data = train) |>",
+            "  step_normalize(",
+            "    all_numeric_predictors()) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(train) |>",
+            "  predict(tibble(kg = 8))"
+          ],
+          "say": "The same with only kg normalized: a prediction in euros.",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "40"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-004",
+      "topic": "the order of steps",
+      "title": "The mean of the logs",
+      "data": [
+        {
+          "name": "train",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "10"
+            ],
+            [
+              "10"
+            ],
+            [
+              "10000"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "new",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "NA"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_log(kg, base = 10) |>",
+        "  step_impute_mean(kg) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "ask": "What does the new row get for its missing kg?",
+      "right": "2",
+      "why": "A step learns from what the steps before it have made. The logs are 1, 1 and 4, and their mean is 2.",
+      "wrong": [
+        {
+          "text": "3.52",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_impute_mean(kg) |>",
+            "  step_log(kg, base = 10) |>",
+            "  prep() |>",
+            "  bake(new_data = new)"
+          ],
+          "why": "3.52 is the log of 3340, the mean of the raw numbers. For that the gaps have to be filled first.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "3.52"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_log(kg, base = 10) |>",
+            "  step_impute_median(kg) |>",
+            "  prep() |>",
+            "  bake(new_data = new)"
+          ],
+          "why": "1 is the median of the logs. One very large row does not move it.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "A plan for one column.",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "First the logs: 1, 1 and 4.",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "Then the gaps, with a mean.",
+          "words": "a recipe with 2 steps, not trained yet"
+        },
+        {
+          "line": 4,
+          "note": "prep() runs the steps in this order, so the second one learns the mean of the logs.",
+          "cols": [
+            "terms",
+            "value"
+          ],
+          "rows": [
+            [
+              "kg",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "The gap in new gets this mean.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "step_impute_mean() first",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_impute_mean(kg) |>",
+            "  step_log(kg, base = 10) |>",
+            "  prep() |>",
+            "  bake(new_data = new)"
+          ],
+          "say": "The large row pulls the mean up to 3340, far from the usual 10.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "3.52"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "back to kg",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_log(kg, base = 10) |>",
+            "  step_impute_mean(kg) |>",
+            "  prep() |>",
+            "  bake(new_data = new) |>",
+            "  mutate(kg = 10^kg)"
+          ],
+          "say": "A log of 2 is 100 kg, not 3340. This is the geometric mean of train.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "100"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the mean of train in the gap, then its log10",
+        "why": "The gap is filled with 3340 first, and then its log is taken.",
+        "first": [
+          "recipe(~ kg, data = train) |>"
+        ],
+        "last": [
+          "  prep() |>",
+          "  bake(new_data = new)"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "3.52"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe without steps"
+        },
+        "lines": [
+          {
+            "code": [
+              "step_impute_mean(kg)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "step_log(kg, base = 10)"
+            ],
+            "why": "Then the mean would be learned from the logs."
+          },
+          {
+            "code": [
+              "step_impute_median(kg)"
+            ],
+            "why": "The median of train is 10, not 3340."
+          },
+          {
+            "code": [
+              "step_log(kg)"
+            ],
+            "why": "Without base this is the natural log."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "3340"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "3.52"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "3340"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "8.11"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "NA"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "10"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "NA"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-008",
+      "topic": "extract_fit_parsnip()",
+      "title": "The model alone forgets the recipe",
+      "data": [
+        {
+          "name": "train",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2",
+              "10"
+            ],
+            [
+              "4",
+              "20"
+            ],
+            [
+              "6",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "new",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_normalize(kg) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  extract_fit_parsnip() |>",
+        "  predict(new)"
+      ],
+      "ask": "What is predicted for 4 kg?",
+      "right": "60",
+      "why": "The model was fitted to normalized kg. Outside its workflow nobody normalizes the new row, so it counts 4 standard deviations: 20 + 4 x 10.",
+      "wrong": [
+        {
+          "text": "20",
+          "code": [
+            "recipe(eur ~ kg, data = train) |>",
+            "  step_normalize(kg) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(train) |>",
+            "  predict(new)"
+          ],
+          "why": "20 is the right prediction. The workflow gives it, because it runs the recipe on the new row first.",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "20"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "40",
+          "code": [
+            "recipe(eur ~ kg, data = train) |>",
+            "  step_center(kg) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(train) |>",
+            "  extract_fit_parsnip() |>",
+            "  predict(new)"
+          ],
+          "why": "40 would come after step_center(): 20 + 4 x 5. That is wrong too, only by less.",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "40"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "eur is the outcome.",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "One step in the plan.",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "The recipe and the model together.",
+          "words": "a workflow, not fitted yet: the recipe and the model"
+        },
+        {
+          "line": 4,
+          "note": "kg was normalized to -1, 0 and 1, then the model was fitted.",
+          "words": "a workflow, fitted: the recipe and the model"
+        },
+        {
+          "line": 5,
+          "note": "The model alone: 20 for the mean weight, 10 more for each standard deviation.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "20"
+            ],
+            [
+              "kg",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "It takes the 4 as it is, without an error and without a warning.",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "60"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the workflow itself",
+          "code": [
+            "recipe(eur ~ kg, data = train) |>",
+            "  step_normalize(kg) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(train) |>",
+            "  predict(new)"
+          ],
+          "say": "First the recipe, then the model. Take the model out only to look at it, with tidy() for example.",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "20"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "augment()",
+          "code": [
+            "recipe(eur ~ kg, data = train) |>",
+            "  step_normalize(kg) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(train) |>",
+            "  augment(new)"
+          ],
+          "say": "augment() runs the recipe too and keeps the columns of the new rows beside .pred.",
+          "cols": [
+            ".pred",
+            "kg"
+          ],
+          "rows": [
+            [
+              "20",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the right prediction for 4 kg",
+        "why": "predict() on the workflow runs the recipe on the new row, then the model.",
+        "first": [
+          "recipe(eur ~ kg, data = train) |>",
+          "  step_normalize(kg) |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "20"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        "lines": [
+          {
+            "code": [
+              "workflow(linear_reg())"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "fit(train)"
+            ],
+            "why": "A recipe has no model that could be fitted."
+          },
+          {
+            "code": [
+              "predict(new)"
+            ],
+            "why": "Nothing is fitted yet."
+          },
+          {
+            "code": [
+              "extract_fit_parsnip()"
+            ],
+            "why": "The model alone does not know that kg was normalized."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "words": "a workflow, not fitted yet: the recipe and the model"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "words": "a workflow, fitted: the recipe and the model"
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              ".pred"
+            ],
+            "rows": [
+              [
+                "20"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "words": "a fitted model"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "can't predict on an untrained workflow"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "can't extract a model fit from an untrained workflow"
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "fit() does not take a recipe"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "predict() does not take a recipe"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "extract_fit_parsnip() does not take a recipe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-007",
+      "topic": "step_log() on the outcome",
+      "title": "The model answers in logs",
+      "data": [
+        {
+          "name": "train",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "100"
+            ],
+            [
+              "3",
+              "1000"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "new",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_log(eur, base = 10,",
+        "    skip = TRUE) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  predict(new)"
+      ],
+      "ask": "What is predicted for 4 kg?",
+      "right": "4",
+      "why": "The model was fitted to the logs 1, 2 and 3, so it answers with a log. Nothing turns it back: 10^4 would be 10000 euros.",
+      "wrong": [
+        {
+          "text": "10000",
+          "code": [
+            "recipe(eur ~ kg, data = train) |>",
+            "  step_log(eur, base = 10,",
+            "    skip = TRUE) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(train) |>",
+            "  predict(new) |>",
+            "  mutate(.pred = 10^.pred)"
+          ],
+          "why": "10000 is 10^4. You have to write this step yourself.",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "10000"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1360",
+          "code": [
+            "recipe(eur ~ kg, data = train) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(train) |>",
+            "  predict(new)"
+          ],
+          "why": "1360 is the straight line through the raw euros, without step_log().",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "1360"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "eur is the outcome.",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 3,
+          "note": "Only for the training rows, because new rows have no eur.",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 4,
+          "note": "The recipe and the model together.",
+          "words": "a workflow, not fitted yet: the recipe and the model"
+        },
+        {
+          "line": 5,
+          "note": "The model has learned: 1 more for each kg. That is a log, ten times as many euros.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "0"
+            ],
+            [
+              "kg",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "The answer is a log too.",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "its rmse()",
+          "code": [
+            "recipe(eur ~ kg, data = train) |>",
+            "  step_log(eur, base = 10,",
+            "    skip = TRUE) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(train) |>",
+            "  augment(train) |>",
+            "  rmse(eur, .pred)"
+          ],
+          "say": "The model fits the logs exactly, but the error compares euros with logs: 10 with 1, 1000 with 3.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "standard",
+              "578.42"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "without skip = TRUE",
+          "code": [
+            "recipe(eur ~ kg, data = train) |>",
+            "  step_log(eur, base = 10) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(train) |>",
+            "  predict(new)"
+          ],
+          "say": "The step then asks for eur in the new rows. It is simpler to take the log before the recipe.",
+          "stop": "the new rows have no column eur."
+        }
+      ],
+      "write": {
+        "goal": "the prediction in euros",
+        "why": "10^ undoes a log with base 10. The model does not do it by itself.",
+        "first": [
+          "recipe(eur ~ kg, data = train) |>",
+          "  step_log(eur, base = 10,",
+          "    skip = TRUE) |>",
+          "  workflow(linear_reg()) |>",
+          "  fit(train) |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "10000"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a workflow, fitted: the recipe and the model"
+        },
+        "lines": [
+          {
+            "code": [
+              "predict(new)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(.pred = 10^.pred)"
+            ],
+            "why": "There is no .pred yet. fit() gives a workflow, not a table."
+          },
+          {
+            "code": [
+              "mutate(.pred = exp(.pred))"
+            ],
+            "why": "exp() undoes the natural log. Here the base was 10."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              ".pred"
+            ],
+            "rows": [
+              [
+                "4"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              ".pred"
+            ],
+            "rows": [
+              [
+                "10000"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".pred"
+            ],
+            "rows": [
+              [
+                "54.6"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "mutate() does not take a workflow"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "mutate() does not take a workflow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-002",
+      "topic": "step_naomit()",
+      "title": "New rows are not dropped",
+      "data": [
+        {
+          "name": "train",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "NA",
+              "6"
+            ],
+            [
+              "3",
+              "7"
+            ],
+            [
+              "5",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "new",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "NA"
+            ],
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(eur ~ kg, data = train) |>",
+        "  step_naomit(kg) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "ask": "How many rows come out?",
+      "right": "2",
+      "why": "step_naomit() has skip = TRUE by itself: it drops rows only in the training. New rows all stay, because each of them waits for a prediction.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "recipe(eur ~ kg, data = train) |>",
+            "  step_naomit(kg,",
+            "    skip = FALSE) |>",
+            "  prep() |>",
+            "  bake(new_data = new)"
+          ],
+          "why": "1 needs skip = FALSE. Then you get fewer predictions than new rows, and nothing says which one is missing.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "recipe(eur ~ kg, data = train) |>",
+            "  step_naomit(kg) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "why": "3 is bake(new_data = NULL): the rows of train as prep() left them.",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "3",
+              "7"
+            ],
+            [
+              "5",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "eur is the outcome, kg is there to predict it.",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "One step in the plan.",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "In prep() the row without kg is dropped. These rows train the model.",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "3",
+              "7"
+            ],
+            [
+              "5",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Both new rows are still there.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "NA"
+            ],
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the predictions",
+          "code": [
+            "recipe(eur ~ kg, data = train) |>",
+            "  step_naomit(kg) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(train) |>",
+            "  predict(new)"
+          ],
+          "say": "The row without kg is not lost, but its prediction is NA.",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "NA"
+            ],
+            [
+              "8"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "step_impute_mean()",
+          "code": [
+            "recipe(eur ~ kg, data = train) |>",
+            "  step_impute_mean(kg) |>",
+            "  prep() |>",
+            "  bake(new_data = new)"
+          ],
+          "say": "The gap gets 3, the mean of 1, 3 and 5 in train. Now every new row can have a prediction.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "3"
+            ],
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "both new rows, the gap filled from train",
+        "why": "step_impute_mean() keeps the mean of train and puts it into every gap, in new rows too.",
+        "first": [
+          "recipe(eur ~ kg, data = train) |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "3"
+            ],
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe without steps"
+        },
+        "lines": [
+          {
+            "code": [
+              "step_impute_mean(kg)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "prep()"
+            ],
+            "why": "prep() trains the steps that are there, and there is none yet."
+          },
+          {
+            "code": [
+              "bake(new_data = new)"
+            ],
+            "why": "bake() uses what was learned, and nothing was learned yet."
+          },
+          {
+            "code": [
+              "step_naomit(kg)"
+            ],
+            "why": "This drops rows in the training only. The gap in the new row stays."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "words": "a recipe with 1 step, not trained yet"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "words": "a recipe with 1 step, trained"
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "3"
+              ],
+              [
+                "4"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "words": "a recipe with 2 steps, not trained yet"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "at least one step has not been trained"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "words": "a recipe with 2 steps, not trained yet"
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "words": "a recipe without steps"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "at least one step has not been trained"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "words": "a recipe with 1 step, not trained yet"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-046",
+      "topic": "step_filter()",
+      "title": "The outlier comes back",
+      "data": [
+        {
+          "name": "train",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "4"
+            ],
+            [
+              "900"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_filter(kg < 100) |>",
+        "  prep() |>",
+        "  bake(new_data = train)"
+      ],
+      "ask": "How many rows come out?",
+      "right": "3",
+      "why": "Steps that drop rows have skip = TRUE, because every new row needs an answer. So bake(new_data = NULL) and bake(new_data = train) are not the same.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_filter(kg < 100) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "why": "2 are the rows that the model learns from: new_data = NULL.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_filter(kg < 100) |>",
+            "  prep() |>",
+            "  bake(new_data =",
+            "    filter(train, kg >= 100))"
+          ],
+          "why": "1 is the outlier alone.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "900"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "Here the row is dropped, and what comes after this step learns from two rows.",
+          "words": "a recipe with 1 step, trained"
+        },
+        {
+          "line": 4,
+          "note": "For new_data the step is skipped, even when it is the same table.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "4"
+            ],
+            [
+              "900"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with step_normalize()",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_filter(kg < 100) |>",
+            "  step_normalize(kg) |>",
+            "  prep() |>",
+            "  bake(new_data = train)"
+          ],
+          "say": "Mean and sd come from the two good rows, so 900 is 634 standard deviations away.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "-0.71"
+            ],
+            [
+              "0.71"
+            ],
+            [
+              "634.27"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "skip = FALSE",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_filter(kg < 100,",
+            "    skip = FALSE) |>",
+            "  prep() |>",
+            "  bake(new_data = train)"
+          ],
+          "say": "Now a new row can vanish, and with it its prediction.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the rows from which the model learns",
+        "why": "NULL asks for the training rows as prep() has left them.",
+        "first": [
+          "recipe(~ kg, data = train) |>",
+          "  step_filter(kg < 100) |>",
+          "  prep() |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe with 1 step, trained"
+        },
+        "lines": [
+          {
+            "code": [
+              "bake(new_data = NULL)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "bake(new_data = train)"
+            ],
+            "why": "The step is skipped here, and 900 is back."
+          },
+          {
+            "code": [
+              "bake(new_data = tail(train, 2))"
+            ],
+            "why": "These are two rows too, but 900 is one of them."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "2"
+              ],
+              [
+                "4"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "2"
+              ],
+              [
+                "4"
+              ],
+              [
+                "900"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "4"
+              ],
+              [
+                "900"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-047",
+      "topic": "prep() on all rows",
+      "title": "The mean knows the test",
+      "data": [
+        {
+          "name": "all",
+          "cols": [
+            "kg",
+            "part"
+          ],
+          "rows": [
+            [
+              "2",
+              "train"
+            ],
+            [
+              "NA",
+              "train"
+            ],
+            [
+              "4",
+              "train"
+            ],
+            [
+              "30",
+              "test"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ kg, data = all) |>",
+        "  step_impute_mean(kg) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "ask": "What stands in the gap?",
+      "right": "12",
+      "why": "Means, standard deviations and levels are learned in prep(). When it sees the test rows, the test is no longer unknown and the score looks too good. Split first.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "recipe(~ kg, data = all) |>",
+            "  step_impute_mean(kg) |>",
+            "  prep(training = filter(all,",
+            "    part == \"train\")) |>",
+            "  bake(new_data = all)"
+          ],
+          "why": "3 needs the training rows alone: prep(training = …).",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "3"
+            ],
+            [
+              "4"
+            ],
+            [
+              "30"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "recipe(~ kg, data = all) |>",
+            "  step_impute_median(kg) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "why": "4 is the median of all rows.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "4"
+            ],
+            [
+              "4"
+            ],
+            [
+              "30"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "prep() has no rows of its own, so it takes those of recipe(): all four.",
+          "words": "a recipe with 1 step, trained"
+        },
+        {
+          "line": 4,
+          "note": "(2 + 4 + 30) / 3.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "12"
+            ],
+            [
+              "4"
+            ],
+            [
+              "30"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "training =",
+          "code": [
+            "recipe(~ kg, data = all) |>",
+            "  step_impute_mean(kg) |>",
+            "  prep(training = filter(all,",
+            "    part == \"train\")) |>",
+            "  bake(new_data = all)"
+          ],
+          "say": "The mean of 2 and 4. The heavy test row has no part in it.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "3"
+            ],
+            [
+              "4"
+            ],
+            [
+              "30"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the gap filled from train only",
+        "why": "recipe() needs the names of the columns, prep() the rows to learn from.",
+        "first": [
+          "recipe(~ kg, data = all) |>",
+          "  step_impute_mean(kg) |>"
+        ],
+        "last": [
+          "  bake(new_data = all)"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "3"
+            ],
+            [
+              "4"
+            ],
+            [
+              "30"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        "lines": [
+          {
+            "code": [
+              "prep(training = head(all, 3))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "prep()"
+            ],
+            "why": "This learns from the test row too."
+          },
+          {
+            "code": [
+              "prep(training = tail(all, 3))"
+            ],
+            "why": "These are the last rows, and the test is one of them."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "2"
+              ],
+              [
+                "3"
+              ],
+              [
+                "4"
+              ],
+              [
+                "30"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "2"
+              ],
+              [
+                "12"
+              ],
+              [
+                "4"
+              ],
+              [
+                "30"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "2"
+              ],
+              [
+                "17"
+              ],
+              [
+                "4"
+              ],
+              [
+                "30"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-048",
+      "topic": "recipe(data = ) in a workflow",
+      "title": "It learns again",
+      "data": [
+        {
+          "name": "all",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2",
+              "5"
+            ],
+            [
+              "4",
+              "9"
+            ],
+            [
+              "30",
+              "60"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "train",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2",
+              "5"
+            ],
+            [
+              "4",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(eur ~ kg, data = all) |>",
+        "  step_center(kg) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  extract_recipe() |>",
+        "  tidy(number = 1) |>",
+        "  select(terms, value)"
+      ],
+      "ask": "Which mean does the workflow take away?",
+      "right": "3",
+      "why": "recipe(data = …) only looks at names and types of the columns. In a workflow everything is learned from the rows of fit(), and in tuning again in each fold. So nothing leaks.",
+      "wrong": [
+        {
+          "text": "12",
+          "code": [
+            "recipe(eur ~ kg, data = all) |>",
+            "  step_center(kg) |>",
+            "  prep() |>",
+            "  tidy(number = 1) |>",
+            "  select(terms, value)"
+          ],
+          "why": "12 is what prep() learns without a workflow: it takes the rows of recipe().",
+          "cols": [
+            "terms",
+            "value"
+          ],
+          "rows": [
+            [
+              "kg",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "30",
+          "code": [
+            "recipe(eur ~ kg, data = all) |>",
+            "  step_center(kg) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(filter(all, kg > 4)) |>",
+            "  extract_recipe() |>",
+            "  tidy(number = 1) |>",
+            "  select(terms, value)"
+          ],
+          "why": "30 would come from the heavy row alone.",
+          "cols": [
+            "terms",
+            "value"
+          ],
+          "rows": [
+            [
+              "kg",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The heavy row of all is in the recipe.",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a workflow, not fitted yet: the recipe and the model"
+        },
+        {
+          "line": 4,
+          "note": "fit() runs prep() again, with the rows that you give here.",
+          "words": "a workflow, fitted: the recipe and the model"
+        },
+        {
+          "line": 5,
+          "note": "",
+          "words": "a recipe with 1 step, trained"
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "column"
+          ],
+          "rows": [
+            [
+              "terms"
+            ],
+            [
+              "value"
+            ],
+            [
+              "id"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "The mean that is taken away.",
+          "cols": [
+            "terms",
+            "value"
+          ],
+          "rows": [
+            [
+              "kg",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "prep() alone",
+          "code": [
+            "recipe(eur ~ kg, data = all) |>",
+            "  step_center(kg) |>",
+            "  prep() |>",
+            "  tidy(number = 1) |>",
+            "  select(terms, value)"
+          ],
+          "say": "Without a workflow you have to take care of the rows yourself.",
+          "cols": [
+            "terms",
+            "value"
+          ],
+          "rows": [
+            [
+              "kg",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-110",
+      "topic": "prep() a second time",
+      "title": "Prepped twice, learned once",
+      "data": [
+        {
+          "name": "old",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "now",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "10"
+            ],
+            [
+              "30"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ kg, data = old) |>",
+        "  step_center(kg) |>",
+        "  prep() |>",
+        "  prep(training = now) |>",
+        "  bake(tibble(kg = 20))"
+      ],
+      "ask": "The mean of the new rows is 20. What does the recipe make of 20 kg?",
+      "right": "18",
+      "why": "A trained step is not trained again: prep() keeps what it knows and only warns. With fresh = TRUE it forgets and learns from the new rows. A model that is trained again each month needs this.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "recipe(~ kg, data = old) |>",
+            "  step_center(kg) |>",
+            "  prep() |>",
+            "  prep(training = now,",
+            "    fresh = TRUE) |>",
+            "  bake(tibble(kg = 20))"
+          ],
+          "why": "0 needs fresh = TRUE.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "20",
+          "code": [
+            "recipe(~ kg, data = old) |>",
+            "  prep() |>",
+            "  bake(tibble(kg = 20))"
+          ],
+          "why": "20 would be no centering at all.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "20"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The mean of the old rows is 2.",
+          "cols": [
+            "terms",
+            "value"
+          ],
+          "rows": [
+            [
+              "kg",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "New training rows are given, but the mean is still 2.",
+          "cols": [
+            "terms",
+            "value"
+          ],
+          "rows": [
+            [
+              "kg",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "18"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": [],
+          "says": "The previous data will be used by `prep()`."
+        }
+      ],
+      "whatif": [
+        {
+          "label": "fresh = TRUE",
+          "code": [
+            "recipe(~ kg, data = old) |>",
+            "  step_center(kg) |>",
+            "  prep() |>",
+            "  prep(training = now,",
+            "    fresh = TRUE) |>",
+            "  tidy(1) |>",
+            "  select(terms, value)"
+          ],
+          "say": "Now the step has the mean of the new rows.",
+          "cols": [
+            "terms",
+            "value"
+          ],
+          "rows": [
+            [
+              "kg",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "20 kg against the mean of the new rows",
+        "why": "fresh = TRUE throws away what was learned before.",
+        "first": [
+          "recipe(~ kg, data = old) |>",
+          "  step_center(kg) |>",
+          "  prep() |>"
+        ],
+        "last": [
+          "  bake(tibble(kg = 20))"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe with 1 step, trained"
+        },
+        "lines": [
+          {
+            "code": [
+              "prep(training = now,",
+              "  fresh = TRUE)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "prep(training = now)"
+            ],
+            "why": "The rows are new, but the old mean stays."
+          },
+          {
+            "code": [
+              "step_center(kg)"
+            ],
+            "why": "A step that is added now has not learned yet."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "0"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "18"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": [],
+            "says": "The previous data will be used by `prep()`."
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-020",
+      "topic": "update_role()",
+      "title": "The model learns the number of the row",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "id",
+            "kg",
+            "vat",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "25",
+              "10"
+            ],
+            [
+              "2",
+              "3",
+              "25",
+              "31"
+            ],
+            [
+              "3",
+              "2",
+              "25",
+              "22"
+            ],
+            [
+              "4",
+              "5",
+              "25",
+              "49"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(eur ~ ., data = sales) |>",
+        "  step_zv(all_predictors()) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(sales) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "ask": "Which columns does the model predict with?",
+      "right": "id and kg",
+      "why": "eur ~ . takes all columns, also a number that is only a name. A new row gets an id that is larger than all before, and the prediction drifts away with it.",
+      "wrong": [
+        {
+          "text": "kg",
+          "code": [
+            "recipe(eur ~ ., data = sales) |>",
+            "  update_role(id,",
+            "    new_role = \"id\") |>",
+            "  step_zv(all_predictors()) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(sales) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "why": "kg alone needs update_role(id, new_role = \"id\"): the column stays in the table, the model does not see it.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "1.6"
+            ],
+            [
+              "kg",
+              "9.6"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "id and kg and vat",
+          "code": [
+            "recipe(eur ~ ., data = sales) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(sales) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "why": "id and kg and vat is the recipe without step_zv(). vat never changes, so its estimate is NA.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "1"
+            ],
+            [
+              "id",
+              "0.78"
+            ],
+            [
+              "kg",
+              "9.11"
+            ],
+            [
+              "vat",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The dot takes every other column: id, kg and vat.",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "step_zv() drops columns with only one value: vat.",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "The recipe and the model together.",
+          "words": "a workflow, not fitted yet: the recipe and the model"
+        },
+        {
+          "line": 4,
+          "note": "Four rows were enough for three coefficients.",
+          "words": "a workflow, fitted: the recipe and the model"
+        },
+        {
+          "line": 5,
+          "note": "A coefficient for each column that is left.",
+          "cols": [
+            "term",
+            "estimate",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "1",
+              "0.7"
+            ],
+            [
+              "id",
+              "0.78",
+              "0.66"
+            ],
+            [
+              "kg",
+              "9.11",
+              "0.07"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "id has an estimate, as if it were a measurement.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "1"
+            ],
+            [
+              "id",
+              "0.78"
+            ],
+            [
+              "kg",
+              "9.11"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "predict() with a role",
+          "code": [
+            "recipe(eur ~ ., data = sales) |>",
+            "  update_role(id,",
+            "    new_role = \"id\") |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(sales) |>",
+            "  predict(tibble(kg = 4,",
+            "    vat = 25))"
+          ],
+          "say": "New rows still need the column id, although no prediction uses it. update_role_requirements() can free them of it.",
+          "stop": "the required column \"id\" is missing"
+        }
+      ],
+      "write": {
+        "goal": "a model that predicts with kg only",
+        "why": "id gets a role of its own, and step_zv() drops vat, which never changes.",
+        "first": [
+          "recipe(eur ~ ., data = sales) |>"
+        ],
+        "last": [
+          "  workflow(linear_reg()) |>",
+          "  fit(sales) |>",
+          "  tidy() |>",
+          "  select(term, estimate)"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "1.6"
+            ],
+            [
+              "kg",
+              "9.6"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe without steps"
+        },
+        "lines": [
+          {
+            "code": [
+              "update_role(id, new_role = \"id\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "step_zv(all_predictors())"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "step_normalize(id)"
+            ],
+            "why": "This changes the scale of id, not its role."
+          },
+          {
+            "code": [
+              "step_naomit(vat)"
+            ],
+            "why": "This drops rows without vat, and there are none."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "term",
+              "estimate"
+            ],
+            "rows": [
+              [
+                "(Intercept)",
+                "1.6"
+              ],
+              [
+                "kg",
+                "9.6"
+              ],
+              [
+                "vat",
+                "NA"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "term",
+              "estimate"
+            ],
+            "rows": [
+              [
+                "(Intercept)",
+                "1.6"
+              ],
+              [
+                "kg",
+                "9.6"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "term",
+              "estimate"
+            ],
+            "rows": [
+              [
+                "(Intercept)",
+                "1.6"
+              ],
+              [
+                "kg",
+                "9.6"
+              ],
+              [
+                "vat",
+                "NA"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "term",
+              "estimate"
+            ],
+            "rows": [
+              [
+                "(Intercept)",
+                "1.6"
+              ],
+              [
+                "kg",
+                "9.6"
+              ],
+              [
+                "vat",
+                "NA"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "term",
+              "estimate"
+            ],
+            "rows": [
+              [
+                "(Intercept)",
+                "1"
+              ],
+              [
+                "id",
+                "0.78"
+              ],
+              [
+                "kg",
+                "9.11"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "term",
+              "estimate"
+            ],
+            "rows": [
+              [
+                "(Intercept)",
+                "1.6"
+              ],
+              [
+                "kg",
+                "9.6"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "term",
+              "estimate"
+            ],
+            "rows": [
+              [
+                "(Intercept)",
+                "2.94"
+              ],
+              [
+                "id",
+                "1"
+              ],
+              [
+                "kg",
+                "9.11"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column vat"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "term",
+              "estimate"
+            ],
+            "rows": [
+              [
+                "(Intercept)",
+                "2.94"
+              ],
+              [
+                "id",
+                "1"
+              ],
+              [
+                "kg",
+                "9.11"
+              ],
+              [
+                "vat",
+                "NA"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "term",
+              "estimate"
+            ],
+            "rows": [
+              [
+                "(Intercept)",
+                "1"
+              ],
+              [
+                "id",
+                "0.78"
+              ],
+              [
+                "kg",
+                "9.11"
+              ],
+              [
+                "vat",
+                "NA"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-109",
+      "topic": "a role that is needed later",
+      "title": "The model stops for a number it never uses",
+      "data": [
+        {
+          "name": "items",
+          "cols": [
+            "id",
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "3",
+              "6"
+            ],
+            [
+              "3",
+              "2",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "new",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(eur ~ ., data = items) |>",
+        "  update_role(id,",
+        "    new_role = \"id\") |>",
+        "  update_role_requirements(\"id\",",
+        "    bake = FALSE) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(items) |>",
+        "  predict(new)"
+      ],
+      "ask": "New rows have no id. What does the model predict for 5 kg?",
+      "right": "10",
+      "why": "A column with a role of your own is no predictor, but by default it has to be there in new rows too. Without update_role_requirements() the prediction stops. Often you find out only in production.",
+      "wrong": [
+        {
+          "text": "NA",
+          "code": [
+            "recipe(eur ~ ., data = items) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(items) |>",
+            "  predict(mutate(new, id = NA))"
+          ],
+          "why": "NA comes when id is still a predictor and is missing.",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "NA"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "items |>",
+            "  summarise(.pred = mean(eur))"
+          ],
+          "why": "4 is the mean price.",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "All but eur are predictors, the number of the row too.",
+          "cols": [
+            "variable",
+            "role"
+          ],
+          "rows": [
+            [
+              "id",
+              "predictor"
+            ],
+            [
+              "kg",
+              "predictor"
+            ],
+            [
+              "eur",
+              "outcome"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The model does not see id any more, but the recipe still asks for it.",
+          "cols": [
+            "variable",
+            "role"
+          ],
+          "rows": [
+            [
+              "id",
+              "id"
+            ],
+            [
+              "kg",
+              "predictor"
+            ],
+            [
+              "eur",
+              "outcome"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "New rows may come without an id.",
+          "cols": [
+            "variable",
+            "role"
+          ],
+          "rows": [
+            [
+              "id",
+              "id"
+            ],
+            [
+              "kg",
+              "predictor"
+            ],
+            [
+              "eur",
+              "outcome"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "fitted"
+          ],
+          "rows": [
+            [
+              "FALSE"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "id is not in the model.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "0"
+            ],
+            [
+              "kg",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "10"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "without it",
+          "code": [
+            "recipe(eur ~ ., data = items) |>",
+            "  update_role(id,",
+            "    new_role = \"id\") |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(items) |>",
+            "  predict(new)"
+          ],
+          "say": "It stops, although the model does not use the id.",
+          "stop": "the required column \"id\" is missing"
+        },
+        {
+          "label": "only what is needed",
+          "code": [
+            "recipe(eur ~ kg, data = items) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(items) |>",
+            "  predict(new)"
+          ],
+          "say": "A formula with only the predictors asks for nothing else. But then you cannot keep the id beside the predictions.",
+          "cols": [
+            ".pred"
+          ],
+          "rows": [
+            [
+              "10"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

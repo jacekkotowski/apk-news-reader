@@ -1,0 +1,64 @@
+{
+  "id": "st-067",
+  "topic": "rbeta()",
+  "title": "How sure are we that B is better?",
+  "setup": [
+    "set.seed(1)",
+    "draws <- tibble(a = rbeta(100000, 1 + 80, 1 + 720), b = rbeta(100000, 1 + 96, 1 + 704))"
+  ],
+  "long": {
+    "draws": "A: 80 orders from 800 clients, B: 96 from 800; what the true shares could be"
+  },
+  "code": [
+    "draws |>",
+    "  summarise(",
+    "    better = mean(b > a),",
+    "    loss = 100 *",
+    "      mean(pmax(a - b, 0)))"
+  ],
+  "look": {
+    "1": "slice_head(out, n = 4)"
+  },
+  "notes": {
+    "1": "rbeta(n, 1 + orders, 1 + no orders) draws shares that fit the data.",
+    "5": "How often B is ahead, and how many points we lose on average if we take B."
+  },
+  "ask": "prop.test() says p = 0.23. How likely is it that B is better?",
+  "answer": "round(out$better, 2)",
+  "why": "About 90 %. That is what people think a p-value tells, and it does not. The loss is the better guide: taking B costs 0.07 points on average, next to nothing. So take B if both cost the same. It is no licence to look every day: stopped at a lucky moment, this number is too high as well.",
+  "wrong": [
+    {
+      "code": [
+        "draws |>",
+        "  summarise(better =",
+        "    1 - mean(b > a))"
+      ],
+      "why": "That is how likely it is that A is better."
+    },
+    {
+      "code": [
+        "draws |>",
+        "  summarise(better =",
+        "    mean(b > a + 0.01))"
+      ],
+      "why": "That is for B being at least one point better."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "drawn",
+      "code": [
+        "draws |>",
+        "  ggplot() +",
+        "  geom_density(aes(a),",
+        "    fill = \"grey60\",",
+        "    alpha = 0.5) +",
+        "  geom_density(aes(b),",
+        "    fill = \"#2A78D6\",",
+        "    alpha = 0.5) +",
+        "  labs(x = \"share of orders\")"
+      ],
+      "say": "A is grey and B is blue. They overlap, and B is mostly ahead."
+    }
+  ]
+}

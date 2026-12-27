@@ -1,0 +1,72 @@
+{
+  "id": "st-069",
+  "topic": "the lift week by week",
+  "title": "Everybody clicks on what is new",
+  "setup": [
+    "ab <- tibble(week = 1:4, a = c(200, 205, 198, 202), b = c(300, 240, 212, 203))"
+  ],
+  "code": [
+    "ab |>",
+    "  mutate(lift = b / a - 1) |>",
+    "  slice_tail(n = 1) |>",
+    "  select(week, lift)"
+  ],
+  "notes": {
+    "1": "Orders of each week, from 2000 clients in each group.",
+    "2": "How much more B has, as a share."
+  },
+  "ask": "The report says “B brings 19 % more”. How many percent are left in week 4?",
+  "answer": "round(100 * out$lift)",
+  "why": "In the first week people click because something is new, not because it is better. Over the four weeks that makes 19 %, and what stays is nothing. Draw the lift by week before you decide. If it falls, run the test longer, or look only at new clients.",
+  "wrong": [
+    {
+      "code": [
+        "ab |>",
+        "  summarise(lift =",
+        "    sum(b) / sum(a) - 1)"
+      ],
+      "why": "That is over all four weeks, as in the report."
+    },
+    {
+      "code": [
+        "ab |>",
+        "  mutate(lift = b / a - 1) |>",
+        "  slice_head(n = 1)"
+      ],
+      "why": "That is week 1."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "drawn",
+      "code": [
+        "ab |>",
+        "  mutate(lift = b / a - 1) |>",
+        "  ggplot(aes(week, lift)) +",
+        "  geom_col()"
+      ],
+      "say": "The good news melts."
+    }
+  ],
+  "write": {
+    "goal": "the lift of the last week",
+    "why": "First the lift, then the last row.",
+    "code": [
+      "ab |>",
+      "  mutate(lift = b / a - 1) |>",
+      "  slice_tail(n = 1) |>",
+      "  select(week, lift)"
+    ],
+    "early": {
+      "4": "There is no column lift yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "summarise(lift = mean(lift))"
+        ],
+        "why": "That mixes the first week with the last."
+      }
+    ]
+  }
+}

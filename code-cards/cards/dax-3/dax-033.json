@@ -1,0 +1,116 @@
+{
+ "id": "dax-033",
+ "topic": "LASTNONBLANKVALUE and two shops",
+ "title": "The total forgets a shop",
+ "setup": [
+  "Stock <- tibble(Shop = c(\"Oslo\", \"Rome\", \"Oslo\"), Day = as.Date(c(\"2026-04-05\", \"2026-04-20\", \"2026-04-28\")), Qty = c(20, 15, 8))"
+ ],
+ "measures": [
+  "N = SUM(Stock[Qty])"
+ ],
+ "visual": {
+  "by": [
+   "Stock[Shop]"
+  ],
+  "show": []
+ },
+ "code": [
+  "End = LASTNONBLANKVALUE(",
+  "  Stock[Day],",
+  "  [N]",
+  ")"
+ ],
+ "ask": "Rome was counted on 20 April, Oslo last on 28 April. In a table by Shop, what is End in the Total row?",
+ "answer": "out$End[out$Shop == \"Total\"]",
+ "why": "The total asks once for the last day with a count, 28 April. On that day only Oslo was counted.",
+ "steps": [
+  {
+   "lines": [
+    2,
+    3
+   ],
+   "run": [
+    "DEFINE MEASURE Stock[N] = SUM(Stock[Qty])",
+    "EVALUATE",
+    "SUMMARIZECOLUMNS(Stock[Day], \"N\", [N])",
+    "ORDER BY Stock[Day]"
+   ],
+   "note": "In the total: what was counted on each day, both shops together."
+  },
+  {
+   "lines": [
+    1,
+    1
+   ],
+   "note": "The last of these values. In the rows of the shops it is right."
+  }
+ ],
+ "wrong": [
+  {
+   "code": [
+    "End = SUMX(",
+    "  VALUES(Stock[Shop]),",
+    "  LASTNONBLANKVALUE(Stock[Day],",
+    "    [N])",
+    ")"
+   ],
+   "why": "23 is right for a stock: 8 in Oslo and 15 in Rome. For that every shop has to be asked by itself."
+  },
+  {
+   "code": [
+    "End = SUMX(",
+    "  VALUES(Stock[Day]),",
+    "  [N]",
+    ")"
+   ],
+   "why": "43 adds up all counts."
+  }
+ ],
+ "whatif": [
+  {
+   "label": "shop by shop",
+   "code": [
+    "End = SUMX(",
+    "  VALUES(Stock[Shop]),",
+    "  LASTNONBLANKVALUE(Stock[Day],",
+    "    [N])",
+    ")"
+   ],
+   "say": "First the last count of each shop, then the sum. The rows stay as they are."
+  }
+ ],
+ "write": {
+  "goal": "the last count of each shop, added up",
+  "why": "SUMX goes from shop to shop and asks each for its last count.",
+  "code": [
+   "End = SUMX(",
+   "  VALUES(Stock[Shop]),",
+   "  LASTNONBLANKVALUE(Stock[Day], [N])",
+   ")"
+  ],
+  "lines": [
+   3,
+   3
+  ],
+  "wrong": [
+   {
+    "code": [
+     "[N]"
+    ],
+    "why": "This adds up every count of the shop."
+   },
+   {
+    "code": [
+     "MAX(Stock[Qty])"
+    ],
+    "why": "This is the largest count, not the last one."
+   },
+   {
+    "code": [
+     "LASTDATE(Stock[Day])"
+    ],
+    "why": "This is a day, not a number of things."
+   }
+  ]
+ }
+}

@@ -1,0 +1,74 @@
+{
+  "id": "jsn-006",
+  "topic": "toJSON(digits = NA)",
+  "title": "Four digits, no word about it",
+  "setup": [],
+  "code": [
+    "c(A = 0.00004321,",
+    "    B = 12.3456789) |>",
+    "  enframe(\"coin\", \"eur\") |>",
+    "  toJSON() |>",
+    "  fromJSON() |>",
+    "  as_tibble() |>",
+    "  mutate(eur = 1e6 * eur)"
+  ],
+  "look": {
+    "2": "tibble(coin = names(out), eur = format(out, scientific = FALSE))",
+    "3": "mutate(out, eur = format(eur, scientific = FALSE))"
+  },
+  "notes": {
+    "2": "The price of one coin.",
+    "4": "A becomes 0.",
+    "5": "Back in again.",
+    "7": "What a million coins cost."
+  },
+  "ask": "A million coins of A cost 43.21 €. What do they cost after the trip?",
+  "answer": "out$eur[1]",
+  "why": "toJSON() writes four digits after the point, by default and without a warning. For prices in euros that is enough. For rates, coordinates and small weights it is not. digits = NA writes them all.",
+  "wrong": [
+    {
+      "code": [
+        "c(A = 0.00004321,",
+        "    B = 12.3456789) |>",
+        "  enframe(\"coin\", \"eur\") |>",
+        "  toJSON(digits = NA) |>",
+        "  fromJSON() |>",
+        "  as_tibble() |>",
+        "  mutate(eur = 1e6 * eur)"
+      ],
+      "why": "That needs digits = NA."
+    },
+    {
+      "code": [
+        "c(A = 0.00004321,",
+        "    B = 12.3456789) |>",
+        "  enframe(\"coin\", \"eur\") |>",
+        "  toJSON(digits = 5) |>",
+        "  fromJSON() |>",
+        "  as_tibble() |>",
+        "  mutate(eur = 1e6 * eur)"
+      ],
+      "why": "That is with five digits."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "what is sent",
+      "code": [
+        "c(A = 0.00004321,",
+        "    B = 12.3456789) |>",
+        "  toJSON()"
+      ],
+      "say": "0.0000 and a rounded number."
+    },
+    {
+      "label": "digits = NA",
+      "code": [
+        "c(A = 0.00004321,",
+        "    B = 12.3456789) |>",
+        "  toJSON(digits = NA)"
+      ],
+      "say": "All digits, as they are."
+    }
+  ]
+}

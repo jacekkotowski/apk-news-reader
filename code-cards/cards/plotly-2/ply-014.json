@@ -1,0 +1,90 @@
+{
+  "id": "ply-014",
+  "topic": "the legend of one trace",
+  "title": "One shop, no legend",
+  "setup": [
+    "sales <- tibble(day = c(1, 2, 1, 2), eur = c(3, 4, 6, 9), shop = c(\"Oslo\", \"Oslo\", \"Rome\", \"Rome\"))"
+  ],
+  "code": [
+    "sales |>",
+    "  filter(shop == \"Oslo\") |>",
+    "  plot_ly(x = ~day, y = ~eur,",
+    "    color = ~shop) |>",
+    "  add_lines()"
+  ],
+  "notes": {
+    "2": "Only Oslo is left.",
+    "4": "Without a type plotly guesses points.",
+    "5": "One line, and nothing says whose it is."
+  },
+  "ask": "What does the legend show?",
+  "answer": "if (length(facts(out)$legend)) paste(facts(out)$legend, collapse = \" and \") else \"nothing\"",
+  "why": "plotly draws a legend only for two traces or more. In a report that is filtered the name of the last shop vanishes, and its colour changes too.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  plot_ly(x = ~day, y = ~eur,",
+        "    color = ~shop) |>",
+        "  add_lines()"
+      ],
+      "why": "Oslo and Rome are there without the filter: two traces, so a legend."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  filter(shop == \"Oslo\") |>",
+        "  plot_ly(x = ~day, y = ~eur,",
+        "    color = ~shop) |>",
+        "  add_lines() |>",
+        "  layout(showlegend = TRUE)"
+      ],
+      "why": "Oslo alone needs showlegend = TRUE in layout()."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "fixed colours",
+      "code": [
+        "sales |>",
+        "  filter(shop == \"Oslo\") |>",
+        "  plot_ly(x = ~day, y = ~eur,",
+        "    color = ~shop, colors = c(",
+        "      Oslo = \"red\",",
+        "      Rome = \"gray\")) |>",
+        "  add_lines()"
+      ],
+      "say": "Names in colors keep the colour of each shop, however many are left."
+    }
+  ],
+  "write": {
+    "goal": "only Oslo, with a legend",
+    "why": "showlegend = TRUE asks for the legend also for one trace.",
+    "code": [
+      "sales |>",
+      "  filter(shop == \"Oslo\") |>",
+      "  plot_ly(x = ~day, y = ~eur,",
+      "    color = ~shop) |>",
+      "  add_lines() |>",
+      "  layout(showlegend = TRUE)"
+    ],
+    "lines": [
+      6,
+      6
+    ],
+    "wrong": [
+      {
+        "code": [
+          "style(showlegend = TRUE)"
+        ],
+        "why": "This speaks to the trace. That there is a legend at all is said in layout()."
+      },
+      {
+        "code": [
+          "style(name = \"Oslo\")"
+        ],
+        "why": "The trace has this name already. A name alone brings no legend."
+      }
+    ]
+  }
+}

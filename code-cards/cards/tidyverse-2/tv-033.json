@@ -1,0 +1,73 @@
+{
+  "id": "tv-033",
+  "topic": "mean of columns",
+  "title": "One mean for everybody",
+  "setup": [
+    "people <- tibble(name = c(\"Ana\", \"Bo\"), q1 = c(4, 10), q2 = c(6, 20))"
+  ],
+  "code": [
+    "people |>",
+    "  mutate(avg = mean(c(q1, q2)))"
+  ],
+  "ask": "What is avg for Ana?",
+  "answer": "out$avg[1]",
+  "why": "c(q1, q2) puts both whole columns into one heap of four numbers, and mean() makes one number of them: 40 / 4.",
+  "notes": {
+    "2": "Ana and Bo have the same average, which cannot be right."
+  },
+  "wrong": [
+    {
+      "code": [
+        "people |>",
+        "  mutate(avg = (q1 + q2) / 2)"
+      ],
+      "why": "5 is the average of Ana alone. + works row by row, c() does not."
+    },
+    {
+      "code": [
+        "people |>",
+        "  mutate(avg = mean(q1))"
+      ],
+      "why": "7 is the average of the column q1 alone."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "row by row",
+      "code": [
+        "people |>",
+        "  rowwise() |>",
+        "  mutate(avg = mean(c(q1, q2)))"
+      ],
+      "say": "After rowwise() every row is a group of its own."
+    },
+    {
+      "label": "the better of the two",
+      "code": [
+        "people |>",
+        "  mutate(best = pmax(q1, q2))"
+      ],
+      "say": "max(q1, q2) would give 20 to both. pmax() compares row by row."
+    }
+  ],
+  "write": {
+    "goal": "the average of each person",
+    "why": "rowwise() makes every row a group, so mean() gets two numbers at a time.",
+    "code": [
+      "people |>",
+      "  rowwise() |>",
+      "  mutate(avg = mean(c(q1, q2)))"
+    ],
+    "early": {
+      "3": "Without rowwise() mean() takes both whole columns."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(avg = mean(q1 + q2))"
+        ],
+        "why": "This adds first and then makes one mean of the sums."
+      }
+    ]
+  }
+}

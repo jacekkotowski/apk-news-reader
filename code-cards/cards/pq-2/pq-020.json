@@ -1,0 +1,90 @@
+{
+  "id": "pq-020",
+  "topic": "Table.Pivot()",
+  "title": "Two values for one cell",
+  "setup": [
+    "sales <- tibble(shop = c(\"Oslo\", \"Oslo\", \"Rome\"), eur = c(5, 9, 4))"
+  ],
+  "code": [
+    "let",
+    "  Wide = Table.Pivot(sales,",
+    "    {\"Oslo\", \"Rome\"}, \"shop\",",
+    "    \"eur\")",
+    "in Wide"
+  ],
+  "notes": {
+    "4": "Two sales of Oslo should go into one cell."
+  },
+  "ask": "What is in the column Oslo?",
+  "answer": "as.character(out$Oslo)",
+  "why": "Without a fifth argument each cell may get one value only. Two of them make an Error.",
+  "wrong": [
+    {
+      "code": [
+        "let",
+        "  Wide = Table.Pivot(sales,",
+        "    {\"Oslo\", \"Rome\"}, \"shop\",",
+        "    \"eur\", List.Sum)",
+        "in Wide"
+      ],
+      "why": "14 needs List.Sum as the fifth argument."
+    },
+    {
+      "code": [
+        "let",
+        "  Wide = Table.Pivot(sales,",
+        "    {\"Oslo\", \"Rome\"}, \"shop\",",
+        "    \"eur\", List.Count)",
+        "in Wide"
+      ],
+      "why": "2 is List.Count: how many values there were."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a name that is wrong",
+      "code": [
+        "let",
+        "  Wide = Table.Pivot(sales,",
+        "    {\"Oslo\", \"Rom\"}, \"shop\",",
+        "    \"eur\", List.Sum)",
+        "in Wide"
+      ],
+      "say": "The names are a fixed list. Rom is an empty column, and the sales of Rome are lost without a word."
+    }
+  ],
+  "write": {
+    "goal": "the sum of each shop as a column",
+    "why": "List.Sum makes one value out of many.",
+    "code": [
+      "let",
+      "  Wide = Table.Pivot(sales,",
+      "    {\"Oslo\", \"Rome\"}, \"shop\",",
+      "    \"eur\", List.Sum)",
+      "in Wide"
+    ],
+    "lines": [
+      2,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "Wide = Table.Pivot(sales,",
+          "  {\"Oslo\", \"Rome\"}, \"shop\",",
+          "    \"eur\")"
+        ],
+        "why": "Two values do not go into one cell."
+      },
+      {
+        "code": [
+          "Wide = Table.Pivot(sales,",
+          "  {\"Oslo\", \"Rome\"}, \"shop\",",
+          "    \"eur\",",
+          "  List.Max)"
+        ],
+        "why": "This keeps only the largest sale."
+      }
+    ]
+  }
+}

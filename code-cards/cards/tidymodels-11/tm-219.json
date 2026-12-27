@@ -1,0 +1,57 @@
+{
+  "id": "tm-219",
+  "topic": "expected improvement in tune_bayes()",
+  "title": "Not the one that looks best",
+  "setup": [
+    "known <- tibble(min_n = c(5, 12, 38), mean = c(4.05, 4.2, 4.5), sd = c(0.02, 0.1, 0.9))"
+  ],
+  "code": [
+    "known |>",
+    "  mutate(z = (4 - mean) / sd,",
+    "    improve = sd * dnorm(z) +",
+    "      (4 - mean) * pnorm(z)) |>",
+    "  slice_max(improve)"
+  ],
+  "look": {
+    "4": "out |> mutate(z = round(z, 2), improve = round(improve, 3))"
+  },
+  "notes": {
+    "1": "What the model of tune_bayes() believes: the rmse it expects, and how unsure it is (sd).",
+    "4": "4 is the best rmse so far. improve is the expected improvement, large also when much is unknown."
+  },
+  "ask": "The best rmse so far is 4. Which min_n does tune_bayes() try next?",
+  "answer": "out$min_n",
+  "why": "Close to known points the model is sure that there is nothing to win. Far away it expects worse, but it may be wrong by a lot. So the search visits places nobody knows. exp_improve(trade_off) makes it bolder or more careful.",
+  "wrong": [
+    {
+      "code": [
+        "known |>",
+        "  slice_min(mean)"
+      ],
+      "answer": "out$min_n",
+      "why": "5 has the best expected rmse, but almost no chance to go below 4."
+    },
+    {
+      "code": [
+        "known |>",
+        "  slice(2)"
+      ],
+      "answer": "out$min_n",
+      "why": "12 has a chance, but a smaller one."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "when everything is well known",
+      "code": [
+        "known |>",
+        "  mutate(sd = 0.05,",
+        "    z = (4 - mean) / sd,",
+        "    improve = sd * dnorm(z) +",
+        "      (4 - mean) * pnorm(z)) |>",
+        "  slice_max(improve)"
+      ],
+      "say": "Now the best expected value wins."
+    }
+  ]
+}

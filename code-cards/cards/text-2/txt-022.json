@@ -1,0 +1,75 @@
+{
+  "id": "txt-022",
+  "topic": "^A|B",
+  "title": "Starts with A, or has a B",
+  "setup": [
+    "stock <- tibble(code = c(\"A1\", \"B1\", \"XB\", \"X1\"), n = c(5, 3, 2, 4))"
+  ],
+  "code": [
+    "stock |>",
+    "  filter(str_detect(code, \"^A|B\"))"
+  ],
+  "notes": {
+    "2": "XB is in: it has a B, and that is enough."
+  },
+  "ask": "You want the codes that start with A or B. How many rows do you get?",
+  "answer": "nrow(out)",
+  "why": "The | divides the whole pattern: \"^A\" or \"B\". The sign ^ belongs only to the first half. Put the choice in brackets: \"^(A|B)\", or write \"^[AB]\".",
+  "wrong": [
+    {
+      "code": [
+        "stock |>",
+        "  filter(str_detect(",
+        "    code, \"^(A|B)\"))"
+      ],
+      "why": "2 needs brackets round the choice."
+    },
+    {
+      "code": [
+        "stock |>",
+        "  filter(str_detect(code, \"^A\"))"
+      ],
+      "why": "1 is only the first half of the pattern."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "a choice at the end",
+      "code": [
+        "tibble(file = c(\"a.csv\", \"b.xls\",",
+        "    \"csv_old.txt\")) |>",
+        "  filter(str_detect(",
+        "    file, \"csv|xls$\"))"
+      ],
+      "say": "The same trap at the other end: csv is found anywhere."
+    }
+  ],
+  "write": {
+    "goal": "the codes that start with A or B",
+    "why": "[AB] is one sign, A or B, and ^ is the start.",
+    "code": [
+      "stock |>",
+      "  filter(",
+      "    str_detect(code, \"^[AB]\")",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "str_detect(code, \"^A|B\")"
+        ],
+        "why": "This also takes XB."
+      },
+      {
+        "code": [
+          "str_detect(code, \"^AB\")"
+        ],
+        "why": "This wants an A and then a B."
+      }
+    ]
+  }
+}

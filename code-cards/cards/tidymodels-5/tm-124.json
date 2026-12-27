@@ -1,0 +1,54 @@
+{
+  "id": "tm-124",
+  "topic": "a value never seen",
+  "title": "Not the mean of the sales",
+  "setup": [
+    "sales <- tibble(shop = c(\"A\", \"A\", \"A\", \"B\", \"B\", \"C\"), eur = c(9, 10, 11, 19, 21, 90))"
+  ],
+  "code": [
+    "recipe(eur ~ shop, sales) |>",
+    "  step_lencode_glm(shop,",
+    "    outcome = vars(eur)) |>",
+    "  prep() |>",
+    "  bake(tibble(shop = \"Z\"))"
+  ],
+  "look": {
+    "3": "tibble(steps = length(out$steps))",
+    "4": "select(tidy(out, 1), level, value)"
+  },
+  "notes": {
+    "1": "C has a single sale, of 90.",
+    "4": "The line ..new is for shops that come later."
+  },
+  "ask": "The mean of all six sales is 26.7. Which number does the new shop Z get?",
+  "answer": "round(out$shop, 1)",
+  "why": "A new value gets the mean of the shops, not of the sales. The one big sale of C counts as much as the three of A. step_dummy() would give NA here, so this is still the better answer.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  summarise(shop = mean(eur))"
+      ],
+      "why": "26.7 is the mean of the sales."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  summarise(shop = median(eur))"
+      ],
+      "why": "15 is the median of the sales."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_dummy()",
+      "code": [
+        "recipe(eur ~ shop, sales) |>",
+        "  step_dummy(shop) |>",
+        "  prep() |>",
+        "  bake(tibble(shop = \"Z\"))"
+      ],
+      "say": "Only a warning, and the model cannot predict this row."
+    }
+  ]
+}

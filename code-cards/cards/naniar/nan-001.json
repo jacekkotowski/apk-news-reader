@@ -1,0 +1,84 @@
+{
+  "id": "nan-001",
+  "topic": "miss_scan_count()",
+  "title": "Nothing is missing, it says",
+  "setup": [
+    "clients <- tibble(id = 1:5, city = c(\"Rome\", \"n/a\", \"\", \"Oslo\", \"-\"))"
+  ],
+  "code": [
+    "clients |>",
+    "  miss_var_summary() |>",
+    "  filter(variable == \"city\")"
+  ],
+  "notes": {
+    "2": "One row for each column: how many values are missing, and what share."
+  },
+  "ask": "Three clients gave no city. How many does R count as missing?",
+  "answer": "out$n_miss",
+  "why": "Only NA is missing for R. “n/a”, an empty text and “-” are texts like any other. miss_scan_count() looks for them, with a pattern for each: ^ is the start and $ the end, otherwise “-” is also found in “Stratford-upon-Avon”.",
+  "wrong": [
+    {
+      "code": [
+        "clients |>",
+        "  replace_with_na(list(city =",
+        "    c(\"n/a\", \"\", \"-\"))) |>",
+        "  miss_var_summary() |>",
+        "  filter(variable == \"city\")"
+      ],
+      "why": "That is after replace_with_na()."
+    },
+    {
+      "code": [
+        "clients |>",
+        "  mutate(city =",
+        "    na_if(city, \"n/a\")) |>",
+        "  miss_var_summary() |>",
+        "  filter(variable == \"city\")"
+      ],
+      "why": "That is after na_if(), which takes one text."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "look for them",
+      "code": [
+        "clients |>",
+        "  miss_scan_count(list(",
+        "    \"^n/a$\", \"^$\", \"^-$\"))"
+      ],
+      "say": "Three in city. Do this once with every new file."
+    },
+    {
+      "label": "turn them into NA",
+      "code": [
+        "clients |>",
+        "  replace_with_na(list(city =",
+        "    c(\"n/a\", \"\", \"-\")))"
+      ],
+      "say": "The names in the list are the columns. The others stay as they are."
+    }
+  ],
+  "write": {
+    "goal": "the share of clients without a city",
+    "why": "First NA, then count.",
+    "code": [
+      "clients |>",
+      "  replace_with_na(list(city =",
+      "    c(\"n/a\", \"\", \"-\"))) |>",
+      "  miss_var_summary() |>",
+      "  filter(variable == \"city\")"
+    ],
+    "early": {
+      "4": "It would find no NA in the texts.",
+      "5": "There is no column variable yet."
+    },
+    "wrong": [
+      {
+        "code": [
+          "drop_na(city)"
+        ],
+        "why": "Then nobody is left to be counted."
+      }
+    ]
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "id": "tm-004",
+  "topic": "the order of steps",
+  "title": "The mean of the logs",
+  "setup": [
+    "train <- tibble(kg = c(10, 10, 10000))",
+    "new <- tibble(kg = NA_real_)"
+  ],
+  "code": [
+    "recipe(~ kg, data = train) |>",
+    "  step_log(kg, base = 10) |>",
+    "  step_impute_mean(kg) |>",
+    "  prep() |>",
+    "  bake(new_data = new)"
+  ],
+  "look": {
+    "4": "select(tidy(out, 2), terms, value)"
+  },
+  "notes": {
+    "1": "A plan for one column.",
+    "2": "First the logs: 1, 1 and 4.",
+    "3": "Then the gaps, with a mean.",
+    "4": "prep() runs the steps in this order, so the second one learns the mean of the logs.",
+    "5": "The gap in new gets this mean."
+  },
+  "ask": "What does the new row get for its missing kg?",
+  "answer": "out$kg",
+  "why": "A step learns from what the steps before it have made. The logs are 1, 1 and 4, and their mean is 2.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_impute_mean(kg) |>",
+        "  step_log(kg, base = 10) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "why": "3.52 is the log of 3340, the mean of the raw numbers. For that the gaps have to be filled first."
+    },
+    {
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_log(kg, base = 10) |>",
+        "  step_impute_median(kg) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "why": "1 is the median of the logs. One very large row does not move it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_impute_mean() first",
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_impute_mean(kg) |>",
+        "  step_log(kg, base = 10) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "say": "The large row pulls the mean up to 3340, far from the usual 10."
+    },
+    {
+      "label": "back to kg",
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_log(kg, base = 10) |>",
+        "  step_impute_mean(kg) |>",
+        "  prep() |>",
+        "  bake(new_data = new) |>",
+        "  mutate(kg = 10^kg)"
+      ],
+      "say": "A log of 2 is 100 kg, not 3340. This is the geometric mean of train."
+    }
+  ],
+  "write": {
+    "goal": "the mean of train in the gap, then its log10",
+    "why": "The gap is filled with 3340 first, and then its log is taken.",
+    "code": [
+      "recipe(~ kg, data = train) |>",
+      "  step_impute_mean(kg) |>",
+      "  step_log(kg, base = 10) |>",
+      "  prep() |>",
+      "  bake(new_data = new)"
+    ],
+    "lines": [
+      2,
+      3
+    ],
+    "early": {
+      "3": "Then the mean would be learned from the logs."
+    },
+    "wrong": [
+      {
+        "code": [
+          "step_impute_median(kg)"
+        ],
+        "why": "The median of train is 10, not 3340."
+      },
+      {
+        "code": [
+          "step_log(kg)"
+        ],
+        "why": "Without base this is the natural log."
+      }
+    ]
+  }
+}

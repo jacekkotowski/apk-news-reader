@@ -1,0 +1,82 @@
+{
+  "id": "tv-022",
+  "topic": "across",
+  "title": "Which y1 does it use?",
+  "setup": [
+    "shops <- tibble(shop = c(\"A\", \"B\"), y1 = c(10, 20), y2 = c(15, 30), y3 = c(20, 10))"
+  ],
+  "code": [
+    "shops |>",
+    "  mutate(",
+    "    across(y1:y3, \\(x) x / y1)",
+    "  )"
+  ],
+  "ask": "What is y2 in the first row?",
+  "answer": "out$y2[1]",
+  "why": "Inside one across() every column is divided by the old y1, although y1 itself changes too: 15 / 10.",
+  "notes": {
+    "1": "What two shops sold in three years.",
+    "4": "Every year is compared with the first year of the same shop."
+  },
+  "wrong": [
+    {
+      "code": [
+        "shops |>",
+        "  mutate(",
+        "    y1 = y1 / y1,",
+        "    y2 = y2 / y1",
+        "  )"
+      ],
+      "why": "Written one below the other, y1 is already 1 when y2 is worked out: 15 / 1."
+    },
+    {
+      "code": [
+        "shops |>",
+        "  mutate(",
+        "    across(y1:y3, \\(x) x / sum(x))",
+        "  )"
+      ],
+      "why": "This divides by the sum of the column, 15 + 30, not by the first year of the row."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "one by one",
+      "code": [
+        "shops |>",
+        "  mutate(",
+        "    y1 = y1 / y1,",
+        "    y2 = y2 / y1",
+        "  )"
+      ],
+      "say": "mutate() works from top to bottom and uses what is already changed. y1 is 1, so y2 stays 15 and 30."
+    }
+  ],
+  "write": {
+    "goal": "every year divided by the first year",
+    "why": "y1 has to come last, because the other lines still need its old value.",
+    "code": [
+      "shops |>",
+      "  mutate(",
+      "    y3 = y3 / y1,",
+      "    y2 = y2 / y1,",
+      "    y1 = y1 / y1",
+      "  )"
+    ],
+    "lines": [
+      3,
+      5
+    ],
+    "early": {
+      "5": "After this y1 is 1, and the lines below it divide by 1."
+    },
+    "wrong": [
+      {
+        "code": [
+          "y2 = y2 / sum(y2)"
+        ],
+        "why": "sum() adds up the column, that is both shops."
+      }
+    ]
+  }
+}

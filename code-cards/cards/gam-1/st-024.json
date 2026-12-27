@@ -1,0 +1,105 @@
+{
+  "id": "st-024",
+  "topic": "s(week, by = shop)",
+  "title": "A curve for each shop, but no level",
+  "setup": [
+    "set.seed(8)",
+    "weeks <- tibble(shop = factor(rep(c(\"Oslo\", \"Rome\"), each = 60)), week = rep(1:60, 2), sold = round(if_else(shop == \"Oslo\", 50 + 20 * sin(week / 8), 200 + 0.5 * week) + rnorm(120, 0, 8)))"
+  ],
+  "long": {
+    "weeks": "two shops, 60 weeks each"
+  },
+  "code": [
+    "gam(sold ~ s(week, by = shop),",
+    "    data = weeks) |>",
+    "  augment(newdata = tibble(",
+    "    shop = c(\"Oslo\", \"Rome\"),",
+    "    week = 30)) |>",
+    "  select(shop, .fitted)"
+  ],
+  "look": {
+    "2": "curve_of(out, weeks, \"week\", \"sold\", \"shop\")"
+  },
+  "notes": {
+    "2": "by = shop gives each shop its own curve. Both run between the shops."
+  },
+  "ask": "Oslo sells about 40 pieces, Rome about 210. What does the model say for Oslo in week 30?",
+  "answer": "round(out$.fitted[1])",
+  "why": "Every s() has a mean of 0: it knows only ups and downs. The height of a shop needs a term of its own, so write shop + s(week, by = shop). Without it there is no error, only a poor model.",
+  "wrong": [
+    {
+      "code": [
+        "gam(sold ~ shop +",
+        "      s(week, by = shop),",
+        "    data = weeks) |>",
+        "  augment(newdata = tibble(",
+        "    shop = c(\"Oslo\", \"Rome\"),",
+        "    week = 30)) |>",
+        "  select(shop, .fitted)"
+      ],
+      "why": "This needs shop + in front of the curve."
+    },
+    {
+      "code": [
+        "weeks |>",
+        "  summarise(.fitted = mean(sold),",
+        "    .by = shop)"
+      ],
+      "why": "That is the mean of Oslo over all weeks, without a curve."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "shop + s(week, by = shop)",
+      "code": [
+        "gam(sold ~ shop +",
+        "      s(week, by = shop),",
+        "    data = weeks) |>",
+        "  augment() |>",
+        "  ggplot(aes(week, sold,",
+        "    colour = shop)) +",
+        "  geom_point() +",
+        "  geom_line(aes(y = .fitted))"
+      ],
+      "say": "A wave for Oslo, a straight line for Rome, each at its own height."
+    },
+    {
+      "label": "when shop is a text",
+      "code": [
+        "weeks |>",
+        "  mutate(shop =",
+        "    as.character(shop)) |>",
+        "  gam(sold ~ shop +",
+        "      s(week, by = shop),",
+        "    data = _) |>",
+        "  tidy()"
+      ],
+      "stops": true,
+      "say": "by wants a factor. The message does not say so."
+    }
+  ],
+  "write": {
+    "goal": "pieces of each shop in week 30",
+    "why": "shop gives the height, the curve the ups and downs.",
+    "code": [
+      "weeks |>",
+      "  gam(sold ~ shop +",
+      "      s(week, by = shop),",
+      "    data = _) |>",
+      "  augment(newdata = tibble(",
+      "    shop = c(\"Oslo\", \"Rome\"),",
+      "    week = 30))"
+    ],
+    "early": {
+      "7": "This needs a model, not a table."
+    },
+    "wrong": [
+      {
+        "code": [
+          "gam(sold ~ s(week), data = _)"
+        ],
+        "why": "One curve for both shops, and it runs between them."
+      }
+    ]
+  }
+}

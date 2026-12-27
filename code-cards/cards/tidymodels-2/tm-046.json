@@ -1,0 +1,94 @@
+{
+  "id": "tm-046",
+  "topic": "step_filter()",
+  "title": "The outlier comes back",
+  "setup": [
+    "train <- tibble(kg = c(2, 4, 900))"
+  ],
+  "code": [
+    "recipe(~ kg, data = train) |>",
+    "  step_filter(kg < 100) |>",
+    "  prep() |>",
+    "  bake(new_data = train)"
+  ],
+  "notes": {
+    "3": "Here the row is dropped, and what comes after this step learns from two rows.",
+    "4": "For new_data the step is skipped, even when it is the same table."
+  },
+  "ask": "How many rows come out?",
+  "answer": "nrow(out)",
+  "why": "Steps that drop rows have skip = TRUE, because every new row needs an answer. So bake(new_data = NULL) and bake(new_data = train) are not the same.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_filter(kg < 100) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "why": "2 are the rows that the model learns from: new_data = NULL."
+    },
+    {
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_filter(kg < 100) |>",
+        "  prep() |>",
+        "  bake(new_data =",
+        "    filter(train, kg >= 100))"
+      ],
+      "why": "1 is the outlier alone."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with step_normalize()",
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_filter(kg < 100) |>",
+        "  step_normalize(kg) |>",
+        "  prep() |>",
+        "  bake(new_data = train)"
+      ],
+      "say": "Mean and sd come from the two good rows, so 900 is 634 standard deviations away."
+    },
+    {
+      "label": "skip = FALSE",
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_filter(kg < 100,",
+        "    skip = FALSE) |>",
+        "  prep() |>",
+        "  bake(new_data = train)"
+      ],
+      "say": "Now a new row can vanish, and with it its prediction."
+    }
+  ],
+  "write": {
+    "goal": "the rows from which the model learns",
+    "why": "NULL asks for the training rows as prep() has left them.",
+    "code": [
+      "recipe(~ kg, data = train) |>",
+      "  step_filter(kg < 100) |>",
+      "  prep() |>",
+      "  bake(new_data = NULL)"
+    ],
+    "lines": [
+      4,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "bake(new_data = train)"
+        ],
+        "why": "The step is skipped here, and 900 is back."
+      },
+      {
+        "code": [
+          "bake(new_data = tail(train, 2))"
+        ],
+        "why": "These are two rows too, but 900 is one of them."
+      }
+    ]
+  }
+}

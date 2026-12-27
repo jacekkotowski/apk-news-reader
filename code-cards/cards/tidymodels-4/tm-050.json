@@ -1,0 +1,60 @@
+{
+  "id": "tm-050",
+  "topic": "step_cut()",
+  "title": "Heavier than anything before",
+  "setup": [
+    "train <- tibble(kg = c(20, 40, 60))",
+    "new <- tibble(kg = c(25, 90))"
+  ],
+  "code": [
+    "recipe(~ kg, data = train) |>",
+    "  step_cut(kg, breaks = 30) |>",
+    "  prep() |>",
+    "  bake(new_data = new)"
+  ],
+  "notes": {
+    "3": "The smallest and the largest value of train become the outer edges: 20 and 60.",
+    "4": "90 is above 60, so it is in no group."
+  },
+  "ask": "In which group is the box of 90 kg?",
+  "answer": "out$kg[2]",
+  "why": "The groups end where the training data end. A new value outside them is NA, and then its dummies and its prediction are NA. include_outside_range = TRUE opens both ends.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_cut(kg, breaks = 30,",
+        "    include_outside_range =",
+        "      TRUE) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "why": "(30,max] needs include_outside_range = TRUE."
+    },
+    {
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_mutate(kg =",
+        "    pmin(kg, 60)) |>",
+        "  step_cut(kg, breaks = 30) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "why": "(30,60] would first pull it down to 60."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "open ends",
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_cut(kg, breaks = 30,",
+        "    include_outside_range =",
+        "      TRUE) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "say": "Every new weight finds a group."
+    }
+  ]
+}

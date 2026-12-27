@@ -1,0 +1,89 @@
+{
+  "id": "tm-231",
+  "topic": "mclust::adjustedRandIndex()",
+  "title": "Would another half say the same?",
+  "setup": [
+    "set.seed(1)",
+    "clients <- tibble(g = rep(1:3, each = 50), visits = rnorm(150, c(5, 15, 25)[g], 2.5), eur = rnorm(150, c(80, 20, 60)[g], 9)) |>",
+    "  mutate(visits = as.numeric(scale(visits)), eur = as.numeric(scale(eur))) |>",
+    "  mutate(half = rep(c(\"a\", \"b\"), 75)) |>",
+    "  select(half, visits, eur)"
+  ],
+  "long": {
+    "clients": "normalized; they come in three groups"
+  },
+  "code": [
+    "clients |>",
+    "  split(~ half) |>",
+    "  map(\\(d) k_means(",
+    "      num_clusters = 4) |>",
+    "    set_engine(\"stats\",",
+    "      nstart = 20) |>",
+    "    fit(~ visits + eur, d)) |>",
+    "  map(\\(m) pull(predict(",
+    "    m, clients))) |>",
+    "  as_tibble() |>",
+    "  summarise(same = mclust::",
+    "    adjustedRandIndex(a, b))"
+  ],
+  "look": {
+    "1": "slice(out, 1:4)",
+    "2": "map(out, \\(d) summarise(d, n = n(), visits = mean(visits), eur = mean(eur))) |> list_rbind(names_to = \"half\")",
+    "7": "tibble(half = c(\"a\", \"b\"), clusters = map_int(out, \\(m) nrow(extract_centroids(m))))",
+    "9": "tibble(half = c(\"a\", \"b\"), sorted = lengths(out))",
+    "10": "count(out, a, b)"
+  },
+  "notes": {
+    "7": "One half makes a model, the other half makes another one.",
+    "9": "Both models sort all the clients.",
+    "10": "The numbers of the clusters differ, that does not matter. One group is cut in two in another way by each half."
+  },
+  "ask": "Three groups, and we ask for four. How alike are the two answers: 1 is the same, 0 is chance?",
+  "answer": "round(out$same, 2)",
+  "why": "Real groups come back when you take other clients, invented ones do not. adjustedRandIndex() compares two groupings and does not care for the numbers of the clusters. Use it to choose k, and before you give the clusters names for the whole company.",
+  "wrong": [
+    {
+      "code": [
+        "clients |>",
+        "  split(~ half) |>",
+        "  map(\\(d) k_means(",
+        "      num_clusters = 3) |>",
+        "    set_engine(\"stats\",",
+        "      nstart = 20) |>",
+        "    fit(~ visits + eur, d)) |>",
+        "  map(\\(m) pull(predict(",
+        "    m, clients))) |>",
+        "  as_tibble() |>",
+        "  summarise(same = mclust::",
+        "    adjustedRandIndex(a, b))"
+      ],
+      "why": "That is with 3, the true number."
+    },
+    {
+      "code": [
+        "tibble(same = 0)"
+      ],
+      "why": "0 would be two groupings that have nothing in common."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "every k",
+      "code": [
+        "tibble(k = 2:6) |>",
+        "  mutate(same = map_dbl(k, \\(k)",
+        "    split(clients, ~ half) |>",
+        "      map(\\(d) k_means(",
+        "          num_clusters = k) |>",
+        "        set_engine(\"stats\",",
+        "          nstart = 20) |>",
+        "        fit(~ visits + eur, d)) |>",
+        "      map(\\(m) predict(m,",
+        "        clients)[[1]]) |>",
+        "      reduce(mclust::",
+        "        adjustedRandIndex)))"
+      ],
+      "say": "Up to 3 the halves agree. Take the largest k that comes back."
+    }
+  ]
+}

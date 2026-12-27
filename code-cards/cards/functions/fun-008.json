@@ -1,0 +1,87 @@
+{
+  "id": "fun-008",
+  "topic": "a function for a column",
+  "title": "One number for all",
+  "setup": [
+    "sales <- tibble(day = 1:3, eur = c(3, 8, 20))"
+  ],
+  "code": [
+    "cap <- function(x) {",
+    "  min(x, 10)",
+    "}",
+    "sales |>",
+    "  mutate(eur = cap(eur))"
+  ],
+  "notes": {
+    "4": "The function is known now.",
+    "5": "mutate() gives the whole column to cap(), and min() makes one number of it."
+  },
+  "ask": "cap() is to cut at 10. What is eur on day 3?",
+  "answer": "out$eur[3]",
+  "why": "Inside mutate() x is the whole column. min(), max(), sum() and if give or want one value. pmin() goes along the rows, as if_else() does.",
+  "wrong": [
+    {
+      "code": [
+        "cap <- function(x) {",
+        "  pmin(x, 10)",
+        "}",
+        "sales |>",
+        "  mutate(eur = cap(eur))"
+      ],
+      "why": "10 needs pmin()."
+    },
+    {
+      "code": [
+        "cap <- function(x) {",
+        "  pmax(x, 10)",
+        "}",
+        "sales |>",
+        "  mutate(eur = cap(eur))"
+      ],
+      "why": "20 is pmax(): at least 10."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "with if",
+      "code": [
+        "cap <- function(x) {",
+        "  if (x > 10) 10 else x",
+        "}",
+        "sales |>",
+        "  mutate(eur = cap(eur))"
+      ],
+      "stops": true,
+      "say": "if wants one TRUE or FALSE and gets three. Before R 4.2 it took the first one, with a warning."
+    }
+  ],
+  "write": {
+    "goal": "eur, cut at 10",
+    "why": "pmin() compares row by row.",
+    "code": [
+      "cap <- function(x) {",
+      "  pmin(x, 10)",
+      "}",
+      "sales |>",
+      "  mutate(eur = cap(eur))"
+    ],
+    "lines": [
+      2,
+      2
+    ],
+    "wrong": [
+      {
+        "code": [
+          "min(x, 10)"
+        ],
+        "why": "One number for the whole column."
+      },
+      {
+        "code": [
+          "max(x, 10)"
+        ],
+        "why": "One number, and the greatest."
+      }
+    ]
+  }
+}

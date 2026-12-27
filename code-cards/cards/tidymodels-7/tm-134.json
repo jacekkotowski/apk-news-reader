@@ -1,0 +1,85 @@
+{
+  "id": "tm-134",
+  "topic": "tk_augment_slidify()",
+  "title": "The mean that knows tomorrow",
+  "setup": [
+    "sales <- tibble(day = as.Date(\"2026-03-03\") + 0:4, eur = c(20, 30, 40, 80, 20))"
+  ],
+  "code": [
+    "sales |>",
+    "  tk_augment_slidify(eur,",
+    "    .period = 3,",
+    "    .f = mean) |>",
+    "  filter(eur == 40)"
+  ],
+  "notes": {
+    "4": "Three days: one before, the day itself, and one after."
+  },
+  "ask": "Which mean of three days stands beside the 40?",
+  "answer": "out$eur_roll_3",
+  "why": "The window is centred by default, so the mean of today already holds the 80 of tomorrow. For a chart that is fine. As a predictor it is a leak: use .align = \"right\". step_window() of recipes is centred too.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  tk_augment_slidify(eur,",
+        "    .period = 3,",
+        "    .f = mean,",
+        "    .align = \"right\") |>",
+        "  filter(eur == 40)"
+      ],
+      "why": "30 needs .align = \"right\": the day and the two before."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  filter(eur >= 40) |>",
+        "  summarise(eur = mean(eur))"
+      ],
+      "answer": "out$eur",
+      "why": "60 is the day and the next one."
+    }
+  ],
+  "whatif": [
+    {
+      "label": ".align = \"right\"",
+      "code": [
+        "sales |>",
+        "  tk_augment_slidify(eur,",
+        "    .period = 3,",
+        "    .f = mean,",
+        "    .align = \"right\")"
+      ],
+      "say": "Only days that are known. The first two have no full window."
+    }
+  ],
+  "write": {
+    "goal": "the mean of the day and the two before",
+    "why": "With right the window ends at the day itself.",
+    "code": [
+      "sales |>",
+      "  tk_augment_slidify(eur,",
+      "    .period = 3, .f = mean,",
+      "    .align = \"right\")"
+    ],
+    "lines": [
+      2,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "tk_augment_slidify(eur,",
+          "  .period = 3, .f = mean)"
+        ],
+        "why": "This is centred: one day before and one after."
+      },
+      {
+        "code": [
+          "tk_augment_lags(eur, .lags = 3)"
+        ],
+        "why": "This is one value from three days ago, not a mean."
+      }
+    ]
+  }
+}

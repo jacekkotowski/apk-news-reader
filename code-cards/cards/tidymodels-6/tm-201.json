@@ -1,0 +1,91 @@
+{
+  "id": "tm-201",
+  "topic": "step_lencode_glm() and a gap",
+  "title": "The missing shop is an average shop",
+  "setup": [
+    "sales <- tibble(shop = c(\"A\", \"A\", \"B\", \"B\", NA, NA), eur = c(10, 12, 30, 32, 90, 92))"
+  ],
+  "code": [
+    "recipe(eur ~ shop, sales) |>",
+    "  step_lencode_glm(shop,",
+    "    outcome = vars(eur)) |>",
+    "  prep() |>",
+    "  bake(new_data = NULL)"
+  ],
+  "look": {
+    "1": "select(summary(out), variable, role)",
+    "3": "tibble(steps = length(out$steps))",
+    "4": "select(tidy(out, 1), level, value)"
+  },
+  "notes": {
+    "3": "Each shop becomes one number: the mean of its sales.",
+    "4": "..new is for shops never seen. It is the mean of the other numbers, 11 and 31.",
+    "5": "A gap counts as never seen, although two of them were in the training."
+  },
+  "ask": "The rows without a shop sold for 90 and 92. Which number do they get?",
+  "answer": "out$shop[5]",
+  "why": "The step skips NA when it learns, and gives it the number for new shops. No warning says so. When “missing” means something, make it a value of its own first: step_unknown(shop) before the step.",
+  "wrong": [
+    {
+      "code": [
+        "recipe(eur ~ shop, sales) |>",
+        "  step_unknown(shop) |>",
+        "  step_lencode_glm(shop,",
+        "    outcome = vars(eur)) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "answer": "out$shop[5]",
+      "why": "91 needs step_unknown() first."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  slice(5)"
+      ],
+      "answer": "out$shop",
+      "why": "NA would be a sign to look closer. The step fills it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "step_unknown() first",
+      "code": [
+        "recipe(eur ~ shop, sales) |>",
+        "  step_unknown(shop) |>",
+        "  step_lencode_glm(shop,",
+        "    outcome = vars(eur)) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "say": "Now “unknown” is a shop like the others, with its own number."
+    }
+  ],
+  "write": {
+    "goal": "a missing shop with a number of its own",
+    "why": "First the gap becomes a value, then every value becomes a number.",
+    "code": [
+      "recipe(eur ~ shop, sales) |>",
+      "  step_unknown(shop) |>",
+      "  step_lencode_glm(shop,",
+      "    outcome = vars(eur)) |>",
+      "  prep() |>",
+      "  bake(new_data = NULL)"
+    ],
+    "lines": [
+      2,
+      4
+    ],
+    "early": {
+      "4": "The gap has no number of its own yet. It would get the one for new shops."
+    },
+    "wrong": [
+      {
+        "code": [
+          "step_novel(shop)"
+        ],
+        "why": "This is for new values. The gap stays a gap."
+      }
+    ]
+  }
+}

@@ -1,0 +1,2455 @@
+{
+  "format": 1,
+  "id": "dates",
+  "lang": "R",
+  "title": "Dates and times",
+  "about": "Months of different length, weeks, time zones, and units that R chooses for you.",
+  "rules": [
+    "%m+% months(1), not + months(1).",
+    "Ask for a unit: difftime(b, a, units = \"mins\").",
+    "days() reads the calendar, ddays() counts seconds.",
+    "floor_date(day, \"week\", week_start = 1) for weeks from Monday.",
+    "isoweek() goes with isoyear().",
+    "Take the date only after going to the local time.",
+    "Age: born %--% today %/% years(1)."
+  ],
+  "cards": [
+    {
+      "id": "dat-001",
+      "topic": "+ months(1)",
+      "title": "There is no 31 February",
+      "data": [
+        {
+          "name": "bills",
+          "cols": [
+            "id",
+            "start"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-15"
+            ],
+            [
+              "2",
+              "2026-01-31"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "bills |>",
+        "  mutate(",
+        "    due = start + months(1)) |>",
+        "  filter(!is.na(due))"
+      ],
+      "ask": "How many of the two bills are left?",
+      "right": "1",
+      "why": "months(1) keeps the day of the month. If that day does not exist the result is NA, without a warning. %m+% takes the last day of the month in place of it.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "bills |>",
+            "  mutate(",
+            "    due = start %m+% months(1)) |>",
+            "  filter(!is.na(due))"
+          ],
+          "why": "2 needs %m+%: 28 February for the second bill.",
+          "cols": [
+            "id",
+            "start",
+            "due"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-15",
+              "2026-02-15"
+            ],
+            [
+              "2",
+              "2026-01-31",
+              "2026-02-28"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "bills |>",
+            "  mutate(",
+            "    due = start + months(1)) |>",
+            "  filter(due > \"2026-03-01\")"
+          ],
+          "why": "0 would be bills due in March, and there is none.",
+          "cols": [
+            "id",
+            "start",
+            "due"
+          ],
+          "rows": [],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "start"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-15"
+            ],
+            [
+              "2",
+              "2026-01-31"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The same day of the next month. 31 February does not exist, so due is NA.",
+          "cols": [
+            "id",
+            "start",
+            "due"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-15",
+              "2026-02-15"
+            ],
+            [
+              "2",
+              "2026-01-31",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The bill is lost.",
+          "cols": [
+            "id",
+            "start",
+            "due"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-15",
+              "2026-02-15"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "%m+%",
+          "code": [
+            "bills |>",
+            "  mutate(",
+            "    due = start %m+% months(1))"
+          ],
+          "say": "It rolls back to the end of the month.",
+          "cols": [
+            "id",
+            "start",
+            "due"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-15",
+              "2026-02-15"
+            ],
+            [
+              "2",
+              "2026-01-31",
+              "2026-02-28"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "+ 30 days",
+          "code": [
+            "bills |>",
+            "  mutate(due = start + days(30))"
+          ],
+          "say": "Another agreement: never missing, but not the same day of the month.",
+          "cols": [
+            "id",
+            "start",
+            "due"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-15",
+              "2026-02-14"
+            ],
+            [
+              "2",
+              "2026-01-31",
+              "2026-03-02"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "each bill and its day one month later",
+        "why": "%m+% never makes a day that does not exist.",
+        "first": [
+          "bills |>",
+          "  mutate("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "start",
+            "due"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-01-15",
+              "2026-02-15"
+            ],
+            [
+              "2",
+              "2026-01-31",
+              "2026-02-28"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "due = start %m+% months(1)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "due = start + months(1)"
+            ],
+            "why": "31 February does not exist: NA."
+          },
+          {
+            "code": [
+              "due = start + days(31)"
+            ],
+            "why": "January has 31 days, February has not."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "start",
+              "due"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-01-15",
+                "2026-02-15"
+              ],
+              [
+                "2",
+                "2026-01-31",
+                "2026-02-28"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "start",
+              "due"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-01-15",
+                "2026-02-15"
+              ],
+              [
+                "2",
+                "2026-01-31",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "start",
+              "due"
+            ],
+            "rows": [
+              [
+                "1",
+                "2026-01-15",
+                "2026-02-15"
+              ],
+              [
+                "2",
+                "2026-01-31",
+                "2026-03-03"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dat-002",
+      "topic": "end - start",
+      "title": "Two what?",
+      "data": [
+        {
+          "name": "runs",
+          "cols": [
+            "start",
+            "end"
+          ],
+          "rows": [
+            [
+              "2026-05-01 10:00",
+              "2026-05-01 12:00"
+            ],
+            [
+              "2026-05-01 10:00",
+              "2026-05-02 10:00"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "runs |>",
+        "  slice(1) |>",
+        "  mutate(",
+        "    m = as.numeric(end - start),",
+        "    .keep = \"none\")"
+      ],
+      "ask": "The run took 120 minutes. What is m?",
+      "right": "2",
+      "why": "A difference of times has a unit that R chooses from the smallest value: seconds, minutes, hours or days. With other rows the same code can give 120. Ask for a unit.",
+      "wrong": [
+        {
+          "text": "120",
+          "code": [
+            "runs |>",
+            "  slice(1) |>",
+            "  mutate(m = as.numeric(",
+            "    end - start, units = \"mins\"),",
+            "    .keep = \"none\")"
+          ],
+          "why": "120 needs units = \"mins\".",
+          "cols": [
+            "m"
+          ],
+          "rows": [
+            [
+              "120"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "7200",
+          "code": [
+            "runs |>",
+            "  slice(1) |>",
+            "  mutate(m = as.numeric(",
+            "    end - start, units = \"secs\"),",
+            "    .keep = \"none\")"
+          ],
+          "why": "7200 are seconds.",
+          "cols": [
+            "m"
+          ],
+          "rows": [
+            [
+              "7200"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "start",
+            "end"
+          ],
+          "rows": [
+            [
+              "2026-05-01 10:00",
+              "2026-05-01 12:00"
+            ],
+            [
+              "2026-05-01 10:00",
+              "2026-05-02 10:00"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "A run of two hours.",
+          "cols": [
+            "start",
+            "end"
+          ],
+          "rows": [
+            [
+              "2026-05-01 10:00",
+              "2026-05-01 12:00"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "R has chosen the unit by itself, and as.numeric() forgets it.",
+          "cols": [
+            "m"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "difftime()",
+          "code": [
+            "runs |>",
+            "  mutate(m = difftime(end, start,",
+            "    units = \"mins\"),",
+            "    .keep = \"none\")"
+          ],
+          "say": "The unit is fixed and stays with the column, for every row.",
+          "cols": [
+            "m"
+          ],
+          "rows": [
+            [
+              "120"
+            ],
+            [
+              "1440"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "only the long run",
+          "code": [
+            "runs |>",
+            "  slice(2) |>",
+            "  mutate(",
+            "    m = as.numeric(end - start),",
+            "    .keep = \"none\")"
+          ],
+          "say": "The same line of code, and now the 1 is a day.",
+          "cols": [
+            "m"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "dat-003",
+      "topic": "days(1) and dhours(24)",
+      "title": "The night with 23 hours",
+      "data": [
+        {
+          "name": "jobs",
+          "cols": [
+            "job",
+            "at"
+          ],
+          "rows": [
+            [
+              "backup",
+              "2026-03-28 12:00"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "jobs |>",
+        "  mutate(at = at + dhours(24)) |>",
+        "  mutate(hour = hour(at))"
+      ],
+      "ask": "The job runs at 12, and then 24 hours later. At which hour?",
+      "right": "13",
+      "why": "dhours() and ddays() count seconds. hours() and days() read the clock and the calendar. They differ twice a year, in the nights when the clocks change.",
+      "wrong": [
+        {
+          "text": "12",
+          "code": [
+            "jobs |>",
+            "  mutate(at = at + days(1)) |>",
+            "  mutate(hour = hour(at))"
+          ],
+          "why": "12 needs days(1): the same time on the next day.",
+          "cols": [
+            "job",
+            "at",
+            "hour"
+          ],
+          "rows": [
+            [
+              "backup",
+              "2026-03-29 12:00",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "11",
+          "code": [
+            "jobs |>",
+            "  mutate(at = at - dhours(1)) |>",
+            "  mutate(hour = hour(at))"
+          ],
+          "why": "11 would come in October, when the clocks go back and the night is an hour longer.",
+          "cols": [
+            "job",
+            "at",
+            "hour"
+          ],
+          "rows": [
+            [
+              "backup",
+              "2026-03-28 11:00",
+              "11"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "job",
+            "at"
+          ],
+          "rows": [
+            [
+              "backup",
+              "2026-03-28 12:00"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "In this night the clocks went forward, from 2 to 3. 24 hours later it is 13 o’clock.",
+          "cols": [
+            "job",
+            "at"
+          ],
+          "rows": [
+            [
+              "backup",
+              "2026-03-29 13:00"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "job",
+            "at",
+            "hour"
+          ],
+          "rows": [
+            [
+              "backup",
+              "2026-03-29 13:00",
+              "13"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "in UTC",
+          "code": [
+            "jobs |>",
+            "  transmute(",
+            "    at = with_tz(at, \"UTC\"),",
+            "    hour = hour(at + dhours(24)))"
+          ],
+          "say": "UTC has no summer time. Work in UTC, and turn to local time only to show it.",
+          "cols": [
+            "at",
+            "hour"
+          ],
+          "rows": [
+            [
+              "2026-03-28 11:00",
+              "11"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "dat-004",
+      "topic": "floor_date(\"week\")",
+      "title": "The week that starts on Sunday",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "wd",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-05-03",
+              "Sunday",
+              "5"
+            ],
+            [
+              "2026-05-04",
+              "Monday",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(week =",
+        "    floor_date(day, \"week\"))"
+      ],
+      "ask": "floor_date() goes back to the start of the week. Which day is that for Monday 4 May?",
+      "right": "2026-05-03",
+      "why": "lubridate starts the week on Sunday, as in the USA. For a week from Monday to Sunday write week_start = 1, or set options(lubridate.week.start = 1) once.",
+      "wrong": [
+        {
+          "text": "2026-05-04",
+          "code": [
+            "sales |>",
+            "  mutate(week = floor_date(day,",
+            "    \"week\", week_start = 1))"
+          ],
+          "why": "2026-05-04 needs week_start = 1: then Sunday is the end of the week before.",
+          "cols": [
+            "day",
+            "wd",
+            "eur",
+            "week"
+          ],
+          "rows": [
+            [
+              "2026-05-03",
+              "Sunday",
+              "5",
+              "2026-04-27"
+            ],
+            [
+              "2026-05-04",
+              "Monday",
+              "8",
+              "2026-05-04"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "2026-05-01",
+          "code": [
+            "sales |>",
+            "  mutate(week =",
+            "    floor_date(day, \"month\"))"
+          ],
+          "why": "2026-05-01 is the start of the month.",
+          "cols": [
+            "day",
+            "wd",
+            "eur",
+            "week"
+          ],
+          "rows": [
+            [
+              "2026-05-03",
+              "Sunday",
+              "5",
+              "2026-05-01"
+            ],
+            [
+              "2026-05-04",
+              "Monday",
+              "8",
+              "2026-05-01"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "day",
+            "wd",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-05-03",
+              "Sunday",
+              "5"
+            ],
+            [
+              "2026-05-04",
+              "Monday",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Sunday 3 May opens a new week, and Monday belongs to it.",
+          "cols": [
+            "day",
+            "wd",
+            "eur",
+            "week"
+          ],
+          "rows": [
+            [
+              "2026-05-03",
+              "Sunday",
+              "5",
+              "2026-05-03"
+            ],
+            [
+              "2026-05-04",
+              "Monday",
+              "8",
+              "2026-05-03"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "week_start = 1",
+          "code": [
+            "sales |>",
+            "  count(week = floor_date(day,",
+            "    \"week\", week_start = 1),",
+            "    wt = eur)"
+          ],
+          "say": "Each week is named by its Monday.",
+          "cols": [
+            "week",
+            "n"
+          ],
+          "rows": [
+            [
+              "2026-04-27",
+              "5"
+            ],
+            [
+              "2026-05-04",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "sales by week, from Monday to Sunday",
+        "why": "week_start = 1 is Monday.",
+        "first": [
+          "sales |>",
+          "  count("
+        ],
+        "last": [
+          "    wt = eur",
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": ",",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "week",
+            "n"
+          ],
+          "rows": [
+            [
+              "2026-04-27",
+              "5"
+            ],
+            [
+              "2026-05-04",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "week = floor_date(day,",
+              "  \"week\", week_start = 1)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "week = floor_date(day, \"week\")"
+            ],
+            "why": "This week starts on Sunday."
+          },
+          {
+            "code": [
+              "week = week(day)"
+            ],
+            "why": "week() counts sevens from 1 January."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "week",
+              "n"
+            ],
+            "rows": [
+              [
+                "2026-04-27",
+                "5"
+              ],
+              [
+                "2026-05-04",
+                "8"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "week",
+              "n"
+            ],
+            "rows": [
+              [
+                "2026-05-03",
+                "13"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "week",
+              "n"
+            ],
+            "rows": [
+              [
+                "18",
+                "13"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dat-005",
+      "topic": "isoweek() and year()",
+      "title": "Week 53 of the wrong year",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-01-02",
+              "5"
+            ],
+            [
+              "2027-01-02",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(year = year(day),",
+        "    week = isoweek(day))"
+      ],
+      "ask": "Which week does 2 January 2027 get?",
+      "right": "53",
+      "why": "An ISO week belongs to the year of its Thursday, so this is week 53 of 2026. Beside year = 2027 it lands at the end of the wrong year. isoyear() goes with isoweek().",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "sales |>",
+            "  mutate(year = year(day),",
+            "    week = week(day))"
+          ],
+          "why": "1 is week(): it counts sevens from 1 January.",
+          "cols": [
+            "day",
+            "eur",
+            "year",
+            "week"
+          ],
+          "rows": [
+            [
+              "2026-01-02",
+              "5",
+              "2026",
+              "1"
+            ],
+            [
+              "2027-01-02",
+              "8",
+              "2027",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "52",
+          "code": [
+            "sales |>",
+            "  mutate(year = year(day),",
+            "    week = isoweek(day - 7))"
+          ],
+          "why": "52 is the week before.",
+          "cols": [
+            "day",
+            "eur",
+            "year",
+            "week"
+          ],
+          "rows": [
+            [
+              "2026-01-02",
+              "5",
+              "2026",
+              "52"
+            ],
+            [
+              "2027-01-02",
+              "8",
+              "2027",
+              "52"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-01-02",
+              "5"
+            ],
+            [
+              "2027-01-02",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "2 January 2027 is a Saturday, and its week began in 2026.",
+          "cols": [
+            "day",
+            "eur",
+            "year",
+            "week"
+          ],
+          "rows": [
+            [
+              "2026-01-02",
+              "5",
+              "2026",
+              "1"
+            ],
+            [
+              "2027-01-02",
+              "8",
+              "2027",
+              "53"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "isoyear()",
+          "code": [
+            "sales |>",
+            "  mutate(year = isoyear(day),",
+            "    week = isoweek(day))"
+          ],
+          "say": "Week 53 of 2026. Year and week belong together now.",
+          "cols": [
+            "day",
+            "eur",
+            "year",
+            "week"
+          ],
+          "rows": [
+            [
+              "2026-01-02",
+              "5",
+              "2026",
+              "1"
+            ],
+            [
+              "2027-01-02",
+              "8",
+              "2026",
+              "53"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "dat-006",
+      "topic": "month() over two years",
+      "title": "Two Januaries, one row",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-10",
+              "5"
+            ],
+            [
+              "2025-02-10",
+              "8"
+            ],
+            [
+              "2026-01-10",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  count(month = month(day),",
+        "    wt = eur)"
+      ],
+      "ask": "Three months with sales. How many rows come out?",
+      "right": "2",
+      "why": "month() is only the number from 1 to 12. For a line over time take floor_date(day, \"month\"), which keeps the year.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "sales |>",
+            "  count(month = floor_date(day,",
+            "    \"month\"), wt = eur)"
+          ],
+          "why": "3 needs floor_date(day, \"month\").",
+          "cols": [
+            "month",
+            "n"
+          ],
+          "rows": [
+            [
+              "2025-01-01",
+              "5"
+            ],
+            [
+              "2025-02-01",
+              "8"
+            ],
+            [
+              "2026-01-01",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "sales |>",
+            "  count(year = year(day),",
+            "    wt = eur) |>",
+            "  filter(year == 2026)"
+          ],
+          "why": "1 is one year only.",
+          "cols": [
+            "year",
+            "n"
+          ],
+          "rows": [
+            [
+              "2026",
+              "7"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-10",
+              "5"
+            ],
+            [
+              "2025-02-10",
+              "8"
+            ],
+            [
+              "2026-01-10",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "January 2025 and January 2026 are the same number, 1.",
+          "cols": [
+            "month",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "12"
+            ],
+            [
+              "2",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a season on purpose",
+          "code": [
+            "sales |>",
+            "  group_by(month = month(day)) |>",
+            "  summarise(eur = mean(eur))"
+          ],
+          "say": "To compare January with February over all years, month() is right.",
+          "cols": [
+            "month",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "6"
+            ],
+            [
+              "2",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "floor_date()",
+          "code": [
+            "sales |>",
+            "  count(month = floor_date(day,",
+            "    \"month\"), wt = eur)"
+          ],
+          "say": "The first day stands for its month, and a chart gets a real axis of dates.",
+          "cols": [
+            "month",
+            "n"
+          ],
+          "rows": [
+            [
+              "2025-01-01",
+              "5"
+            ],
+            [
+              "2025-02-01",
+              "8"
+            ],
+            [
+              "2026-01-01",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "dat-007",
+      "topic": "dmy() and mdy()",
+      "title": "April or March?",
+      "data": [
+        {
+          "name": "log",
+          "cols": [
+            "txt"
+          ],
+          "rows": [
+            [
+              "03/04/2026"
+            ],
+            [
+              "25/04/2026"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "log |>",
+        "  mutate(",
+        "    day = mdy(txt, quiet = TRUE),",
+        "    month = month(day))"
+      ],
+      "ask": "The file is European, day first. Which month does the first row get?",
+      "right": "3",
+      "why": "Both orders are possible for 03/04, so nothing warns. The gap in the second row is the only sign: count the NAs after every reading of dates.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "log |>",
+            "  mutate(",
+            "    day = dmy(txt, quiet = TRUE),",
+            "    month = month(day))"
+          ],
+          "why": "4 needs dmy(): day, month, year.",
+          "cols": [
+            "txt",
+            "day",
+            "month"
+          ],
+          "rows": [
+            [
+              "03/04/2026",
+              "2026-04-03",
+              "4"
+            ],
+            [
+              "25/04/2026",
+              "2026-04-25",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "NA",
+          "code": [
+            "log |>",
+            "  mutate(",
+            "    day = ymd(txt, quiet = TRUE),",
+            "    month = month(day))"
+          ],
+          "why": "NA would be ymd(): 2026 cannot be a day.",
+          "cols": [
+            "txt",
+            "day",
+            "month"
+          ],
+          "rows": [
+            [
+              "03/04/2026",
+              "NA",
+              "NA"
+            ],
+            [
+              "25/04/2026",
+              "NA",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "txt"
+          ],
+          "rows": [
+            [
+              "03/04/2026"
+            ],
+            [
+              "25/04/2026"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "03/04 reads as 4 March, and 25/04 cannot be read: there is no month 25.",
+          "cols": [
+            "txt",
+            "day",
+            "month"
+          ],
+          "rows": [
+            [
+              "03/04/2026",
+              "2026-03-04",
+              "3"
+            ],
+            [
+              "25/04/2026",
+              "NA",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a date in ISO form",
+          "code": [
+            "log |>",
+            "  mutate(day = dmy(txt),",
+            "    iso = format(day, \"%Y-%m-%d\"))"
+          ],
+          "say": "Year first, then month, then day: nobody can read it wrongly, and as a text it sorts rightly.",
+          "cols": [
+            "txt",
+            "day",
+            "iso"
+          ],
+          "rows": [
+            [
+              "03/04/2026",
+              "2026-04-03",
+              "2026-04-03"
+            ],
+            [
+              "25/04/2026",
+              "2026-04-25",
+              "2026-04-25"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "dat-008",
+      "topic": "as_date() of a time",
+      "title": "Sold today, booked yesterday",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "id",
+            "at"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-02 00:30"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mutate(at = with_tz(at, \"UTC\"),",
+        "    day = as_date(at))"
+      ],
+      "ask": "Sold in Warsaw on 2 May at 0:30, stored in UTC. Which day is it?",
+      "right": "2026-05-01",
+      "why": "A database often keeps UTC. The date of a moment depends on the place, so go back to the local time before you take the date.",
+      "wrong": [
+        {
+          "text": "2026-05-02",
+          "code": [
+            "sales |>",
+            "  mutate(day = as_date(at))"
+          ],
+          "why": "2026-05-02 is the date in Warsaw.",
+          "cols": [
+            "id",
+            "at",
+            "day"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-02 00:30",
+              "2026-05-02"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "2026-04-30",
+          "code": [
+            "sales |>",
+            "  mutate(at = with_tz(at, \"UTC\"),",
+            "    day = as_date(at - days(1)))"
+          ],
+          "why": "2026-04-30 would be two days back.",
+          "cols": [
+            "id",
+            "at",
+            "day"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01 22:30",
+              "2026-04-30"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "at"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-02 00:30"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Half past midnight in Warsaw is 22:30 of the day before in UTC.",
+          "cols": [
+            "id",
+            "at",
+            "day"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01 22:30",
+              "2026-05-01"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "back to Warsaw",
+          "code": [
+            "sales |>",
+            "  mutate(at = with_tz(at, \"UTC\"),",
+            "    day = as_date(at,",
+            "      tz = \"Europe/Warsaw\"))"
+          ],
+          "say": "The same moment, and the day of the shop.",
+          "cols": [
+            "id",
+            "at",
+            "day"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01 22:30",
+              "2026-05-02"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "force_tz()",
+          "code": [
+            "sales |>",
+            "  mutate(at = force_tz(at, \"UTC\"),",
+            "    day = as_date(at))"
+          ],
+          "say": "with_tz() shows the same moment elsewhere. force_tz() keeps the clock and changes the moment: only to repair a wrong label.",
+          "cols": [
+            "id",
+            "at",
+            "day"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-02 00:30",
+              "2026-05-02"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "dat-009",
+      "topic": "age in years",
+      "title": "A birthday too early",
+      "data": [
+        {
+          "name": "people",
+          "cols": [
+            "who",
+            "born",
+            "today"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "1986-05-10",
+              "2026-05-05"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "people |>",
+        "  mutate(age = as.numeric(",
+        "    today - born) %/% 365)"
+      ],
+      "ask": "Ada turns 40 on 10 May. How old is she on 5 May by this code?",
+      "right": "40",
+      "why": "Dividing by 365 makes people older too early, one day for each leap year. An interval divided by years(1) counts birthdays.",
+      "wrong": [
+        {
+          "text": "39",
+          "code": [
+            "people |>",
+            "  mutate(age = born %--% today %/%",
+            "    years(1))"
+          ],
+          "why": "39 needs an interval: born %--% today %/% years(1).",
+          "cols": [
+            "who",
+            "born",
+            "today",
+            "age"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "1986-05-10",
+              "2026-05-05",
+              "39"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "41",
+          "code": [
+            "people |>",
+            "  mutate(age = year(today) -",
+            "    year(born) + 1)"
+          ],
+          "why": "41 would count the first year of life as 1.",
+          "cols": [
+            "who",
+            "born",
+            "today",
+            "age"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "1986-05-10",
+              "2026-05-05",
+              "41"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "who",
+            "born",
+            "today"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "1986-05-10",
+              "2026-05-05"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "40 years have about ten extra days, from the leap years.",
+          "cols": [
+            "who",
+            "born",
+            "today",
+            "age"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "1986-05-10",
+              "2026-05-05",
+              "40"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "365.25",
+          "code": [
+            "people |>",
+            "  mutate(age = as.numeric(",
+            "    today - born) / 365.25)"
+          ],
+          "say": "Near, and still wrong on some birthdays.",
+          "cols": [
+            "who",
+            "born",
+            "today",
+            "age"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "1986-05-10",
+              "2026-05-05",
+              "39.99"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "an interval",
+          "code": [
+            "people |>",
+            "  mutate(age = born %--% today %/%",
+            "    years(1))"
+          ],
+          "say": "%--% makes an interval with a start and an end, and years(1) is as long as the calendar says.",
+          "cols": [
+            "who",
+            "born",
+            "today",
+            "age"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "1986-05-10",
+              "2026-05-05",
+              "39"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "dat-010",
+      "topic": "ceiling_date()",
+      "title": "Up, even from the first",
+      "data": [
+        {
+          "name": "bills",
+          "cols": [
+            "id",
+            "day"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01"
+            ],
+            [
+              "2",
+              "2026-05-20"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "bills |>",
+        "  mutate(due =",
+        "    ceiling_date(day, \"month\"))"
+      ],
+      "ask": "due is the next first of a month. How many of the two are due in June?",
+      "right": "2",
+      "why": "For a date ceiling_date() always goes up, even from a first of the month. For a time at midnight it stays. change_on_boundary says it openly.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "bills |>",
+            "  mutate(due = ceiling_date(",
+            "    day, \"month\",",
+            "    change_on_boundary = FALSE))"
+          ],
+          "why": "1 needs change_on_boundary = FALSE: then 1 May stays.",
+          "cols": [
+            "id",
+            "day",
+            "due"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026-05-01"
+            ],
+            [
+              "2",
+              "2026-05-20",
+              "2026-06-01"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "bills |>",
+            "  mutate(due =",
+            "    floor_date(day, \"month\"))"
+          ],
+          "why": "0 is floor_date(), which goes down.",
+          "cols": [
+            "id",
+            "day",
+            "due"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026-05-01"
+            ],
+            [
+              "2",
+              "2026-05-20",
+              "2026-05-01"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id",
+            "day"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01"
+            ],
+            [
+              "2",
+              "2026-05-20"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Up to the first day of the next month, also from the first of May.",
+          "cols": [
+            "id",
+            "day",
+            "due"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026-06-01"
+            ],
+            [
+              "2",
+              "2026-05-20",
+              "2026-06-01"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the last day of a month",
+          "code": [
+            "bills |>",
+            "  mutate(last = ceiling_date(",
+            "    day, \"month\") - 1)"
+          ],
+          "say": "Because it always goes up, one day less is always the end of the month.",
+          "cols": [
+            "id",
+            "day",
+            "last"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026-05-01",
+              "2026-05-31"
+            ],
+            [
+              "2",
+              "2026-05-20",
+              "2026-05-31"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "dat-011",
+      "topic": "%within%",
+      "title": "The end belongs to it",
+      "data": [
+        {
+          "name": "visits",
+          "cols": [
+            "day"
+          ],
+          "rows": [
+            [
+              "2026-05-01"
+            ],
+            [
+              "2026-05-31"
+            ],
+            [
+              "2026-06-01"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "visits |>",
+        "  filter(day %within% interval(",
+        "    \"2026-05-01\", \"2026-06-01\"))"
+      ],
+      "ask": "How many of the three days are kept?",
+      "right": "3",
+      "why": "An interval holds its first and its last moment. Months that touch, May to 1 June and June from 1 June, both count that day. Use >= and < for them.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "visits |>",
+            "  filter(day >= \"2026-05-01\",",
+            "    day < \"2026-06-01\")"
+          ],
+          "why": "2 needs < for the end.",
+          "cols": [
+            "day"
+          ],
+          "rows": [
+            [
+              "2026-05-01"
+            ],
+            [
+              "2026-05-31"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "visits |>",
+            "  filter(day > \"2026-05-01\",",
+            "    day < \"2026-06-01\")"
+          ],
+          "why": "1 leaves out both ends.",
+          "cols": [
+            "day"
+          ],
+          "rows": [
+            [
+              "2026-05-31"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "day"
+          ],
+          "rows": [
+            [
+              "2026-05-01"
+            ],
+            [
+              "2026-05-31"
+            ],
+            [
+              "2026-06-01"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Both ends are inside, so 1 June counts too.",
+          "cols": [
+            "day"
+          ],
+          "rows": [
+            [
+              "2026-05-01"
+            ],
+            [
+              "2026-05-31"
+            ],
+            [
+              "2026-06-01"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "do two bookings meet?",
+          "code": [
+            "tibble(",
+            "    a = interval(\"2026-05-01\",",
+            "      \"2026-05-04\"),",
+            "    b = interval(\"2026-05-04\",",
+            "      \"2026-05-06\")) |>",
+            "  transmute(",
+            "    meet = int_overlaps(a, b))"
+          ],
+          "say": "int_overlaps() says yes when one ends on the day on which the other begins. For a hotel that is no overlap.",
+          "cols": [
+            "meet"
+          ],
+          "rows": [
+            [
+              "TRUE"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

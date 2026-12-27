@@ -1,0 +1,82 @@
+{
+  "id": "txt-006",
+  "topic": "str_pad()",
+  "title": "The shop number that lost its zeros",
+  "setup": [
+    "orders <- tibble(id = c(\"7\", \"112\"), eur = c(20, 30))",
+    "shops <- tibble(id = c(\"007\", \"112\"), city = c(\"Rome\", \"Oslo\"))"
+  ],
+  "code": [
+    "orders |>",
+    "  mutate(id = str_pad(id, 3)) |>",
+    "  left_join(shops, by = \"id\") |>",
+    "  filter(!is.na(city))"
+  ],
+  "notes": {
+    "2": "Three signs now, but the first two are spaces.",
+    "3": "No shop has the number “  7”.",
+    "4": "The order of 20 euros is lost."
+  },
+  "ask": "How many orders find their shop?",
+  "answer": "nrow(out)",
+  "why": "str_pad() fills with spaces unless you say pad = \"0\". Numbers of shops, postcodes and tax offices lose their zeros when a program reads them as numbers. Read them as text.",
+  "wrong": [
+    {
+      "code": [
+        "orders |>",
+        "  mutate(id = str_pad(id, 3,",
+        "    pad = \"0\")) |>",
+        "  left_join(shops, by = \"id\") |>",
+        "  filter(!is.na(city))"
+      ],
+      "why": "2 needs pad = \"0\"."
+    },
+    {
+      "code": [
+        "orders |>",
+        "  mutate(id = str_pad(id, 4,",
+        "    pad = \"0\")) |>",
+        "  left_join(shops, by = \"id\") |>",
+        "  filter(!is.na(city))"
+      ],
+      "why": "0 is what four signs would give."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "which do not fit?",
+      "code": [
+        "orders |>",
+        "  anti_join(shops, by = \"id\")"
+      ],
+      "say": "Look at them before you join. Here it is the order without its zeros."
+    }
+  ],
+  "write": {
+    "goal": "each order with its city",
+    "why": "With the zeros back both orders find their shop.",
+    "code": [
+      "orders |>",
+      "  mutate(id = str_pad(id, 3,",
+      "    pad = \"0\")) |>",
+      "  left_join(shops, by = \"id\")"
+    ],
+    "early": {
+      "4": "The number 7 is not 007 yet, so it finds no city."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(id = str_pad(id, 3))"
+        ],
+        "why": "This fills with spaces."
+      },
+      {
+        "code": [
+          "mutate(id = str_c(\"00\", id))"
+        ],
+        "why": "This makes 00112 of 112."
+      }
+    ]
+  }
+}
