@@ -1,4 +1,4 @@
-Write new learning cards for the app Code Cards. The reader is a data scientist who reads R well and wants to understand what code really does.
+Write new learning cards for the app Stash Reader. The reader is a data scientist who reads R well and wants to understand what code really does.
 
 First read `cards/FORMAT.md` and the examples `cards/tidyverse-1/tv-001.json`, `tv-004.json` and `tv-010.json`. Then write 5 cards on the idea given at the end.
 

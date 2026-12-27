@@ -37,7 +37,7 @@ Refused by `run.R`: code that fails or warns, a setup that makes something else 
 | `leaflet` | one map: `leaflet()` with `\|>` at the line's end | the result is a picture; `touch` |
 | `tidymodels` | one pipeline | a recipe, a model, a workflow, a split or a plan of pointblank is shown in words, checks that have run as a table (check, column or part, rows, pass), a plot as a picture; a warning is shown under the result |
 
-A pack in any other language than `R` has format 2, and only version 0.5 or later of the app shows it; `M` has format 3 and needs 0.6. Older versions pass over them.
+A pack in any other language than `R` has format 2, and `M` has format 3. Stash Reader reads all three; the numbers kept older versions of the app Code Cards away from packs they could not show, and a new kind of pack gets a new number for the same reason.
 
 **SQL and DAX are not worked out from the top down**, so the card names its steps itself, in the order in which they are worked out: `steps` is a list of `{lines: [from, to], run: [code that shows what there is after this step], note}`. The last step has no `run`: it gives what the code gives. The app numbers the steps in the code.
 

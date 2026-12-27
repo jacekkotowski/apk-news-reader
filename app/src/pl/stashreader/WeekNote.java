@@ -295,7 +295,7 @@ final class WeekNote {
         }
         List<Pick> rem = toRemember(items, pairs);
         if (!rem.isEmpty()) {
-            b.append("## To remember\n\nThese come back as recall cards this week:\n\n");
+            b.append("## To remember\n\nThese come back in the Feed this week, to be read again:\n\n");
             for (Pick p : rem) b.append("- ").append(MarkdownExport.oneLine(p.text())).append(" (").append(label.get(p.item.id)).append(")\n");
             b.append('\n');
         }

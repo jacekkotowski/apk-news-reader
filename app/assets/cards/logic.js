@@ -4,6 +4,7 @@
 // card that reading goes on with in each subject. read: the day a card was last read; that says nothing about how well it is known. turn: how the card comes
 // next, 'read' or 'write', missing until it was written once. pick: the last choice in reading; wrote: the wrong line that was tapped last in writing.
 // kept: when it was kept, in ms (it is in the Stash); again: the day it comes back to be read, step: how often it came back; skip: swiped left, the Feed leaves it out.
+// texts: { address: day }, the texts behind the cards that were opened or swiped away.
 (function (root) {
   const DAYS = [1, 3, 7, 21, 60];            // box 0..4: days until the card comes back
   const empty = () => ({ format: 1, cards: {} });
@@ -44,6 +45,16 @@
     const round = cards.slice(at + 1).concat(cards.slice(0, at + 1)).filter(c => !st(c).hidden && !st(c).skip && !st(c).again);
     return round.filter(c => !level(st(c))).concat(round.filter(c => level(st(c))).sort((a, b) => last(a) < last(b) ? -1 : last(a) > last(b) ? 1 : 0));
   }
+  /** The text to read after these cards: one that stands behind two of them that were read (or behind its only one), first the one whose cards were read last.
+   * A text that was opened or swiped away does not come again. guides: a Map from a card's id to its text. */
+  function behind(cards, progress, guides) {
+    const by = new Map(), done = progress.texts || {}; for (const c of cards) { const g = guides.get(c.id); if (g && !done[g.url]) by.set(g.url, (by.get(g.url) || []).concat(c)); }
+    const day = c => { const p = progress.cards[c.id] || {}; return [p.read, p.last].filter(Boolean).sort().pop() || ''; };
+    const some = [...by.values()].map(all => ({ text: guides.get(all[0].id), all, read: all.filter(day) })).filter(x => x.read.length >= Math.min(2, x.all.length)).map(x => Object.assign(x, { day: x.read.map(day).sort().pop() }));
+    const best = some.sort((a, b) => a.day < b.day ? 1 : a.day > b.day ? -1 : b.read.length - a.read.length)[0]; return best ? Object.assign({ cards: best.read }, best.text) : null;
+  }
+  /** The text at this address was opened or swiped away; without a day it may come again. */
+  function text(progress, url, day) { const texts = Object.assign({}, progress.texts); if (day) texts[url] = day; else delete texts[url]; return Object.assign({}, progress, { texts }); }
   /** Where reading goes on among these cards: the one that was open last, else the first. */
   const bookmark = (cards, progress) => { const open = cards.filter(c => !(progress.cards[c.id] || {}).hidden); return open.find(c => (progress.place || {})[c.subject] === c.id) || open[0]; };
   /** What can be studied, in the order of the packs, and the packs of one subject with their cards. */
@@ -135,7 +146,8 @@
       cards[id] = k;
     }
     const p = o.progress.place, place = p && typeof p === 'object' ? Object.entries(p).filter(([s, id]) => s.length <= 40 && s !== '__proto__' && /^[a-z]+-\d{3}$/.test(id)).slice(0, 40) : [];
-    return { progress: Object.assign({ format: 1 }, typeof o.progress.study === 'string' ? { study: o.progress.study.slice(0, 40) } : {}, place.length ? { place: Object.fromEntries(place) } : {}, { cards }), saved: String(o.saved || '') };
+    const t = o.progress.texts, texts = t && typeof t === 'object' ? Object.entries(t).filter(([u, d]) => /^https:\/\/\S{1,300}$/.test(u) && /^\d{4}-\d\d-\d\d$/.test(d)).slice(0, 1000) : [];
+    return { progress: Object.assign({ format: 1 }, typeof o.progress.study === 'string' ? { study: o.progress.study.slice(0, 40) } : {}, place.length ? { place: Object.fromEntries(place) } : {}, texts.length ? { texts: Object.fromEntries(texts) } : {}, { cards }), saved: String(o.saved || '') };
   }
   const writeBackup = (progress, today) => JSON.stringify({ app: 'code-cards', saved: today, progress }, null, 1);
   /** What went wrong, in words, to share when asking for new cards. */
@@ -222,7 +234,7 @@
     const calls = new Map(), low = new Map(), upper = new Map(), add = (m, k) => m.set(k, (m.get(k) || 0) + 1), key = (c, f) => c.lang === 'SQL' ? 'sql ' + f.toLowerCase() : f;
     for (const c of cards) for (const f of new Set([].concat(...c.code.map(l => tokens(l, c.lang).filter(k => k.t === 'fn').map(k => key(c, k.s)))))) uses.set(f, (uses.get(f) || 0) + 1);
     for (const p of code) { const m = /^\s*([A-Za-z_][\w.]*)(\(\))?\s*$/.exec(p); if (m && !m[2]) add(calls, m[1]); }
-    for (const m of (all + '\n' + text).matchAll(/([A-Za-z_][\w.]*)\(/g)) add(calls, m[1]);
+    for (const m of (all + '\n' + text).matchAll(/(?<![\w.])([A-Za-z_][\w.]*)\(/g)) add(calls, m[1]); // not .map(, which is another language
     if (sql) for (const m of all.matchAll(/([A-Za-z_]\w*)\(|\b[A-Z]{4,}\b/g)) add(low, m[1] ? m[1].toLowerCase() : m[0]); // a function in any letters, a word of SQL only in capitals
     if (dax) for (const m of text.matchAll(/\b[A-Z][A-Z0-9.]{2,}\b/g)) add(upper, m[0]);
     for (const c of cards) for (const f of about(c)) {
@@ -231,13 +243,14 @@
     }
     const seen = new Set(); return [...by.values()].sort((x, y) => y.score - x.score).filter(x => !seen.has(x.card.id) && seen.add(x.card.id)).slice(0, most || 6).map(x => ({ fn: x.fn, card: x.card }));
   }
-  /** Functions of R that the code of a text calls and that are in no card, the most used first: what new cards could be about. */
+  /** Functions of R that the code of a text calls and that are in no card, the most used first: what new cards could be about. Nothing when the code is of another language. */
   function unknown(cards, code) {
+    if (!/<-|\|>|%>%|\blibrary\(/.test(code.join('\n'))) return [];
     const seen = new Set(), n = new Map(); for (const c of cards) for (const l of c.code.concat(...c.whatif.map(w => w.code), ...c.wrong.map(w => w.code))) for (const k of tokens(l, c.lang)) if (k.t === 'fn') seen.add(k.s);
     for (const m of code.join('\n').replace(/#.*$/gm, '').matchAll(/(?:\b\w+::)?([a-z][\w.]{2,})\(/g)) if (!seen.has(m[1]) && !PLAIN.test(m[1])) n.set(m[1], (n.get(m[1]) || 0) + 1);
     return [...n].sort((a, b) => b[1] - a[1]).map(x => x[0]);
   }
   const PLAIN = /^(library|require|install\.packages|remotes|install_\w+|function|print|cat|head|tail|str|summary|names|colnames|data|data\.frame|as_tibble|glimpse|help|options|source|setwd|suppress\w+|message|invisible|return|stop|paste0?|round|sum|mean|median|length|which|rep|seq\w*|nrow|ncol|dim|class|levels|unique|table|plot|lines|points|theme_\w+|ggsave|if|for|while|switch)$/;
-  const api = { DAYS, empty, day, addDays, answer, put, hide, read, keep, skip, kept, returning, coming, bookmark, subjects, chapters, level, writes, waits, queue, nextSet, when, find, changed, next, choices, offer, tap, written, rows, differs, readBackup, writeBackup, summary, readFeed, readPack, merge, news, idea, tokens, about, named, unknown };
+  const api = { DAYS, empty, day, addDays, answer, put, hide, read, keep, skip, kept, returning, coming, behind, text, bookmark, subjects, chapters, level, writes, waits, queue, nextSet, when, find, changed, next, choices, offer, tap, written, rows, differs, readBackup, writeBackup, summary, readFeed, readPack, merge, news, idea, tokens, about, named, unknown };
   if (typeof module !== 'undefined') module.exports = api; else root.Logic = api;
 })(this);

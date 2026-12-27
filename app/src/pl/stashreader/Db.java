@@ -815,6 +815,7 @@ final class Db extends SQLiteOpenHelper {
     /** Stores the reader-mode text (sanitised here) and corrects the reading time. */
     void saveArticle(long id, String html) {
         String clean = Sanitizer.clean(html, 400000);
+        if (clean.isEmpty()) try (Cursor c = getReadableDatabase().rawQuery("SELECT 1 FROM items WHERE id=? AND article<>''", new String[]{"" + id})) { if (c.moveToFirst()) return; } // nothing never replaces a saved text
         int words = Sanitizer.words(Sanitizer.text(clean));
         ContentValues v = new ContentValues();
         v.put("article", clean); v.put("mins", Math.max(1, Math.round(words / 220f)));
@@ -1158,7 +1159,7 @@ final class Db extends SQLiteOpenHelper {
         return c.getTimeInMillis();
     }
 
-    /** The recall cards to ask now: due, on a kept item, and no more than what is left of today's cap. */
+    /** What comes back to be read again now, passages and questions with their answers: due, on a kept item, and no more than what is left of today's cap. */
     String recallJson() throws Exception {
         long now = System.currentTimeMillis();
         JSONArray a = new JSONArray();
@@ -1166,14 +1167,14 @@ final class Db extends SQLiteOpenHelper {
         int due = count("SELECT COUNT(*) FROM cards c JOIN items i ON i.id=c.item_id WHERE i.state=" + KEPT + " AND c.dropped=0 AND c.due<=" + now);
         int show = Recall.toShow(answered, due);
         if (show == 0) return a.toString();
-        try (Cursor c = getReadableDatabase().rawQuery("SELECT c.id, i.title, CASE WHEN s.name='' THEN s.url ELSE s.name END, c.hl_id, c.front, c.back, h.text, h.note FROM cards c JOIN items i ON i.id=c.item_id AND i.state=" + KEPT + " JOIN sources s ON s.id=i.source_id LEFT JOIN highlights h ON h.id=c.hl_id WHERE c.dropped=0 AND c.due<=" + now + " ORDER BY c.due LIMIT " + show, null)) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT c.id, i.title, CASE WHEN s.name='' THEN s.url ELSE s.name END, c.hl_id, c.front, c.back, h.text, h.note, i.link FROM cards c JOIN items i ON i.id=c.item_id AND i.state=" + KEPT + " JOIN sources s ON s.id=i.source_id LEFT JOIN highlights h ON h.id=c.hl_id WHERE c.dropped=0 AND c.due<=" + now + " ORDER BY c.due LIMIT " + show, null)) {
             while (c.moveToNext()) {
                 JSONObject o = new JSONObject();
-                o.put("id", "" + c.getLong(0)); o.put("title", c.getString(1)); o.put("source", c.getString(2));
+                o.put("id", "" + c.getLong(0)); o.put("title", c.getString(1)); o.put("source", c.getString(2)); o.put("link", c.getString(8));
                 if (c.isNull(3)) { o.put("front", c.getString(4)); o.put("back", c.getString(5)); }
                 else {
                     String note = c.getString(7);
-                    o.put("front", "What do you remember about this?");
+                    o.put("front", ""); // a passage you marked; it is shown to be read again, not asked for
                     o.put("back", c.getString(6) + (note == null || note.isEmpty() ? "" : "\n\nMy note: " + note));
                 }
                 a.put(o);

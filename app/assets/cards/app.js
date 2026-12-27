@@ -4,7 +4,7 @@
 // memory does not lose the place. Reading comes first and counts nothing; questions come only when they are asked for.
 // root: where the screens are drawn, a part of the reader's page that is closed off from its styles, or the page of the tests. A: what Java offers
 // (CardBridge.java). H: what the reader offers: close() takes the screens away, page(url) shows a text, study() says that another subject is studied,
-// news(ids) that new cards have come. What it gives the reader is at the end.
+// news(cards) that new cards have come, tell(text) says something while the screens are away. What it gives the reader is at the end.
 window.CardScreens = function (root, A, H) {
   H = H || {}; const L = window.Logic, el = id => root.getElementById(id), body = root.body || root;
   /** The style of the cards for a part of a page. */
@@ -32,6 +32,7 @@ window.CardScreens = function (root, A, H) {
     return ok;
   }
   function message(title, text, yes, onYes) {
+    if (H.tell && !app.clientWidth) return H.tell(title + '. ' + text); // the screens are away: a dialog would lock the page unseen
     dlg.innerHTML = '<h2>' + esc(title) + '</h2><p>' + esc(text) + '</p>' + (yes ? '<button class="main" id="d-yes">' + esc(yes) + '</button>' : '') + '<button id="d-no">' + (yes ? 'Cancel' : 'OK') + '</button>';
     on('d-yes', () => { dlg.close(); onYes(); }); on('d-no', () => dlg.close());
     ready = performance.now() + DOUBLE; if (!dlg.open) dlg.showModal();
@@ -94,7 +95,7 @@ window.CardScreens = function (root, A, H) {
   function home() {
     take();
     const now = study(), here = L.bookmark(mine(), progress);
-    screen((H.close ? bar('Topics') : '') + '<h1>Learning cards</h1>' + (broken ? '<div class="say wrong"><b class="top">Your progress file could not be read.</b>It was kept as progress-unreadable.json. You can restore a backup under More.</div>' : '') +
+    screen((H.close ? bar('Topics') : '') + '<h1>Learning cards</h1>' + (broken ? '<div class="say wrong"><b class="top">Your progress file could not be read.</b>It was kept as cards-progress-unreadable.json. You can restore a backup under More.</div>' : '') +
       (arrived.length ? '<div class="say right" id="new"><b>' + esc(L.news(arrived.length, [...new Set(arrived)])) + '</b></div>' : '') +
       '<div class="study" role="group" aria-label="Study today">' + subjects().map(s => '<button data-study="' + esc(s) + '" aria-pressed="' + (s === now) + '">' + esc(s) + '</button>').join('') + '</div>' +
       '<div class="three"><button id="b-find">Look up</button><button id="b-learn">Ask me</button><button id="b-more">More</button></div>' + L.chapters(cards, now).map(topic).join(''),
@@ -225,7 +226,7 @@ window.CardScreens = function (root, A, H) {
     seen(c, stay); const kept = !!(progress.cards[c.id] || {}).kept;
     explain(c, null, bar(list(from), esc(c.subject), '<button class="link" id="b-keep" aria-pressed="' + kept + '">' + (kept ? '✓ Kept' : 'Keep') + '</button>'), (before ? '<button id="b-before" aria-label="The card before">‹</button>' : '') + main('b-next', near(1) ? 'Next' : 'Finish'), text); if (before) dock.firstChild.className = 'turn';
     on('b-next', next); on('b-before', () => turn(-1)); on('b-ask', () => go('question', { id: at.id, from, ids: at.ids })); on('b-write', () => build(at.id, from));
-    on('b-keep', () => { if (!save(L.keep(progress, c.id, kept ? 0 : Date.now()))) return; const y = app.scrollTop; draw(); app.scrollTop = y; }); on('b-text', () => H.page(text.url));
+    on('b-keep', () => { if (!save(L.keep(progress, c.id, kept ? 0 : Date.now()))) return; const y = app.scrollTop; draw(); app.scrollTop = y; }); on('b-text', () => { save(L.text(progress, text.url, today())); H.page(text.url); });
   }
   /** The code to explore: its lines, and what other code would give. After a question first the answer and why; `w` is the wrong choice that was picked.
    * A card that is read begins with its function and its code, and why stands below the code. */
@@ -343,7 +344,7 @@ window.CardScreens = function (root, A, H) {
       const r = L.readBackup(text); if (r.error) return message('Not restored', r.error);
       message('Replace your progress?', 'The backup from ' + (r.saved || 'an unknown day') + ' has ' + many(Object.keys(r.progress.cards).length, 'card') + '. What you have now is replaced.', 'Replace', () => { if (save(r.progress)) { broken = false; set = null; go('home'); if (H.study) H.study(); } });
     } };
-  const about = c => ({ id: c.id, subject: c.subject, topic: c.topic, title: c.title, pack: c.pack.title, ran: who(c), kept: (progress.cards[c.id] || {}).kept || 0 }), entry = id => progress.cards[id];
+  const about = c => ({ id: c.id, subject: c.subject, topic: c.topic, title: c.title, pack: c.pack.title, ran: { DAX: 'Power BI' }[who(c)] || who(c), kept: (progress.cards[c.id] || {}).kept || 0 }), entry = id => progress.cards[id];
   const api = {
     /** `left`: the screens were open when the phone closed the app. The phone's back button: false when there is no step back in here. */
     back() { if (dlg.open) { dlg.close(); return true; } return back(); },
@@ -361,6 +362,8 @@ window.CardScreens = function (root, A, H) {
     coming: () => L.coming(mine(), progress).map(about), returning: () => L.returning(mine(), progress, today()).map(about),
     seen(id, came) { const c = byId(id); if (c) seen(c, !came); }, entry, put(id, old) { const c = Object.assign({}, progress.cards); if (old) c[id] = old; else delete c[id]; save(Object.assign({}, progress, { cards: c })); },
     keep: id => save(L.keep(progress, id, Date.now())), skip: id => save(L.skip(progress, id)),
+    /** The text to read after the cards of the subject that were read, or null: { title, by, url, mins, cards: the names of their functions }; and that it was opened or swiped away, or not after all. */
+    behind() { const t = L.behind(mine(), progress, guides); return t && Object.assign(t, { cards: t.cards.map(c => c.topic) }); }, text: (url, done) => save(L.text(progress, url, done && today())),
     /** For the Stash: what was kept, and what has these words, the studied subject first. */
     kept() { all(); return L.kept(cards, progress).map(about); }, find(text) { all(); return [].concat(...found(text)).map(about); },
     /** The cards of the functions that a text names, and those of its functions that have none. */
@@ -369,7 +372,7 @@ window.CardScreens = function (root, A, H) {
   /** A card as the Feed shows it: its code, why, and what the code gives. `box`: an empty part of the reader's page. Gives back the reason, which was read when it has been on the screen for a while. */
   function brief(box, id) {
     const c = byId(id), k = c.steps.length - 1, s = c.steps[k], was = c.steps[k - 1], r = box.shadowRoot || box.attachShadow({ mode: 'open' }), d = document.createElement('div'); d.className = 'brief';
-    d.innerHTML = '<p>' + esc(c.title) + '</p>' + code(c, c.code) + '<p class="why">' + asked(c) + ' <b>' + esc(c.right) + '</b> ' + say(c.why) + '</p>' + result(s, old(c, s, was && was.cols), was && was.cols && (!report(c) || String(was.cols) === String(s.cols)) ? was.rows.length : undefined);
+    d.innerHTML = '<p>' + esc(c.title) + '</p>' + code(c, c.code) + '<p class="why">' + asked(c) + ' <b>' + esc(c.right) + '</b><br>' + say(c.why) + '</p>' + result(s, old(c, s, was && was.cols), was && was.cols && (!report(c) || String(was.cols) === String(s.cols)) ? was.rows.length : undefined);
     r.textContent = ''; dress(r); r.append(d); let last = '';
     new ResizeObserver(() => { const w = d.clientWidth, e = w && em(d); if (!w || last === w + ' ' + e) return; last = w + ' ' + e; d.style.setProperty('--code', size(w, [c.code, c.given || []], e)); const least = Math.min(12, 9 / e), boxes = [...d.querySelectorAll('.box')]; boxes.forEach(b => b.classList.remove('wide')); shrink(d, 16, least); if (boxes.filter(b => b.scrollWidth > b.clientWidth).map(b => b.classList.add('wide')).length) shrink(d, 16, least); }).observe(d);
     return d.querySelector('.why');

@@ -3,6 +3,7 @@ package pl.stashreader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -35,6 +36,8 @@ public final class T {
         clusters();
         passages();
         feedMix();
+        study();
+        cardFiles();
         learnFast();
         continueLearning();
         autoNotes();
@@ -1215,16 +1218,66 @@ public final class T {
     }
 
     static void feedMix() {
-        eq("feed mix: no cards leaves the feed alone", 0, FeedMix.slots(10, 0).length);
-        eq("feed mix: one card after four articles", "[4]", java.util.Arrays.toString(FeedMix.slots(10, 1)));
-        eq("feed mix: three cards", "[4, 8, 10]", java.util.Arrays.toString(FeedMix.slots(10, 3)));
-        eq("feed mix: short feed puts the card at the end", "[2]", java.util.Arrays.toString(FeedMix.slots(2, 1)));
-        eq("feed mix: empty feed still has its card", "[0, 0]", java.util.Arrays.toString(FeedMix.slots(0, 2)));
-        eq("feed mix: never above the daily cap", Recall.DAILY_CAP, FeedMix.slots(100, 50).length);
-        eq("feed mix: negative count is nothing", 0, FeedMix.slots(5, -3).length);
         eq("feed mix: path step after six articles", 6, FeedMix.pathSlot(40));
         eq("feed mix: path step at the end of a short feed", 3, FeedMix.pathSlot(3));
         eq("feed mix: path step in an empty feed", 0, FeedMix.pathSlot(0));
+    }
+
+    /** The subject whose cards are studied is one more topic, the strongest, and a text may say it in any of several words. */
+    static void study() {
+        java.util.List<Ranker.Topic> own = new java.util.ArrayList<>(Arrays.asList(new Ranker.Topic("Power BI", 3), new Ranker.Topic("dplyr", 2)));
+        java.util.List<String> words = Arrays.asList("tidyverse", "dplyr", "data wrangling");
+        java.util.List<Ranker.Topic> all = Ranker.withStudy(own, "Tidyverse", words);
+        eq("study: the subject is the strongest topic", "Power BI 3.0, Tidyverse 5.0", all.get(0).phrase + " " + all.get(0).weight + ", " + all.get(1).phrase + " " + all.get(1).weight);
+        eq("study: a topic of yours that says the same counts once", 2, all.size());
+        eq("study: your own list stays as it is", 2, own.size());
+        eq("study: nothing studied changes nothing", own, Ranker.withStudy(own, "", words));
+        eq("study: without words the subject itself is looked for", "[SQL]", Ranker.withStudy(own, "SQL", new java.util.ArrayList<String>()).get(2).says.toString());
+        eq("study: any of its words finds a text, under its name", "[Tidyverse]", Ranker.matchedTopics("Grouping with dplyr made easy", all).toString());
+        eq("study: a phrase needs all of its words", "[]", Ranker.matchedTopics("Wrangling cables under the desk", all).toString());
+        long now = System.currentTimeMillis(), day = 86400000L;
+        java.util.List<Ranker.Doc> d = new java.util.ArrayList<>();
+        d.add(new Ranker.Doc(1, "Power BI measures", "Measures in Power BI", now - day)); d.add(new Ranker.Doc(2, "A dplyr join that adds rows", "Joins in dplyr", now - day)); d.add(new Ranker.Doc(3, "Pasta at home", "Boil water", now - day));
+        java.util.List<Ranker.Scored> r = Ranker.rank(d, all, new java.util.ArrayList<Learner.Label>(), now);
+        eq("study: a text about it stands first", 2L, r.get(0).id);
+        yes("study: and says why", r.get(0).why.contains("Matches your topics: Tidyverse"));
+        java.util.List<Ranker.Topic> once = Ranker.withStudy(new java.util.ArrayList<Ranker.Topic>(), "Tidyverse", Arrays.asList("dplyr")), twice = Ranker.withStudy(new java.util.ArrayList<Ranker.Topic>(), "Tidyverse", Arrays.asList("dplyr", "dplyr join"));
+        java.util.List<Learner.Label> none = new java.util.ArrayList<>();
+        yes("study: more of its words in one text do not add up", byId(Ranker.rank(d, twice, none, now), 2).score < 2 * byId(Ranker.rank(d, once, none, now), 2).score);
+    }
+
+    interface Job { void run() throws Exception; }
+    static String fails(Job j) { try { j.run(); return ""; } catch (Exception e) { return e.getMessage() + " "; } }
+
+    /** The progress of the learning cards and their downloaded packs, with a small web server on this computer. */
+    static void cardFiles() throws Exception {
+        java.io.File d = Files.createTempDirectory("cards").toFile();
+        CardStore s = new CardStore(d);
+        eq("cards: nothing saved yet reads as empty", "", s.load());
+        s.save("{\"a\":\"\u017c\u00f3\u0142\u0107\"}"); eq("cards: saved text comes back, Polish letters too", "{\"a\":\"\u017c\u00f3\u0142\u0107\"}", s.load());
+        s.save("2"); eq("cards: saving again replaces it", "2", s.load());
+        yes("cards: no half file is left", !new java.io.File(d, "cards-progress.json.part").exists());
+        s.keepUnreadable(); yes("cards: an unreadable file is kept under another name", s.load().isEmpty() && new java.io.File(d, "cards-progress-unreadable.json").exists());
+        yes("cards: a file too big to be a backup is refused", fails(() -> CardStore.text(new java.io.ByteArrayInputStream(new byte[CardStore.MAX + 1]))).contains("too big"));
+        java.util.Map<String, byte[]> net = new java.util.HashMap<>(); int[] asked = {0}; String[] agent = {""};
+        com.sun.net.httpserver.HttpServer web = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        web.createContext("/", x -> { asked[0]++; agent[0] = x.getRequestHeaders().getFirst("User-Agent"); byte[] r = net.get(x.getRequestURI().getPath()); if (r == null) x.sendResponseHeaders(404, -1); else { x.sendResponseHeaders(200, r.length); x.getResponseBody().write(r); } x.close(); });
+        web.start();
+        CardFeed f = new CardFeed(new java.io.File(d, "packs"), "http://127.0.0.1:" + web.getAddress().getPort() + "/", "StashReader/test");
+        byte[] one = "{\"a\":\"\u017c\u00f3\u0142\u0107\"}".getBytes(StandardCharsets.UTF_8), two = "{\"b\":2}".getBytes(StandardCharsets.UTF_8);
+        yes("cards: a missing list is said in words", fails(() -> f.index()).contains("404"));
+        net.put("/index.json", "list".getBytes(StandardCharsets.UTF_8)); yes("cards: the list is read but not kept yet", f.index().equals("list") && f.read("index.json").isEmpty());
+        eq("cards: the app says who it is", "StashReader/test", agent[0]);
+        net.put("/a-1.json", one); f.pack("a-1.json", CardFeed.sha256(one), null); eq("cards: a pack is downloaded and comes back", "{\"a\":\"\u017c\u00f3\u0142\u0107\"}", f.read("a-1.json"));
+        int k = asked[0]; f.pack("a-1.json", CardFeed.sha256(one), null); eq("cards: a pack already on the phone is not downloaded again", k, asked[0]);
+        yes("cards: a pack that is not what the list says is refused and the old one stays", !fails(() -> f.pack("a-1.json", CardFeed.sha256(two), null)).isEmpty() && f.read("a-1.json").contains("a"));
+        net.put("/a-1.json", two); f.pack("a-1.json", CardFeed.sha256(two), null); eq("cards: a corrected pack replaces the old one", "{\"b\":2}", f.read("a-1.json"));
+        k = asked[0]; f.pack("a-1.json", CardFeed.sha256(one), new java.io.ByteArrayInputStream(one)); yes("cards: a pack inside the app is not downloaded, and an older download goes", asked[0] == k && f.read("a-1.json").isEmpty());
+        for (String bad : new String[] {"../x.json", "a/b.json", "index.json", "A.json", "a.js", "", null}) yes("cards: the name " + bad + " is refused", !fails(() -> f.pack(bad, CardFeed.sha256(one), null)).isEmpty());
+        net.put("/big.json", new byte[2 * 1024 * 1024 + 1]); yes("cards: a file too big is refused", fails(() -> f.pack("big.json", CardFeed.sha256(one), null)).contains("too big"));
+        f.saveIndex("list"); eq("cards: the kept list comes back", "list", f.read("index.json"));
+        web.stop(0); yes("cards: without a connection it fails and nothing is lost", !fails(() -> f.index()).isEmpty() && f.read("index.json").equals("list"));
+        yes("cards: they come only from this project's own folder", CardFeed.BASE.equals("https://raw.githubusercontent.com/jacekkotowski/apk-news-reader/main/code-cards/feed/"));
     }
 
     /** Saved answers for the link checks: address -> page; a missing address answers like HTTP 404. */

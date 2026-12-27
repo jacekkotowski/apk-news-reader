@@ -1,11 +1,28 @@
-## Stash Reader 1.27: clearer Gemini privacy note
+## Stash Reader 1.28: learning cards and texts in one app
 
-**What changed**
-- The Gemini paragraph in Settings now says plainly, in bold, that on the free tier Google may use everything the app sends to improve its products: titles, article text, highlights, and your own notes when Ask My Stash or the search by meaning sends them. It also says how to stop it: turn on billing in AI Studio.
-- Nothing else changed. The app works the same on the free tier.
+Code Cards has moved into Stash Reader, with all of its 652 cards. There is one app to scroll now, and it teaches with short pieces and long ones.
 
-**Why**
-- Checked on 2026-12-23: the Gemini key used for the tests is on the free tier, and Google's pricing page says free-tier input is used to improve its products; paid input is not.
+**What is new**
+- **Cards in the Feed.** The next card of the subject you study stands first, and another one after every four texts. It shows a function, a short piece of code, why it matters, and what the code gives. Tap it, and Next goes on through the subject. Nothing is asked and nothing is counted.
+- **One subject steers both.** In Topics, **Study now** chooses it. Its cards come into the Feed and texts about it move up. The cards of all other subjects stay away.
+- **Each leads to the other.** Under a text stand the cards for the functions it uses. A card has **Read about it**, the longer text behind it, opened inside the app. When you have read cards of a topic, that longer text comes into the Feed by itself, once.
+- **The same swipe for both.** Right keeps a card like a text: it is in the Stash and comes back tomorrow, then after 3, 7, 21 and 60 days, to be read again. Left leaves it out.
+- **One search.** The Stash search finds cards and texts.
+- **New cards.** A text that uses functions without a card has **Ask for cards**. GitHub Copilot writes them, R runs them. It needs no token any more.
+
+**What is gone from the Feed**
+- Hacker News, new GitHub projects and release notes. They are switched off, not deleted: Sources can turn each one on again.
+- Questions. What you kept still comes back, but as something to read, with its answer. The Monday question is gone too.
+
+**New sources:** DuckDB, Haki Benita (SQL), Chris Webb and Gorilla BI (Power Query), Frank Harrell (statistics). If one does not load, Sources shows its error.
+
+**To bring your progress from Code Cards**
+1. In Code Cards: More, Save a backup.
+2. Here: Topics, All cards, More, Restore a backup.
+3. Then Code Cards can be deleted.
+
+**Also corrected:** with large text the Refresh button no longer leaves the screen.
 
 **Known limits**
-- Not tested on a phone. A text change only; the PC tests and the emulator smoke test run in CI.
+- Not tested on a phone. The emulator in CI opens cards, keeps them, closes and restarts the app, saves and restores a backup, and reads an article.
+- 47 of the 131 texts behind the cards were opened while this was built. The other 84, and the five new sources, were found by search and could not be opened from the build machine.

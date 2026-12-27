@@ -1,4 +1,4 @@
-Some learning cards for the app Code Cards were run in R and refused. The reasons are at the end; each line begins with the id of its card.
+Some learning cards for the app Stash Reader were run in R and refused. The reasons are at the end; each line begins with the id of its card.
 
 First read `cards/FORMAT.md` and the refused cards in the folder given below. Then correct only those cards, in place, so that each reason is gone. Change no other file.
 

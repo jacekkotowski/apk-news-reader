@@ -8,8 +8,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/
 body{display:flex;flex-direction:column}
 a{color:var(--accent)}
 header{display:flex;align-items:center;gap:8px;padding:10px 16px 6px}
-header h1{font-size:20px;margin:0;white-space:nowrap}
-header small{color:var(--dim);font-size:12px;flex:1;line-height:1.2}
+header h1{font-size:20px;margin:0;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+header small{color:var(--dim);font-size:12px;flex:1 0 64px;line-height:1.2}
 button{font:inherit;color:inherit}
 .btn{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 14px;color:var(--text)}
 .btn.main{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
@@ -52,7 +52,7 @@ mark.hit{background:none;color:inherit;border-bottom:2px solid #e3b341}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.chips .chip{margin:0;border:0}.chips .chip.on{background:var(--accent);color:var(--bg)}
 #hlbar{display:none;padding:8px 16px;border-top:1px solid var(--line);background:var(--bg)}#hlbar .btn{width:100%}
-.mine{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+.mine{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}.mine:empty{display:none}
 .mine .hl{border-left:3px solid var(--gold);padding:2px 0 2px 10px;margin:8px 0}.mine .hl p{margin:0 0 4px;font-size:15px;white-space:pre-wrap}
 .mine input,.mine textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;font-size:14px;padding:6px 10px}
 .mine textarea{min-height:64px;margin-top:4px}.mine .row{display:flex;gap:6px;align-items:center}.mine .row .btn{padding:2px 10px}
@@ -67,21 +67,25 @@ mark.hit{background:none;color:inherit;border-bottom:2px solid #e3b341}
 #pgbody{flex:1;overflow-y:auto;padding:12px 16px 100px;overflow-wrap:anywhere}
 #pgnote{position:absolute;right:18px;bottom:22px;width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:var(--bg);font-size:24px;box-shadow:0 2px 8px rgba(0,0,0,.35)}#pgnote:disabled{opacity:.5}
 #pgmsg{position:absolute;left:16px;right:88px;bottom:28px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;display:none}
+#cards{position:fixed;left:0;right:0;top:0;bottom:0;background:var(--bg);z-index:10;display:none}
+.fn{font-family:monospace}.lrow{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;color:var(--text)}.lrow b,.lrow span{display:block;overflow-wrap:anywhere}.lrow b{color:var(--accent)}.lrow span{color:var(--dim);font-size:14px}
+.btn.quiet{border:0;background:none;color:var(--dim);font-size:13px;margin-left:auto}#study .btn{padding:10px 14px}#newcards .lrow{margin-top:4px}
 #pbar{display:none;align-items:center;gap:8px;padding:6px 16px;border-top:1px solid var(--line);background:var(--card)}#pbar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}#pbar .btn{padding:4px 12px}
 h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:14px 0 4px}
 #swbar{display:none;align-items:center;gap:8px;padding:8px 16px;border-top:1px solid var(--line);background:var(--card)}#swbar span{flex:1;min-width:0;font-size:14px}#swbar .btn{padding:4px 14px}#swbar{flex-wrap:wrap}#swwhy{display:none;gap:6px}#swwhy .btn{padding:4px 8px;font-size:13px}
 </style></head><body>
 <header><h1>Stash Reader</h1><small id="stat"></small><button class="btn" id="refresh">Refresh</button></header>
 <main>
-<section id="feed" class="on"><div id="feedbar"></div><div id="feedlist"></div></section>
+<section id="feed" class="on"><div id="feedbar"></div><div id="newcards"></div><div id="feedlist"></div></section>
 <section id="kept">
-  <input id="ask" class="fq" type="search" placeholder="Search or ask your Stash" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <input id="ask" class="fq" type="search" placeholder="Search cards and your Stash" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false">
   <div id="askres"></div>
   <button class="btn" id="playq" style="display:none;margin-bottom:10px"></button>
   <div id="chips" class="chips"></div>
   <div id="keptlist"></div>
 </section>
 <section id="topics">
+  <div class="panel" id="study"></div>
   <div class="add"><input id="topic" type="text" placeholder="Add a topic, e.g. causal inference" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn main" id="addtopic">Add</button></div>
   <p class="meta">Weight 0 switches a topic off, 5 is the strongest. The feed is ordered by these topics, by what you keep, and by freshness. Tap a topic for its learning path.</p>
   <div id="topiclist"></div>
@@ -114,7 +118,7 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)
     <div class="add"><input id="gkey" type="password" placeholder="Paste your Gemini API key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn main" id="gsave">Save</button></div>
     <div class="acts"><button class="btn" id="gtest">Test key</button><button class="btn" id="gclear">Remove key</button></div>
     <div id="gmsg" class="note"></div>
-    <p class="meta">A free key from aistudio.google.com adds notes and learning paths. What you keep gets short notes on its own, with one recall question (at most one a minute and 30 a day; podcasts are left out). Only public links, article text, titles and highlights are sent for notes; Ask My Stash and the search by meaning also send the passages they search, your own notes included. <b>On the free tier Google may use all of this to improve its products</b>; with billing turned on in AI Studio it does not. The key stays on this phone.</p>
+    <p class="meta">A free key from aistudio.google.com adds notes and learning paths. What you keep gets short notes on its own, and one point of them comes back in the Feed to be read again (at most one a minute and 30 a day; podcasts are left out). Only public links, article text, titles and highlights are sent for notes; Ask My Stash and the search by meaning also send the passages they search, your own notes included. <b>On the free tier Google may use all of this to improve its products</b>; with billing turned on in AI Studio it does not. The key stays on this phone.</p>
     <div class="label" style="margin-top:14px">Semantic Scholar (optional)</div>
     <div class="meta" id="s2state"></div>
     <div class="add"><input id="s2key" type="password" placeholder="Paste your Semantic Scholar API key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn main" id="s2save">Save</button></div>
@@ -138,11 +142,13 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)
 </section>
 </main>
 <div id="pg"><div id="pgbar"><button class="btn" id="pgback">&#x2039; Back</button><span id="pgtitle"></span></div><div id="pgbody" class="text"></div><div id="pgmsg"></div><button id="pgnote" title="Keep this page and make Gemini notes">&#x270E;</button></div>
+<div id="cards"></div>
 <div id="hlbar"><button class="btn main" id="hlbtn">Highlight selection</button></div>
 <div id="pbar"><span id="ptitle"></span><button class="btn" id="pplay">&#x23F8;</button><button class="btn" id="pnext">&#x23ED;</button><button class="btn" id="pstop">&#x2715;</button></div>
 <div id="swbar"><span id="swtext"></span><span id="swwhy"><button class="btn" data-r="know">Know it</button><button class="btn" data-r="notforme">Not for me</button><button class="btn" data-r="hard">Too hard</button></span><button class="btn" id="swundo">Undo</button></div>
 <nav><button data-t="feed" class="on">Feed</button><button data-t="kept">Stash</button><button data-t="topics">Topics</button><button data-t="sources">Sources</button></nav>
 <script src="Readability.js"></script>
+<script src="cards/logic.js"></script><script src="cards/style.js"></script><script src="cards/app.js"></script><script src="learn.js"></script>
 <script>
 var A=window.Android||{feed:function(){return '[]'},kept:function(){return '[]'},sources:function(){return '[]'},status:function(){return '{}'},item:function(){return '{}'},version:function(){return 'dev'}};
 var KL={};
@@ -150,8 +156,8 @@ var KL={};
 function savedNewest(){try{return localStorage.getItem('sort')==='newest'}catch(e){return false}}
 function saveSort(v){try{localStorage.setItem('sort',v)}catch(e){}}
 var fF={type:'',topic:'',source:'0',query:'',newest:savedNewest()},fT=0;
-var topicOpen='',askQ='',askT=0,notesOn=false,noteOpen=null,pgStack=[],aiBusy=0,recallOn=false,pending=false,tab='feed',wasBusy=false,lastSig='',topicFilter='';
-function setTheme(d){document.documentElement.setAttribute('data-theme',d?'dark':'light')}
+var topicOpen='',askQ='',askT=0,notesOn=false,noteOpen=null,pgStack=[],aiBusy=0,pending=false,asked=false,tab='feed',wasBusy=false,lastSig='',topicFilter='';
+function setTheme(d){var r=document.documentElement,t=d?'dark':'light';if(r.getAttribute('data-theme')===t)return;r.setAttribute('data-theme',t);learnRedraw(true)}
 try{setTheme(A.dark&&A.dark())}catch(e){}
 function J(s){try{return JSON.parse(s)}catch(e){return []}}
 function $(id){return document.getElementById(id)}
@@ -246,7 +252,7 @@ function relEnd(it,box){
 }
 function card(it,mode){
   var kept=(mode==='stash');
-  var c=el('div','card');
+  var c=el('div','card');c.text=it;
   if(it.path)c.appendChild(el('div','label','Next step in '+it.path+(it.step?' | '+it.step:'')));
   var m=el('div','meta');m.appendChild(el('b',null,it.source));m.appendChild(el('span',null,ago(it.pub)));m.appendChild(el('span',null,it.kind==='video'?'video':it.kind==='audio'?'podcast':it.mins+' min'));
   if(it.hl)m.appendChild(el('span',null,it.hl+' highlight'+(it.hl>1?'s':'')));
@@ -267,13 +273,14 @@ function card(it,mode){
     c.appendChild(abox);
   }
   var b=el('div','body');c.appendChild(b);
-  var loaded=false,d={},failed=false,label,text,note,readBtn,acts,mine,aiBox,moreOpen=false;
+  var loaded=false,d={},failed=false,label,text,note,readBtn,acts,mine,aiBox,learnBox,moreOpen=false;
   function paint(){
     if(d.article){label.textContent='Full article, reader mode (saved on this phone)';text.innerHTML=d.article}
     else{
       label.textContent=failed?'Excerpt':(d.full?'Full text, as sent by the feed':'Summary from the feed, not the full article');
       if(d.html)text.innerHTML=d.html;else text.textContent=d.excerpt||'No text was saved for this item.';
     }
+    setTimeout(function(){cardsFor(text,learnBox,it.title,d.link)},30); // after the text is on the screen
   }
   function fail(msg){failed=true;note.textContent=msg+' Use Open in browser to read it.';paint();readBtn.textContent='Try reader mode again';readBtn.disabled=false}
   function extract(html){
@@ -359,8 +366,8 @@ function card(it,mode){
       label=el('div','label');b.appendChild(label);
       text=el('div','text');text.__card=c;b.appendChild(text);
       text.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a){e.preventDefault();e.stopPropagation();if(a.href&&/^https?:/i.test(a.href))openPage(a.href)}});
-      note=el('div','note');b.appendChild(note);
-      paint();
+      note=el('div','note');b.appendChild(note);learnBox=el('div','mine');
+      paint();b.appendChild(learnBox);
       var relBox=el('div','mine');b.appendChild(relBox);relEnd(it,relBox);
       aiBox=el('div','mine');b.appendChild(aiBox);
       mine=el('div','mine');b.appendChild(mine);
@@ -400,7 +407,7 @@ function swipeable(c,it,isKept){
     if(dx<0&&isKept())dx=0; // a kept card cannot be swiped away as "less"
   }
   c.addEventListener('touchstart',function(e){
-    reset();if(e.touches.length!==1||busy(e.target))return;
+    reset();if(e.touches.length!==1||busy(e.target)||it.hold&&it.hold(e))return;
     on=true;x=e.touches[0].clientX;y=e.touches[0].clientY;
   },{passive:true});
   c.addEventListener('touchmove',function(e){
@@ -431,22 +438,23 @@ function swSeen(){try{localStorage.setItem('swhint','1')}catch(e){}}
 function swBar(text,undo,why){$('swtext').textContent=text;$('swundo').style.display=undo?'':'none';$('swbar').style.display=text?'flex':'none';var w=$('swwhy');if(w)w.style.display=why?'flex':'none'}
 function swHint(){if(!swLast)swBar(tab==='feed'&&!swHinted()&&document.querySelector('#feedlist .card')?'Swipe right to keep, left for less':'',false)}
 // the swipe becomes final: the note file is written, the text of a "less" card is erased
-function swipeEnd(){clearTimeout(swT);if(swLast){swLast=null;if(A.swipeCommit)A.swipeCommit()}swHint()}
+function swipeEnd(){clearTimeout(swT);var u=swLast;if(u){swLast=null;if(u.own){if(u.own.end)u.own.end()}else if(A.swipeCommit)A.swipeCommit()}swHint()}
 function swipeAway(c,it,right){
   swipeEnd();swSeen();
   var f=document.activeElement;if(f&&f.blur&&c.contains&&c.contains(f))f.blur(); // a note being typed in an open card is saved first
   var ids=[it.id].concat((it.also||[]).map(function(x){return x.id})); // the same story from other sources goes too
-  if(A.swipe)A.swipe(ids.join(','),right,it.surprise?''+it.id:'');
-  swLast={card:c,list:c.parentNode,next:c.nextSibling,id:it.id};
+  var says=it.own&&it.own.go(right); // a learning card and the text behind it have their own way to be kept and skipped
+  if(!it.own&&A.swipe)A.swipe(ids.join(','),right,it.surprise?''+it.id:'');
+  swLast={card:c,list:c.parentNode,next:c.nextSibling,id:it.id,own:it.own};
   // a learning path step swiped left is only skipped; the bar asks why, so the next path can start in the right place
   var why=!right&&!!it.path;
-  swBar(why?'Skipped. Why?':(right?'Kept':'Less like this'),true,why);
+  swBar(says||(why?'Skipped. Why?':(right?'Kept':'Less like this')),true,why);
   swT=setTimeout(swipeEnd,4000);
   gone(c);setTimeout(feedMore,50);status();
 }
 $('swundo').onclick=function(){
   var u=swLast;if(!u)return;
-  swLast=null;clearTimeout(swT);if(A.swipeUndo)A.swipeUndo();
+  swLast=null;clearTimeout(swT);if(u.own)u.own.undo();else if(A.swipeUndo)A.swipeUndo();
   // back to its old place, unless the list was drawn again in the meantime
   if(u.next&&u.next.parentNode===u.list)u.list.insertBefore(u.card,u.next);else render();
   swHint();status();
@@ -476,7 +484,7 @@ function seenFlush(all){if(!seenQ.length||(!all&&seenQ.length<5))return;var q=se
 function seenReset(){for(var k in seenT)clearTimeout(seenT[k]);seenT={};if(seenObs){seenObs.disconnect();seenObs=null}seenFlush(true)}
 document.addEventListener('visibilitychange',function(){if(document.hidden)seenFlush(true)});
 function render(){
-  seenReset();
+  seenReset();readReset();
   var s=J(A.status());
   $('folder').textContent=(A.exportFolder&&A.exportFolder())||'not set';
   $('autofolder').style.display=(A.autoFolderAvailable&&A.autoFolderAvailable())?'':'none';
@@ -486,8 +494,12 @@ function render(){
     askVis();renderQueueBtn();
     var kb=$('keptlist');kb.textContent='';
     if(notesOn){renderNotes(kb);return}
-    var ki=J(A.kept());
-    var tp={};ki.forEach(function(it){(it.topics||[]).forEach(function(x){tp[x]=(tp[x]||0)+1})});
+    // kept articles and kept cards, the last one kept first; the subject of a card is one of the topics
+    var ki=J(A.kept()).map(function(it){return {at:it.keptAt||0,topics:it.topics||[],draw:function(){return card(it,'stash')}}});
+    var kc=C?C.kept():[],ids=kc.map(function(x){return x.id}),own={};ki.forEach(function(k){k.topics.forEach(function(x){own[x.toLowerCase()]=x})});
+    kc.forEach(function(x){ki.push({at:x.kept,topics:[own[x.subject.toLowerCase()]||x.subject],draw:function(){return learnRow(x,'stash',ids)}})});
+    ki.sort(function(a,b){return b.at-a.at});
+    var tp={};ki.forEach(function(k){k.topics.forEach(function(x){tp[x]=(tp[x]||0)+1})});
     var ch=$('chips');ch.textContent='';
     var names=Object.keys(tp).sort();
     {
@@ -496,10 +508,10 @@ function render(){
       names.forEach(function(n){var b=el('button','chip'+(topicFilter===n?' on':''),n+' ('+tp[n]+')');b.onclick=function(){topicFilter=n;notesOn=false;noteOpen=null;render()};ch.appendChild(b)});
     }
     var shown=0;
-    ki.forEach(function(it){if(topicFilter&&(it.topics||[]).indexOf(topicFilter)<0)return;shown++;kb.appendChild(card(it,'stash'))});
+    ki.forEach(function(k){if(topicFilter&&k.topics.indexOf(topicFilter)<0)return;shown++;kb.appendChild(k.draw())});
     if(!shown)kb.appendChild(el('div','empty',ki.length?'Nothing kept under this topic.':'Nothing kept yet. Swipe a card in the Feed to the right, or highlight a passage.'));
   }else if(tab==='topics'){
-    var tl=$('topiclist');tl.textContent='';
+    renderStudy();var tl=$('topiclist');tl.textContent='';
     J(A.topics()).forEach(function(x){
       var r=el('div','src');
       var t=el('div','t');t.appendChild(el('span',null,x.phrase));if(x.path)t.appendChild(el('div',null,'Learning path: '+x.path));r.appendChild(t);
@@ -534,50 +546,46 @@ function render(){
   }
 }
 function fCount(){return (fF.type?1:0)+(fF.topic?1:0)+(fF.source!=='0'?1:0)+(fF.query.trim()?1:0)}
-var fItems=[],fShown=15,fSig='',fMax=0,fRecall=[],fSlots=[],fRi=0,fPath=null;
+var fItems=[],fShown=15,fSig='',fMax=0,fPath=null;
 // the next step of the learning path in use: one card after about 6 articles, in the plain Feed only
 function putPath(list,before,n){if(fPath&&fPath.card&&n>=fPath.slot){var p=fPath.card;fPath=null;list.insertBefore(card(p,'feed'),before)}}
-// due recall cards sit among the articles: card k after (k+1)*4 articles, or at the end of a short list
-function putRecall(list,before,n){while(fRi<fSlots.length&&fRi<fRecall.length&&fSlots[fRi]<=n){list.insertBefore(recallCard(fRecall[fRi]),before);fRi++}}
-function feedEnd(s){
-  var e=el('div','empty');e.id='fend';
-  if(!fItems.length)e.textContent=fCount()>0||fMax?'Nothing matches. Open the filters and press Clear, or switch the time filter off.':(s&&s.refreshing?'Loading your sources...':'You have read everything new. Press Refresh later for more.');
-  else if(fShown>=fItems.length)e.textContent=fItems.length>=300?'That is the first 300. Swipe some away, or add a filter to see others.':'That is everything for now. Press Refresh later for more.';
-  else e.textContent='Loading more...';
-  return e;
+// what is said after the last text; cards may go on below it
+function textsEnd(s){
+  if(fF.type==='cards')return $('feedlist').querySelector('.learn')?'That is every card.':'No card matches.';
+  if(!fItems.length)return fCount()>0||fMax?'Nothing matches. Open the filters and press Clear, or switch the time filter off.':(s&&s.refreshing?'Loading your sources...':'You have read everything new. Press Refresh later for more.');
+  return fItems.length>=300?'That is the first 300. Swipe some away, or add a filter to see others.':'That is every new text for now. Press Refresh later for more.';
 }
+function feedEnd(s){var e=el('div','empty',fShown<fItems.length||mixLeft()?'Loading more...':mix.told?'':textsEnd(s));e.id='fend';return e}
 function feedCount(){
   var filtered=!!(fF.type||fF.topic||(fF.source&&fF.source!=='0')||fF.query||fMax);
   var t=filtered&&fItems.length?'Showing '+Math.min(fShown,fItems.length)+' of '+fItems.length+(fItems.length>=300?'+':''):'';
   if(fMax)t+=(t?', ':'')+'only items up to '+fMax+' min';
   $('fcount').textContent=t;
 }
+function feedAsk(){return fF.type==='cards'?[]:J(A.feedFiltered?A.feedFiltered(fF.type,fF.topic,fF.source,fF.query,fF.newest?'newest':'best',fMax):A.feed())}
 function renderFeed(s){
   var list=$('feedlist');
   var sig=JSON.stringify([fF,fMax]);
   if(sig!==fSig){fSig=sig;fShown=15}
-  fItems=J(A.feedFiltered?A.feedFiltered(fF.type,fF.topic,fF.source,fF.query,fF.newest?'newest':'best',fMax):A.feed());
-  list.textContent='';
-  recallOpen=0;recallOn=false;fRi=0;
-  fRecall=fCount()||fMax?[]:J(A.recall?A.recall():'[]');
-  fSlots=fRecall.length?J(A.recallSlots(fItems.length,fRecall.length)):[];
-  if(!fCount()&&!fMax)putWeek(list);
+  fItems=feedAsk();
+  list.textContent='';mixStart();
   fPath=fCount()||fMax||!A.pathNext?null:J(A.pathNext(fItems.length));
-  putRecall(list,null,0);putPath(list,null,0);
-  fItems.slice(0,fShown).forEach(function(it,i){list.appendChild(card(it,'feed'));putRecall(list,null,i+1);putPath(list,null,i+1)});
+  putCards(list,null,0);putPath(list,null,0);
+  fItems.slice(0,fShown).forEach(function(it,i){list.appendChild(card(it,'feed'));putCards(list,null,i+1);putPath(list,null,i+1)});
   list.appendChild(feedEnd(s));feedCount();
   var n=fCount();$('fmore').textContent='\u22EF'+(n?' '+n:'');$('fmore').className=n?'btn icon on':'btn icon';
   [5,15,30].forEach(function(m){var b=$('fm'+m);if(b)b.className='chip'+(fMax===m?' on':'')});
   swHint();setTimeout(feedMore,50);
 }
-// the Feed is endless: reaching the end of what is shown adds 15 more
+// the Feed is endless: reaching the end of what is shown adds 15 more texts, and after the last one three more cards
 function feedMore(){
-  if(tab!=='feed'||fShown>=fItems.length)return;
+  if(tab!=='feed'||(fShown>=fItems.length&&!mixLeft()))return;
   var m=document.querySelector('main');
   if(m.scrollHeight-m.scrollTop-m.clientHeight>500)return;
   var list=$('feedlist'),end=$('fend'),from=fShown;
   fShown=Math.min(fItems.length,fShown+15);
-  for(var i=from;i<fShown;i++){list.insertBefore(card(fItems[i],'feed'),end);putRecall(list,end,i+1);putPath(list,end,i+1)}
+  for(var i=from;i<fShown;i++){list.insertBefore(card(fItems[i],'feed'),end);putCards(list,end,i+1);putPath(list,end,i+1)}
+  if(from>=fShown)mixMore(list,end,textsEnd(J(A.status())));
   list.replaceChild(feedEnd(null),end);feedCount();
   setTimeout(feedMore,50);
 }
@@ -609,7 +617,8 @@ function buildOpts(){
     list.forEach(function(x){var b=el('button','chip'+(get()===x[0]?' on':''),x[1]);b.onclick=function(){set(get()===x[0]&&x[0]!==''?'':x[0]);buildOpts();renderFeed(J(A.status()))};w.appendChild(b)});
     o.appendChild(w);
   }
-  chips('Type',[['','All'],['article','Articles'],['video','Videos'],['audio','Podcasts']],function(){return fF.type},function(v){fF.type=v});
+  chips('Type',[['','All'],['article','Articles'],['video','Videos'],['audio','Podcasts']].concat(C?[['cards','Cards']]:[]),function(){return fF.type},function(v){fF.type=v;if(v==='cards'){fF.topic='';fF.source='0'}});
+  if(fF.type==='cards')return; // the cards of the subject have no source, and their own order
   var tp=J(A.topics?A.topics():'[]').filter(function(t){return t.weight>0}).map(function(t){return [t.phrase,t.phrase]});
   if(tp.length)chips('Topic',tp,function(){return fF.topic},function(v){fF.topic=v});
   o.appendChild(el('div','label','Source'));
@@ -762,22 +771,29 @@ function isVideoUrl(u){return /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\/
 function hostOf(u){var m=/^https?:\/\/([^\/?#]+)/i.exec(u||'');return m?m[1].replace(/^www\./,''):''}
 function backState(){if(A.setBack)A.setBack(pgStack.length>0||noteOpen!==null)}
 function pageBack(){
-  if(pgStack.length){pgStack.pop();if(pgStack.length)pgPaint();else $('pg').style.display='none';backState();return true}
+  var p=over();
+  if(p&&p.cards){if(!C.back())cardsClose();return true} // a step inside the cards' screens first
+  if(p){pgStack.pop();overShow();return true}
   if(noteOpen!==null){noteOpen=null;render();backState();return true}
   return false;
 }
 function pgMsg(t){var m=$('pgmsg');m.textContent=t||'';m.style.display=t?'block':'none'}
-function openPage(url){pgStack.push({url:url,title:'',html:'',id:0,err:''});pgLoad(pgStack[pgStack.length-1]);backState()}
+function openPage(url){overLeave();pgStack.push({url:url,title:'',html:'',id:0,err:'',top:0});pgLoad(over())}
 function pgPaint(){
   var p=pgStack[pgStack.length-1];if(!p)return;
-  $('pg').style.display='flex';pgMsg('');
+  pgMsg('');
   $('pgtitle').textContent=(p.title?p.title+' | ':'')+hostOf(p.url);
   var b=$('pgbody');b.textContent='';$('pgnote').disabled=!(p.html||p.video);
   if(p.video){
     b.appendChild(el('p',null,'This is a YouTube video. Press the pencil to keep it and have Gemini write notes from the video itself (it needs your Gemini key, and the video must be public).'));
     var wb=el('button','btn main','\u25B6 Watch');wb.onclick=function(){A.openUrl(p.url)};b.appendChild(wb);
   }
-  else if(p.html){b.innerHTML=p.html;b.scrollTop=0}
+  else if(p.html){
+    b.innerHTML=p.html;
+    // the cards of the text, found once it is on the screen and kept for when it shows again
+    if(!p.box){p.box=el('div','mine');setTimeout(function(){var t=el('div');t.innerHTML=p.html;cardsFor(t,p.box,p.title,p.url)},30)}
+    b.appendChild(p.box);b.scrollTop=p.top;
+  }
   else if(p.err){
     b.appendChild(el('p','note',p.err+' Use Open in browser to read it.'));
     var ob=el('button','btn main','Open in browser');ob.onclick=function(){A.openUrl(p.url)};b.appendChild(ob);
@@ -785,7 +801,7 @@ function pgPaint(){
 }
 function pgLoad(p){
   if(isVideoUrl(p.url))p.video=true;
-  pgPaint();
+  overShow();
   A.fetchUrl(p.url);
   (function poll(n){
     var r=A.pageResult(p.url);
@@ -866,6 +882,7 @@ function renderAsk(){
   askVis();
   var box=$('askres');box.textContent='';
   if(!askQ)return;
+  searchCards(box,askQ);box=box.appendChild(el('div'));
   var ps=J(A.searchStash?A.searchStash(askQ):'[]');
   var mean=!!(A.meaningReady&&A.meaningReady());
   var more=drawAsk(box,ps,mean);
@@ -948,50 +965,7 @@ function renderGemini(){renderS2();renderOa();renderYt();
   $('gstate').textContent=(A.geminiKeySet&&A.geminiKeySet())?'A key is saved on this phone.':'No key yet.';
   $('gtoday').textContent=A.geminiToday?A.geminiToday():'';
 }
-var recallOpen=0;
-/** A due recall card inside the Feed: question, Show answer, then Got it / Again tomorrow. It leaves the list once answered. */
-// the Monday question: one line in your own words about last week, saved at the top of the week note
-function putWeek(list){
-  if(!A.weekAsk)return;
-  var w=J(A.weekAsk());if(!w.start)return;
-  var p=el('div','panel');
-  p.appendChild(el('div','label','Your week'));
-  p.appendChild(el('div','meta',w.title));
-  p.appendChild(el('h3',null,'What did you learn last week?'));
-  var t=document.createElement('textarea');t.rows=3;t.placeholder='One or two sentences, in your own words';t.style.width='100%';t.style.boxSizing='border-box';p.appendChild(t);
-  var row=el('div','acts');
-  function done(msg){p.textContent='';p.appendChild(el('div','meta',msg));setTimeout(function(){if(p.parentNode)p.parentNode.removeChild(p)},1200)}
-  var sv=el('button','btn main','Save');sv.onclick=function(){var v=t.value.trim();if(!v){t.focus();return}A.weekAnswer(w.start,v);done('Saved at the top of the week note.')};
-  var sk=el('button','btn','Skip');sk.onclick=function(){A.weekAnswer(w.start,'');done('Skipped. It will not ask again for this week.')};
-  row.appendChild(sv);row.appendChild(sk);p.appendChild(row);
-  list.appendChild(p);
-}
-function recallCard(c){
-  var p=el('div','panel');
-  var revealed=false;
-  function done(msg){if(revealed)recallOpen=Math.max(0,recallOpen-1);recallOn=recallOpen>0;p.textContent='';p.appendChild(el('div','meta',msg));setTimeout(function(){if(p.parentNode)p.parentNode.removeChild(p)},900)}
-  p.appendChild(el('div','label','Recall'));
-  p.appendChild(el('div','meta',c.title+' | '+c.source));
-  p.appendChild(el('h3',null,c.front));
-  var rv=el('button','btn main','Show answer');
-  rv.onclick=function(){
-    revealed=true;recallOpen++;recallOn=true;
-    p.textContent='';
-    p.appendChild(el('div','label','Recall'));
-    p.appendChild(el('div','meta',c.title));
-    var a=el('p',null,c.back);a.style.whiteSpace='pre-wrap';p.appendChild(a);
-    var row=el('div','acts');
-    var ok=el('button','btn main','Got it');ok.onclick=function(){A.recallAnswer(c.id,true);done('Got it. See you later.')};
-    var no=el('button','btn','Again tomorrow');no.onclick=function(){A.recallAnswer(c.id,false);done('Again tomorrow.')};
-    // a question not worth asking goes for good; the article and its other cards stay
-    var nu=el('button','btn','Not useful');nu.style.border='0';nu.style.background='none';nu.style.color='var(--dim)';nu.style.fontSize='13px';nu.style.marginLeft='auto';
-    nu.onclick=function(){if(A.recallDrop)A.recallDrop(c.id);done('Dropped. The article and its other cards stay.')};
-    row.appendChild(ok);row.appendChild(no);row.appendChild(nu);p.appendChild(row);
-  };
-  p.appendChild(rv);
-  return p;
-}
-window.sharedSaved=function(){show('kept')};
+window.sharedSaved=function(){if(over()){if(C)C.closed();pgStack=[];overShow()}show('kept')};
 function status(){
   var s=J(A.status());
   if(!listenT&&A.listenState)listenPoll(0);
@@ -1000,7 +974,7 @@ function status(){
   if(wasBusy&&!s.refreshing){pending=true;relCache={}}
   wasBusy=!!s.refreshing;
   // never redraw under a card that is open: the reader would lose their place, a highlight or a note
-  if(pending){if(recallOn||aiBusy){}else if(document.querySelector('.card.open')){if(!s.refreshing)$('stat').textContent='New items are ready; close the open card to show them'}else{pending=false;render()}}
+  if(pending){if(aiBusy||over()){}else if(document.querySelector('.card.open')){if(!s.refreshing)$('stat').textContent='New items are ready; close the open card to show them'}else{pending=false;if(tab==='feed'&&!asked)feedRefill();else{render();if(tab==='feed')document.querySelector('main').scrollTop=0}asked=false}}
 }
 function show(t){
   tab=t;pending=false;['feed','kept','topics','sources'].forEach(function(n){$(n).classList.toggle('on',n===t)});
@@ -1008,7 +982,7 @@ function show(t){
   swipeEnd();render();document.querySelector('main').scrollTop=0;
 }
 document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){show(b.dataset.t)}});
-$('refresh').onclick=function(){A.refresh();setTimeout(status,300)};
+$('refresh').onclick=function(){asked=true;A.refresh();setTimeout(status,300)}; // then the Feed is drawn from its top; after a refresh in the background only below what is on the screen
 $('add').onclick=function(){
   var m=A.addSource($('url').value);$('msg').textContent=m;if(m)return;
   $('add').disabled=true;$('msg').textContent='Checking the address...';
@@ -1041,10 +1015,10 @@ $('gtest').onclick=function(){
   $('gtest').disabled=true;$('gmsg').textContent='Asking Gemini...';A.testGemini();
   gstart('test',function(ok,m){$('gtest').disabled=false;$('gmsg').textContent=m;$('gmsg').style.color=ok?'var(--ok)':''});
 };
-function zoomShow(z){$('zoomval').textContent=z+'%'}
+function zoomShow(z){$('zoomval').textContent=z+'%';learnRedraw()}
 // a pinch changes the text size: the line at the top of the screen (Feed, Stash or an open page) stays at the top
 var zAnchor=null;
-function zBox(){return $('pg').style.display==='flex'?$('pgbody'):document.querySelector('main')}
+function zBox(){var p=over();return !p?document.querySelector('main'):p.cards?null:$('pgbody')}
 function keepPlace(){
   var b=zBox();zAnchor=null;if(!b)return;
   var r=b.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+8);
@@ -1062,6 +1036,6 @@ $('flg').onclick=function(){zoomShow(A.setTextZoom?A.setTextZoom(A.textZoom()+10
 zoomShow(A.textZoom?A.textZoom():100);
 $('hours').onchange=function(){A.setRefreshHours(parseInt($('hours').value))};
 $('addtopic').onclick=function(){if(A.addTopic($('topic').value))$('topic').value='';render()};
-buildBar();render();status();listenPoll(0);setInterval(status,1500);
+learnStart();buildBar();render();status();listenPoll(0);setInterval(status,1500);
 </script>
 </body></html>

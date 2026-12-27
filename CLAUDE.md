@@ -1,8 +1,15 @@
 # Stash Reader
 
-Hand-built Android APK, no Gradle: aapt2, javac, d8, zipalign, apksigner (`build.sh`). WebView UI in `app/assets`, a small `@JavascriptInterface` bridge in `MainActivity`. Package `pl.stashreader`. Interface text is English. Modelled on `C:\Users\jacek\code\apk-cw-news`; leave that repo untouched.
+One app for reading and learning: articles, videos and podcasts from his sources, and 652 learning cards (since v1.28). Hand-built Android APK, no Gradle: aapt2, javac, d8, zipalign, apksigner (`build.sh`). WebView UI in `app/assets`, two small `@JavascriptInterface` bridges: `Android` in `MainActivity`, `Cards` in `CardBridge`. Package `pl.stashreader`. Interface text is English. Modelled on `C:\Users\jacek\code\apk-cw-news`; leave that repo untouched.
 
 - Plan and steps: `PLAN.md`. One step at a time; each ends with green CI for the exact commit and a GitHub Release.
+- **One app, one idea (his words, 2026-12-27: "I am overwhelmed by apps. I want to use a single one for scrolling and learn … I want only one to stay")**: he studies one subject, and it brings short pieces (cards) and long ones (texts). Keep to how they blend, `app/assets/learn.js`, PLAN.md section 8a:
+  - The next card of the subject stands first in the Feed and after every four texts; texts about the subject rise. Cards of other subjects never come by themselves.
+  - Each leads to the other: a text shows the cards of its functions, a card its text ("Read about it"), and after two read cards the text behind them comes into the Feed once.
+  - One swipe, one Stash, one search, one Back for both. No new tab, no new button where a place exists already.
+  - Nothing asks, nothing counts, nothing jumps under the eyes. What was kept comes back to be read. He refused tests and scores.
+  - Only what teaches something he wants to keep gets in. News (Hacker News, GitHub projects, release notes) and questions are switched off in the Feed, not deleted; do not bring them back on your own.
+- The cards themselves (writing, running, Copilot, "check the new cards") have their own notes: read `code-cards/CLAUDE.md` before touching them. New cards need no new version of the app.
 - No third-party libraries in the app. The only vendored file is `app/assets/Readability.js` (see `THIRD_PARTY.md`).
 - Core classes (listed in `tests/core.txt`) must stay free of Android imports so `bash tests/run.sh` can test them on a PC. Tests use saved files in `tests/fixtures/` and never touch the network.
 - minSdk 26, Java 11 source level: avoid `List.of`, `Map.of`, `String.isBlank`, `strip`, `repeat`.
@@ -15,4 +22,4 @@ Hand-built Android APK, no Gradle: aapt2, javac, d8, zipalign, apksigner (`build
 - Don't call anything working unless the CI run for that exact commit is green. State plainly what was not tested on a phone.
 - Plain English in docs and commit messages.
 - Plan first: for any change beyond a tiny fix, write a short plan, ask Jacek the questions that matter, and wait for his yes before building. He wants fewer buttons, not more. Ideas for later are in `PLAN.md` section 9.
-- Current state (v1.6) and how each feature works: `PLAN.md` section 8a. Check CI before tagging: a failed tag cannot be moved here, so run `bash tests/run.sh` and `javac -proc:none` over all sources first. The smoke script taps by position (`tests/smoke.sh`).
+- Current state and how each feature works: `PLAN.md` section 8a. Before a push: `bash tests/run.sh`, `node tests/page_test.js` (the whole page in a browser), and a build (`build.sh`, a throwaway key is enough). The emulator runs only in CI (`tests/smoke.sh` with a network, `tests/smoke_cards.sh` without one, helpers in `tests/emulator.sh`); to see its pictures from a cloud session start `android.yml` with the input `pictures`, they are in the log as base64.
