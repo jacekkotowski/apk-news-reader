@@ -27,5 +27,5 @@ Code Cards has moved into Stash Reader, with all of its 652 cards. There is one 
 - With large text the Refresh button no longer leaves the screen.
 
 **Known limits**
-- Not tested on a phone. The emulator in CI opens cards, keeps them, closes and restarts the app, saves and restores a backup, and reads an article.
+- Not tested on a phone. The emulator in CI opens cards, keeps them, closes and restarts the app, saves and restores a backup, and reads an article. It also installs this version over 1.27: what was kept is still there.
 - 47 of the 131 texts behind the cards were opened while this was built. The other 84 were found by search and could not be opened from the build machine. The five new sources loaded in the emulator.
