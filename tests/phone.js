@@ -41,7 +41,8 @@ async function adb(a) {
 }
 (async () => {
   const end = await start(), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'phone-')), put = (name, text) => fs.writeFileSync(path.join(dir, name), text, { mode: 0o755 });
-  p = await open({ app, items: [], slow: true, width: W, height: H, page }); p.at = p.url(); await p.goto('about:blank');
+  p = await open({ app, items: [], width: W, height: H, page }); // not "slow": what stands in the Feed is read at once, as in the emulator, where every step takes seconds
+  p.at = p.url(); await p.goto('about:blank');
   const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => { b += d; }); q.on('end', async () => { try { r.end(await adb(b.split('\n'))); } catch (e) { console.log('phone.js: ' + b.split('\n').join(' ').slice(0, 80) + ': ' + String(e).slice(0, 200)); r.end(); } }); }).listen(PORT, '127.0.0.1');
   put('adb', '#!/bin/bash\nprintf -v b "%s\\n" "$@"\nexec curl -s --noproxy "*" --data-binary "${b%$\'\\n\'}" http://127.0.0.1:' + PORT + '/\n'); put('sleep', '#!/bin/bash\nexec /bin/sleep 0.15\n');
   // a copy of the scripts in a folder of its own: they write their files beside themselves

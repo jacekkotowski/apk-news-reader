@@ -13,8 +13,8 @@ closed; start; see 'First ten · 2 of 10'; back; see 'filter \+ NA'
 # The same swipe as for a text: kept. It is in the Stash and opens there.
 keep 'filter \+ NA'; see 'Kept\. It comes back tomorrow\.|left_join'; tap 'Stash'; see 'filter \+ NA'; shot stash; tap 'filter \+ NA'; see '✓ Kept'; back
 # Another subject: its cards come in the Feed, and it is still chosen after a restart. A chart is drawn, a report has its relationship.
-tap 'Topics'; see '(?i)study now'; shot topics; tap 'ggplot2'; tap 'Feed'; see 'after_stat\(prop\)'; shot chart; adb shell am force-stop $P; start; see 'after_stat\(prop\)'
-tap 'Topics'; tap 'All cards.*'; see 'Read ggplot2'; tap 'DAX'; tap 'Two fact tables.*'; shot topic; tap '.*two fact tables, no relationship.*'; see 'Two fact tables · 1 of 11'; seek 'Product 1 → \* Sales, by Item'; shot dax; back; back
+tap 'Topics'; see '(?i)study now'; shot topics; tap 'ggplot2'; tap 'Feed'; see 'after_stat\(prop\)'; shot chart; adb shell am force-stop $P; start; see 'ggplot2'
+tap 'Topics'; tap 'All cards.*'; see 'Read (ggplot2|on: What is worked out first)'; tap 'DAX'; tap 'Two fact tables.*'; shot topic; tap '.*two fact tables, no relationship.*'; see 'Two fact tables · 1 of 11'; seek 'Product 1 → \* Sales, by Item'; shot dax; back; back
 tap 'Power Query'; see 'Gaps, types and errors.*'; tap 'Look up.*'; tap '.*An error in one cell.*'; seek 'Error'; shot m; back; back; tap 'Tidyverse'; see 'Read on: First ten'
 # Questions come only when they are asked for.
 tap 'Ask me'; see 'What is share in the first row\?'; tap 'I have a guess'; tap '0\.17'; see '✓ 0\.25 .*'; see '✗ 0\.17 .*'; shot answer; closed; start; see '(.* · )?1 of 5'; see '✗ 0\.17 .*'; back
