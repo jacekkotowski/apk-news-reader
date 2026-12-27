@@ -1,6 +1,6 @@
 // The emulator's script for the learning cards (tests/smoke_cards.sh) here, in a minute, without an emulator: "adb" is answered from the real page in Chromium.
 // It finds what the script expects wrongly and what the page does not do. What only Android does (its own screens, the network, being closed) is imitated, so
-// the emulator in CI stays the proof. Run: node tests/phone.js [the script]
+// the emulator in CI stays the proof, and this is only a quick try before a push. Run: node tests/phone.js [the script]
 const { open, start, read } = require('./page_test.js'), http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
 const W = 320, H = 640, PORT = 45037, page = '<html><head><title>Two-table verbs</title></head><body><article><h1>Two-table verbs</h1>' + '<p>It is rare that a data analysis involves only a single table.</p>'.repeat(9) + '</article></body></html>';
 const index = read('index.json'), app = Object.assign({ 'index.json': index }, ...JSON.parse(index).packs.map(p => ({ [p.file]: read(p.file) })));
@@ -42,7 +42,7 @@ async function adb(a) {
 (async () => {
   const end = await start(), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'phone-')), put = (name, text) => fs.writeFileSync(path.join(dir, name), text, { mode: 0o755 });
   p = await open({ app, items: [], width: W, height: H, page }); // not "slow": what stands in the Feed is read at once, as in the emulator, where every step takes seconds
-  p.at = p.url(); await p.goto('about:blank');
+  p.at = p.url(); await p.evaluate(() => { Cards.saveProgress = () => true; sessionStorage.clear(); }); await p.goto('about:blank'); // nothing was read yet: a slow computer had read the first card here
   const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => { b += d; }); q.on('end', async () => { try { r.end(await adb(b.split('\n'))); } catch (e) { console.log('phone.js: ' + b.split('\n').join(' ').slice(0, 80) + ': ' + String(e).slice(0, 200)); r.end(); } }); }).listen(PORT, '127.0.0.1');
   put('adb', '#!/bin/bash\nprintf -v b "%s\\n" "$@"\nexec curl -s --noproxy "*" --data-binary "${b%$\'\\n\'}" http://127.0.0.1:' + PORT + '/\n'); put('sleep', '#!/bin/bash\nexec /bin/sleep 0.15\n');
   // a copy of the scripts in a folder of its own: they write their files beside themselves
