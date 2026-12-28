@@ -273,6 +273,13 @@ How to work: plan first, ask Jacek the questions that matter, wait for his yes, 
 
 **After v1.28:** ask how the mix feels (a card after every four texts, `EVERY` in `learn.js`), whether the text behind the cards comes at a good moment, and which of the 84 texts that could not be opened from the build machine do not load. The app Code Cards and its repository can go once his progress is moved; ask before deleting anything.
 
+**Planned for v1.29 (his wish of 2026-12-28, waits for his yes).** "Make it possible to archive or remove sources altogether. Some have no button for removal. Maybe make it possible in stash to further mark the article with a star or make it possible to gradate more the importance.. But I do not want to take interface space and clutter it"
+- *Why it is so now:* the Sources list draws Remove only for `x.custom||q`, so the starter feeds have none. And `Db.removeSource` leaves a source that has kept items in the list, only switched off.
+- *Sources:* no Remove button in the rows any more. A tap on a source's name opens its line with Remove; the box in front stays what it is, a pause (archive). Remove works for every source: it leaves the list and the Feed's filter, its unread texts go, kept ones stay in the Stash with its name. A removed source is hidden, not deleted (new column, next DB version), so neither an update nor the starter list brings it back; adding its address again does.
+- *Star:* one level, kept or starred, for texts and cards. In the Stash a swipe to the right sets the star and the same swipe takes it off, with Undo. Starred ones stand first with a small star in the line above the title. A "Starred" filter comes among the topic filters only when something has a star. No new button. The star of a card goes into the progress file (`Logic.readBackup` must read it).
+- *Left out on purpose:* three or five levels (each asks for a decision), and any change to how often something comes back.
+- *Tests:* a starter feed with kept items is removed and stays away after an update; the kept text is still in the Stash; star, Undo and order in `page_test.js`.
+
 **First, in this order** (written after v1.6)
 1. Collect his corrections from testing v1.6 (install, then the "Try on the phone" lists of v1.3, v1.4.2, v1.5.1 and v1.6), fix them in one small release.
 2. Make a new Gemini key (the old one was pasted in chat) and replace `apk-signing-keys/apk-news-reader/gemini.env`.
