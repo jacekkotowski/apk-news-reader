@@ -3,7 +3,7 @@
 // permanent id, so new versions and new packs never touch what was learned. study: the subject that was chosen last. place: { SQL: 'sql-004' }, the
 // card that reading goes on with in each subject. read: the day a card was last read; that says nothing about how well it is known. turn: how the card comes
 // next, 'read' or 'write', missing until it was written once. pick: the last choice in reading; wrote: the wrong line that was tapped last in writing.
-// kept: when it was kept, in ms (it is in the Stash); again: the day it comes back to be read, step: how often it came back; skip: swiped left, the Feed leaves it out.
+// kept: when it was kept, in ms (it is in the Stash); again: the day it comes back to be read, step: how often it came back; skip: swiped left, the Feed leaves it out; star: it stands first in the Stash.
 // texts: { address: day }, the texts behind the cards that were opened or swiped away.
 (function (root) {
   const DAYS = [1, 3, 7, 21, 60];            // box 0..4: days until the card comes back
@@ -31,9 +31,11 @@
   }
   /** Keep a card, as an article is kept: it is in the Stash, and comes back to be read tomorrow, then after 3, 7, 21 and 60 days. `now` in ms, or 0 to let it go. */
   function keep(progress, id, now) {
-    const c = Object.assign({}, progress.cards[id]); delete c.kept; delete c.step; delete c.again; delete c.skip;
+    const c = Object.assign({}, progress.cards[id]); delete c.kept; delete c.step; delete c.again; delete c.skip; if (!now) delete c.star;
     return put(progress, id, now ? Object.assign(c, { kept: now, step: 0, again: addDays(day(new Date(now)), DAYS[0]) }) : c);
   }
+  /** The star of a kept card: it stands first in the Stash. */
+  function star(progress, id, on) { const c = Object.assign({}, progress.cards[id]); delete c.star; if (on && c.kept) c.star = true; return put(progress, id, c); }
   /** Swiped left: a kept card stays in the Stash and comes back no more, any other one is left out of the Feed. */
   function skip(progress, id) { const c = Object.assign({}, progress.cards[id]); if (c.kept) { delete c.again; delete c.step; } else c.skip = true; return put(progress, id, c); }
   /** The kept cards, the newest first, and those that come back today, the longest waiting first. */
@@ -140,7 +142,7 @@
       if (typeof c.pick === 'string') k.pick = c.pick.slice(0, 80);
       if (c.turn === 'read' || c.turn === 'write') k.turn = c.turn;
       if (typeof c.wrote === 'string') k.wrote = c.wrote.slice(0, 200);
-      for (const f of ['hidden', 'skip']) if (c[f] === true) k[f] = true;
+      for (const f of ['hidden', 'skip', 'star']) if (c[f] === true) k[f] = true;
       if (k.box > DAYS.length - 1) k.box = DAYS.length - 1;
       if (k.seen && !k.due) k.due = '2000-01-01';
       cards[id] = k;
@@ -250,6 +252,6 @@
     for (const m of all.replace(/#.*$/gm, '').matchAll(/(?<![\w.:])(?:[\w.]+::)?([a-z][\w.]+)\(/g)) if (may.has(m[1])) n.set(m[1], (n.get(m[1]) || 0) + 1);
     return [...n].sort((a, b) => b[1] - a[1]).map(x => x[0]);
   }
-  const api = { DAYS, empty, day, addDays, answer, put, hide, read, keep, skip, kept, returning, coming, behind, text, bookmark, subjects, chapters, level, writes, waits, queue, nextSet, when, find, changed, next, choices, offer, tap, written, rows, differs, readBackup, writeBackup, summary, readFeed, readPack, merge, news, idea, tokens, about, named, unknown };
+  const api = { DAYS, empty, day, addDays, answer, put, hide, read, keep, star, skip, kept, returning, coming, behind, text, bookmark, subjects, chapters, level, writes, waits, queue, nextSet, when, find, changed, next, choices, offer, tap, written, rows, differs, readBackup, writeBackup, summary, readFeed, readPack, merge, news, idea, tokens, about, named, unknown };
   if (typeof module !== 'undefined') module.exports = api; else root.Logic = api;
 })(this);

@@ -19,7 +19,7 @@ const nodes = () => p.evaluate(() => {
   }; walk(document.body); return out;
 });
 const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-const tellNet = () => p.evaluate(n => { Cards.feedIndex = () => setTimeout(() => cardEvent('index', false, n ? 'GitHub answered 404.' : 'GitHub could not be reached. Is the phone online?'), 5); }, net);
+const tellNet = () => p.evaluate(([n, x]) => { Cards.feedIndex = () => setTimeout(() => n ? cardEvent('index', true, x) : cardEvent('index', false, 'GitHub could not be reached. Is the phone online?'), 5); }, [net, index]);
 async function swipe(x, y, x2, y2, ms) {
   const c = await p.context().newCDPSession(p), send = (type, x, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y }] });
   await send('touchStart', x, y); for (let i = 1; i <= 12; i++) { await send('touchMove', x + (x2 - x) * i / 12, y + (y2 - y) * i / 12); await p.waitForTimeout(Math.min(ms, 300) / 12); } await send('touchEnd'); await c.detach(); await p.waitForTimeout(150);

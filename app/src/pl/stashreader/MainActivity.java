@@ -517,6 +517,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void saveArticle(String id, String html) { db.saveArticle(Long.parseLong(id), html); }
         @JavascriptInterface public void setSourceEnabled(String id, boolean on) { db.setEnabled(Long.parseLong(id), on); }
         @JavascriptInterface public void removeSource(String id) { db.removeSource(Long.parseLong(id)); }
+        @JavascriptInterface public void restoreSource(String id, boolean on) { db.restoreSource(Long.parseLong(id), on); }
+        @JavascriptInterface public void star(String id, boolean on) { db.setStar(Long.parseLong(id), on); }
         /** Opens the episode in the phone's own audio player; the address comes from the database, never from the page. */
         @JavascriptInterface public void play(String id) {
             String u;

@@ -36,7 +36,13 @@ dump; if [ -n "$(where 'Read full article')" ]; then tap 'Read full article'; sl
 tap 'Keep'; sleep 4; shot kept
 # The kept note is written to the notes folder by itself.
 tap 'Stash'; shot stash; NOTES=$(adb shell 'ls "/sdcard/Documents/Stash Reader/"' 2>&1 | tr -d '\r'); echo "Notes folder: $NOTES"; echo "$NOTES" | grep -q '\.md$' || { echo "No .md note in Documents/Stash Reader"; F=1; }
+# A swipe to the right in the Stash sets a star.
+to_text; adb shell input swipe $((W*12/100)) ${T% *} $((W*88/100)) ${T% *} 250; see '. Starred \(1\)'; shot star
 tap 'Topics'; shot topics; tap 'Sources'; sleep 2; shot sources
+# A source that came with the app can be removed, and stays away after a restart. So does the star.
+GONE='Tidyverse blog'; dump; has "$GONE" || { echo "NOT IN SOURCES: $GONE"; F=1; }
+tap "$GONE"; tap 'Remove'; see 'Removed\. What you kept from it stays\.'; shot removed; sleep 5; adb shell am force-stop $P; start; sleep 8
+tap 'Sources'; sleep 3; dump; if has "$GONE"; then echo "STILL IN SOURCES: $GONE"; screen; F=1; else echo "gone from Sources: $GONE"; fi; tap 'Stash'; see '. Starred \(1\)'
 # Swipe the first thing in the Feed to the right. The Undo bar stays for 4 seconds, so look at once.
 tap 'Feed'; sleep 2; adb shell input swipe $((W*12/100)) $((H*40/100)) $((W*88/100)) $((H*40/100)) 250; dump; if [ -n "$(where 'Undo')" ]; then echo "Swipe: the Undo bar is shown"; else echo "Swipe: the Undo bar was not seen"; fi; shot swipe; sleep 6
 adb shell 'am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.SUBJECT "Smoke share test" --es android.intent.extra.TEXT "https://www.tidyverse.org/blog/" -n pl.stashreader/.MainActivity' 2>&1 | head -5

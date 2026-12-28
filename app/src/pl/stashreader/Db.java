@@ -36,14 +36,14 @@ final class Db extends SQLiteOpenHelper {
         if (instance == null) instance = new Db(c.getApplicationContext());
         return instance;
     }
-    private Db(Context c) { super(c, "stash.db", null, 22); ctx = c; }
+    private Db(Context c) { super(c, "stash.db", null, 23); ctx = c; }
     /** Settings: the subject whose cards are studied, and the words of texts about it, one a line. */
     static final String STUDY = "study", STUDY_WORDS = "studyWords";
 
     @Override public void onConfigure(SQLiteDatabase d) { d.setForeignKeyConstraintsEnabled(true); }
     @Override public void onCreate(SQLiteDatabase d) {
-        d.execSQL("CREATE TABLE sources(id INTEGER PRIMARY KEY, url TEXT UNIQUE NOT NULL, name TEXT NOT NULL DEFAULT '', topic TEXT NOT NULL DEFAULT '', custom INTEGER NOT NULL DEFAULT 0, enabled INTEGER NOT NULL DEFAULT 1, last_ok INTEGER NOT NULL DEFAULT 0, last_error TEXT NOT NULL DEFAULT '', retry_after INTEGER NOT NULL DEFAULT 0, kind TEXT NOT NULL DEFAULT 'rss', query TEXT NOT NULL DEFAULT '', surprise_less INTEGER NOT NULL DEFAULT 0)");
-        d.execSQL("CREATE TABLE items(id INTEGER PRIMARY KEY, source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE, key TEXT UNIQUE NOT NULL, title TEXT NOT NULL, excerpt TEXT NOT NULL, html TEXT NOT NULL, full INTEGER NOT NULL DEFAULT 0, link TEXT NOT NULL, pub INTEGER NOT NULL, fetched INTEGER NOT NULL, mins INTEGER NOT NULL DEFAULT 1, state INTEGER NOT NULL DEFAULT 0, article TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', kept_at INTEGER NOT NULL DEFAULT 0, because TEXT NOT NULL DEFAULT '', audio TEXT NOT NULL DEFAULT '', ai TEXT NOT NULL DEFAULT '', seen INTEGER NOT NULL DEFAULT 0, opened_at INTEGER NOT NULL DEFAULT 0, author TEXT NOT NULL DEFAULT '', ai_wanted INTEGER NOT NULL DEFAULT 0)");
+        d.execSQL("CREATE TABLE sources(id INTEGER PRIMARY KEY, url TEXT UNIQUE NOT NULL, name TEXT NOT NULL DEFAULT '', topic TEXT NOT NULL DEFAULT '', custom INTEGER NOT NULL DEFAULT 0, enabled INTEGER NOT NULL DEFAULT 1, last_ok INTEGER NOT NULL DEFAULT 0, last_error TEXT NOT NULL DEFAULT '', retry_after INTEGER NOT NULL DEFAULT 0, kind TEXT NOT NULL DEFAULT 'rss', query TEXT NOT NULL DEFAULT '', surprise_less INTEGER NOT NULL DEFAULT 0, removed INTEGER NOT NULL DEFAULT 0)");
+        d.execSQL("CREATE TABLE items(id INTEGER PRIMARY KEY, source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE, key TEXT UNIQUE NOT NULL, title TEXT NOT NULL, excerpt TEXT NOT NULL, html TEXT NOT NULL, full INTEGER NOT NULL DEFAULT 0, link TEXT NOT NULL, pub INTEGER NOT NULL, fetched INTEGER NOT NULL, mins INTEGER NOT NULL DEFAULT 1, state INTEGER NOT NULL DEFAULT 0, article TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', kept_at INTEGER NOT NULL DEFAULT 0, because TEXT NOT NULL DEFAULT '', audio TEXT NOT NULL DEFAULT '', ai TEXT NOT NULL DEFAULT '', seen INTEGER NOT NULL DEFAULT 0, opened_at INTEGER NOT NULL DEFAULT 0, author TEXT NOT NULL DEFAULT '', ai_wanted INTEGER NOT NULL DEFAULT 0, star INTEGER NOT NULL DEFAULT 0)");
         d.execSQL("CREATE INDEX items_state ON items(state)");
         createTopics(d);
         createHighlights(d);
@@ -157,6 +157,10 @@ final class Db extends SQLiteOpenHelper {
             d.execSQL("UPDATE sources SET enabled=0 WHERE kind IN ('" + QuerySource.HN + "','" + QuerySource.GITHUB + "') OR url LIKE 'https://hnrss.org/%' OR url LIKE 'https://github.com/%/releases.atom'");
             d.execSQL("UPDATE items SET state=" + DONE + " WHERE state=" + NEW + " AND source_id IN (SELECT id FROM sources WHERE url='" + CURATOR_URL + "') AND (link LIKE 'https://github.com/%' OR excerpt LIKE '% on Hacker News.%' OR excerpt LIKE '%(Hacker News)%')");
             addStarter(d, 22);
+        }
+        if (o < 23) { // a source you removed stays as a hidden row, so nothing brings it back; a star on what you kept
+            d.execSQL("ALTER TABLE sources ADD COLUMN removed INTEGER NOT NULL DEFAULT 0");
+            d.execSQL("ALTER TABLE items ADD COLUMN star INTEGER NOT NULL DEFAULT 0");
         }
         if (o < 12) { // full-text search over kept text, highlights and notes; every kept item is indexed on the first search
             createIndex(d);
@@ -708,13 +712,27 @@ final class Db extends SQLiteOpenHelper {
     long addSource(String url, String name, String topic) {
         ContentValues v = new ContentValues();
         v.put("url", url); v.put("name", name); v.put("topic", topic); v.put("custom", 1);
-        return getWritableDatabase().insertWithOnConflict("sources", null, v, SQLiteDatabase.CONFLICT_IGNORE);
+        return addOrBack(v);
+    }
+    /** Adds a source, or brings back one that was removed. -1 when it is in the list already. */
+    private long addOrBack(ContentValues v) {
+        SQLiteDatabase d = getWritableDatabase();
+        long id = d.insertWithOnConflict("sources", null, v, SQLiteDatabase.CONFLICT_IGNORE);
+        if (id != -1) return id;
+        try (Cursor c = d.rawQuery("SELECT id FROM sources WHERE url=? AND removed=1", new String[]{v.getAsString("url")})) {
+            if (!c.moveToFirst()) return -1;
+            id = c.getLong(0);
+        }
+        ContentValues b = new ContentValues();
+        b.put("removed", 0); b.put("enabled", 1); b.put("last_ok", 0); b.put("last_error", ""); b.put("retry_after", 0);
+        d.update("sources", b, "id=?", new String[]{"" + id});
+        return id;
     }
     /** A search on an open API. The address column holds a stable key; the real request address is built when fetching. */
     long addQuerySource(String kind, String query, String topic) {
         ContentValues v = new ContentValues();
         v.put("url", QuerySource.key(kind, query)); v.put("kind", kind); v.put("query", QuerySource.clean(query)); v.put("topic", topic); v.put("custom", 1);
-        return getWritableDatabase().insertWithOnConflict("sources", null, v, SQLiteDatabase.CONFLICT_IGNORE);
+        return addOrBack(v);
     }
 
     static final class Src { String url, kind, query; long lastOk, retryAfter; }
@@ -747,14 +765,23 @@ final class Db extends SQLiteOpenHelper {
         ContentValues v = new ContentValues(); v.put("enabled", on ? 1 : 0);
         getWritableDatabase().update("sources", v, "id=?", new String[]{"" + id});
     }
+    /**
+     * Takes a source out of the list for good. Its row stays, hidden and switched off: so no update adds it again, what was kept
+     * still has its name, and what was read or swiped away is not offered again if the source comes back. A learning path goes with its steps.
+     */
     void removeSource(long id) {
         SQLiteDatabase d = getWritableDatabase();
+        ContentValues v = new ContentValues(); v.put("enabled", 0); v.put("removed", 1);
+        d.update("sources", v, "id=?", new String[]{"" + id});
+        try (Cursor c = d.rawQuery("SELECT 1 FROM sources WHERE id=? AND kind='path'", new String[]{"" + id})) { if (!c.moveToFirst()) return; }
         d.delete("paths", "source_id=? AND source_id>0", new String[]{"" + id}); // a learning path is archived: its .md file stays, kept items stay in the Stash
         d.delete("items", "source_id=? AND state<>" + KEPT, new String[]{"" + id});
-        // kept items stay in the Stash; the source row stays hidden-less, so only custom sources without kept items are removed
         d.delete("sources", "id=? AND NOT EXISTS (SELECT 1 FROM items WHERE source_id=sources.id)", new String[]{"" + id});
-        ContentValues v = new ContentValues(); v.put("enabled", 0);
-        d.update("sources", v, "id=?", new String[]{"" + id});
+    }
+    /** Undo of a removal. */
+    void restoreSource(long id, boolean on) {
+        ContentValues v = new ContentValues(); v.put("removed", 0); v.put("enabled", on ? 1 : 0);
+        getWritableDatabase().update("sources", v, "id=?", new String[]{"" + id});
     }
 
     long[] sourceIds(boolean enabledOnly) {
@@ -859,6 +886,7 @@ final class Db extends SQLiteOpenHelper {
         ContentValues v = new ContentValues(); v.put("state", state);
         // a finished item no longer needs its text; the row stays so the item is not offered again
         if (state == KEPT || state == LESS) v.put("kept_at", System.currentTimeMillis());
+        if (state != KEPT) v.put("star", 0);
         if (state == DONE || state == LESS) { v.put("html", ""); v.put("article", ""); }
         SQLiteDatabase d = getWritableDatabase();
         if (state == KEPT) { // keep the first kept date when an item is kept again
@@ -868,6 +896,11 @@ final class Db extends SQLiteOpenHelper {
         }
         d.update("items", v, "id=?", new String[]{"" + id});
         touch(id);
+    }
+    /** The star of a kept item: it stands first in the Stash. */
+    void setStar(long id, boolean on) {
+        ContentValues v = new ContentValues(); v.put("star", on ? 1 : 0);
+        getWritableDatabase().update("items", v, "id=? AND state=" + KEPT, new String[]{"" + id});
     }
 
     /** A swipe on the Feed: the unread items among these become kept or less. Nothing is erased yet, so restore() loses nothing. Returns the ids changed. */
@@ -902,7 +935,7 @@ final class Db extends SQLiteOpenHelper {
         o.put("kind", FeedParser.kindOf(c.getString(9), c.getString(10)));
         return o;
     }
-    private static final String CARD = "SELECT i.id, i.title, i.excerpt, " + WHEN + ", i.mins, CASE WHEN s.name='' THEN s.url ELSE s.name END, s.topic, i.state, i.because, i.link, i.audio, i.source_id, i.author, i.kept_at FROM items i JOIN sources s ON s.id=i.source_id";
+    private static final String CARD = "SELECT i.id, i.title, i.excerpt, " + WHEN + ", i.mins, CASE WHEN s.name='' THEN s.url ELSE s.name END, s.topic, i.state, i.because, i.link, i.audio, i.source_id, i.author, i.kept_at, i.star FROM items i JOIN sources s ON s.id=i.source_id";
 
     /** The unread items, ordered by the explainable score. Each card carries a "why" sentence. */
     String feedJson() throws Exception { return feedJson(new FeedFilter.Filters()); }
@@ -1078,7 +1111,7 @@ final class Db extends SQLiteOpenHelper {
                 if (!own.isEmpty() && seen.add(own.toLowerCase(java.util.Locale.ROOT))) ts.put(own);
                 for (String t : Ranker.matchedTopics(c.getString(1) + " " + c.getString(2), topics)) if (seen.add(t.toLowerCase(java.util.Locale.ROOT))) ts.put(t);
                 o.put("topics", ts);
-                o.put("keptAt", c.getLong(13)); // kept cards and articles stand together, the last one kept first
+                o.put("star", c.getInt(14) != 0); o.put("keptAt", c.getLong(13)); // kept cards and articles stand together, the last one kept first
                 o.put("hl", count("SELECT COUNT(*) FROM highlights WHERE item_id=" + c.getLong(0)));
                 a.put(o);
             }
@@ -1586,7 +1619,7 @@ final class Db extends SQLiteOpenHelper {
     String sourcesJson() throws Exception {
         JSONArray a = new JSONArray();
         long since = SourceStats.since(System.currentTimeMillis());
-        try (Cursor c = getReadableDatabase().rawQuery("SELECT s.id, s.url, s.name, s.topic, s.custom, s.enabled, s.last_ok, s.last_error, (SELECT COUNT(*) FROM items x WHERE x.source_id=s.id), s.kind, s.query, (SELECT COUNT(*) FROM items x WHERE x.source_id=s.id AND x.fetched>=" + since + "), (SELECT COUNT(*) FROM items x WHERE x.source_id=s.id AND x.state=" + KEPT + " AND x.fetched>=" + since + "), (SELECT COUNT(*) FROM items x WHERE x.source_id=s.id AND x.state=" + KEPT + ") FROM sources s ORDER BY s.id", null)) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT s.id, s.url, s.name, s.topic, s.custom, s.enabled, s.last_ok, s.last_error, (SELECT COUNT(*) FROM items x WHERE x.source_id=s.id), s.kind, s.query, (SELECT COUNT(*) FROM items x WHERE x.source_id=s.id AND x.fetched>=" + since + "), (SELECT COUNT(*) FROM items x WHERE x.source_id=s.id AND x.state=" + KEPT + " AND x.fetched>=" + since + "), (SELECT COUNT(*) FROM items x WHERE x.source_id=s.id AND x.state=" + KEPT + ") FROM sources s WHERE s.removed=0 ORDER BY s.id", null)) {
             while (c.moveToNext()) {
                 JSONObject o = new JSONObject();
                 o.put("id", "" + c.getLong(0)); o.put("url", c.getString(1)); o.put("name", c.getString(2)); o.put("topic", c.getString(3));

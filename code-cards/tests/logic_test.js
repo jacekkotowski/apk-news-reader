@@ -113,6 +113,10 @@ t('a kept card comes back after 1, 3, 7, 21 and 60 days, and once a day', () => 
   assert.deepEqual(wait, [1, 3, 7, 21, 60, 60, 60]);
 });
 t('swiped away when it comes back, a kept card stays in the Stash and rests', () => { const p = L.skip(L.keep(L.empty(), 'tv-001', Date.parse(D + 'T10:00')), 'tv-001'); assert.equal(ids(L.kept(T5, p)), 'tv-001'); assert.equal(ids(L.returning(T5, p, '2027-06-01')), ''); assert(!p.cards['tv-001'].skip); });
+t('only a kept card can have a star; it is in the backup, and let go the card loses it', () => {
+  const kept = L.keep(L.empty(), 'tv-001', Date.parse(D + 'T10:00')), p = L.star(kept, 'tv-001', true); assert.equal(p.cards['tv-001'].star, true); assert.deepEqual(L.readBackup(L.writeBackup(p, D)).progress, p);
+  assert.deepEqual(L.star(p, 'tv-001', false), kept); assert(!('star' in L.keep(p, 'tv-001', 0).cards['tv-001'])); assert.equal(L.keep(p, 'tv-001', 5e12).cards['tv-001'].star, true); assert(!(L.star(L.empty(), 'tv-001', true).cards['tv-001'] || {}).star);
+});
 t('let go, a card is as if it had not been kept; what is known of it stays', () => { const was = L.answer(L.empty(), 'tv-001', true, 'x', D); assert.deepEqual(L.keep(L.keep(was, 'tv-001', 5e12), 'tv-001', 0), was); });
 t('the last one kept is the first in the Stash; the one that waits longest comes back first', () => { let p = L.keep(L.keep(L.empty(), 'tv-002', Date.parse('2026-12-20T10:00')), 'tv-001', Date.parse('2026-12-21T10:00')); assert.equal(ids(L.kept(T5, p)), 'tv-001,tv-002'); assert.equal(ids(L.returning(T5, p, D)), 'tv-002,tv-001'); });
 t('a backup keeps what was kept, when it comes back and what was swiped away', () => { let p = L.keep(L.empty(), 'tv-001', Date.parse(D + 'T10:00')); p = L.skip(p, 'tv-002'); assert.deepEqual(L.readBackup(L.writeBackup(p, D)).progress, p); const odd = L.readBackup('{"app":"code-cards","progress":{"format":1,"cards":{"tv-001":{"kept":"now","step":-1,"again":"soon","skip":1}}}}').progress; assert.deepEqual(odd.cards, { 'tv-001': {} }); });

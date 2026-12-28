@@ -344,7 +344,7 @@ window.CardScreens = function (root, A, H) {
       const r = L.readBackup(text); if (r.error) return message('Not restored', r.error);
       message('Replace your progress?', 'The backup from ' + (r.saved || 'an unknown day') + ' has ' + many(Object.keys(r.progress.cards).length, 'card') + '. What you have now is replaced.', 'Replace', () => { if (save(r.progress)) { broken = false; set = null; go('home'); if (H.study) H.study(); } });
     } };
-  const about = c => ({ id: c.id, subject: c.subject, topic: c.topic, title: c.title, pack: c.pack.title, ran: { DAX: 'Power BI' }[who(c)] || who(c), kept: (progress.cards[c.id] || {}).kept || 0 }), entry = id => progress.cards[id];
+  const about = c => ({ id: c.id, subject: c.subject, topic: c.topic, title: c.title, pack: c.pack.title, ran: { DAX: 'Power BI' }[who(c)] || who(c), kept: (progress.cards[c.id] || {}).kept || 0, star: !!(progress.cards[c.id] || {}).star }), entry = id => progress.cards[id];
   const api = {
     /** `left`: the screens were open when the phone closed the app. The phone's back button: false when there is no step back in here. */
     back() { if (dlg.open) { dlg.close(); return true; } return back(); },
@@ -361,7 +361,7 @@ window.CardScreens = function (root, A, H) {
     /** What the Feed shows: the cards that come next in the subject, and the kept ones that come back today. */
     coming: () => L.coming(mine(), progress).map(about), returning: () => L.returning(mine(), progress, today()).map(about),
     seen(id, came) { const c = byId(id); if (c) seen(c, !came); }, entry, put(id, old) { const c = Object.assign({}, progress.cards); if (old) c[id] = old; else delete c[id]; save(Object.assign({}, progress, { cards: c })); },
-    keep: id => save(L.keep(progress, id, Date.now())), skip: id => save(L.skip(progress, id)),
+    keep: id => save(L.keep(progress, id, Date.now())), skip: id => save(L.skip(progress, id)), star: (id, on) => save(L.star(progress, id, on)),
     /** The text to read after the cards of the subject that were read, or null: { title, by, url, mins, cards: the names of their functions }; and that it was opened or swiped away, or not after all. */
     behind() { const t = L.behind(mine(), progress, guides); return t && Object.assign(t, { cards: t.cards.map(c => c.topic) }); }, text: (url, done) => save(L.text(progress, url, done && today())),
     /** For the Stash: what was kept, and what has these words, the studied subject first. */

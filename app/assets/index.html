@@ -20,7 +20,7 @@ nav button.on{color:var(--gold);font-weight:700}
 section{display:none}section.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
 .meta{font-size:12.5px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 10px}
-.meta b{color:var(--gold);font-weight:600}
+.meta b{color:var(--gold);font-weight:600}.meta .star{color:var(--gold);font-size:16px;line-height:1}
 .card h3{font-size:18px;line-height:1.3;margin:6px 0;overflow-wrap:anywhere}
 .card.sw{touch-action:pan-y}.card.sw.open{touch-action:pan-y}.card.sw pre,.card.sw table{touch-action:pan-x pan-y}.card.swr{border-color:var(--ok);box-shadow:inset 0 0 0 999px rgba(46,160,100,.14)}.card.swl{border-color:var(--bad);box-shadow:inset 0 0 0 999px rgba(224,70,55,.14)}.card.swr.go{box-shadow:inset 0 0 0 999px rgba(46,160,100,.38)}.card.swl.go{box-shadow:inset 0 0 0 999px rgba(224,70,55,.38)}
 .ex{color:var(--dim);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -48,7 +48,7 @@ mark.hit{background:none;color:inherit;border-bottom:2px solid #e3b341}
 .empty{text-align:center;color:var(--dim);padding:40px 16px}
 .src{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
 .src .t{flex:1;min-width:0;overflow-wrap:anywhere}.src .t div{font-size:12.5px;color:var(--dim)}
-.src .err{color:var(--bad)}.src .good{color:var(--ok)}
+.src .sname{display:block;width:100%;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere}.src .err{color:var(--bad)}.src .good{color:var(--ok)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.chips .chip{margin:0;border:0}.chips .chip.on{background:var(--accent);color:var(--bg)}
 #hlbar{display:none;padding:8px 16px;border-top:1px solid var(--line);background:var(--bg)}#hlbar .btn{width:100%}
@@ -58,7 +58,7 @@ mark.hit{background:none;color:inherit;border-bottom:2px solid #e3b341}
 .mine textarea{min-height:64px;margin-top:4px}.mine .row{display:flex;gap:6px;align-items:center}.mine .row .btn{padding:2px 10px}
 .add.q{flex-wrap:wrap}.add.q select{flex:1 0 100%}
 .wt{min-width:18px;text-align:center;font-weight:700;margin-top:6px}
-.src input{width:22px;height:22px;margin-top:3px}
+.src input{width:22px;height:22px;margin-top:11px}
 .add{display:flex;gap:8px;margin:12px 0}.add input{flex:1;min-width:0;padding:8px 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}
 #msg{color:var(--bad);font-size:13px;min-height:18px}
 .text h2{font-size:1.25em;line-height:1.3;margin:1em 0 .3em}.text h3{font-size:1.12em;line-height:1.3;margin:1em 0 .3em}.text h4{font-size:1em;margin:.8em 0 .2em}.text ul,.text ol{padding-left:22px}.text img{max-width:100%;height:auto}
@@ -97,7 +97,7 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)
   <div class="add q"><select id="qkind" class="btn"></select><input id="qtext" type="text" placeholder="What to search for" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn main" id="qadd">Add</button></div>
   <div id="qmsg" class="note"></div>
   <p class="meta">A search asks an open service at most every 3 hours. A watched page lists its new article links once a day and respects robots.txt.</p>
-  <h2>Sources</h2><div id="srclist"></div>
+  <h2>Sources</h2><p class="meta">The box pauses a source. Tap its name to remove it.</p><div id="srclist"></div>
   <h2>Settings</h2>
   <div class="panel">
     <div class="label">Notes folder</div>
@@ -303,7 +303,7 @@ function card(it,mode){
   function buildActs(){
     acts.textContent='';
     var k=el('button',kept?'btn on':'btn',kept?'\u2713 Kept':'Keep');
-    k.onclick=function(e){e.stopPropagation();if(kept){A.unkeep(it.id);kept=false}else{A.keep(it.id);kept=true}buildActs();renderMine()};
+    k.onclick=function(e){e.stopPropagation();if(kept){A.unkeep(it.id);kept=false;if(it.star){it.star=false;starMark(c,false);stashChips()}}else{A.keep(it.id);kept=true}buildActs();renderMine()};
     acts.appendChild(k);
     // the one way into the content
     if(d.kind==='audio'){var pl=el('button','btn main','\u25B6 Listen');pl.onclick=function(e){e.stopPropagation();A.play(it.id)};acts.appendChild(pl)}
@@ -378,6 +378,7 @@ function card(it,mode){
   }
   c.addEventListener('click',function(e){if(!c.classList.contains('open')||e.target===h||e.target.closest('.meta'))toggle()});
   if(mode==='feed'){swipeable(c,it,function(){return kept});seenWatch(c,it.id)}
+  if(kept&&A.star)starSwipe(c,it,function(on){A.star(it.id,on)},function(){return kept});
   return c;
 }
 document.addEventListener('selectionchange',function(){
@@ -395,7 +396,8 @@ function gone(c){var p=c.parentNode;p.removeChild(c);if(!p.querySelector('.card'
 // A swipe on a Feed card, open or closed: right keeps it, left asks for less like it. Both take the card off the Feed.
 // It counts when the finger moved at least twice as far sideways as up or down, and at least 30% of the card width.
 // In an open card it does not start on code, a table, a field or a button, and not while text is selected.
-function swipeable(c,it,isKept){
+// act: what a swipe does instead, as in the Stash.
+function swipeable(c,it,isKept,act){
   var x=0,y=0,dx=0,dy=0,on=false,drag=false;
   c.classList.add('sw');
   function selecting(){var s=window.getSelection&&window.getSelection();return !!s&&s.toString()!==''}
@@ -427,7 +429,7 @@ function swipeable(c,it,isKept){
     if(!drag){reset();return}
     if(e.changedTouches.length)move(e.changedTouches[0]);
     var go=far(),right=dx>0;reset();
-    if(go)swipeAway(c,it,right);
+    if(go)(act||swipeAway)(c,it,right);
   });
   c.addEventListener('touchcancel',reset);
 }
@@ -436,7 +438,7 @@ var swLast=null,swT=0;
 function swHinted(){try{return localStorage.getItem('swhint')==='1'}catch(e){return true}}
 function swSeen(){try{localStorage.setItem('swhint','1')}catch(e){}}
 function swBar(text,undo,why){$('swtext').textContent=text;$('swundo').style.display=undo?'':'none';$('swbar').style.display=text?'flex':'none';var w=$('swwhy');if(w)w.style.display=why?'flex':'none'}
-function swHint(){if(!swLast)swBar(tab==='feed'&&!swHinted()&&document.querySelector('#feedlist .card')?'Swipe right to keep, left for less':'',false)}
+function swHint(){if(!swLast)swBar(tab==='feed'&&!swHinted()&&document.querySelector('#feedlist .card')?'Swipe right to keep, left for less':tab==='kept'?starHint():'',false)}
 // the swipe becomes final: the note file is written, the text of a "less" card is erased
 function swipeEnd(){clearTimeout(swT);var u=swLast;if(u){swLast=null;if(u.own){if(u.own.end)u.own.end()}else if(A.swipeCommit)A.swipeCommit()}swHint()}
 function swipeAway(c,it,right){
@@ -456,11 +458,29 @@ $('swundo').onclick=function(){
   var u=swLast;if(!u)return;
   swLast=null;clearTimeout(swT);if(u.own)u.own.undo();else if(A.swipeUndo)A.swipeUndo();
   // back to its old place, unless the list was drawn again in the meantime
-  if(u.next&&u.next.parentNode===u.list)u.list.insertBefore(u.card,u.next);else render();
+  if(u.stay);
+  else if(u.next&&u.next.parentNode===u.list)u.list.insertBefore(u.card,u.next);else render();
   swHint();status();
 };
-$('swbar').onclick=function(){if(!swLast){swSeen();swBar('',false)}};
+$('swbar').onclick=function(){if(!swLast){if(tab==='kept')starSeen();else swSeen();swBar('',false)}};
 //SWIPE-END
+// The star, in the Stash only: a swipe to the right sets it, the same swipe takes it off. The card stays where it is until the Stash is drawn again.
+function starSeen(){try{localStorage.setItem('starhint','1')}catch(e){}}
+function starHint(){var seen=true;try{seen=localStorage.getItem('starhint')==='1'}catch(e){}return !seen&&!notesOn&&$('keptlist').querySelector('.card')?'Swipe right to star what matters most':''}
+function starMark(c,on){
+  var m=c.querySelector('.meta'),s=m.querySelector('.star');
+  if(on&&!s){s=el('span','star','\u2605');s.setAttribute('role','img');s.setAttribute('aria-label','Starred');m.insertBefore(s,m.firstChild)}else if(!on&&s)s.remove();
+}
+function starSwipe(c,x,save,isKept){
+  function put(on){x.star=on;save(on);starMark(c,on);stashChips()}
+  starMark(c,x.star);
+  swipeable(c,x,function(){return true},function(card,it,right){
+    if(!right||!isKept())return;
+    swipeEnd();starSeen();put(!x.star);
+    swLast={stay:true,own:{undo:function(){put(!x.star)}}};
+    swBar(x.star?'Starred. It stands first in your Stash.':'The star is off',true);swT=setTimeout(swipeEnd,4000);
+  });
+}
 // the reason for skipping a path step: the swipe becomes final, the reason is kept for Continue learning
 $('swwhy').onclick=function(e){
   e.stopPropagation();
@@ -483,6 +503,19 @@ function seenWatch(c,id){
 function seenFlush(all){if(!seenQ.length||(!all&&seenQ.length<5))return;var q=seenQ;seenQ=[];try{A.seen(q.join(','))}catch(e){}}
 function seenReset(){for(var k in seenT)clearTimeout(seenT[k]);seenT={};if(seenObs){seenObs.disconnect();seenObs=null}seenFlush(true)}
 document.addEventListener('visibilitychange',function(){if(document.hidden)seenFlush(true)});
+// The filters of the Stash. The one for stars is there only when something has a star.
+var STAR='\u2605',stashAll=[];
+function stashChips(){
+    var ki=stashAll,tp={},stars=0;ki.forEach(function(k){if(k.x.star)stars++;k.topics.forEach(function(x){tp[x]=(tp[x]||0)+1})});
+    var ch=$('chips');ch.textContent='';
+    var names=Object.keys(tp).sort();
+    {
+      var nb=el('button','chip'+(notesOn?' on':''),'Notes');nb.onclick=function(){notesOn=true;noteOpen=null;topicFilter='';render()};ch.appendChild(nb);
+      var all=el('button','chip'+(!topicFilter&&!notesOn?' on':''),'All');all.onclick=function(){topicFilter='';notesOn=false;noteOpen=null;render()};ch.appendChild(all);
+      if(stars||topicFilter===STAR){var sb=el('button','chip'+(topicFilter===STAR?' on':''),STAR+' Starred ('+stars+')');sb.onclick=function(){topicFilter=STAR;notesOn=false;noteOpen=null;render()};ch.appendChild(sb)}
+      names.forEach(function(n){var b=el('button','chip'+(topicFilter===n?' on':''),n+' ('+tp[n]+')');b.onclick=function(){topicFilter=n;notesOn=false;noteOpen=null;render()};ch.appendChild(b)});
+    }
+}
 function render(){
   seenReset();readReset();
   var s=J(A.status());
@@ -493,23 +526,18 @@ function render(){
   }else if(tab==='kept'){
     askVis();renderQueueBtn();
     var kb=$('keptlist');kb.textContent='';
-    if(notesOn){renderNotes(kb);return}
+    if(notesOn){swHint();renderNotes(kb);return}
     // kept articles and kept cards, the last one kept first; the subject of a card is one of the topics
-    var ki=J(A.kept()).map(function(it){return {at:it.keptAt||0,topics:it.topics||[],draw:function(){return card(it,'stash')}}});
+    var ki=stashAll=J(A.kept()).map(function(it){return {x:it,at:it.keptAt||0,topics:it.topics||[],draw:function(){return card(it,'stash')}}});
     var kc=C?C.kept():[],ids=kc.map(function(x){return x.id}),own={};ki.forEach(function(k){k.topics.forEach(function(x){own[x.toLowerCase()]=x})});
-    kc.forEach(function(x){ki.push({at:x.kept,topics:[own[x.subject.toLowerCase()]||x.subject],draw:function(){return learnRow(x,'stash',ids)}})});
-    ki.sort(function(a,b){return b.at-a.at});
-    var tp={};ki.forEach(function(k){k.topics.forEach(function(x){tp[x]=(tp[x]||0)+1})});
-    var ch=$('chips');ch.textContent='';
-    var names=Object.keys(tp).sort();
-    {
-      var nb=el('button','chip'+(notesOn?' on':''),'Notes');nb.onclick=function(){notesOn=true;noteOpen=null;topicFilter='';render()};ch.appendChild(nb);
-      var all=el('button','chip'+(!topicFilter&&!notesOn?' on':''),'All');all.onclick=function(){topicFilter='';notesOn=false;noteOpen=null;render()};ch.appendChild(all);
-      names.forEach(function(n){var b=el('button','chip'+(topicFilter===n?' on':''),n+' ('+tp[n]+')');b.onclick=function(){topicFilter=n;notesOn=false;noteOpen=null;render()};ch.appendChild(b)});
-    }
+    kc.forEach(function(x){ki.push({x:x,at:x.kept,topics:[own[x.subject.toLowerCase()]||x.subject],draw:function(){var r=learnRow(x,'stash',ids);starSwipe(r,x,function(on){C.star(x.id,on)},function(){return true});return r}})});
+    ki.sort(function(a,b){return (b.x.star?1:0)-(a.x.star?1:0)||b.at-a.at});
+    if(topicFilter===STAR&&!ki.some(function(k){return k.x.star}))topicFilter='';
+    stashChips();
     var shown=0;
-    ki.forEach(function(k){if(topicFilter&&k.topics.indexOf(topicFilter)<0)return;shown++;kb.appendChild(k.draw())});
+    ki.forEach(function(k){if(topicFilter===STAR?!k.x.star:topicFilter&&k.topics.indexOf(topicFilter)<0)return;shown++;kb.appendChild(k.draw())});
     if(!shown)kb.appendChild(el('div','empty',ki.length?'Nothing kept under this topic.':'Nothing kept yet. Swipe a card in the Feed to the right, or highlight a passage.'));
+    swHint();
   }else if(tab==='topics'){
     renderStudy();var tl=$('topiclist');tl.textContent='';
     J(A.topics()).forEach(function(x){
@@ -529,15 +557,27 @@ function render(){
     J(A.sources()).sort(function(a,b){return (b.error?1:0)-(a.error?1:0)}).forEach(function(x){
       var r=el('div','src');
       var cb=el('input');cb.type='checkbox';cb.checked=x.enabled;cb.onchange=function(){A.setSourceEnabled(x.id,cb.checked);status()};r.appendChild(cb);
-      var q=x.kind&&x.kind!=='rss',isPath=x.kind==='path';
-      var t=el('div','t');t.appendChild(el('span',null,x.name||(q?(KL[x.kind]||x.kind)+(x.query?': '+x.query:''):x.url)));
+      var q=x.kind&&x.kind!=='rss',isPath=x.kind==='path',nm=x.name||(q?(KL[x.kind]||x.kind)+(x.query?': '+x.query:''):x.url);
+      var t=el('div','t');var hd=el('button','sname',nm);t.appendChild(hd);cb.setAttribute('aria-label',nm);
       var d=isPath?el('div','good',x.keptAll+' of '+x.count+' kept, made '+ago(x.lastOk)):el('div',x.error?(x.error.indexOf('Note:')===0?'':'err'):(x.lastOk?'good':''),x.error?x.error:(x.lastOk?'OK, '+x.count+' items, updated '+ago(x.lastOk):'Not refreshed yet'));
       t.appendChild(d);
       if(x.stats)t.appendChild(el('div',null,x.stats));
-      t.appendChild(el('div',null,isPath?'learning path, see Topics; Remove archives it, kept items stay':(x.topic?x.topic+' | ':'')+(q?((x.kind==='watch'||x.kind==='sitemap')?'checked at most once a day':'search, at most every 3 hours'):x.url)));
+      t.appendChild(el('div',null,isPath?'learning path, see Topics':(x.topic?x.topic+' | ':'')+(q?((x.kind==='watch'||x.kind==='sitemap')?'checked at most once a day':'search, at most every 3 hours'):x.url)));
       if(x.mute){var mb=el('button','btn','Mute');mb.title='Nothing from this source was kept in 30 days';mb.onclick=function(){A.setSourceEnabled(x.id,false);render()};t.appendChild(mb)}
       r.appendChild(t);
-      if(x.custom||q){var rm=el('button','btn','Remove');rm.onclick=function(){A.removeSource(x.id);render()};r.appendChild(rm)}
+      // Remove is one tap away, under the name, for every source
+      hd.setAttribute('aria-expanded',false);
+      hd.onclick=function(){
+        var o=t.querySelector('.acts');hd.setAttribute('aria-expanded',!o);if(o){o.remove();return}
+        o=el('div','acts');var rm=el('button','btn','Remove');o.appendChild(rm);t.appendChild(o);
+        rm.onclick=function(){
+          swipeEnd();A.removeSource(x.id);r.remove();status();
+          if(fF.source===''+x.id){fF.source='0';buildPanel()}
+          if(isPath)return; // its steps are gone, so there is nothing to undo
+          swLast={stay:true,own:{undo:function(){A.restoreSource(x.id,cb.checked);render()}}};
+          swBar('Removed. What you kept from it stays.',true);swT=setTimeout(swipeEnd,4000);
+        };
+      };
       l.appendChild(r);
     });
     $('ver').textContent='Stash Reader '+A.version();renderGemini();
