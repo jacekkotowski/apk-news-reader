@@ -261,7 +261,7 @@ function card(it,mode){
   var rs=reasons(it);
   var h=el('h3');h.appendChild(markPhrases(it.title,rs.topics));c.appendChild(h);
   var row=el('div','pills');rs.pills.forEach(function(x){row.appendChild(x)});
-  if(it.topic&&!rs.topics.length)row.appendChild(pill('\u2605 '+it.topic,''));
+  if(it.topic&&!rs.topics.length)row.appendChild(pill((kept?'':'\u2605 ')+it.topic,'')); // in the Stash a star means starred
   c.appendChild(row);
   if(mode==='feed')relPill(it,row,c,rs);
   if(it.also&&it.also.length){
@@ -558,7 +558,7 @@ function render(){
       var r=el('div','src');
       var cb=el('input');cb.type='checkbox';cb.checked=x.enabled;cb.onchange=function(){A.setSourceEnabled(x.id,cb.checked);status()};r.appendChild(cb);
       var q=x.kind&&x.kind!=='rss',isPath=x.kind==='path',nm=x.name||(q?(KL[x.kind]||x.kind)+(x.query?': '+x.query:''):x.url);
-      var t=el('div','t');var hd=el('button','sname',nm);t.appendChild(hd);cb.setAttribute('aria-label',nm);
+      var t=el('div','t');var hd=el('button','sname',nm);t.appendChild(hd);cb.setAttribute('aria-label','Use '+nm);
       var d=isPath?el('div','good',x.keptAll+' of '+x.count+' kept, made '+ago(x.lastOk)):el('div',x.error?(x.error.indexOf('Note:')===0?'':'err'):(x.lastOk?'good':''),x.error?x.error:(x.lastOk?'OK, '+x.count+' items, updated '+ago(x.lastOk):'Not refreshed yet'));
       t.appendChild(d);
       if(x.stats)t.appendChild(el('div',null,x.stats));

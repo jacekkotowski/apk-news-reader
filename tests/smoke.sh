@@ -37,7 +37,7 @@ tap 'Keep'; sleep 4; shot kept
 # The kept note is written to the notes folder by itself.
 tap 'Stash'; shot stash; NOTES=$(adb shell 'ls "/sdcard/Documents/Stash Reader/"' 2>&1 | tr -d '\r'); echo "Notes folder: $NOTES"; echo "$NOTES" | grep -q '\.md$' || { echo "No .md note in Documents/Stash Reader"; F=1; }
 # A swipe to the right in the Stash sets a star.
-to_text; adb shell input swipe $((W*12/100)) ${T% *} $((W*88/100)) ${T% *} 250; see '. Starred \(1\)'; shot star
+to_text; adb shell input swipe $((W*12/100)) ${T%% *} $((W*88/100)) ${T%% *} 250; see '. Starred \(1\)'; shot star
 tap 'Topics'; shot topics; tap 'Sources'; sleep 2; shot sources
 # A source that came with the app can be removed, and stays away after a restart. So does the star.
 GONE='Tidyverse blog'; dump; has "$GONE" || { echo "NOT IN SOURCES: $GONE"; F=1; }
