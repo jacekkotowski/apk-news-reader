@@ -24,7 +24,8 @@ final class Db extends SQLiteOpenHelper {
         {QuerySource.RECS, "", "AI for data science"},
         {QuerySource.REDDIT, "r/datascience", "data science"},
         {QuerySource.S2, "causal machine learning", "causal inference"}};
-    static final String CURATOR_URL = "https://raw.githubusercontent.com/jacekkotowski/apk-news-reader/curator-data/curator.xml";
+    /** The repository was called apk-news-reader until 1.30; a phone from before has the curator under the old address. */
+    static final String CURATOR_URL = "https://raw.githubusercontent.com/jacekkotowski/apk-stash-reader/curator-data/curator.xml", CURATOR_OLD = "https://raw.githubusercontent.com/jacekkotowski/apk-news-reader/curator-data/curator.xml";
     private static final String[][] DEFAULT_TOPICS = {{"tidymodels", "3"}, {"Power BI", "3"}, {"DAX", "2"}, {"Claude Code", "3"}, {"machine learning", "2"}, {"LLM", "2"}, {"data science", "2"}, {"causal inference", "2"}, {"duckdb", "2"}};
     private static final String WHEN = "CASE WHEN i.pub>0 THEN i.pub ELSE i.fetched END";
     /** Learning path sources: their items are not Feed items. */
@@ -36,7 +37,7 @@ final class Db extends SQLiteOpenHelper {
         if (instance == null) instance = new Db(c.getApplicationContext());
         return instance;
     }
-    private Db(Context c) { super(c, "stash.db", null, 23); ctx = c; }
+    private Db(Context c) { super(c, "stash.db", null, 24); ctx = c; }
     /** Settings: the subject whose cards are studied, and the words of texts about it, one a line. */
     static final String STUDY = "study", STUDY_WORDS = "studyWords";
 
@@ -90,6 +91,8 @@ final class Db extends SQLiteOpenHelper {
         }
     }
     @Override public void onUpgrade(SQLiteDatabase d, int o, int n) {
+        // first, so that every step below finds the curator under its new address (1.30); the row stays, paused or removed as it was
+        if (o < 24) d.execSQL("UPDATE OR IGNORE sources SET url='" + CURATOR_URL + "' WHERE url='" + CURATOR_OLD + "'");
         if (o < 2) d.execSQL("ALTER TABLE items ADD COLUMN article TEXT NOT NULL DEFAULT ''");
         if (o < 3) createTopics(d);
         if (o < 4) {
@@ -797,6 +800,10 @@ final class Db extends SQLiteOpenHelper {
     long retryAfter(long id) {
         try (Cursor c = getReadableDatabase().rawQuery("SELECT retry_after FROM sources WHERE id=?", new String[]{"" + id})) { return c.moveToFirst() ? c.getLong(0) : 0; }
     }
+    /** Why the last refresh of a source failed; "" when it did not. */
+    String sourceError(long id) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT last_error FROM sources WHERE id=?", new String[]{"" + id})) { return c.moveToFirst() ? c.getString(0) : ""; }
+    }
     void sourceFailed(long id, String message, long retryAfter) {
         ContentValues v = new ContentValues(); v.put("last_error", message); v.put("retry_after", retryAfter);
         getWritableDatabase().update("sources", v, "id=?", new String[]{"" + id});
@@ -826,6 +833,8 @@ final class Db extends SQLiteOpenHelper {
                 v.put("full", i.fromContent && Sanitizer.words(plain) >= 250 ? 1 : 0);
                 v.put("link", i.link); v.put("pub", i.published); v.put("fetched", now);
                 v.put("mins", Math.max(1, Math.round(Sanitizer.words(plain) / 220f)));
+                String twin = YouTube.twinKey(i.uid); // a Short has one address in the feed and another in the API
+                if (!twin.isEmpty()) try (Cursor c = d.rawQuery("SELECT 1 FROM items WHERE key=?", new String[]{twin})) { if (c.moveToFirst()) continue; }
                 if (d.insertWithOnConflict("items", null, v, SQLiteDatabase.CONFLICT_IGNORE) != -1) { added++; continue; }
                 if (i.audio != null && !i.audio.isEmpty()) d.execSQL("UPDATE items SET audio=? WHERE key=? AND audio=''", new Object[]{i.audio, i.uid});
                 if (i.author != null && !i.author.isEmpty()) d.execSQL("UPDATE items SET author=? WHERE key=? AND author=''", new Object[]{i.author, i.uid});

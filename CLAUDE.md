@@ -17,6 +17,7 @@ One app for reading and learning: articles, videos and podcasts from his sources
 - Be polite to servers: User-Agent `StashReader/<version>`, timeouts, honour robots.txt for page watching, at most one listing page per source per refresh, back off on HTTP 429.
 - Never show an excerpt as if it were the full article.
 - Never commit `*.keystore` or `signing.env`; never print a password. The key is in the private repo `apk-signing-keys/apk-news-reader/`.
+- This repository was called `apk-news-reader` until 1.30. Never create a new one with that name (it would cut off phones with 1.29); the folder in `apk-signing-keys` keeps the old name.
 - That private repo also holds the API keys (`gemini.env`, `youtube.env`, `openalex.env`). A session that needs one attaches `apk-signing-keys` and reads it there, without printing it; never ask Jacek for a key (2026-12-19: a session asked him for the Gemini key that was already there). CI signs with secrets `KEYSTORE_B64`/`KS_PASS`, made from `stash.keystore` and `signing.env` in that folder.
 - A release is made by the workflow on every green push to main (since v1.24, as in QuickFilm): GitHub creates tag `v<versionName>` from the manifest, once per version; no tag push is needed (cloud sessions may not push tags). Raise `versionCode` and `versionName` with every release; rewrite `release-notes.md`.
 - Don't call anything working unless the CI run for that exact commit is green. State plainly what was not tested on a phone.

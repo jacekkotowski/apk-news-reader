@@ -21,7 +21,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-AGENT = "StashReaderCurator/1.0 (+https://github.com/jacekkotowski/apk-news-reader)"
+AGENT = "StashReaderCurator/1.0 (+https://github.com/jacekkotowski/apk-stash-reader)"
 MAX_ITEMS = 60
 MAX_AGE_DAYS = 21
 HERE = os.path.dirname(os.path.abspath(__file__))

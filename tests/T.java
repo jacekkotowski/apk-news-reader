@@ -331,6 +331,7 @@ public final class T {
         java.util.List<String> far = FeedDiscovery.alternates(pad.toString(), "https://m.youtube.com/@sqlbi?si=GbjplyTSPoH1WfLZ&cbrd=1&ucbcb=1");
         yes("discovery: a feed link far into a big page (YouTube) is found", far.size() == 1 && far.get(0).equals("https://www.youtube.com/feeds/videos.xml?channel_id=UCcc21gBGNJwZM_eDEByeN-Q"));
         eq("discovery: a YouTube address with a share tag is kept as typed", "https://youtube.com/@sqlbi?si=GbjplyTSPoH1WfLZ", FeedDiscovery.normalizeInput("https://youtube.com/@sqlbi?si=GbjplyTSPoH1WfLZ"));
+        sourceFinder();
         FeedParser.Feed at = FeedParser.parse(file("tests/fixtures/atom-sample.xml"), "https://example.com/atom");
         eq("atom title", "Atom Sample", at.title);
         eq("atom entries", 2, at.items.size());
@@ -1299,7 +1300,7 @@ public final class T {
         net.put("/big.json", new byte[2 * 1024 * 1024 + 1]); yes("cards: a file too big is refused", fails(() -> f.pack("big.json", CardFeed.sha256(one), null)).contains("too big"));
         f.saveIndex("list"); eq("cards: the kept list comes back", "list", f.read("index.json"));
         web.stop(0); yes("cards: without a connection it fails and nothing is lost", !fails(() -> f.index()).isEmpty() && f.read("index.json").equals("list"));
-        yes("cards: they come only from this project's own folder", CardFeed.BASE.equals("https://raw.githubusercontent.com/jacekkotowski/apk-news-reader/main/code-cards/feed/"));
+        yes("cards: they come only from this project's own folder", CardFeed.BASE.equals("https://raw.githubusercontent.com/jacekkotowski/apk-stash-reader/main/code-cards/feed/"));
     }
 
     /** Saved answers for the link checks: address -> page; a missing address answers like HTTP 404. */
@@ -1697,5 +1698,79 @@ public final class T {
         java.util.List<Long> out = new java.util.ArrayList<>();
         for (Meaning.Hit h : hs) out.add(h.id);
         return out.toString();
+    }
+
+    /** Stand-in for the network: an address gives a page, or fails the way a server does. Remembers what was asked. */
+    static final class Net implements SourceFinder.Web {
+        final java.util.Map<String, Object> at = new java.util.HashMap<>();
+        final java.util.List<String> asked = new java.util.ArrayList<>();
+        Net put(String url, Object what) { at.put(url, what); return this; }
+        @Override public byte[] get(String url) throws java.io.IOException {
+            asked.add(url);
+            Object o = at.get(url);
+            if (o == null) throw new java.io.IOException("The server answered HTTP 404");
+            if (o instanceof Integer) throw new java.io.IOException((Integer) o == 429 ? "HTTP 429" : "The server answered HTTP " + o);
+            return o instanceof byte[] ? (byte[]) o : ((String) o).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
+    static void sourceFinder() throws Exception {
+        String id = "UCFp1vaKzpfvoGai0vE5VJ0w", feed = "https://www.youtube.com/feeds/videos.xml?channel_id=" + id, page = "https://www.youtube.com/channel/" + id;
+        byte[] channel = file("tests/fixtures/youtube-channel.html"), uploads = file("tests/fixtures/youtube-uploads.json"), rss = file("tests/fixtures/rss-sample.xml"), yt = file("tests/fixtures/youtube-sample.xml");
+        String consent = "<html><form action=\"https://consent.youtube.com/save\"></form></html>";
+
+        // the address that was refused on 2026-12-30, with the feed server away
+        for (String typed : new String[]{"https://youtube.com/@guyinacube?si=rEBeg3CRaR3l9i-z", "www.youtube.com/@guyinacube/videos", "https://m.youtube.com/@guyinacube", "https://www.youtube.com/c/guyinacube", "https://www.youtube.com/user/guyinacube"})
+            for (int down : new int[]{404, 500, 503, 429})
+                eq("find: " + typed + " while the feed gives " + down, feed, SourceFinder.find(typed, new Net().put(FeedDiscovery.normalizeInput(typed), channel).put(feed, down), false).feed);
+        eq("find: a name with @ alone", feed, SourceFinder.find("@guyinacube", new Net().put("https://www.youtube.com/@guyinacube", channel), false).feed);
+        eq("youtube: the canonical address is enough", feed, YouTube.feedIn("<script>\"channelId\":\"UCcc21gBGNJwZM_eDEByeN-Q\"</script><link rel=\"canonical\" href=\"" + page + "\">", page));
+        eq("youtube: og:url is enough", feed, YouTube.feedIn("<meta property=\"og:url\" content=\"" + page + "\">", page));
+        eq("youtube: an id in a script proves nothing", "", YouTube.feedIn("<script>\"channelId\":\"" + id + "\"</script>", page));
+
+        // an address with the id in it
+        eq("find: the feed itself", feed, SourceFinder.find(feed, new Net().put(feed, yt), false).feed);
+        eq("find: the feed is away, the channel's page confirms it", feed, SourceFinder.find(feed, new Net().put(feed, 404).put(page, channel), false).feed);
+        eq("find: /channel/ with the feed away", feed, SourceFinder.find(page + "?si=x", new Net().put(feed, 503).put(page, channel), false).feed);
+        SourceFinder.Found wrong = SourceFinder.find(feed, new Net().put(feed, 404), true);
+        yes("find: a wrong id is not added", wrong.feed.isEmpty() && wrong.error.contains("HTTP 404"));
+        String list = "https://www.youtube.com/feeds/videos.xml?playlist_id=PLv2BtOtLblH3Zz07fWYWit";
+        eq("find: a playlist", list, SourceFinder.find("https://www.youtube.com/playlist?list=PLv2BtOtLblH3Zz07fWYWit&si=q", new Net().put(list, yt), false).feed);
+        yes("find: one video is no source", SourceFinder.find("https://youtu.be/x5QN_5SomTM?si=1", new Net(), false).error.contains("one video"));
+
+        // YouTube's question about cookies
+        Net eu = new Net().put("https://www.youtube.com/@guyinacube", consent).put(YouTube.channelRequest("guyinacube"), "{\"items\":[{\"id\":\"" + id + "\"}]}");
+        yes("find: cookies are named", SourceFinder.find("https://www.youtube.com/@guyinacube", eu, false).error.contains("cookies"));
+        yes("find: without a key the API is not asked", eu.asked.size() == 1);
+        eq("find: with a key the API names the channel", feed, SourceFinder.find("https://www.youtube.com/@guyinacube", eu, true).feed);
+        yes("find: YouTube cannot be opened", SourceFinder.find("https://www.youtube.com/@guyinacube", new Net().put("https://www.youtube.com/@guyinacube", 503), false).error.contains("HTTP 503"));
+        yes("find: no such channel", SourceFinder.find("https://www.youtube.com/@guyinacube", new Net().put("https://www.youtube.com/@guyinacube", "<html></html>"), true).error.contains("no channel"));
+
+        // the API in place of the feed
+        yes("api: the uploads are asked for", YouTube.videosRequest(feed).endsWith("&playlistId=UUFp1vaKzpfvoGai0vE5VJ0w"));
+        eq("api: no request for another feed", "", YouTube.videosRequest("https://example.com/feed"));
+        FeedParser.Feed f = YouTube.parseVideos(new String(uploads, "UTF-8"), feed);
+        eq("api: a private video is left out", 2, f.items.size());
+        eq("api: the channel's name", "Guy in a Cube", f.title);
+        eq("api: the title as it is written", "Joins & <keys> in DAX", f.items.get(0).title);
+        eq("api: the same key as in the feed", "l:youtube.com/watch?v=x5QN_5SomTM", f.items.get(0).uid);
+        yes("api: the date", f.items.get(0).published == FeedParser.date("2026-12-22T15:00:11Z") && f.items.get(0).published > 0);
+        eq("twin: a Short of the feed", "l:youtube.com/watch?v=XEivOfgjjiE", YouTube.twinKey("l:youtube.com/shorts/XEivOfgjjiE"));
+        eq("twin: a video of the API", "l:youtube.com/shorts/XEivOfgjjiE", YouTube.twinKey(f.items.get(1).uid));
+        eq("twin: nothing else", "", YouTube.twinKey("l:example.com/watch?v=XEivOfgjjiE"));
+        try { YouTube.parseVideos("{\"error\":{}}", feed); yes("api: an error is no empty list", false); } catch (FeedParser.FeedException e) { yes("api: an error is no empty list", true); }
+        eq("away: with the code", "YouTube's feed is not answering (HTTP 404); trying again later", YouTube.away("The server answered HTTP 404"));
+
+        // every other site
+        String blog = "https://example.com/blog", named = "<html><link rel=\"alternate\" type=\"application/rss+xml\" href=\"/my.xml\"></html>";
+        eq("find: a feed the page names", "https://example.com/my.xml", SourceFinder.find("example.com/blog", new Net().put(blog, named).put("https://example.com/my.xml", rss), false).feed);
+        eq("find: a feed at a common path", "https://example.com/feed", SourceFinder.find(blog, new Net().put(blog, "<html></html>").put("https://example.com/feed", rss), false).feed);
+        SourceFinder.Found away = SourceFinder.find(blog, new Net().put(blog, named).put("https://example.com/my.xml", 503), false);
+        yes("find: a named feed that is away is not called missing", away.feed.isEmpty() && away.error.contains("HTTP 503") && !away.error.contains("No feed found"));
+        yes("find: a page without a feed", SourceFinder.find(blog, new Net().put(blog, "<html></html>"), false).error.startsWith("No feed found"));
+        yes("find: a page that does not open", SourceFinder.find(blog, new Net(), false).error.contains("HTTP 404"));
+        Net busy = new Net().put(blog, "<html></html>").put("https://example.com/feed", 429);
+        yes("find: 429 ends the guessing", SourceFinder.find(blog, busy, false).error.contains("429") && busy.asked.size() == 2);
+        yes("find: not an address", SourceFinder.find("not a url", new Net(), false).error.contains("not a web address"));
     }
 }

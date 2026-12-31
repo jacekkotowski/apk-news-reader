@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /** Fetches enabled sources on a small thread pool. A failure is stored on its source and never stops the others. */
 final class Refresher {
     private Refresher() {}
-    static final String VERSION = "1.29";
+    static final String VERSION = "1.30";
     static final String AGENT = "StashReader/" + VERSION;
     private static final int CONNECT_MS = 15000, READ_MS = 20000, MAX_BYTES = 16 * 1024 * 1024, PAGE_BYTES = 4 * 1024 * 1024, POOL = 4;
     private static final AtomicBoolean BUSY = new AtomicBoolean();
@@ -80,7 +80,7 @@ final class Refresher {
                     byte[] body = fetch(QuerySource.requestUrl(src.kind, src.query, now), MAX_BYTES, QuerySource.accept(src.kind), new String[1]);
                     f = QuerySource.parse(src.kind, src.query, body, now);
                 } else {
-                    f = FeedParser.parse(fetch(src.url), src.url);
+                    f = src.url.startsWith(YouTube.FEED) ? youtube(src.url) : FeedParser.parse(fetch(src.url), src.url);
                 }
                 db.store(id, f, now);
             } catch (FeedParser.FeedException e) { db.sourceFailed(id, e.getMessage(), failRetry); }
@@ -92,6 +92,22 @@ final class Refresher {
         } catch (Throwable t) {
             try { db.sourceFailed(id, QuerySource.redact("Unexpected problem: " + t), 0); } catch (Throwable ignored) { }
         }
+    }
+
+    static boolean hasYouTubeKey() { return !ytKey.isEmpty(); }
+
+    /** A YouTube feed. Its server is often away for hours (HTTP 404 or 500 for every channel); with the reader's key the official API gives the same videos then. */
+    private static FeedParser.Feed youtube(String url) throws IOException, FeedParser.FeedException {
+        String why;
+        try { return FeedParser.parse(fetch(url), url); }
+        catch (UnknownHostException | RateLimited | javax.net.ssl.SSLException e) { throw e; }
+        catch (IOException | FeedParser.FeedException e) { why = String.valueOf(e.getMessage()); }
+        String ask = YouTube.videosRequest(url);
+        if (hasYouTubeKey() && !ask.isEmpty()) {
+            try { return YouTube.parseVideos(PageText.decode(fetch(ask), null), url); }
+            catch (IOException | FeedParser.FeedException ignored) { /* the feed is what is missing */ }
+        }
+        throw new IOException(YouTube.away(why));
     }
 
     static final class RateLimited extends IOException { final long waitMs; RateLimited(long w) { super("HTTP 429"); waitMs = w; } }

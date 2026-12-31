@@ -382,7 +382,7 @@ final class PathFinder {
         return t.length() > max ? t.substring(0, max).trim() : t;
     }
 
-    private static String pathOf(String url) {
+    static String pathOf(String url) {
         String s = url.replaceFirst("(?i)^https?://[^/?#]+", "");
         int q = s.indexOf('?'); if (q >= 0) s = s.substring(0, q);
         int h = s.indexOf('#'); if (h >= 0) s = s.substring(0, h);
@@ -395,7 +395,7 @@ final class PathFinder {
         return k >= 0 ? s.substring(0, k) : s;
     }
 
-    private static String query(String url, String name) {
+    static String query(String url, String name) {
         int q = url.indexOf('?');
         if (q < 0) return "";
         String qs = url.substring(q + 1);

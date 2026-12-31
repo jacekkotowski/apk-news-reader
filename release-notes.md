@@ -1,16 +1,18 @@
-## Stash Reader 1.29: remove any source, star what matters
+## Stash Reader 1.30: YouTube channels are found, also when YouTube is away
 
-**Sources**
-- Every source can be removed now, also those that came with the app. Tap its name, then **Remove**. Undo is there for four seconds.
-- What you kept from it stays in your Stash. An update does not bring the source back. To have it again, add its address or its search again.
-- The box in front of a source still pauses it.
-- The Remove buttons beside the sources are gone, so the list is calmer.
+**Adding a source**
+- Paste a YouTube channel in any form: `youtube.com/@name`, a link from Share with `?si=`, `/channel/`, `/c/`, `/user/`, a playlist, or only `@name`.
+- YouTube's feeds are often away for an hour or more. The app used to say "No feed found" then. Now it adds the channel and says that the videos will come later.
+- For other sites it tells apart: the page names no feed, or it names one that does not answer right now.
+- If YouTube shows its question about cookies in place of the channel, the app says so and what to do.
 
-**A star in the Stash**
-- Swipe a kept text or card to the right to give it a star. The same swipe takes it off.
-- Starred ones stand first the next time you open the Stash. The filter **Starred** appears once something has a star.
-- There is no new button. The stars of cards are in the backup of the cards.
+**Refreshing**
+- With your free YouTube key in Settings (the one for learning paths), the videos also come while the feeds are away. Without a key nothing changes: they come with a later refresh.
+- Sources says "YouTube's feed is not answering" in place of a bare error number.
+
+**A new address**
+- The project is now called `apk-stash-reader` on GitHub. The app's name, your Stash, the cards and your sources stay as they are.
 
 **Known limits**
-- Not tested on a phone. The emulator in CI installs this version over the released one, checks that what was kept is still there, sets a star, removes a source and starts the app again.
-- A learning path is removed at once, without Undo.
+- Not tested on a phone. The answers of YouTube's API were tested with a file written by hand, not with a live key.
+- One video is not a source: paste its channel.

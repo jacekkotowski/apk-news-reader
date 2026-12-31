@@ -735,7 +735,7 @@ function renderPath(topic,box){
         ab.onclick=function(){
           var m=A.addSource(ch.url);if(m){ab.textContent=m;return}
           ab.disabled=true;ab.textContent='Adding...';
-          (function wait(){var r=A.addStatus();if(r.indexOf('done:')===0){var e=r.slice(5);ab.textContent=e?e:'Added';if(!e)wasBusy=true}else setTimeout(wait,600)})();
+          (function wait(){var r=A.addStatus();if(r.indexOf('done:')===0){var e=r.slice(5),ok=!e||e[0]==='+';ab.textContent=ok?'Added':e;if(ok)wasBusy=true}else setTimeout(wait,600)})();
         };
         cl.appendChild(ab);
       });
@@ -1028,7 +1028,7 @@ $('add').onclick=function(){
   var m=A.addSource($('url').value);$('msg').textContent=m;if(m)return;
   $('add').disabled=true;$('msg').textContent='Checking the address...';
   (function wait(){var r=A.addStatus();
-    if(r.indexOf('done:')===0){$('add').disabled=false;var e=r.slice(5);$('msg').textContent=e;if(!e){$('url').value='';wasBusy=true}render()}
+    if(r.indexOf('done:')===0){$('add').disabled=false;var e=r.slice(5),ok=!e||e[0]==='+';$('msg').textContent=ok?e.slice(1):e;if(ok){$('url').value='';wasBusy=true}render()}
     else setTimeout(wait,600)})();
 };
 $('exptoggle').onclick=function(){var p=$('exppanel');p.style.display=p.style.display==='none'?'block':'none'};

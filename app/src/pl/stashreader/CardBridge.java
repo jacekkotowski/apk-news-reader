@@ -19,7 +19,7 @@ import org.json.JSONObject;
  * The page knows it as "Cards"; the screens are in app/assets/cards/app.js. Slow answers come back through window.cardEvent(name, ok, text).
  */
 final class CardBridge {
-    private static final String TAG = "StashCards", IDEA_PAGE = "https://github.com/jacekkotowski/apk-news-reader/issues/new";
+    private static final String TAG = "StashCards", IDEA_PAGE = "https://github.com/jacekkotowski/apk-stash-reader/issues/new";
     private static final int SAVE = 42, OPEN = 43; // beside MainActivity's own request codes
     private final Activity app;
     private final WebView web;

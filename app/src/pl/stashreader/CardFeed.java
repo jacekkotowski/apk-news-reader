@@ -13,7 +13,7 @@ import java.security.NoSuchAlgorithmException;
 
 /** Downloads card packs from the project's feed folder and keeps them on the phone (no Android imports). It can reach no other address. */
 final class CardFeed {
-    public static final String BASE = "https://raw.githubusercontent.com/jacekkotowski/apk-news-reader/main/code-cards/feed/";
+    public static final String BASE = "https://raw.githubusercontent.com/jacekkotowski/apk-stash-reader/main/code-cards/feed/";
     public static final String INDEX = "index.json";
     static final int MAX = 2 * 1024 * 1024;
     private final File dir;

@@ -363,7 +363,7 @@ public class MainActivity extends Activity {
             }, "add-source").start();
             return "";
         }
-        /** "" when idle, "pending" while working, "done:" plus a message (empty on success) once, then idle again. */
+        /** "" when idle, "pending" while working, "done:" plus a message (empty on success; "+" and a note when added but not answering yet) once, then idle again. */
         @JavascriptInterface public String addStatus() {
             String v = addState;
             if (v.startsWith("done:")) addState = "";

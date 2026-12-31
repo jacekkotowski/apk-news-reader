@@ -26,7 +26,7 @@ tap 'More.*'; shot more; tap 'New idea.*'; see 'Open GitHub to send it'; back; t
 tap 'Restore a backup.*'; tap 'cards-[0-9-]+\.json'; see 'Replace your progress\?'; shot restore; tap 'Replace'; see 'Read on: First ten'
 # New cards come from this project's folder on GitHub. Before the first version with cards is on main there is no such folder.
 tap 'More.*'; net enable '[0-9]'; tap 'Check for new cards.*'
-if curl -sf -o /dev/null https://raw.githubusercontent.com/jacekkotowski/apk-news-reader/main/code-cards/feed/index.json; then see '(No new cards yet|[0-9]+ new cards? arrived)'; else echo "the cards are not on main yet"; see 'GitHub answered 404\.'; fi
+if curl -sf -o /dev/null https://raw.githubusercontent.com/jacekkotowski/apk-stash-reader/main/code-cards/feed/index.json; then see '(No new cards yet|[0-9]+ new cards? arrived)'; else echo "the cards are not on main yet"; see 'GitHub answered 404\.'; fi
 tap 'OK'; back
 # With a network the text behind a card opens inside the app, and Back is the card again, at the same place.
 tap 'Look up.*'; tap 'left_join.*The join that added rows.*'; tap 'Read about it.*'; see 'Two-table verbs \| cran\.r-project\.org'; shot text; back; see 'Read about it.*'

@@ -3,7 +3,7 @@
 A personal Android app for learning, in the spirit of Deepstash: one vertical feed with short pieces and long ones. The short pieces are 652 cards that refresh a useful function each (tidyverse, SQL, DAX, Power Query, ggplot2, tidymodels, statistics and more); the long ones are articles, videos and podcasts from sources you chose. You say what you study, the app brings both and says why, and you keep, highlight and export what you learned.
 
 **Download the APK (always the latest release):**
-https://github.com/jacekkotowski/apk-news-reader/releases/latest/download/StashReader.apk
+https://github.com/jacekkotowski/apk-stash-reader/releases/latest/download/StashReader.apk
 
 Package `pl.stashreader`, Android 8.0 or newer. The interface is in English; sources in any language work. Each release has its own notes, with a "Try on the phone" list and the known limits.
 
