@@ -13,6 +13,7 @@ button,input,textarea{font:inherit;color:inherit;min-height:48px;border-radius:1
 button{text-align:left}button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .main{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700;text-align:center;font-size:18px;min-height:52px}
 .link{border:0;background:none;color:var(--accent);padding:10px 0;min-width:48px}
+.same{display:block;text-align:left}.same,#same,#same code{overflow-wrap:anywhere;white-space:normal}#same{margin:12px 0 0}
 .item{display:block;width:100%;margin:8px 0}.item b,.item span{display:block}.item span{color:var(--dim)}
 /* What is studied, the three other screens, and the topics. A circle is a card: empty when new, half full on its way, full when known well. */
 .study{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.study button{border-radius:24px;padding:0 14px;font-weight:700}

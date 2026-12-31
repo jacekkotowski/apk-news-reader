@@ -23,6 +23,7 @@ They are about what surprises somebody who already uses these languages. Every r
 ## Where things are
 
 - `cards/<pack>/`: the cards, one JSON file each ([format](cards/FORMAT.md)). `cards/run.R` runs them, with an engine for each language (`cards/engines.R`); `bash cards/feed.sh` puts the packs in `feed/`. DAX and Power Query run only on Windows: `.github/workflows/dax.yml` and `m.yml` do it, `bash cards/dax.sh` fetches the results.
+- `cards/ideas.txt`: the same idea in other tools, one line each: idea, what differs, cards.
 - `cards/guides.txt`: the text behind the cards, one line each: address, minutes, who wrote it, title, cards. `cards/subjects.json`: the words by which the reader knows a text about a subject. `cards/ask.txt`: the functions that "Ask for cards" may name, those Copilot can write about. All three go into `feed/index.json` (`cards/feed_index.js`).
 - `feed/`: the packs. `build.sh` puts them into the app, and an installed app downloads newer ones from the main branch, checked by SHA-256. So new cards reach the phone without a new version of the app.
 - The screens are part of the app: `../app/assets/cards/` (the cards' own screens), `../app/assets/learn.js` (how they live with the texts).

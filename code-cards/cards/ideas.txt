@@ -1,0 +1,42 @@
+# The same idea in another tool: what "Same idea" under a card that is read leads to. One idea a line: idea | what differs between the tools | cards.
+# A card has one idea, and an idea has cards of two subjects or more. Of each other subject the first card is shown, so the best one stands first.
+# A line is checked by hand: what differs must be what the cards themselves show when they are run, not what somebody remembers.
+# feed_index.js writes this list into feed/index.json, so a new line reaches the phone without a new version of the app.
+
+# Gaps
+a join on a missing key | dplyr and Power Query pair one gap with another. SQL does not: NULL equals nothing. | tv-020 sql-044 pq-017
+a condition on a gap | filter() drops the row, because the answer is unknown. In Power Query null <> "Rome" is true, and the row stays. | tv-003 pq-001
+an if on a gap | if_else() gives NA. In Power Query if cannot work with null, and the cell becomes an Error. | tv-057 pq-002
+a text with a missing part | The same in both: one missing part makes the whole text missing. | tv-049 pq-010
+fill a gap from above | fill() does not see where the next shop begins. Table.FillDown() fills null, but not an empty text. | tv-037 pq-012
+the last value that is known | last() needs na_rm = TRUE, lag() in SQL needs IGNORE NULLS. LASTNONBLANKVALUE looks once for the whole total, so a shop can be missing there. | tv-054 sql-017 dax-033
+count rows or values | n(), count(*) and Table.RowCount() count rows, whatever is in them. In SQL count(eur) counts only the known ones. | tv-030 sql-032 pq-007
+
+# One row looks at others
+the row before | lag() takes the row above as it is. OFFSET goes back in the list of days, also to a day without a sale. In Power Query you count the rows yourself, and row -1 is an Error. | tv-009 sql-008 dax-013 pq-016
+rows are not days | lag() and ROWS count rows, also when a day is missing. A window of days in DAX has the day, but blank, and AVERAGEX leaves it out. | dat-031 sql-007 dax-011
+a running total | cumsum() adds row by row. In SQL all rows of one day come in together. In DAX the total goes on after the last sale. | tv-013 sql-001 dax-012
+a short window at the start | The same in both: the first means come from fewer days, and nothing warns. | mov-002 sql-018
+only what was before | The window ends one row early: .after = -1 in slide_dbl(), AND 1 PRECEDING in SQL. | mov-008 sql-027
+runs of the same value | consecutive_id() numbers the runs. GroupKind.Local makes one group of each. | tv-046 pq-014
+visits after a pause | A running sum over a flag in both. In R the first row needs a value, or all is NA. In SQL the count begins at 0. | dat-034 sql-028
+
+# One row for each
+the best of each group | slice_max() and rank() both keep every row of a tie. For exactly one row take row_number() in SQL. | tv-007 sql-004
+a place after a tie | Both give equal rows the same place. In SQL a missing value gets a place too. | tv-011 sql-015
+one row for each key | distinct() keeps the first row as the table stands. Table.Distinct() does not promise to look at the sorted order. | tv-044 pq-013
+a share of the total | sum() in R works inside the group. In SQL the total is made after HAVING, from what is left. In DAX ALL takes the slicer away too. | tv-001 sql-006 dax-006
+
+# Joins and shapes
+a left join that was undone | The same trap in both: a condition on the right table drops the rows that the join has kept. In SQL it can stand inside ON. | tv-040 sql-031
+a join that adds rows | A key that repeats makes more rows. A sum after the join then counts some of the money twice. | tv-004 sql-033
+the price on that day | Both take the last price up to that day. left_join() keeps a sale before the first price, ASOF JOIN drops it. | tv-041 sql-034
+from wide to long | pivot_longer() keeps the gaps. UNPIVOT and Table.UnpivotOtherColumns() leave them out without a word. | tv-008 sql-041 pq-019
+from long to wide | In R and SQL a column too many keeps the rows apart. Power Query gives an Error when two values meet in one cell. | tv-034 sql-040 pq-020
+
+# Days
+one month on from the 31st | + months(1) gives NA for a day that does not exist. DATEADD and Date.AddMonths() take the last day of the month. | dat-001 dax-028 pq-023
+the same day last year | 52 weeks in both: weeks(52) in R, 364 days in DAX. Then Monday meets Monday. | dat-035 dax-035
+from this day to that day | between() and BETWEEN count both ends. For a time the end is midnight, so in SQL write < the next day. | tv-042 sql-038
+which number is the month | 03/04 can be read both ways. In both tools a gap or an Error in another row is the only sign. | dat-007 pq-005
+a year that ends in June or March | lubridate names the year by its end. TOTALYTD needs the last day of the year, and starts again after it. | dat-019 dax-027

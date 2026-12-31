@@ -1,4 +1,4 @@
-// Writes feed/index.json: what the installed app may download, each pack with its SHA-256; the words of texts about each subject (subjects.json); what new cards can be asked for (ask.txt); and the texts behind the cards (guides.txt).   node cards/feed_index.js [check]
+// Writes feed/index.json: what the installed app may download, each pack with its SHA-256; the words of texts about each subject (subjects.json); what new cards can be asked for (ask.txt); the texts behind the cards (guides.txt); and the same idea in other tools (ideas.txt).   node cards/feed_index.js [check]
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const dir = path.join(__dirname, '../feed'), out = path.join(dir, 'index.json');
 const old = JSON.parse(fs.readFileSync(out)).packs.map(p => p.file);
@@ -21,7 +21,14 @@ const known = new Set(), guides = fs.readFileSync(path.join(__dirname, 'guides.t
   for (const id of cards.split(' ')) { if (!ids.includes(id)) throw new Error('guides.txt names ' + id + ', which is no card'); if (known.has(id)) throw new Error('guides.txt has two texts for ' + id); known.add(id); }
   return { title, by, url, ...(mins ? { mins: +mins } : {}), cards: cards.split(' ') };
 });
+const subject = new Map([].concat(...packs.map(p => JSON.parse(fs.readFileSync(path.join(dir, p.file))).cards.map(c => [c.id, p.subject])))), taken = new Set();
+const ideas = fs.readFileSync(path.join(__dirname, 'ideas.txt'), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => {
+  const [idea, differs, cards, more] = l.split('|').map(x => x.trim()), list = (cards || '').split(' '); if (!idea || !differs || !cards || more !== undefined) throw new Error('ideas.txt: ' + l);
+  for (const id of list) { if (!ids.includes(id)) throw new Error('ideas.txt names ' + id + ', which is no card'); if (taken.has(id)) throw new Error('ideas.txt has two ideas for ' + id); taken.add(id); }
+  if (new Set(list.map(id => subject.get(id))).size < 2) throw new Error('ideas.txt: only one subject has "' + idea + '"');
+  return { idea, differs, cards: list };
+});
 const lines = list => list.map(x => '  ' + JSON.stringify(x)).join(',\n');
-const text = '{\n "format": 1,\n "packs": [\n' + lines(packs) + '\n ],\n "texts": ' + JSON.stringify(texts) + ',\n "ask": ' + JSON.stringify(ask) + ',\n "guides": [\n' + lines(guides) + '\n ]\n}\n';
+const text = '{\n "format": 1,\n "packs": [\n' + lines(packs) + '\n ],\n "texts": ' + JSON.stringify(texts) + ',\n "ask": ' + JSON.stringify(ask) + ',\n "guides": [\n' + lines(guides) + '\n ],\n "ideas": [\n' + lines(ideas) + '\n ]\n}\n';
 if (process.argv[2] === 'check') { if (fs.readFileSync(out, 'utf8') !== text) { console.log('feed/index.json is old; run: node cards/feed_index.js'); process.exit(1); } console.log('feed: ' + packs.length + ' packs, ' + ids.length + ' cards, ' + known.size + ' of them with a text to read'); }
 else fs.writeFileSync(out, text);

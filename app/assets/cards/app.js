@@ -12,7 +12,7 @@ window.CardScreens = function (root, A, H) {
   dress(root.head || root); body.append(Object.assign(document.createElement('div'), { className: 'page', innerHTML: '<main id="app"></main><footer id="dock" hidden></footer><div id="live" role="status" class="gone"></div><dialog id="dlg"></dialog>' }));
   const app = el('app'), dock = el('dock'), dlg = el('dlg');
   const SIZE = 5, DOUBLE = 400; // cards in one set; ms after a change in which a tap is the end of a double tap
-  let cards = [], guides = new Map(), texts = {}, askable = [], files = [], whole = false, progress = L.empty(), broken = false, waiting = null, arrived = [], checking = false, ready = 0, tapped = false;
+  let cards = [], guides = new Map(), ideas = new Map(), trail = [], texts = {}, askable = [], files = [], whole = false, progress = L.empty(), broken = false, waiting = null, arrived = [], checking = false, ready = 0, tapped = false;
   let at = { view: 'home' }, set = null, draft = ['', ''], words = '', top = 0; // set: { ids, done: how many are answered, missed: ids, study: its subject, pack: its topic, if it came from one }
 
   const today = () => L.day(new Date()), byId = id => cards.find(c => c.id === id), many = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
@@ -41,7 +41,7 @@ window.CardScreens = function (root, A, H) {
   for (const x of [dock, dlg]) x.addEventListener('click', e => { if (performance.now() < ready) { e.stopPropagation(); e.preventDefault(); } }, true);
 
   // Pieces.
-  const keep = () => A.keepPlace(JSON.stringify({ at, set, draft, words, top }));
+  const keep = () => A.keepPlace(JSON.stringify({ at, set, draft, words, top, trail }));
   const go = (view, more) => { at = Object.assign({ view }, more); draw(); };
   const draw = () => { views[at.view](); ready = performance.now() + DOUBLE; keep(); };
   function screen(html, foot) { all(); app.innerHTML = '<div>' + html + '</div>'; dock.innerHTML = foot ? '<div>' + foot + '</div>' : ''; dock.hidden = !foot; app.scrollTop = 0; on('b-back', () => back() || H.close && H.close()); fit(); }
@@ -124,11 +124,16 @@ window.CardScreens = function (root, A, H) {
     const some = from ? inPack(from) : mine(), nx = L.next(some, progress); if (L.nextSet(some, progress, today(), SIZE).length) start(from); else message('Nothing to ask now', (nx ? 'The next question comes ' + L.when(nx, today()) + '. ' : '') + 'You can read every card at any time.');
   }
   function start(from) { arrived = []; set = { ids: L.nextSet(from ? inPack(from) : mine(), progress, today(), SIZE), done: 0, missed: [], study: study(), pack: from }; at = {}; next(); }
-  /** Where a card was opened: 'home', 'find', 'end' or 'pack:' and the topic; or outside of these screens, in the reader: its Feed (`back`: a kept card
+  /** Where a card was opened: 'home', 'find', 'end', 'same' (from the card of the same idea in another tool) or 'pack:' and the topic; or outside of these screens, in the reader: its Feed (`back`: a kept card
    * that came back there), its Stash, or a text. */
-  const OUT = { feed: 'Feed', back: 'Feed', stash: 'Stash', text: 'Text' }, NAMES = Object.assign({ home: 'Home', find: 'Look up', end: 'Result', more: 'More' }, OUT), list = from => NAMES[from] || 'Topic';
+  const OUT = { feed: 'Feed', back: 'Feed', stash: 'Stash', text: 'Text' }, NAMES = Object.assign({ home: 'Home', find: 'Look up', end: 'Result', more: 'More', same: 'Card' }, OUT), list = from => NAMES[from] || 'Topic';
+  /** The card of the same idea in another tool: it lies over the card it was opened from (`trail`), and one step back is that card again, at the same place. */
+  function follow(id) {
+    const last = trail[trail.length - 1]; if (last && last.at.id === id) return up('same');
+    trail.push({ at, y: app.scrollTop }); go('read', { id, from: 'same', ids: [id] });
+  }
   /** Back there. */
-  const up = from => { if (OUT[from]) { at = { view: 'home' }; if (H.close) H.close(); } else if (from.startsWith('pack:')) go('pack', { pack: from.slice(5) }); else go(from); };
+  const up = from => { if (from === 'same') { const t = trail.pop(); if (!t) return go('home'); at = t.at; draw(); app.scrollTop = t.y; } else if (OUT[from]) { at = { view: 'home' }; if (H.close) H.close(); } else if (from.startsWith('pack:')) go('pack', { pack: from.slice(5) }); else go(from); };
   /** The cards that ‹ and Next go through: what was found, what was missed, the cards of a text, else the whole subject. */
   const line = () => (at.from === 'find' ? [].concat(...found()) : at.from === 'end' ? set.missed.map(byId) : at.ids ? at.ids.map(byId).filter(Boolean) : cards.filter(c => c.subject === byId(at.id).subject)).filter(c => c.id === at.id || !gone(c));
   /** Does reading go on here next time? Not from a card that was only looked up. */
@@ -231,12 +236,13 @@ window.CardScreens = function (root, A, H) {
   /** The code to explore: its lines, and what other code would give. After a question first the answer and why; `w` is the wrong choice that was picked.
    * A card that is read begins with its function and its code, and why stands below the code. */
   function explain(c, w, head, foot, text) {
-    const same = (a, b) => a.code.join('\n') === b.code.join('\n');
-    const more = c.whatif.filter(x => !w || !same(x, w)).map(x => [x.label.replace(/\??$/, '?'), x, x.say]).concat(c.wrong.filter(x => x !== w && !c.whatif.some(y => same(x, y))).map(x => ['When is it ' + x.text + '?', x, x.why]));
-    if (w) more.unshift(['Your ' + w.text, w, (c.whatif.find(x => same(x, w)) || {}).say]);
-    const calm = at.view === 'read', mates = inPack(c.pack.id), chips = '<div class="chips">' + [['The code']].concat(more).map((x, i) => '<button data-t="' + i + '">' + esc(x[0]) + '</button>').join('') + '</div><div id="ex"></div>';
+    const equal = (a, b) => a.code.join('\n') === b.code.join('\n');
+    const more = c.whatif.filter(x => !w || !equal(x, w)).map(x => [x.label.replace(/\??$/, '?'), x, x.say]).concat(c.wrong.filter(x => x !== w && !c.whatif.some(y => equal(x, y))).map(x => ['When is it ' + x.text + '?', x, x.why]));
+    if (w) more.unshift(['Your ' + w.text, w, (c.whatif.find(x => equal(x, w)) || {}).say]);
+    const calm = at.view === 'read', mates = inPack(c.pack.id), idea = ideas.get(c.id), others = calm ? L.mates(cards, progress, idea, c) : [], chips = '<div class="chips">' + [['The code']].concat(more).map((x, i) => '<button data-t="' + i + '">' + esc(x[0]) + '</button>').join('') + '</div><div id="ex"></div>';
+    const same = others.length ? '<p class="dim" id="same"><b>Same idea, other tool:</b> ' + say(idea.differs) + '</p>' + others.map(x => '<button class="link same" data-same="' + x.id + '">' + esc(x.topic) + ' in ' + esc(x.subject) + ' ›</button>').join('') : '';
     if (calm) screen(head + '<p class="dim" id="where">' + esc(c.pack.title) + ' · ' + (mates.indexOf(c) + 1) + ' of ' + mates.length + '</p><h2>' + esc(c.topic) + '</h2><p>' + esc(c.title) + '</p>' + chips +
-      '<div class="try' + (c.write ? ' two' : '') + '"><button id="b-ask">Ask me this card</button>' + (c.write ? '<button id="b-write">Write it</button>' : '') + '</div>' + (text ? item('id="b-text"', 'Read about it', text.title + ' · ' + text.by + (text.mins ? ' · ' + text.mins + ' min' : '')) : '') + doubt(c), foot);
+      '<div class="try' + (c.write ? ' two' : '') + '"><button id="b-ask">Ask me this card</button>' + (c.write ? '<button id="b-write">Write it</button>' : '') + '</div>' + (text ? item('id="b-text"', 'Read about it', text.title + ' · ' + text.by + (text.mins ? ' · ' + text.mins + ' min' : '')) : '') + same + doubt(c), foot);
     else screen(head + '<h2>' + esc(c.title) + '</h2><p>' + asked(c) + '</p>' + (w ? '<div class="say wrong" id="miss"><b>✗ ' + esc(w.text) + '</b> ' + say(w.why) + '</div>' : '') +
       '<div class="say right" id="why"><b>✓ ' + esc(c.right) + '</b> ' + say(c.why) + '</div>' + chips + doubt(c), foot);
     const tab = i => {
@@ -245,6 +251,7 @@ window.CardScreens = function (root, A, H) {
       else { const [, x, text] = more[i - 1]; el('ex').innerHTML = code(c, x.code, c.code) + (text ? '<p>' + say(text) + '</p>' : '') + (there(x) ? beside(c, result(x, old(c, x, c.steps[0].cols))) : x.stop ? '<p class="words">' + who(c) + ' stops: ' + esc(x.stop) + '.</p>' : ''); fit(); }
     };
     app.querySelectorAll('[data-t]').forEach((b, i) => b.onclick = () => { tab(i); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); keep(); });
+    app.querySelectorAll('[data-same]').forEach(b => b.onclick = () => follow(b.dataset.same));
     tab(at.tab || 0); doubts(c, next);
   }
   /** A card that is wrong or unclear can be hidden, and brought back. */
@@ -328,7 +335,7 @@ window.CardScreens = function (root, A, H) {
   /** The packs: those that were downloaded, then those that are only in the app. A downloaded copy of the same pack is the newer one. */
   function readList() {
     const [got, own] = [A.feedRead('index.json'), A.inApp('index.json')].map(t => t ? L.readFeed(t) : {}), first = got.packs ? got : own, seen = new Set(); if (!first.packs) throw new Error(first.error || 'There are no cards in the app.');
-    files = first.packs.concat(got.packs && own.packs || []).filter(p => !seen.has(p.file) && seen.add(p.file)); guides = first.guides; texts = first.texts; askable = first.ask;
+    files = first.packs.concat(got.packs && own.packs || []).filter(p => !seen.has(p.file) && seen.add(p.file)); guides = first.guides; ideas = first.ideas; texts = first.texts; askable = first.ask;
   }
   const readPack = f => { const got = L.readPack(A.feedRead(f.file)); return got.length ? got : L.readPack(A.inApp(f.file)); };
   /** Takes in the cards that came while a card was open. */
@@ -353,9 +360,9 @@ window.CardScreens = function (root, A, H) {
     /** Words that a text about the studied subject has. */
     words: () => texts[study()] || [],
     /** The screens: all cards, one card, or a request for new ones. `from` and `ids`: where it was opened, and the cards that Next goes through. */
-    home() { all(); go('home'); }, open(id, from, ids) { all(); if (byId(id)) go('read', { id, from, ids }); }, idea(topic, more) { all(); draft = [topic, more]; go('idea', { up: 'text' }); },
+    home() { all(); trail = []; go('home'); }, open(id, from, ids) { all(); trail = []; if (byId(id)) go('read', { id, from, ids }); }, idea(topic, more) { all(); draft = [topic, more]; go('idea', { up: 'text' }); },
     /** Where these screens are, to come back to later. */
-    place: () => JSON.stringify({ at, y: app.scrollTop }), again(p) { const s = JSON.parse(p); at = s.at; draw(); app.scrollTop = s.y; }, closed() { at = { view: 'home' }; A.keepPlace(''); take(); },
+    place: () => JSON.stringify({ at, trail, y: app.scrollTop }), again(p) { const s = JSON.parse(p); at = s.at; trail = s.trail || []; draw(); app.scrollTop = s.y; }, closed() { at = { view: 'home' }; trail = []; A.keepPlace(''); take(); },
     /** The theme or the size of the text was changed. */
     redraw() { const y = app.scrollTop; draw(); app.scrollTop = y; },
     /** What the Feed shows: the cards that come next in the subject, and the kept ones that come back today. */
@@ -381,7 +388,7 @@ window.CardScreens = function (root, A, H) {
   try {
     const text = A.loadProgress(); if (text) { const r = L.readBackup('{"app":"code-cards","progress":' + text + '}'); if (r.error) { broken = true; A.keepUnreadable(); } else progress = r.progress; }
     readList(); const now = study(); cards = L.merge(files.filter(f => f.subject === now).map(readPack)); let s; try { s = JSON.parse(A.place()); } catch (e) { s = null; }
-    if (s || !H.close) { all(); try { ({ at, set, draft, words, top } = s); if (!sound() || set && !set.study) throw 0; draw(); } catch (e) { at = { view: 'home' }; set = null; draft = ['', '']; words = ''; top = 0; draw(); } } // where the user was before the page was closed by the phone
+    if (s || !H.close) { all(); try { ({ at, set, draft, words, top } = s); trail = s.trail || []; if (!sound() || set && !set.study) throw 0; draw(); } catch (e) { at = { view: 'home' }; trail = []; set = null; draft = ['', '']; words = ''; top = 0; draw(); } } // where the user was before the page was closed by the phone
     api.left = !!s; setTimeout(() => { all(); check(false); }, H.close ? 1500 : 0);
   } catch (e) { api.broken = e; app.innerHTML = '<div><h1>Learning cards</h1><p>The cards could not be opened.</p><p>' + esc(e) + '</p></div>'; }
   return api;

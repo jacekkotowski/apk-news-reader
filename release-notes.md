@@ -1,18 +1,13 @@
-## Stash Reader 1.30: YouTube channels are found, also when YouTube is away
+## Stash Reader 1.31: the same idea in another tool
 
-**Adding a source**
-- Paste a YouTube channel in any form: `youtube.com/@name`, a link from Share with `?si=`, `/channel/`, `/c/`, `/user/`, a playlist, or only `@name`.
-- YouTube's feeds are often away for an hour or more. The app used to say "No feed found" then. Now it adds the channel and says that the videos will come later.
-- For other sites it tells apart: the page names no feed, or it names one that does not answer right now.
-- If YouTube shows its question about cookies in place of the channel, the app says so and what to do.
+**One line under a card**
+- When you read a card, a line below it says what the same idea is called in another tool and what differs there. For example, `lag()` leads to `lag()` in SQL, `OFFSET` in DAX and the row before in Power Query.
+- A tap opens that card. Back is the card you came from, at the same place.
+- What you study does not change, and cards of other subjects still do not come into the Feed by themselves. Nothing is asked or counted.
 
-**Refreshing**
-- With your free YouTube key in Settings (the one for learning paths), the videos also come while the feeds are away. Without a key nothing changes: they come with a later refresh.
-- Sources says "YouTube's feed is not answering" in place of a bare error number.
-
-**A new address**
-- The project is now called `apk-stash-reader` on GitHub. The app's name, your Stash, the cards and your sources stay as they are.
+**Behind it**
+- A list of 28 ideas over 67 cards, checked by hand against what the cards show. New ideas reach the phone without a new version of the app.
 
 **Known limits**
-- Not tested on a phone. The answers of YouTube's API were tested with a file written by hand, not with a live key.
-- One video is not a source: paste its channel.
+- Not tested on a phone.
+- Most cards have no such line yet: only those whose idea has a card in at least two of the subjects Tidyverse, SQL, DAX and Power Query.

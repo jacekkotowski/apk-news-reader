@@ -169,7 +169,18 @@
     if (o.format !== 1) return { error: 'These cards need a newer version of the app.' };
     if (!o.packs.every(p => p && /^[a-z0-9-]{1,40}\.json$/.test(p.file) && p.file !== 'index.json' && /^[0-9a-f]{64}$/.test(p.sha256))) return { error: 'The list of cards could not be read.' };
     const words = Object.entries(o.texts && typeof o.texts === 'object' ? o.texts : {}).filter(([k, w]) => k !== '__proto__' && Array.isArray(w) && w.every(x => typeof x === 'string'));
-    return { packs: o.packs, guides: guides(o.guides), texts: Object.fromEntries(words), ask: Array.isArray(o.ask) ? o.ask.filter(f => typeof f === 'string') : [] }; // texts: for each subject the words that a text about it has; ask: the functions new cards can be asked for
+    return { packs: o.packs, guides: guides(o.guides), ideas: ideas(o.ideas), texts: Object.fromEntries(words), ask: Array.isArray(o.ask) ? o.ask.filter(f => typeof f === 'string') : [] }; // texts: for each subject the words that a text about it has; ask: the functions new cards can be asked for
+  }
+  /** The same idea in other tools: a Map from a card's id to { idea, differs, cards }. One that is not sound is left out. */
+  function ideas(list) {
+    const by = new Map(), str = x => typeof x === 'string' && x !== '';
+    for (const i of Array.isArray(list) ? list : []) if (i && str(i.idea) && str(i.differs) && Array.isArray(i.cards)) for (const id of i.cards) if (str(id) && !by.has(id)) by.set(id, { idea: i.idea, differs: i.differs, cards: i.cards.filter(str) });
+    return by;
+  }
+  /** The cards of an idea in the other subjects: of each subject the first one that is there and was not hidden. */
+  function mates(cards, progress, idea, card) {
+    const out = []; for (const id of idea ? idea.cards : []) { const c = cards.find(x => x.id === id); if (c && c.subject !== card.subject && !(progress.cards[id] || {}).hidden && !out.some(x => x.subject === c.subject)) out.push(c); }
+    return out;
   }
   /** The texts behind the cards: a Map from a card's id to { title, by, url, mins }. One that is not sound is left out. */
   function guides(list) {
@@ -252,6 +263,6 @@
     for (const m of all.replace(/#.*$/gm, '').matchAll(/(?<![\w.:])(?:[\w.]+::)?([a-z][\w.]+)\(/g)) if (may.has(m[1])) n.set(m[1], (n.get(m[1]) || 0) + 1);
     return [...n].sort((a, b) => b[1] - a[1]).map(x => x[0]);
   }
-  const api = { DAYS, empty, day, addDays, answer, put, hide, read, keep, star, skip, kept, returning, coming, behind, text, bookmark, subjects, chapters, level, writes, waits, queue, nextSet, when, find, changed, next, choices, offer, tap, written, rows, differs, readBackup, writeBackup, summary, readFeed, readPack, merge, news, idea, tokens, about, named, unknown };
+  const api = { DAYS, empty, day, addDays, answer, put, hide, read, keep, star, skip, kept, returning, coming, behind, mates, text, bookmark, subjects, chapters, level, writes, waits, queue, nextSet, when, find, changed, next, choices, offer, tap, written, rows, differs, readBackup, writeBackup, summary, readFeed, readPack, merge, news, idea, tokens, about, named, unknown };
   if (typeof module !== 'undefined') module.exports = api; else root.Logic = api;
 })(this);
