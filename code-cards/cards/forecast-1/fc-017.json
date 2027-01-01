@@ -1,0 +1,89 @@
+{
+  "id": "fc-017",
+  "topic": "reconcile()",
+  "title": "The shops do not add up",
+  "setup": [
+    "set.seed(6)",
+    "sales <- tibble(shop = rep(c(\"Oslo\", \"Rome\"), each = 60), week = rep(yearweek(\"2025 W01\") + 0:59, 2), sold = round(if_else(shop == \"Oslo\", 50 + cumsum(rnorm(120, 0, 4)), 90 + rnorm(120, 0, 15)))) |> as_tsibble(index = week, key = shop)"
+  ],
+  "long": {
+    "sales": "two shops, 60 weeks each"
+  },
+  "code": [
+    "sales |>",
+    "  aggregate_key(shop,",
+    "    sold = sum(sold)) |>",
+    "  model(ets = ETS(sold ~",
+    "    season(\"N\"))) |>",
+    "  forecast(h = 1) |>",
+    "  as_tibble() |>",
+    "  transmute(",
+    "    shop = as.character(shop),",
+    "    .mean)"
+  ],
+  "look": {
+    "1": "ggplot(as_tibble(out), aes(week, sold, colour = shop)) + geom_line()",
+    "3": "out |> as_tibble() |> mutate(shop = as.character(shop)) |> slice_tail(n = 1, by = shop)",
+    "6": "out |> as_tibble() |> mutate(shop = as.character(shop)) |> select(shop, .mean)",
+    "7": "out |> mutate(shop = as.character(shop)) |> select(shop, .mean)",
+    "5": "out |> as_tibble() |> mutate(shop = as.character(shop))"
+  },
+  "ask": "Each shop has its own forecast, and so has the total. By how many pieces do the two shops miss the total?",
+  "answer": "round(abs(out$.mean[3] - sum(out$.mean[1:2])), 1)",
+  "why": "Three models do not know of each other, so the sheet of the boss and those of the shops do not agree. reconcile() moves all of them a little until they add up.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  aggregate_key(shop,",
+        "    sold = sum(sold)) |>",
+        "  model(ets = ETS(sold ~",
+        "    season(\"N\"))) |>",
+        "  reconcile(ets =",
+        "    min_trace(ets)) |>",
+        "  forecast(h = 1) |>",
+        "  as_tibble() |>",
+        "  transmute(",
+        "    shop = as.character(shop),",
+        "    .mean)"
+      ],
+      "why": "That needs reconcile() with min_trace(). Then they agree."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  aggregate_key(shop,",
+        "    sold = sum(sold)) |>",
+        "  model(ets = ETS(sold ~",
+        "    error(\"A\") + trend(\"N\") +",
+        "      season(\"N\"))) |>",
+        "  forecast(h = 1) |>",
+        "  as_tibble() |>",
+        "  transmute(",
+        "    shop = as.character(shop),",
+        "    .mean)"
+      ],
+      "why": "Here all three have the same kind of model. They still do not add up, because each one learns its own numbers."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "only the shops, added up",
+      "code": [
+        "sales |>",
+        "  aggregate_key(shop,",
+        "    sold = sum(sold)) |>",
+        "  model(ets = ETS(sold ~",
+        "    season(\"N\"))) |>",
+        "  reconcile(ets =",
+        "    bottom_up(ets)) |>",
+        "  forecast(h = 1) |>",
+        "  as_tibble() |>",
+        "  transmute(",
+        "    shop = as.character(shop),",
+        "    .mean)"
+      ],
+      "say": "bottom_up() leaves the shops as they are and changes only the total."
+    }
+  ]
+}

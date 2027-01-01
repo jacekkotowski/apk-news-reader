@@ -1,0 +1,78 @@
+{
+  "id": "fc-007",
+  "topic": "TSLM() with a holiday",
+  "title": "Easter moves",
+  "setup": [
+    "set.seed(5)",
+    "sales <- tibble(week = yearweek(\"2023 W01\") + 0:155, easter = as.numeric(week %in% yearweek(c(\"2023 W14\", \"2024 W13\", \"2025 W16\"))), sold = round(100 + 150 * easter + 40 * (week == yearweek(\"2024 W13\")) + rnorm(156, 0, 6))) |> as_tsibble(index = week)",
+    "soon <- tibble(week = yearweek(\"2026 W13\") + 0:2, easter = c(0, 1, 0)) |> as_tsibble(index = week)"
+  ],
+  "long": {
+    "sales": "three years of chocolate; easter is 1 in the week of Easter"
+  },
+  "code": [
+    "sales |>",
+    "  model(TSLM(sold ~ easter)) |>",
+    "  forecast(soon) |>",
+    "  as_tibble() |>",
+    "  slice_max(.mean) |>",
+    "  select(week, .mean)"
+  ],
+  "look": {
+    "1": "ggplot(out, aes(week, sold)) + geom_line()",
+    "2": "tidy(out) |> select(term, estimate)",
+    "3": "ggplot(out, aes(week, .mean)) + geom_line()",
+    "4": "ggplot(out, aes(week, .mean)) + geom_line()",
+    "5": "select(out, week, easter, .mean)"
+  },
+  "ask": "Easter was in week 14, then 13, then 16. In 2026 it is in week 14 again. Where does the forecast put the best week?",
+  "answer": "as.character(out$week)",
+  "why": "A season counts weeks from January and cannot know Easter. A column can: 1 in the week of Easter, 0 in the others, and the same column for the weeks to come.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  model(SNAIVE(sold)) |>",
+        "  forecast(h = 20) |>",
+        "  as_tibble() |>",
+        "  slice_max(.mean) |>",
+        "  select(week, .mean)"
+      ],
+      "why": "That is last year again: the chocolate comes two weeks too late."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  model(TSLM(sold ~ season())) |>",
+        "  forecast(h = 20) |>",
+        "  as_tibble() |>",
+        "  slice_max(.mean) |>",
+        "  select(week, .mean)"
+      ],
+      "why": "A season takes the mean of each week of the year, so the best of the three years wins. Each Easter leaves a small hill."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the season, drawn",
+      "code": [
+        "sales |>",
+        "  model(TSLM(sold ~ season())) |>",
+        "  forecast(h = 20) |>",
+        "  ggplot(aes(week, .mean)) +",
+        "  geom_line()"
+      ],
+      "say": "One Easter became three small ones, and none of them is high enough."
+    },
+    {
+      "label": "without the column for 2026",
+      "code": [
+        "sales |>",
+        "  model(TSLM(sold ~ easter)) |>",
+        "  forecast(h = 3)"
+      ],
+      "stops": true,
+      "say": "The model cannot guess when Easter is. What it learned from, it also needs for the future."
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "id": "fc-016",
+  "topic": "generate()",
+  "title": "The range of a whole quarter",
+  "setup": [
+    "set.seed(4)",
+    "sales <- tibble(week = yearweek(\"2024 W01\") + 0:103, sold = round(100 + rnorm(104, 0, 20))) |> as_tsibble(index = week)"
+  ],
+  "long": {
+    "sales": "two years, about 100 a week"
+  },
+  "code": [
+    "sales |>",
+    "  model(MEAN(sold)) |>",
+    "  generate(h = 13, times = 500) |>",
+    "  as_tibble() |>",
+    "  summarise(quarter = sum(.sim),",
+    "    .by = .rep) |>",
+    "  summarise(",
+    "    low = quantile(quarter, 0.1),",
+    "    high = quantile(quarter, 0.9))"
+  ],
+  "look": {
+    "1": "ggplot(out, aes(week, sold)) + geom_line()",
+    "2": "tidy(out) |> select(term, estimate)",
+    "3": "out |> as_tibble() |> select(.rep, week, .sim) |> slice_head(n = 4)",
+    "4": "out |> select(.rep, week, .sim) |> slice_head(n = 4)",
+    "6": "slice_head(out, n = 4)"
+  },
+  "ask": "The budget needs the next 13 weeks together. How wide is the 80% range of their sum?",
+  "answer": "round(out$high - out$low)",
+  "why": "Good and bad weeks balance each other, so a sum is surer than its parts. generate() plays the quarter 500 times and adds up each one. Adding the lower ends of 13 weeks means 13 bad weeks in a row.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  model(MEAN(sold)) |>",
+        "  forecast(h = 13) |>",
+        "  hilo(80) |>",
+        "  unpack_hilo(\"80%\") |>",
+        "  as_tibble() |>",
+        "  summarise(",
+        "    low = sum(`80%_lower`),",
+        "    high = sum(`80%_upper`))"
+      ],
+      "why": "That adds up the ends of each week. Far too wide."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  model(MEAN(sold)) |>",
+        "  forecast(h = 1) |>",
+        "  hilo(80) |>",
+        "  unpack_hilo(\"80%\") |>",
+        "  as_tibble() |>",
+        "  select(low = `80%_lower`,",
+        "    high = `80%_upper`)"
+      ],
+      "why": "That is the range of one week. The sum of 13 is wider, but not 13 times."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "three of the quarters",
+      "code": [
+        "sales |>",
+        "  model(MEAN(sold)) |>",
+        "  generate(h = 13, times = 3) |>",
+        "  as_tibble() |>",
+        "  summarise(quarter = sum(.sim),",
+        "    .by = .rep)"
+      ],
+      "say": "Each one is a quarter that could come."
+    }
+  ]
+}

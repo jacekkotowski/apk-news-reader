@@ -1,0 +1,85 @@
+{
+  "id": "fc-006",
+  "topic": "fourier(K = )",
+  "title": "A season from 52 numbers, or from four",
+  "setup": [
+    "set.seed(1)",
+    "sales <- tibble(week = yearweek(\"2023 W01\") + 0:155, sold = round(200 + 0.4 * 1:156 + 60 * cos(2 * pi * (1:156 - 50) / 52) + rnorm(156, 0, 12))) |> as_tsibble(index = week)"
+  ],
+  "long": {
+    "sales": "three years, high in winter"
+  },
+  "code": [
+    "sales |>",
+    "  filter_index(~ \"2024 W52\") |>",
+    "  model(TSLM(sold ~ trend() +",
+    "    season())) |>",
+    "  glance() |>",
+    "  select(r_squared, df)"
+  ],
+  "look": {
+    "1": "ggplot(out, aes(week, sold)) + geom_line()",
+    "2": "ggplot(out, aes(week, sold)) + geom_line()",
+    "4": "tidy(out) |> select(term, estimate) |> slice(c(1:4, 53))",
+    "5": "select(out, r_squared, adj_r_squared, df)"
+  },
+  "ask": "season() gives each week of the year its own height. How many numbers does the model learn from 104 weeks?",
+  "answer": "out$df",
+  "why": "51 for the weeks, one for the level and one for the trend: each week is learned from two values, luck included. R² looks splendid because of it. fourier(K = 2) draws the year with two waves and learns six numbers.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  filter_index(~ \"2024 W52\") |>",
+        "  model(TSLM(sold ~ trend() +",
+        "    fourier(K = 2))) |>",
+        "  glance() |>",
+        "  select(r_squared, df)"
+      ],
+      "why": "That is fourier(K = 2): a pair for each wave, the level and the trend."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  filter_index(~ \"2024 W52\") |>",
+        "  model(TSLM(sold ~ trend())) |>",
+        "  glance() |>",
+        "  select(r_squared, df)"
+      ],
+      "why": "That is the line alone, without a season."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the next year, which neither has seen",
+      "code": [
+        "sales |>",
+        "  filter_index(~ \"2024 W52\") |>",
+        "  model(weeks = TSLM(sold ~",
+        "      trend() + season()),",
+        "    waves = TSLM(sold ~",
+        "      trend() + fourier(K = 2))",
+        "  ) |>",
+        "  forecast(h = 52) |>",
+        "  accuracy(sales) |>",
+        "  select(.model, RMSE)"
+      ],
+      "say": "Two waves are closer, though their R² was lower."
+    },
+    {
+      "label": "how many waves?",
+      "code": [
+        "sales |>",
+        "  model(k1 = TSLM(sold ~ trend() +",
+        "      fourier(K = 1)),",
+        "    k2 = TSLM(sold ~ trend() +",
+        "      fourier(K = 2)),",
+        "    k6 = TSLM(sold ~ trend() +",
+        "      fourier(K = 6))) |>",
+        "  glance() |>",
+        "  select(.model, r_squared, AICc)"
+      ],
+      "say": "Take the smallest AICc: one wave is enough here. R² only grows with K."
+    }
+  ]
+}

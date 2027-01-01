@@ -1,0 +1,81 @@
+{
+  "id": "fc-001",
+  "topic": "index_by()",
+  "title": "Half a week at the end",
+  "setup": [
+    "set.seed(1)",
+    "days <- tibble(day = as.Date(\"2026-03-02\") + 0:30, sold = round(100 + rnorm(31, 0, 5)))"
+  ],
+  "long": {
+    "days": "one for each day, 2 March to 1 April"
+  },
+  "code": [
+    "days |>",
+    "  as_tsibble(index = day) |>",
+    "  index_by(week =",
+    "    yearweek(day)) |>",
+    "  summarise(sold = sum(sold))"
+  ],
+  "look": {
+    "1": "slice_tail(out, n = 4)",
+    "2": "slice_tail(as_tibble(out), n = 4)",
+    "4": "out |> as_tibble() |> ungroup() |> slice_tail(n = 4)"
+  },
+  "ask": "The shop sells about 100 pieces each day. What does the last week show?",
+  "answer": "last(out$sold)",
+  "why": "The days end on a Wednesday, so the last week has three of them. In the table it looks like a crash, and a model learns it as one. Count the days and keep only full weeks.",
+  "wrong": [
+    {
+      "code": [
+        "days |>",
+        "  as_tsibble(index = day) |>",
+        "  index_by(week =",
+        "    yearweek(day)) |>",
+        "  summarise(sold = sum(sold),",
+        "    days = n()) |>",
+        "  filter(days == 7)"
+      ],
+      "why": "That is the last full week. It needs days = n() and a filter."
+    },
+    {
+      "code": [
+        "days |>",
+        "  as_tsibble(index = day) |>",
+        "  index_by(week =",
+        "    yearweek(day)) |>",
+        "  summarise(sold =",
+        "    round(7 * mean(sold)))"
+      ],
+      "why": "That is the mean of the three days, times 7. sum() adds only what is there."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the forecast for the next week",
+      "code": [
+        "days |>",
+        "  as_tsibble(index = day) |>",
+        "  index_by(week =",
+        "    yearweek(day)) |>",
+        "  summarise(sold = sum(sold)) |>",
+        "  model(NAIVE(sold)) |>",
+        "  forecast(h = 1) |>",
+        "  as_tibble() |>",
+        "  select(week, .mean)"
+      ],
+      "say": "A forecast that starts from the last week starts from half a week."
+    },
+    {
+      "label": "how many days each week has",
+      "code": [
+        "days |>",
+        "  as_tsibble(index = day) |>",
+        "  index_by(week =",
+        "    yearweek(day)) |>",
+        "  summarise(sold = sum(sold),",
+        "    days = n())"
+      ],
+      "say": "Look at the first week too. It is often cut as well."
+    }
+  ]
+}

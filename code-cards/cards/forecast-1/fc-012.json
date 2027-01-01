@@ -1,0 +1,77 @@
+{
+  "id": "fc-012",
+  "topic": "MAPE()",
+  "title": "One empty week breaks the percent",
+  "setup": [
+    "sales <- tibble(week = yearweek(\"2026 W01\") + 0:11, sold = c(3, 5, 4, 2, 4, 3, 5, 2, 6, 0, 4, 3)) |> as_tsibble(index = week)"
+  ],
+  "long": {
+    "sales": "a spare part, 12 weeks"
+  },
+  "code": [
+    "sales |>",
+    "  filter_index(~ \"2026 W08\") |>",
+    "  model(MEAN(sold)) |>",
+    "  forecast(h = 4) |>",
+    "  accuracy(sales,",
+    "    list(mape = MAPE)) |>",
+    "  select(mape)"
+  ],
+  "look": {
+    "1": "ggplot(out, aes(week, sold)) + geom_col()",
+    "2": "ggplot(out, aes(week, sold)) + geom_col()",
+    "3": "out",
+    "4": "out |> as_tibble() |> select(week, .mean)"
+  },
+  "ask": "A spare part sells a few times a week, once not at all. What is the mean error in percent?",
+  "answer": "out$mape",
+  "why": "Each error is divided by what was sold, and one week was 0. One such week makes the whole number useless, and weeks with one or two pieces make it huge. Report pieces, or divide the sum of the errors by the sum of the sales.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  filter_index(~ \"2026 W08\") |>",
+        "  model(MEAN(sold)) |>",
+        "  forecast(h = 4) |>",
+        "  accuracy(sales,",
+        "    list(mae = MAE)) |>",
+        "  select(mae)"
+      ],
+      "answer": "out$mae",
+      "why": "That is the error in pieces, which can always be worked out."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  filter_index(~ \"2026 W08\") |>",
+        "  model(MEAN(sold)) |>",
+        "  forecast(h = 4) |>",
+        "  as_tibble() |>",
+        "  select(week, .mean) |>",
+        "  left_join(sales, by = \"week\") |>",
+        "  summarise(wape = 100 *",
+        "    sum(abs(sold - .mean)) /",
+        "    sum(sold))"
+      ],
+      "answer": "round(out$wape)",
+      "why": "That divides once, by the sum of all four weeks. It bears an empty week."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "week by week",
+      "code": [
+        "sales |>",
+        "  filter_index(~ \"2026 W08\") |>",
+        "  model(MEAN(sold)) |>",
+        "  forecast(h = 4) |>",
+        "  as_tibble() |>",
+        "  select(week, .mean) |>",
+        "  left_join(sales, by = \"week\") |>",
+        "  mutate(pct = round(100 *",
+        "    abs(sold - .mean) / sold))"
+      ],
+      "say": "Half a piece is 17% in a small week, and by a week of 0 nothing can be divided."
+    }
+  ]
+}

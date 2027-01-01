@@ -1,0 +1,69 @@
+{
+  "id": "fc-011",
+  "topic": "accuracy()",
+  "title": "The error that you report",
+  "setup": [
+    "set.seed(1)",
+    "sales <- tibble(week = yearweek(\"2023 W01\") + 0:155, sold = round(200 + 0.4 * 1:156 + 60 * cos(2 * pi * (1:156 - 50) / 52) + rnorm(156, 0, 12))) |> as_tsibble(index = week)"
+  ],
+  "long": {
+    "sales": "three years, high in winter"
+  },
+  "code": [
+    "sales |>",
+    "  filter_index(~ \"2024 W52\") |>",
+    "  model(TSLM(sold ~ trend() +",
+    "    season())) |>",
+    "  forecast(h = 52) |>",
+    "  accuracy(sales) |>",
+    "  select(.type, RMSE)"
+  ],
+  "look": {
+    "1": "ggplot(out, aes(week, sold)) + geom_line()",
+    "2": "ggplot(out, aes(week, sold)) + geom_line()",
+    "5": "ggplot(out, aes(week, .mean)) + geom_line()",
+    "6": "select(out, .type, MAE, RMSE)"
+  },
+  "ask": "The model has learned from two years. How wrong is it in the third?",
+  "answer": "round(out$RMSE, 1)",
+  "why": "accuracy() measures whatever you hand it. After forecast() it compares with weeks that the model has not seen, .type is Test. After model() it only says how well the past was repeated, .type is Training, and that number flatters.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  filter_index(~ \"2024 W52\") |>",
+        "  model(TSLM(sold ~ trend() +",
+        "    season())) |>",
+        "  accuracy() |>",
+        "  select(.type, RMSE)"
+      ],
+      "why": "That is the error in the past. With a number for each week it is easily small."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  model(TSLM(sold ~ trend() +",
+        "    season())) |>",
+        "  accuracy() |>",
+        "  select(.type, RMSE)"
+      ],
+      "why": "Here the model has already seen the third year, so it is no test either."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "is it better than last year?",
+      "code": [
+        "sales |>",
+        "  filter_index(~ \"2024 W52\") |>",
+        "  model(waves = TSLM(sold ~",
+        "      trend() + fourier(K = 2)),",
+        "    year = SNAIVE(sold)) |>",
+        "  forecast(h = 52) |>",
+        "  accuracy(sales) |>",
+        "  select(.model, ME, MAE, MASE)"
+      ],
+      "say": "ME is the mean error with its sign: last year is too low nearly each week. MASE below 1 is better than last year was on the past."
+    }
+  ]
+}

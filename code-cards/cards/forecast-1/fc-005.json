@@ -1,0 +1,78 @@
+{
+  "id": "fc-005",
+  "topic": "ETS()",
+  "title": "The winter that ETS() does not see",
+  "setup": [
+    "set.seed(1)",
+    "sales <- tibble(week = yearweek(\"2023 W01\") + 0:155, sold = round(200 + 0.4 * 1:156 + 60 * cos(2 * pi * (1:156 - 50) / 52) + rnorm(156, 0, 12))) |> as_tsibble(index = week)"
+  ],
+  "long": {
+    "sales": "three years, high in winter"
+  },
+  "code": [
+    "sales |>",
+    "  model(ETS(sold)) |>",
+    "  forecast(h = 26) |>",
+    "  as_tibble() |>",
+    "  summarise(low = min(.mean),",
+    "    high = max(.mean))"
+  ],
+  "look": {
+    "1": "ggplot(out, aes(week, sold)) + geom_line()",
+    "3": "ggplot(out, aes(week, .mean)) + geom_line()",
+    "4": "ggplot(out, aes(week, .mean)) + geom_line()",
+    "2": "out"
+  },
+  "notes": {
+    "2": "The last letter stands for the season. N is none."
+  },
+  "ask": "From winter to summer sales fall by 120 pieces. How far apart are the highest and the lowest week of this forecast?",
+  "answer": "round(out$high - out$low)",
+  "why": "ETS() works with a season of at most 24 steps, and weeks have 52. So it leaves the season out, and the line even rises a little while sales fall. The warning is easy to miss. With months it works; with weeks take waves, fourier().",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  model(TSLM(sold ~ trend() +",
+        "    fourier(K = 2))) |>",
+        "  forecast(h = 26) |>",
+        "  as_tibble() |>",
+        "  summarise(low = min(.mean),",
+        "    high = max(.mean))"
+      ],
+      "why": "That needs waves: fourier(K = 2) has room for a season of 52 weeks."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  model(SNAIVE(sold)) |>",
+        "  forecast(h = 26) |>",
+        "  as_tibble() |>",
+        "  summarise(low = min(.mean),",
+        "    high = max(.mean))"
+      ],
+      "why": "That is last year, with the luck of each single week in it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the same by month",
+      "code": [
+        "sales |>",
+        "  index_by(month =",
+        "    yearmonth(week)) |>",
+        "  summarise(sold = mean(sold)) |>",
+        "  model(ETS(sold))"
+      ],
+      "say": "The last letter is the season. With months it is no longer N, for none."
+    },
+    {
+      "label": "ask for the season",
+      "code": [
+        "sales |>",
+        "  model(ETS(sold ~ season(\"A\")))"
+      ],
+      "say": "Then there is no model at all, only NULL. The code goes on all the same."
+    }
+  ]
+}

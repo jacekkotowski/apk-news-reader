@@ -1,0 +1,81 @@
+{
+  "id": "fc-010",
+  "topic": "log() in a model",
+  "title": "A forecast that is a little too low",
+  "setup": [
+    "set.seed(2)",
+    "sales <- tibble(week = yearweek(\"2025 W01\") + 0:51, eur = round(exp(5 + rnorm(52, 0, 0.7)))) |> as_tsibble(index = week)"
+  ],
+  "long": {
+    "sales": "one year; most weeks are small, a few very large"
+  },
+  "code": [
+    "sales |>",
+    "  model(TSLM(log(eur) ~ 1)) |>",
+    "  forecast(h = 1) |>",
+    "  as_tibble() |>",
+    "  mutate(middle = median(eur)) |>",
+    "  select(.mean, middle)"
+  ],
+  "look": {
+    "1": "ggplot(out, aes(week, eur)) + geom_col()",
+    "2": "out",
+    "3": "out |> as_tibble() |> select(week, .mean)",
+    "4": "select(out, week, .mean)",
+    "5": "select(out, week, .mean, middle)"
+  },
+  "ask": "log() keeps a forecast above 0. What does fable give as .mean for the next week?",
+  "answer": "round(out$.mean)",
+  "why": "The way back from a logarithm with exp() gives the middle week, not the mean one. Few very large weeks lift the mean, and fable counts them in. For a budget you need the mean: middle weeks added up come out too low.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  model(TSLM(log(eur) ~ 1)) |>",
+        "  forecast(h = 1) |>",
+        "  as_tibble() |>",
+        "  mutate(.mean = median(eur)) |>",
+        "  select(.mean)"
+      ],
+      "why": "That is the middle: half of the weeks are below it. exp() by hand gives this one."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  model(TSLM(log(eur) ~ 1)) |>",
+        "  forecast(h = 1) |>",
+        "  as_tibble() |>",
+        "  mutate(.mean =",
+        "    quantile(eur, 0.9)) |>",
+        "  select(.mean)"
+      ],
+      "why": "That is a good week: nine of ten are below it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the year, with each of the two",
+      "code": [
+        "sales |>",
+        "  as_tibble() |>",
+        "  summarise(year = sum(eur),",
+        "    mean = 52 * mean(eur),",
+        "    middle = 52 * median(eur))"
+      ],
+      "say": "Only the mean adds up to what really came in."
+    },
+    {
+      "label": "without log()",
+      "code": [
+        "sales |>",
+        "  model(TSLM(eur ~ 1)) |>",
+        "  forecast(h = 1) |>",
+        "  hilo(80) |>",
+        "  unpack_hilo(\"80%\") |>",
+        "  as_tibble() |>",
+        "  select(.mean, `80%_lower`)"
+      ],
+      "say": "The mean is near, but the lower end is below 0 euros."
+    }
+  ]
+}

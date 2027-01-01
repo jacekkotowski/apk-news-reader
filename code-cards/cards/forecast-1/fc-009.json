@@ -1,0 +1,66 @@
+{
+  "id": "fc-009",
+  "topic": "lag() in a model",
+  "title": "What a promotion really brings",
+  "setup": [
+    "set.seed(7)",
+    "sales <- tibble(week = yearweek(\"2025 W01\") + 0:51, promo = rep(c(0, 0, 0, 1, 0), length.out = 52), sold = round(100 + 80 * promo - 45 * lag(promo, default = 0) + rnorm(52, 0, 5))) |> as_tsibble(index = week)"
+  ],
+  "long": {
+    "sales": "one year; promo is 1 in a week at a lower price"
+  },
+  "code": [
+    "sales |>",
+    "  model(TSLM(sold ~ promo +",
+    "    lag(promo))) |>",
+    "  tidy() |>",
+    "  select(term, estimate)"
+  ],
+  "look": {
+    "1": "ggplot(out, aes(week, sold)) + geom_line()",
+    "3": "out",
+    "4": "select(out, term, estimate, p.value)"
+  },
+  "ask": "People stock up when it is cheap. How many pieces more does a promotion bring, with the week after it?",
+  "answer": "round(sum(out$estimate[2:3]))",
+  "why": "The week itself brings 77 more, the next one 44 fewer: part of it was only bought earlier. lag(promo) makes that second number visible. Without it the promotion looks more than twice as good as it is.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  model(TSLM(sold ~ promo)) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "answer": "round(out$estimate[2])",
+      "why": "That is the week of the promotion alone, compared with all others, the weak weeks after it too."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  model(TSLM(sold ~ promo +",
+        "    lag(promo))) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "answer": "round(out$estimate[2])",
+      "why": "That is the week of the promotion, without the hole after it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "in euros",
+      "code": [
+        "sales |>",
+        "  model(TSLM(sold ~ promo +",
+        "    lag(promo))) |>",
+        "  tidy() |>",
+        "  as_tibble() |>",
+        "  summarise(more =",
+        "    round(sum(estimate[2:3])),",
+        "    eur = round(more * 4 - 180))"
+      ],
+      "say": "4 € are earned on a piece, and the promotion costs 180 €. With the week after it, it is a loss; without it you would have seen a gain."
+    }
+  ]
+}

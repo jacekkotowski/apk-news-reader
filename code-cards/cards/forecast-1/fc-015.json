@@ -1,0 +1,76 @@
+{
+  "id": "fc-015",
+  "topic": "quantile() of a forecast",
+  "title": "How much to order",
+  "setup": [
+    "set.seed(4)",
+    "sales <- tibble(week = yearweek(\"2024 W01\") + 0:103, sold = round(100 + rnorm(104, 0, 20))) |> as_tsibble(index = week)"
+  ],
+  "long": {
+    "sales": "two years, about 100 a week"
+  },
+  "code": [
+    "sales |>",
+    "  model(MEAN(sold)) |>",
+    "  forecast(h = 1) |>",
+    "  as_tibble() |>",
+    "  mutate(order =",
+    "    quantile(sold, 0.9)) |>",
+    "  select(.mean, order)"
+  ],
+  "look": {
+    "1": "ggplot(out, aes(week, sold)) + geom_line()",
+    "4": "select(out, week, .mean)",
+    "6": "select(out, week, .mean, order)",
+    "2": "tidy(out) |> select(term, estimate)",
+    "3": "out |> as_tibble() |> mutate(sold = format(sold)) |> select(week, sold)"
+  },
+  "notes": {
+    "3": "sold is no number here, but a whole distribution."
+  },
+  "ask": "In nine of ten weeks the shop must not run out. How many pieces does it order?",
+  "answer": "round(out$order)",
+  "why": "The mean runs out in every second week. A forecast in fable is a whole range of numbers, sold, so ask it for the one you need: 0.9 is enough in nine of ten weeks.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  model(MEAN(sold)) |>",
+        "  forecast(h = 1) |>",
+        "  as_tibble() |>",
+        "  mutate(order = .mean) |>",
+        "  select(.mean, order)"
+      ],
+      "why": "That is the mean. It is too little in about half of the weeks."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  model(MEAN(sold)) |>",
+        "  forecast(h = 1) |>",
+        "  hilo(90) |>",
+        "  unpack_hilo(\"90%\") |>",
+        "  as_tibble() |>",
+        "  select(order = `90%_upper`)"
+      ],
+      "why": "The upper end of the 90% range is enough in 95 of 100 weeks: 5% lie below the range, 5% above it."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "which share is right?",
+      "code": [
+        "sales |>",
+        "  model(MEAN(sold)) |>",
+        "  forecast(h = 1) |>",
+        "  as_tibble() |>",
+        "  reframe(",
+        "    lost = c(1, 4, 9), left = 1,",
+        "    share = lost / (lost + left),",
+        "    order = map_dbl(share, \\(p)",
+        "      quantile(sold, p)))"
+      ],
+      "say": "lost: what a missing piece costs. left: what an unsold one costs. The share follows from the two."
+    }
+  ]
+}

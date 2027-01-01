@@ -1,0 +1,4553 @@
+{
+  "format": 2,
+  "id": "forecast-1",
+  "lang": "tidymodels",
+  "title": "Sales by week: season, holidays, error",
+  "subject": "Forecasting",
+  "about": "fable forecasts the sales of the next weeks: clean weeks first, then season, Easter and promotions, and last how wrong it will be.",
+  "rules": [
+    "Full weeks only, and a row for each week.",
+    "First SNAIVE(): a model has to beat last year.",
+    "Weeks have a season of 52. ETS() leaves it out, fourier() does not.",
+    "Easter, promotions and closed weeks are columns, also for the future.",
+    "Measure the error on weeks that the model has not seen, more than once.",
+    "Stock is a quantile, not the mean. Ranges of weeks are not added up."
+  ],
+  "pictures": [
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='56.5' y='7.5' width='264' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='56.5' y='7.5' width='264' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M56.5 126.2H320.5M56.5 99.8H320.5M56.5 73.4H320.5M56.5 47H320.5M56.5 20.6H320.5M98.8 145.6V7.5M159.4 145.6V7.5M220 145.6V7.5M280.6 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M56.5 139.3H320.5M56.5 113H320.5M56.5 86.6H320.5M56.5 60.2H320.5M56.5 33.8H320.5M68.5 145.6V7.5M129.1 145.6V7.5M189.7 145.6V7.5M250.3 145.6V7.5M310.9 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><polyline points='68.5,22.2 70.8,19.6 73.2,18 75.5,24.8 77.8,20.1 80.2,21.7 82.5,22.7 84.8,20.1 87.2,31.7 89.5,22.7 91.8,33.3 94.1,36.4 96.5,37 98.8,34.9 101.1,37 103.5,40.7 105.8,45.4 108.1,45.4 110.5,39.1 112.8,44.9 115.1,49.1 117.4,51.8 119.8,49.6 122.1,56 124.4,51.8 126.8,52.8 129.1,44.4 131.4,44.9 133.8,49.1 136.1,52.8 138.4,42.8 140.8,42.2 143.1,41.2 145.4,39.6 147.7,42.8 150.1,36.4 152.4,32.2 154.7,35.4 157.1,38 159.4,28.5 161.7,26.9 164.1,29.6 166.4,19 168.7,28 171,21.7 173.4,31.7 175.7,21.7 178,14.8 180.4,21.1 182.7,22.2 185,14.8 187.3,21.1 189.7,16.9 192,25.9 194.3,24.8 196.7,21.7 199,25.4 201.3,16.4 203.7,19.6 206,28 208.3,23.8 210.7,139.3 213,139.3 215.3,30.6 217.7,29.1 220,37.5 222.3,39.6 224.6,35.4 227,46.5 229.3,42.2 231.6,44.4 234,43.8 236.3,42.2 238.6,46.5 240.9,47.5 243.3,45.9 245.6,44.4 247.9,48 250.3,53.9 252.6,49.6 254.9,41.2 257.3,49.1 259.6,43.8 261.9,40.7 264.2,41.2 266.6,42.8 268.9,40.1 271.2,43.3 273.6,35.9 275.9,39.6 278.2,37.5 280.6,35.9 282.9,32.8 285.2,23.8 287.6,28 289.9,25.4 292.2,25.4 294.6,19.6 296.9,16.9 299.2,20.6 301.5,16.4 303.9,20.1 306.2,13.8 308.5,15.3' style='stroke-width:1.4;stroke-linecap:butt'/><\/g><text x='49.8' y='144.6' text-anchor='end' style='fill:#4D4D4D'>0<\/text><text x='49.8' y='118.2' text-anchor='end' style='fill:#4D4D4D'>50<\/text><text x='49.8' y='91.8' text-anchor='end' style='fill:#4D4D4D'>100<\/text><text x='49.8' y='65.4' text-anchor='end' style='fill:#4D4D4D'>150<\/text><text x='49.8' y='39' text-anchor='end' style='fill:#4D4D4D'>200<\/text><path d='M52.8 139.3H56.5M52.8 113H56.5M52.8 86.6H56.5M52.8 60.2H56.5M52.8 33.8H56.5M68.5 149.4V145.6M129.1 149.4V145.6M189.7 149.4V145.6M250.3 149.4V145.6M310.9 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='68.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2024 W01<\/text><text x='129.1' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2024 W27<\/text><text x='189.7' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W01<\/text><text x='250.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W27<\/text><text x='310.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W01<\/text><text x='188.5' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>sold<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='56.5' y='7.5' width='264' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='56.5' y='7.5' width='264' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M56.5 125.9H320.5M56.5 98.9H320.5M56.5 72H320.5M56.5 45H320.5M56.5 18.1H320.5M112.2 145.6V7.5M199.4 145.6V7.5M286.7 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M56.5 139.3H320.5M56.5 112.4H320.5M56.5 85.4H320.5M56.5 58.5H320.5M56.5 31.5H320.5M68.5 145.6V7.5M155.8 145.6V7.5M243.1 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><polyline points='68.5,14.3 90.3,23.4 112.2,22.4 134,19.1 155.8,22.9 177.6,13.8 199.4,17 221.2,25.6 243.1,21.3 264.9,139.3 286.7,139.3 308.5,28.3' style='stroke-width:1.4;stroke-linecap:butt'/><\/g><text x='49.8' y='144.6' text-anchor='end' style='fill:#4D4D4D'>0<\/text><text x='49.8' y='117.6' text-anchor='end' style='fill:#4D4D4D'>50<\/text><text x='49.8' y='90.6' text-anchor='end' style='fill:#4D4D4D'>100<\/text><text x='49.8' y='63.7' text-anchor='end' style='fill:#4D4D4D'>150<\/text><text x='49.8' y='36.7' text-anchor='end' style='fill:#4D4D4D'>200<\/text><path d='M52.8 139.3H56.5M52.8 112.4H56.5M52.8 85.4H56.5M52.8 58.5H56.5M52.8 31.5H56.5M68.5 149.4V145.6M155.8 149.4V145.6M243.1 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='68.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W01<\/text><text x='155.8' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W05<\/text><text x='243.1' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W09<\/text><text x='188.5' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>.mean<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='56.5' y='7.5' width='264' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='56.5' y='7.5' width='264' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M56.5 140H320.5M56.5 108.3H320.5M56.5 76.6H320.5M56.5 44.8H320.5M56.5 13.1H320.5M108 145.6V7.5M189.3 145.6V7.5M269.8 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M56.5 124.1H320.5M56.5 92.4H320.5M56.5 60.7H320.5M56.5 29H320.5M67 145.6V7.5M149 145.6V7.5M229.6 145.6V7.5M310.1 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><polyline points='68.5,61.3 70.1,56.9 71.6,66.4 73.2,50.5 74.7,63.2 76.2,75.3 77.8,68.9 79.3,71.5 80.9,76.6 82.4,87.3 84,77.8 85.6,91.1 87.1,103.2 88.6,119 90.2,97.5 91.7,110.2 93.3,113.3 94.8,108.9 96.4,112.7 97.9,116.5 99.5,115.9 101,117.8 102.6,123.5 104.1,139.3 105.7,119 107.2,123.5 108.8,122.2 110.3,130.5 111.9,120.3 113.4,110.2 115,99.4 116.5,107 118.1,98.8 119.6,97.5 121.2,103.2 122.7,91.1 124.3,86.1 125.8,78.4 127.3,65.1 128.9,63.2 130.4,65.8 132,62 133.6,51.2 135.1,48.6 136.7,55 138.2,52.5 139.7,42.3 141.3,37.2 142.8,42.9 144.4,34.7 145.9,38.5 147.5,46.7 149,41 150.6,53.7 152.1,36 153.7,34.7 155.2,55.6 156.8,63.9 158.3,55.6 159.9,64.5 161.4,49.3 163,72.1 164.5,71.5 166.1,80.4 167.6,90.5 169.2,88 170.7,107 172.3,85.4 173.8,98.8 175.4,86.7 176.9,101.9 178.4,113.3 180,105.1 181.6,117.8 183.1,121 184.7,108.9 186.2,114 187.8,109.5 189.3,107.6 190.8,110.2 192.4,107.6 193.9,101.3 195.5,87.3 197,104.5 198.6,84.2 200.1,81.6 201.7,71.5 203.2,77.2 204.8,67 206.3,63.2 207.9,64.5 209.4,46.1 211,42.3 212.5,41.7 214.1,30.9 215.6,35.3 217.2,46.1 218.7,38.5 220.3,41 221.8,33.4 223.4,33.4 224.9,28.3 226.5,35.3 228,27.7 229.6,35.3 231.1,18.2 232.7,28.3 234.2,29.6 235.8,36.6 237.3,30.2 238.8,51.2 240.4,53.7 241.9,43.6 243.5,63.9 245,64.5 246.6,70.8 248.1,74 249.7,77.8 251.2,75.9 252.8,84.8 254.3,90.5 255.9,79.7 257.4,94.3 259,96.2 260.5,96.8 262.1,91.8 263.6,98.8 265.2,98.1 266.7,102.6 268.3,98.8 269.8,94.3 271.4,96.8 272.9,86.1 274.5,98.8 276,81 277.6,91.1 279.1,77.8 280.6,74.7 282.2,71.5 283.8,62 285.3,71.5 286.9,42.9 288.4,59.4 290,46.1 291.5,46.7 293,39.8 294.6,13.8 296.1,26.4 297.7,32.8 299.2,33.4 300.8,15 302.3,16.9 303.9,18.2 305.4,22.6 307,26.4 308.5,23.9' style='stroke-width:1.4;stroke-linecap:butt'/><\/g><text x='49.8' y='129.3' text-anchor='end' style='fill:#4D4D4D'>150<\/text><text x='49.8' y='97.6' text-anchor='end' style='fill:#4D4D4D'>200<\/text><text x='49.8' y='65.9' text-anchor='end' style='fill:#4D4D4D'>250<\/text><text x='49.8' y='34.2' text-anchor='end' style='fill:#4D4D4D'>300<\/text><path d='M52.8 124.1H56.5M52.8 92.4H56.5M52.8 60.7H56.5M52.8 29H56.5M67 149.4V145.6M149 149.4V145.6M229.6 149.4V145.6M310.1 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='67' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2022 W52<\/text><text x='149' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2024 W01<\/text><text x='229.6' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W01<\/text><text x='310.1' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W01<\/text><text x='188.5' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>sold<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='56.5' y='7.5' width='264' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='56.5' y='7.5' width='264' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M56.5 140H320.5M56.5 107.1H320.5M56.5 74.2H320.5M56.5 41.4H320.5M56.5 8.5H320.5M111.6 145.6V7.5M200.3 145.6V7.5M289.1 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M56.5 123.6H320.5M56.5 90.7H320.5M56.5 57.8H320.5M56.5 24.9H320.5M66.8 145.6V7.5M156.4 145.6V7.5M244.3 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><polyline points='68.5,58.5 70.2,53.9 71.9,63.7 73.6,47.3 75.3,60.4 77,72.9 78.7,66.4 80.3,69 82,74.2 83.7,85.4 85.4,75.6 87.1,89.4 88.8,101.9 90.5,118.3 92.2,96 93.9,109.1 95.6,112.4 97.2,107.8 98.9,111.7 100.6,115.7 102.3,115 104,117 105.7,122.9 107.4,139.3 109.1,118.3 110.8,122.9 112.5,121.6 114.2,130.1 115.8,119.6 117.5,109.1 119.2,97.9 120.9,105.8 122.6,97.3 124.3,96 126,101.9 127.7,89.4 129.4,84.1 131.1,76.2 132.7,62.4 134.4,60.4 136.1,63.1 137.8,59.1 139.5,48 141.2,45.3 142.9,51.9 144.6,49.3 146.3,38.7 147.9,33.5 149.6,39.4 151.3,30.9 153,34.8 154.7,43.3 156.4,37.4 158.1,50.6 159.8,32.2 161.5,30.9 163.2,52.5 164.9,61.1 166.6,52.5 168.2,61.8 169.9,46 171.6,69.7 173.3,69 175,78.2 176.7,88.7 178.4,86.1 180.1,105.8 181.8,83.4 183.4,97.3 185.1,84.8 186.8,100.6 188.5,112.4 190.2,103.8 191.9,117 193.6,120.3 195.3,107.8 197,113 198.7,108.4 200.3,106.5 202,109.1 203.7,106.5 205.4,99.9 207.1,85.4 208.8,103.2 210.5,82.1 212.2,79.5 213.9,69 215.6,74.9 217.2,64.4 218.9,60.4 220.6,61.8 222.3,42.7 224,38.7 225.7,38.1 227.4,26.9 229.1,31.5 230.8,42.7 232.5,34.8 234.2,37.4 235.8,29.5 237.5,29.5 239.2,24.3 240.9,31.5 242.6,23.6 244.3,31.5 246,13.8 247.7,24.3 249.4,25.6 251.1,32.8 252.8,26.2 254.4,48 256.1,50.6 257.8,40 259.5,61.1 261.2,61.8 262.9,68.3 264.6,71.6 266.3,75.6 268,73.6 269.6,82.8 271.3,88.7 273,77.5 274.7,92.7 276.4,94.6 278.1,95.3 279.8,90 281.5,97.3 283.2,96.6 284.9,101.2 286.6,97.3 288.2,92.7 289.9,95.3 291.6,84.1 293.3,97.3 295,78.8 296.7,89.4 298.4,75.6 300.1,72.3 301.8,69 303.5,59.1 305.1,69 306.8,39.4 308.5,56.5' style='stroke-width:1.4;stroke-linecap:butt'/><\/g><text x='49.8' y='128.8' text-anchor='end' style='fill:#4D4D4D'>150<\/text><text x='49.8' y='95.9' text-anchor='end' style='fill:#4D4D4D'>200<\/text><text x='49.8' y='63' text-anchor='end' style='fill:#4D4D4D'>250<\/text><text x='49.8' y='30.1' text-anchor='end' style='fill:#4D4D4D'>300<\/text><path d='M52.8 123.6H56.5M52.8 90.7H56.5M52.8 57.8H56.5M52.8 24.9H56.5M66.8 149.4V145.6M156.4 149.4V145.6M244.3 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='66.8' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2022 W52<\/text><text x='156.4' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2024 W01<\/text><text x='244.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W01<\/text><text x='188.5' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>sold<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='56.5' y='7.5' width='264' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='56.5' y='7.5' width='264' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M56.5 130.7H320.5M56.5 87.4H320.5M56.5 44.1H320.5M108.5 145.6V7.5M198.5 145.6V7.5M288.5 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M56.5 109H320.5M56.5 65.7H320.5M56.5 22.4H320.5M68.5 145.6V7.5M148.5 145.6V7.5M248.5 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><polyline points='68.5,139.3 88.5,113.4 108.5,109 128.5,35.4 148.5,65.7 168.5,139.3 188.5,87.4 208.5,104.7 228.5,52.7 248.5,52.7 268.5,18.1 288.5,65.7 308.5,13.8' style='stroke-width:1.4;stroke-linecap:butt'/><\/g><text x='49.8' y='114.2' text-anchor='end' style='fill:#4D4D4D'>280<\/text><text x='49.8' y='70.9' text-anchor='end' style='fill:#4D4D4D'>290<\/text><text x='49.8' y='27.6' text-anchor='end' style='fill:#4D4D4D'>300<\/text><path d='M52.8 109H56.5M52.8 65.7H56.5M52.8 22.4H56.5M68.5 149.4V145.6M148.5 149.4V145.6M248.5 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='68.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W40<\/text><text x='148.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W44<\/text><text x='248.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W49<\/text><text x='188.5' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>.mean<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='56.5' y='7.5' width='173.1' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='56.5' y='7.5' width='173.1' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M56.5 125.4H229.6M56.5 90.5H229.6M56.5 55.6H229.6M56.5 20.7H229.6M90.6 145.6V7.5M149.6 145.6V7.5M208.6 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M56.5 142.8H229.6M56.5 108H229.6M56.5 73.1H229.6M56.5 38.2H229.6M64.4 145.6V7.5M116.8 145.6V7.5M182.4 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><polyline points='64.4,139.3 77.5,139.3 90.6,139.3 103.7,139.3 116.8,139.3 129.9,139.3 143.1,139.3 156.2,139.3 169.3,139.3 182.4,139.3 195.5,139.3 208.6,139.3 221.8,139.3' style='stroke-width:1.4;stroke:#F8766D;stroke-linecap:butt'/><polyline points='64.4,102.7 77.5,92.2 90.6,90.5 103.7,60.9 116.8,73.1 129.9,102.7 143.1,81.8 156.2,88.8 169.3,67.8 182.4,67.8 195.5,53.9 208.6,73.1 221.8,52.1' style='stroke-width:1.4;stroke:#00BFC4;stroke-linecap:butt'/><path d='M64.4 102.7h0M77.5 104.5h0M90.6 85.3h0M103.7 13.8h0M116.8 48.6h0M129.9 66.1h0M143.1 67.8h0M156.2 17.2h0M169.3 22.5h0M182.4 26h0M195.5 38.2h0M208.6 48.6h0M221.8 41.7h0' style='stroke-width:6.4;stroke:#666666'/><\/g><text x='49.8' y='148' text-anchor='end' style='fill:#4D4D4D'>250<\/text><text x='49.8' y='113.2' text-anchor='end' style='fill:#4D4D4D'>270<\/text><text x='49.8' y='78.3' text-anchor='end' style='fill:#4D4D4D'>290<\/text><text x='49.8' y='43.4' text-anchor='end' style='fill:#4D4D4D'>310<\/text><path d='M52.8 142.8H56.5M52.8 108H56.5M52.8 73.1H56.5M52.8 38.2H56.5M64.4 149.4V145.6M116.8 149.4V145.6M182.4 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='64.4' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W40<\/text><text x='116.8' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W44<\/text><text x='182.4' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W49<\/text><text x='143.1' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>.mean<\/text><rect x='244.6' y='41.5' width='76' height='70.2' style='stroke:none;fill:#FFFFFF'/><text x='252' y='60.7'>.model<\/text><rect x='252' y='69.6' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><line x1='253.8' y1='78.3' x2='267.6' y2='78.3' style='stroke-width:1.4;stroke:#F8766D;stroke-linecap:butt'/><rect x='252' y='86.9' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><line x1='253.8' y1='95.5' x2='267.6' y2='95.5' style='stroke-width:1.4;stroke:#00BFC4;stroke-linecap:butt'/><text x='276.8' y='83.4'>week<\/text><text x='276.8' y='100.7'>year<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='56.5' y='7.5' width='264' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='56.5' y='7.5' width='264' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M56.5 116.4H320.5M56.5 85.7H320.5M56.5 55H320.5M56.5 24.3H320.5M87.7 145.6V7.5M126.1 145.6V7.5M169.3 145.6V7.5M212.5 145.6V7.5M255.7 145.6V7.5M298.9 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M56.5 131.7H320.5M56.5 101H320.5M56.5 70.3H320.5M56.5 39.7H320.5M56.5 9H320.5M68.5 145.6V7.5M106.9 145.6V7.5M145.3 145.6V7.5M193.3 145.6V7.5M231.7 145.6V7.5M279.7 145.6V7.5M318.1 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><polyline points='68.5,13.8 78.1,25.3 87.7,35.8 97.3,45.6 106.9,54.5 116.5,62.8 126.1,70.3 135.7,77.3 145.3,83.7 154.9,89.6 164.5,95 174.1,100 183.7,104.6 193.3,108.8 202.9,112.6 212.5,116.2 222.1,119.5 231.7,122.5 241.3,125.3 250.9,127.8 260.5,130.2 270.1,132.3 279.7,134.3 289.3,136.1 298.9,137.8 308.5,139.3' style='stroke-width:1.4;stroke-linecap:butt'/><\/g><text x='49.8' y='136.9' text-anchor='end' style='fill:#4D4D4D'>290<\/text><text x='49.8' y='106.2' text-anchor='end' style='fill:#4D4D4D'>295<\/text><text x='49.8' y='75.6' text-anchor='end' style='fill:#4D4D4D'>300<\/text><text x='49.8' y='44.9' text-anchor='end' style='fill:#4D4D4D'>305<\/text><text x='49.8' y='14.2' text-anchor='end' style='fill:#4D4D4D'>310<\/text><path d='M52.8 131.7H56.5M52.8 101H56.5M52.8 70.3H56.5M52.8 39.7H56.5M52.8 9H56.5M68.5 149.4V145.6M106.9 149.4V145.6M145.3 149.4V145.6M193.3 149.4V145.6M231.7 149.4V145.6M279.7 149.4V145.6M318.1 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='68.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W01<\/text><text x='106.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W05<\/text><text x='145.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W09<\/text><text x='193.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W14<\/text><text x='231.7' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W18<\/text><text x='279.7' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W23<\/text><text x='318.1' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W27<\/text><text x='188.5' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>.mean<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='56.5' y='7.5' width='264' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='56.5' y='7.5' width='264' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M56.5 140.1H320.5M56.5 104.4H320.5M56.5 68.7H320.5M56.5 33H320.5M96.5 145.6V7.5M158.2 145.6V7.5M220 145.6V7.5M280.6 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M56.5 122.2H320.5M56.5 86.5H320.5M56.5 50.9H320.5M56.5 15.2H320.5M66.2 145.6V7.5M126.8 145.6V7.5M189.7 145.6V7.5M250.3 145.6V7.5M310.9 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><polyline points='68.5,51.6 70.8,46.6 73.2,57.3 75.5,39.4 77.8,53.7 80.2,67.3 82.5,60.1 84.8,63 87.2,68.7 89.5,80.8 91.8,70.1 94.1,85.1 96.5,98.7 98.8,116.5 101.1,92.2 103.5,106.5 105.8,110.1 108.1,105.1 110.5,109.4 112.8,113.7 115.1,113 117.4,115.1 119.8,121.5 122.1,139.3 124.4,116.5 126.8,121.5 129.1,120.1 131.4,129.4 133.8,117.9 136.1,106.5 138.4,94.4 140.8,103 143.1,93.7 145.4,92.2 147.7,98.7 150.1,85.1 152.4,79.4 154.7,70.8 157.1,55.9 159.4,53.7 161.7,56.6 164.1,52.3 166.4,40.2 168.7,37.3 171,44.4 173.4,41.6 175.7,30.2 178,24.5 180.4,30.9 182.7,21.6 185,25.9 187.3,35.2 189.7,28.7 192,43 194.3,23 196.7,21.6 199,45.1 201.3,54.4 203.7,45.1 206,55.1 208.3,38 210.7,63.7 213,63 215.3,73 217.7,84.4 220,81.6 222.3,103 224.6,78.7 227,93.7 229.3,80.1 231.6,97.2 234,110.1 236.3,100.8 238.6,115.1 240.9,118.7 243.3,105.1 245.6,110.8 247.9,105.8 250.3,103.7 252.6,106.5 254.9,103.7 257.3,96.5 259.6,80.8 261.9,100.1 264.2,77.3 266.6,74.4 268.9,63 271.2,69.4 273.6,58 275.9,53.7 278.2,55.1 280.6,34.5 282.9,30.2 285.2,29.4 287.6,17.3 289.9,22.3 292.2,34.5 294.6,25.9 296.9,28.7 299.2,20.2 301.5,20.2 303.9,14.5 306.2,22.3 308.5,13.8' style='stroke-width:1.4;stroke-linecap:butt'/><\/g><text x='49.8' y='127.4' text-anchor='end' style='fill:#4D4D4D'>150<\/text><text x='49.8' y='91.7' text-anchor='end' style='fill:#4D4D4D'>200<\/text><text x='49.8' y='56.1' text-anchor='end' style='fill:#4D4D4D'>250<\/text><text x='49.8' y='20.4' text-anchor='end' style='fill:#4D4D4D'>300<\/text><path d='M52.8 122.2H56.5M52.8 86.5H56.5M52.8 50.9H56.5M52.8 15.2H56.5M66.2 149.4V145.6M126.8 149.4V145.6M189.7 149.4V145.6M250.3 149.4V145.6M310.9 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='66.2' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2022 W52<\/text><text x='126.8' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2023 W26<\/text><text x='189.7' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2024 W01<\/text><text x='250.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2024 W27<\/text><text x='310.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W01<\/text><text x='188.5' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>sold<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='56.5' y='7.5' width='264' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='56.5' y='7.5' width='264' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M56.5 115.2H320.5M56.5 83.5H320.5M56.5 51.8H320.5M56.5 20.1H320.5M108 145.6V7.5M189.3 145.6V7.5M269.8 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M56.5 131.1H320.5M56.5 99.4H320.5M56.5 67.7H320.5M56.5 36H320.5M67 145.6V7.5M149 145.6V7.5M229.6 145.6V7.5M310.1 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><polyline points='68.5,134.3 70.1,126 71.6,136.2 73.2,131.1 74.7,124.8 76.2,133.6 77.8,133 79.3,133.6 80.9,132.4 82.4,130.5 84,126.7 85.6,134.3 87.1,134.9 88.6,36.6 90.2,134.9 91.7,131.7 93.3,133.6 94.8,139.3 96.4,130.5 97.9,132.4 99.5,127.9 101,127.3 102.6,125.4 104.1,128.6 105.7,127.9 107.2,132.4 108.8,125.4 110.3,125.4 111.9,133.6 113.4,134.3 115,129.8 116.5,126.7 118.1,122.9 119.6,126.7 121.2,125.4 122.7,127.3 124.3,134.9 125.8,138.7 127.3,138.1 128.9,131.7 130.4,125.4 132,134.3 133.6,131.1 135.1,124.1 136.7,133 138.2,129.2 139.7,134.3 141.3,133 142.8,133.6 144.4,131.1 145.9,125.4 147.5,130.5 149,127.3 150.6,133.6 152.1,131.7 153.7,134.9 155.2,127.9 156.8,131.7 158.3,131.1 159.9,130.5 161.4,135.5 163,127.9 164.5,133 166.1,129.2 167.6,13.8 169.2,132.4 170.7,139.3 172.3,132.4 173.8,136.2 175.4,132.4 176.9,131.7 178.4,131.7 180,129.8 181.6,131.1 183.1,129.8 184.7,131.7 186.2,127.3 187.8,130.5 189.3,130.5 190.8,133 192.4,129.2 193.9,137.4 195.5,127.3 197,131.1 198.6,128.6 200.1,133.6 201.7,122.2 203.2,133 204.8,131.1 206.3,133 207.9,127.3 209.4,134.9 211,129.2 212.5,127.9 214.1,127.3 215.6,129.8 217.2,132.4 218.7,133 220.3,131.7 221.8,131.1 223.4,138.7 224.9,126.7 226.5,128.6 228,130.5 229.6,131.1 231.1,127.9 232.7,131.7 234.2,138.7 235.8,134.3 237.3,126 238.8,134.9 240.4,124.8 241.9,121 243.5,130.5 245,136.2 246.6,127.9 248.1,136.8 249.7,129.2 251.2,131.1 252.8,36.6 254.3,126.7 255.9,127.9 257.4,136.2 259,137.4 260.5,127.3 262.1,129.8 263.6,132.4 265.2,126.7 266.7,136.2 268.3,136.8 269.8,126 271.4,138.7 272.9,135.5 274.5,131.7 276,128.6 277.6,129.2 279.1,129.8 280.6,134.9 282.2,128.6 283.8,129.8 285.3,134.3 286.9,131.1 288.4,122.9 290,127.3 291.5,132.4 293,133 294.6,130.5 296.1,131.7 297.7,136.2 299.2,132.4 300.8,127.3 302.3,127.9 303.9,133 305.4,127.9 307,133.6 308.5,126.7' style='stroke-width:1.4;stroke-linecap:butt'/><\/g><text x='49.8' y='136.3' text-anchor='end' style='fill:#4D4D4D'>100<\/text><text x='49.8' y='104.6' text-anchor='end' style='fill:#4D4D4D'>150<\/text><text x='49.8' y='72.9' text-anchor='end' style='fill:#4D4D4D'>200<\/text><text x='49.8' y='41.1' text-anchor='end' style='fill:#4D4D4D'>250<\/text><path d='M52.8 131.1H56.5M52.8 99.4H56.5M52.8 67.7H56.5M52.8 36H56.5M67 149.4V145.6M149 149.4V145.6M229.6 149.4V145.6M310.1 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='67' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2022 W52<\/text><text x='149' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2024 W01<\/text><text x='229.6' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W01<\/text><text x='310.1' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W01<\/text><text x='188.5' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>sold<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='56.5' y='7.5' width='264' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='56.5' y='7.5' width='264' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M56.5 120H320.5M56.5 80.9H320.5M56.5 41.9H320.5M128.5 145.6V7.5M248.5 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M56.5 139.5H320.5M56.5 100.4H320.5M56.5 61.4H320.5M56.5 22.3H320.5M68.5 145.6V7.5M188.5 145.6V7.5M308.5 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><polyline points='68.5,139.3 188.5,13.8 308.5,139.3' style='stroke-width:1.4;stroke-linecap:butt'/><\/g><text x='49.8' y='144.7' text-anchor='end' style='fill:#4D4D4D'>100<\/text><text x='49.8' y='105.7' text-anchor='end' style='fill:#4D4D4D'>150<\/text><text x='49.8' y='66.6' text-anchor='end' style='fill:#4D4D4D'>200<\/text><text x='49.8' y='27.5' text-anchor='end' style='fill:#4D4D4D'>250<\/text><path d='M52.8 139.5H56.5M52.8 100.4H56.5M52.8 61.4H56.5M52.8 22.3H56.5M68.5 149.4V145.6M188.5 149.4V145.6M308.5 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='68.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W13<\/text><text x='188.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W14<\/text><text x='308.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W15<\/text><text x='188.5' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>.mean<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='56.5' y='7.5' width='264' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='56.5' y='7.5' width='264' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M56.5 106.8H320.5M56.5 66.9H320.5M56.5 27H320.5M93.8 145.6V7.5M144.3 145.6V7.5M201.2 145.6V7.5M258 145.6V7.5M308.5 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M56.5 126.7H320.5M56.5 86.8H320.5M56.5 47H320.5M68.5 145.6V7.5M119 145.6V7.5M169.6 145.6V7.5M232.7 145.6V7.5M283.3 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><polyline points='68.5,126.1 81.1,120.7 93.8,133.4 106.4,138.7 119,120.1 131.7,124.7 144.3,132.7 156.9,122.1 169.6,122.1 182.2,122.1 194.8,129.4 207.5,124.7 220.1,13.8 232.7,27 245.4,139.3 258,29.7 270.6,130.1 283.3,133.4 295.9,132 308.5,135.4' style='stroke-width:1.4;stroke-linecap:butt'/><\/g><text x='49.8' y='131.9' text-anchor='end' style='fill:#4D4D4D'>100<\/text><text x='49.8' y='92' text-anchor='end' style='fill:#4D4D4D'>120<\/text><text x='49.8' y='52.2' text-anchor='end' style='fill:#4D4D4D'>140<\/text><path d='M52.8 126.7H56.5M52.8 86.8H56.5M52.8 47H56.5M68.5 149.4V145.6M119 149.4V145.6M169.6 149.4V145.6M232.7 149.4V145.6M283.3 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='68.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W01<\/text><text x='119' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W05<\/text><text x='169.6' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W09<\/text><text x='232.7' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W14<\/text><text x='283.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W18<\/text><text x='188.5' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>.mean<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='56.5' y='7.5' width='264' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='56.5' y='7.5' width='264' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M56.5 129.8H320.5M56.5 91.8H320.5M56.5 53.7H320.5M56.5 15.7H320.5M99.1 145.6V7.5M160.3 145.6V7.5M221.5 145.6V7.5M282.6 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M56.5 110.8H320.5M56.5 72.7H320.5M56.5 34.7H320.5M68.5 145.6V7.5M129.7 145.6V7.5M190.9 145.6V7.5M252.1 145.6V7.5M313.2 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><polyline points='68.5,81.3 73.2,97.5 77.9,94.6 82.6,17.6 87.3,139.3 92,96.5 96.8,88 101.5,92.7 106.2,14.7 110.9,124.1 115.6,89.9 120.3,78.4 125,81.3 129.7,13.8 134.4,126 139.1,89.9 143.8,95.6 148.5,93.7 153.2,15.7 157.9,129.8 162.6,88 167.3,88 172.1,85.1 176.8,22.3 181.5,128.9 186.2,90.8 190.9,88 195.6,88.9 200.3,20.4 205,135.5 209.7,95.6 214.4,88 219.1,90.8 223.8,15.7 228.5,136.5 233.2,94.6 237.9,87 242.6,97.5 247.3,16.6 252.1,132.7 256.8,86.1 261.5,94.6 266.2,92.7 270.9,22.3 275.6,136.5 280.3,93.7 285,85.1 289.7,88.9 294.4,14.7 299.1,129.8 303.8,92.7 308.5,91.8' style='stroke-width:1.4;stroke-linecap:butt'/><\/g><text x='49.8' y='116' text-anchor='end' style='fill:#4D4D4D'>80<\/text><text x='49.8' y='77.9' text-anchor='end' style='fill:#4D4D4D'>120<\/text><text x='49.8' y='39.9' text-anchor='end' style='fill:#4D4D4D'>160<\/text><path d='M52.8 110.8H56.5M52.8 72.7H56.5M52.8 34.7H56.5M68.5 149.4V145.6M129.7 149.4V145.6M190.9 149.4V145.6M252.1 149.4V145.6M313.2 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='68.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W01<\/text><text x='129.7' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W14<\/text><text x='190.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W27<\/text><text x='252.1' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W40<\/text><text x='313.2' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W01<\/text><text x='188.5' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>sold<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='56.5' y='7.5' width='264' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='56.5' y='7.5' width='264' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M56.5 119.8H320.5M56.5 80.6H320.5M56.5 41.4H320.5M100.7 145.6V7.5M160.8 145.6V7.5M220.9 145.6V7.5M281 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M56.5 139.3H320.5M56.5 100.2H320.5M56.5 61H320.5M56.5 21.8H320.5M70.6 145.6V7.5M130.7 145.6V7.5M190.8 145.6V7.5M250.9 145.6V7.5M311.1 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><rect x='68.5' y='123.9' width='4.2' height='15.5' style='stroke:none;fill:#595959'/><rect x='73.1' y='106.2' width='4.2' height='33.1' style='stroke:none;fill:#595959'/><rect x='77.8' y='51' width='4.2' height='88.4' style='stroke:none;fill:#595959'/><rect x='82.4' y='126.2' width='4.2' height='13.1' style='stroke:none;fill:#595959'/><rect x='87' y='111.9' width='4.2' height='27.4' style='stroke:none;fill:#595959'/><rect x='91.6' y='107.4' width='4.2' height='31.9' style='stroke:none;fill:#595959'/><rect x='96.3' y='91.5' width='4.2' height='47.8' style='stroke:none;fill:#595959'/><rect x='100.9' y='114.9' width='4.2' height='24.5' style='stroke:none;fill:#595959'/><rect x='105.5' y='22.8' width='4.2' height='116.6' style='stroke:none;fill:#595959'/><rect x='110.1' y='112.9' width='4.2' height='26.4' style='stroke:none;fill:#595959'/><rect x='114.8' y='100.4' width='4.2' height='39' style='stroke:none;fill:#595959'/><rect x='119.4' y='81.6' width='4.2' height='57.8' style='stroke:none;fill:#595959'/><rect x='124' y='117.2' width='4.2' height='22.1' style='stroke:none;fill:#595959'/><rect x='128.6' y='125.2' width='4.2' height='14.1' style='stroke:none;fill:#595959'/><rect x='133.3' y='38' width='4.2' height='101.3' style='stroke:none;fill:#595959'/><rect x='137.9' y='133.7' width='4.2' height='5.7' style='stroke:none;fill:#595959'/><rect x='142.5' y='85.5' width='4.2' height='53.9' style='stroke:none;fill:#595959'/><rect x='147.1' y='109.6' width='4.2' height='29.8' style='stroke:none;fill:#595959'/><rect x='151.8' y='80.2' width='4.2' height='59.2' style='stroke:none;fill:#595959'/><rect x='156.4' y='100' width='4.2' height='39.4' style='stroke:none;fill:#595959'/><rect x='161' y='13.8' width='4.2' height='125.6' style='stroke:none;fill:#595959'/><rect x='165.6' y='126.8' width='4.2' height='12.5' style='stroke:none;fill:#595959'/><rect x='170.2' y='50.8' width='4.2' height='88.6' style='stroke:none;fill:#595959'/><rect x='174.9' y='25.1' width='4.2' height='114.2' style='stroke:none;fill:#595959'/><rect x='179.5' y='110.2' width='4.2' height='29.2' style='stroke:none;fill:#595959'/><rect x='184.1' y='134.1' width='4.2' height='5.3' style='stroke:none;fill:#595959'/><rect x='188.8' y='98.8' width='4.2' height='40.6' style='stroke:none;fill:#595959'/><rect x='193.4' y='120.2' width='4.2' height='19.2' style='stroke:none;fill:#595959'/><rect x='198' y='88.8' width='4.2' height='50.5' style='stroke:none;fill:#595959'/><rect x='202.6' y='103.7' width='4.2' height='35.7' style='stroke:none;fill:#595959'/><rect x='207.2' y='90.6' width='4.2' height='48.8' style='stroke:none;fill:#595959'/><rect x='211.9' y='102.9' width='4.2' height='36.4' style='stroke:none;fill:#595959'/><rect x='216.5' y='77.6' width='4.2' height='61.7' style='stroke:none;fill:#595959'/><rect x='221.1' y='115.4' width='4.2' height='23.9' style='stroke:none;fill:#595959'/><rect x='225.8' y='122.5' width='4.2' height='16.9' style='stroke:none;fill:#595959'/><rect x='230.4' y='120.2' width='4.2' height='19.2' style='stroke:none;fill:#595959'/><rect x='235' y='130.7' width='4.2' height='8.6' style='stroke:none;fill:#595959'/><rect x='239.6' y='123.9' width='4.2' height='15.5' style='stroke:none;fill:#595959'/><rect x='244.2' y='119.8' width='4.2' height='19.6' style='stroke:none;fill:#595959'/><rect x='248.9' y='114.9' width='4.2' height='24.5' style='stroke:none;fill:#595959'/><rect x='253.5' y='117.2' width='4.2' height='22.1' style='stroke:none;fill:#595959'/><rect x='258.1' y='131.9' width='4.2' height='7.4' style='stroke:none;fill:#595959'/><rect x='262.7' y='123.3' width='4.2' height='16.1' style='stroke:none;fill:#595959'/><rect x='267.4' y='29' width='4.2' height='110.3' style='stroke:none;fill:#595959'/><rect x='272' y='94.5' width='4.2' height='44.9' style='stroke:none;fill:#595959'/><rect x='276.6' y='22.2' width='4.2' height='117.2' style='stroke:none;fill:#595959'/><rect x='281.2' y='115.8' width='4.2' height='23.5' style='stroke:none;fill:#595959'/><rect x='285.9' y='112.1' width='4.2' height='27.2' style='stroke:none;fill:#595959'/><rect x='290.5' y='113.9' width='4.2' height='25.5' style='stroke:none;fill:#595959'/><rect x='295.1' y='126.8' width='4.2' height='12.5' style='stroke:none;fill:#595959'/><rect x='299.7' y='123.1' width='4.2' height='16.3' style='stroke:none;fill:#595959'/><rect x='304.4' y='15.9' width='4.2' height='123.4' style='stroke:none;fill:#595959'/><\/g><text x='49.8' y='144.6' text-anchor='end' style='fill:#4D4D4D'>0<\/text><text x='49.8' y='105.4' text-anchor='end' style='fill:#4D4D4D'>200<\/text><text x='49.8' y='66.2' text-anchor='end' style='fill:#4D4D4D'>400<\/text><text x='49.8' y='27' text-anchor='end' style='fill:#4D4D4D'>600<\/text><path d='M52.8 139.3H56.5M52.8 100.2H56.5M52.8 61H56.5M52.8 21.8H56.5M70.6 149.4V145.6M130.7 149.4V145.6M190.8 149.4V145.6M250.9 149.4V145.6M311.1 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='70.6' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W01<\/text><text x='130.7' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W14<\/text><text x='190.8' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W27<\/text><text x='250.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W40<\/text><text x='311.1' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W01<\/text><text x='188.5' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>eur<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='56.5' y='7.5' width='264' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='56.5' y='7.5' width='264' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M56.5 144.6H320.5M56.5 101.6H320.5M56.5 58.6H320.5M56.5 15.6H320.5M99.1 145.6V7.5M160.3 145.6V7.5M221.5 145.6V7.5M282.6 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M56.5 123.1H320.5M56.5 80.1H320.5M56.5 37.1H320.5M68.5 145.6V7.5M129.7 145.6V7.5M190.9 145.6V7.5M252.1 145.6V7.5M313.2 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><polyline points='68.5,40.4 73.2,46 77.9,40.4 82.6,28.8 87.3,51.6 92,65.4 96.8,55.5 101.5,63.2 106.2,56.3 110.9,79.1 115.6,72.2 120.3,87.3 125,102.4 129.7,111.4 134.4,109.7 139.1,103.7 143.8,114.8 148.5,103.7 153.2,116.6 157.9,126.9 162.6,120.8 167.3,130.8 172.1,136.8 176.8,139.3 181.5,129 186.2,129 190.9,126.9 195.6,134.2 200.3,125.6 205,114.4 209.7,97.6 214.4,114.4 219.1,95 223.8,92.5 228.5,89.4 233.2,85.2 237.9,74.8 242.6,67.1 247.3,58.9 252.1,45.1 256.8,44.3 261.5,41.3 266.2,26.7 270.9,28 275.6,39.6 280.3,32.7 285,27.5 289.7,18.9 294.4,22.8 299.1,13.8 303.8,21.1 308.5,21.5' style='stroke-width:1.4;stroke-linecap:butt'/><\/g><text x='49.8' y='128.3' text-anchor='end' style='fill:#4D4D4D'>200<\/text><text x='49.8' y='85.3' text-anchor='end' style='fill:#4D4D4D'>250<\/text><text x='49.8' y='42.3' text-anchor='end' style='fill:#4D4D4D'>300<\/text><path d='M52.8 123.1H56.5M52.8 80.1H56.5M52.8 37.1H56.5M68.5 149.4V145.6M129.7 149.4V145.6M190.9 149.4V145.6M252.1 149.4V145.6M313.2 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='68.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W01<\/text><text x='129.7' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W14<\/text><text x='190.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W27<\/text><text x='252.1' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W40<\/text><text x='313.2' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W01<\/text><text x='188.5' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>.mean<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='39.6' y='7.5' width='280.9' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='39.6' y='7.5' width='280.9' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M39.6 118.4H320.5M39.6 76.6H320.5M39.6 34.7H320.5M105 145.6V7.5M190.8 145.6V7.5M276.6 145.6V7.5M319.6 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M39.6 139.3H320.5M39.6 97.5H320.5M39.6 55.6H320.5M39.6 13.8H320.5M62 145.6V7.5M147.9 145.6V7.5M233.7 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><rect x='52.4' y='76.6' width='19.3' height='62.8' style='stroke:none;fill:#595959'/><rect x='73.8' y='34.7' width='19.3' height='104.7' style='stroke:none;fill:#595959'/><rect x='95.3' y='55.6' width='19.3' height='83.7' style='stroke:none;fill:#595959'/><rect x='116.8' y='97.5' width='19.3' height='41.9' style='stroke:none;fill:#595959'/><rect x='138.2' y='55.6' width='19.3' height='83.7' style='stroke:none;fill:#595959'/><rect x='159.7' y='76.6' width='19.3' height='62.8' style='stroke:none;fill:#595959'/><rect x='181.1' y='34.7' width='19.3' height='104.7' style='stroke:none;fill:#595959'/><rect x='202.6' y='97.5' width='19.3' height='41.9' style='stroke:none;fill:#595959'/><rect x='224.1' y='13.8' width='19.3' height='125.6' style='stroke:none;fill:#595959'/><rect x='245.5' y='139.3' width='19.3' height='0' style='stroke:none;fill:#595959'/><rect x='267' y='55.6' width='19.3' height='83.7' style='stroke:none;fill:#595959'/><rect x='288.4' y='76.6' width='19.3' height='62.8' style='stroke:none;fill:#595959'/><\/g><text x='32.9' y='144.6' text-anchor='end' style='fill:#4D4D4D'>0<\/text><text x='32.9' y='102.7' text-anchor='end' style='fill:#4D4D4D'>2<\/text><text x='32.9' y='60.8' text-anchor='end' style='fill:#4D4D4D'>4<\/text><text x='32.9' y='19' text-anchor='end' style='fill:#4D4D4D'>6<\/text><path d='M35.9 139.3H39.6M35.9 97.5H39.6M35.9 55.6H39.6M35.9 13.8H39.6M62 149.4V145.6M147.9 149.4V145.6M233.7 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='62' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W01<\/text><text x='147.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W05<\/text><text x='233.7' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W09<\/text><text x='180.1' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>sold<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='39.6' y='7.5' width='280.9' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='39.6' y='7.5' width='280.9' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M39.6 126.8H320.5M39.6 101.7H320.5M39.6 76.6H320.5M39.6 51.4H320.5M39.6 26.3H320.5M99.2 145.6V7.5M163.9 145.6V7.5M228.6 145.6V7.5M293.2 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M39.6 139.3H320.5M39.6 114.2H320.5M39.6 89.1H320.5M39.6 64H320.5M39.6 38.9H320.5M39.6 13.8H320.5M66.9 145.6V7.5M131.6 145.6V7.5M196.2 145.6V7.5M260.9 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><rect x='52.4' y='64' width='29.1' height='75.4' style='stroke:none;fill:#595959'/><rect x='84.7' y='13.8' width='29.1' height='125.6' style='stroke:none;fill:#595959'/><rect x='117' y='38.9' width='29.1' height='100.5' style='stroke:none;fill:#595959'/><rect x='149.4' y='89.1' width='29.1' height='50.2' style='stroke:none;fill:#595959'/><rect x='181.7' y='38.9' width='29.1' height='100.5' style='stroke:none;fill:#595959'/><rect x='214' y='64' width='29.1' height='75.4' style='stroke:none;fill:#595959'/><rect x='246.3' y='13.8' width='29.1' height='125.6' style='stroke:none;fill:#595959'/><rect x='278.7' y='89.1' width='29.1' height='50.2' style='stroke:none;fill:#595959'/><\/g><text x='32.9' y='144.6' text-anchor='end' style='fill:#4D4D4D'>0<\/text><text x='32.9' y='119.4' text-anchor='end' style='fill:#4D4D4D'>1<\/text><text x='32.9' y='94.3' text-anchor='end' style='fill:#4D4D4D'>2<\/text><text x='32.9' y='69.2' text-anchor='end' style='fill:#4D4D4D'>3<\/text><text x='32.9' y='44.1' text-anchor='end' style='fill:#4D4D4D'>4<\/text><text x='32.9' y='19' text-anchor='end' style='fill:#4D4D4D'>5<\/text><path d='M35.9 139.3H39.6M35.9 114.2H39.6M35.9 89.1H39.6M35.9 64H39.6M35.9 38.9H39.6M35.9 13.8H39.6M66.9 149.4V145.6M131.6 149.4V145.6M196.2 149.4V145.6M260.9 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='66.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W01<\/text><text x='131.6' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W03<\/text><text x='196.2' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W05<\/text><text x='260.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W07<\/text><text x='180.1' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>sold<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='56.5' y='7.5' width='200.9' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='56.5' y='7.5' width='200.9' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M56.5 122.3H257.4M56.5 79.5H257.4M56.5 36.8H257.4M88.9 145.6V7.5M135.5 145.6V7.5M182 145.6V7.5M228.6 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M56.5 143.6H257.4M56.5 100.9H257.4M56.5 58.2H257.4M56.5 15.5H257.4M65.6 145.6V7.5M112.2 145.6V7.5M158.8 145.6V7.5M205.3 145.6V7.5M251.9 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><polyline points='65.6,31.7 69.2,48.8 72.8,24.9 76.4,23.1 80,51.4 83.6,62.5 87.1,51.4 90.7,63.3 94.3,42.8 97.9,73.6 101.5,72.7 105,84.7 108.6,98.3' style='stroke-width:1.4;stroke:#F8766D;stroke-linecap:butt'/><polyline points='112.2,94.9 115.8,120.6 119.4,91.5 123,109.4 126.5,93.2 130.1,113.7 133.7,129.1 137.3,118 140.9,135.1 144.4,139.3 148,123.1 151.6,129.9 155.2,124' style='stroke-width:1.4;stroke:#7CAE00;stroke-linecap:butt'/><polyline points='158.8,121.4 162.3,124.8 165.9,121.4 169.5,112.9 173.1,94.1 176.7,117.1 180.2,89.8 183.8,86.4 187.4,72.7 191,80.4 194.6,66.7 198.2,61.6 201.7,63.3' style='stroke-width:1.4;stroke:#00BFC4;stroke-linecap:butt'/><polyline points='205.3,38.5 208.9,33.4 212.5,32.5 216.1,18 219.7,24 223.2,38.5 226.8,28.3 230.4,31.7 234,21.4 237.6,21.4 241.1,14.6 244.7,24 248.3,13.8' style='stroke-width:1.4;stroke:#C77CFF;stroke-linecap:butt'/><\/g><text x='49.8' y='148.8' text-anchor='end' style='fill:#4D4D4D'>150<\/text><text x='49.8' y='106.1' text-anchor='end' style='fill:#4D4D4D'>200<\/text><text x='49.8' y='63.4' text-anchor='end' style='fill:#4D4D4D'>250<\/text><text x='49.8' y='20.7' text-anchor='end' style='fill:#4D4D4D'>300<\/text><path d='M52.8 143.6H56.5M52.8 100.9H56.5M52.8 58.2H56.5M52.8 15.5H56.5M65.6 149.4V145.6M112.2 149.4V145.6M158.8 149.4V145.6M205.3 149.4V145.6M251.9 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='65.6' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W01<\/text><text x='112.2' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W14<\/text><text x='158.8' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W27<\/text><text x='205.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W40<\/text><text x='251.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W01<\/text><text x='157' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>.mean<\/text><rect x='272.4' y='24.2' width='48.1' height='104.8' style='stroke:none;fill:#FFFFFF'/><text x='279.9' y='43.5'>.id<\/text><rect x='279.9' y='52.3' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><line x1='281.6' y1='61' x2='295.4' y2='61' style='stroke-width:1.4;stroke:#F8766D;stroke-linecap:butt'/><rect x='279.9' y='69.6' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><line x1='281.6' y1='78.3' x2='295.4' y2='78.3' style='stroke-width:1.4;stroke:#7CAE00;stroke-linecap:butt'/><rect x='279.9' y='86.9' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><line x1='281.6' y1='95.5' x2='295.4' y2='95.5' style='stroke-width:1.4;stroke:#00BFC4;stroke-linecap:butt'/><rect x='279.9' y='104.2' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><line x1='281.6' y1='112.8' x2='295.4' y2='112.8' style='stroke-width:1.4;stroke:#C77CFF;stroke-linecap:butt'/><text x='304.6' y='66.2'>1<\/text><text x='304.6' y='83.4'>2<\/text><text x='304.6' y='100.7'>3<\/text><text x='304.6' y='118'>4<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='52.5' y='7.5' width='268' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='52.5' y='7.5' width='268' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M52.5 133.7H320.5M52.5 93.4H320.5M52.5 53.1H320.5M52.5 12.8H320.5M104.8 145.6V7.5M187.3 145.6V7.5M269 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M52.5 113.5H320.5M52.5 73.2H320.5M52.5 32.9H320.5M63.1 145.6V7.5M146.5 145.6V7.5M228.2 145.6V7.5M309.9 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><polyline points='64.7,32.3 66.3,27 67.9,39.4 69.4,19.6 71,36.1 72.6,51.7 74.2,44 75.7,47.6 77.3,54.4 78.9,68.4 80.4,56.7 82,74 83.6,89.6 85.2,110.1 86.7,83.1 88.3,99.5 89.9,103.9 91.4,98.6 93,103.8 94.6,109 96.2,108.5 97.7,111.3 99.3,118.9 100.9,139.3 102.4,113.9 104,119.9 105.6,118.6 107.2,129.4 108.7,116.9 110.3,104.3 111.9,91 113.4,101 115,90.9 116.6,89.6 118.2,97.2 119.7,82.2 121.3,76.2 122.9,66.8 124.4,50.2 126,48.2 127.6,51.7 129.2,47.2 130.7,33.9 132.3,31 133.9,39.4 135.4,36.5 137,24 138.6,17.9 140.2,25.5 141.7,15.4 143.3,20.6 144.9,31.4 146.5,24.5 148,40.9 149.6,18.7 151.2,17.4 152.7,44.4 154.3,55.2 155.9,45.1 157.5,56.7 159,37.7 160.6,67 162.2,66.6 163.7,78.2 165.3,91.5 166.9,88.6 168.5,113.1 170,86 171.6,103.3 173.2,88.3 174.8,108 176.3,122.9 177.9,112.8 179.5,129.2 181,133.6 182.6,118.6 184.2,125.4 185.8,120.1 187.3,118 188.9,121.6 190.5,118.7 192,111 193.6,93.7 195.2,115.8 196.8,90.3 198.3,87.4 199.9,74.9 201.5,82.5 203,69.9 204.6,65.4 206.2,67.4 207.8,44.4 209.3,39.9 210.9,39.4 212.5,26.1 214,32.1 215.6,46.1 217.2,36.8 218.8,40.3 220.3,31 221.9,31.4 223.5,25.3 225,34.5 226.6,25.1 228.2,35.2 229.8,13.8 231.3,27 232.9,29 234.5,38.2 236.1,30.4 237.6,57.4 239.2,61 240.8,48.4 242.3,74.5 243.9,75.7 245.5,84.1 247.1,88.5 248.6,93.6 250.2,91.6 251.8,103.2 253.3,110.8 254.9,97.4 256.5,116.3 258,119.1 259.6,120.2 261.2,114.1 262.8,123.3 264.3,122.9 265.9,128.9 267.5,124.4 269,119.1 270.6,122.7 272.2,109.3 273.8,125.8 275.3,103.5 276.9,116.8 278.5,100.2 280.1,96.5 281.6,92.8 283.2,81.1 284.8,93.5 286.3,57.6 287.9,78.9 289.5,62.3 291.1,63.5 292.6,55 294.2,22.3 295.8,38.7 297.3,47.1 298.9,48.3 300.5,25.3 302.1,28 303.6,30 305.2,36 306.8,41.1 308.4,38.3' style='stroke-width:1.4;stroke-linecap:butt'/><\/g><text x='45.8' y='118.7' text-anchor='end' style='fill:#4D4D4D'>-50<\/text><text x='45.8' y='78.4' text-anchor='end' style='fill:#4D4D4D'>0<\/text><text x='45.8' y='38.1' text-anchor='end' style='fill:#4D4D4D'>50<\/text><path d='M48.8 113.5H52.5M48.8 73.2H52.5M48.8 32.9H52.5M63.1 149.4V145.6M146.5 149.4V145.6M228.2 149.4V145.6M309.9 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='63.1' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2022 W52<\/text><text x='146.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2024 W01<\/text><text x='228.2' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W01<\/text><text x='309.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W01<\/text><text x='186.5' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>.innov<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='56.5' y='7.5' width='264' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='56.5' y='7.5' width='264' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M56.5 141.6H320.5M56.5 103.8H320.5M56.5 66H320.5M56.5 28.1H320.5M98.8 145.6V7.5M159.4 145.6V7.5M220 145.6V7.5M280.6 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M56.5 122.7H320.5M56.5 84.9H320.5M56.5 47H320.5M56.5 9.2H320.5M68.5 145.6V7.5M129.1 145.6V7.5M189.7 145.6V7.5M250.3 145.6V7.5M310.9 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><polyline points='68.5,78.8 70.8,101.5 73.2,57.6 75.5,66.7 77.8,34.9 80.2,63.7 82.5,124.2 84.8,90.9 87.2,27.4 89.5,30.4 91.8,68.2 94.1,84.9 96.5,72.8 98.8,86.4 101.1,83.4 103.5,80.3 105.8,50.1 108.1,86.4 110.5,87.9 112.8,94 115.1,38 117.4,80.3 119.8,45.5 122.1,45.5 124.4,66.7 126.8,94 129.1,47 131.4,57.6 133.8,113.6 136.1,47 138.4,80.3 140.8,53.1 143.1,107.6 145.4,130.3 147.7,59.1 150.1,97 152.4,92.4 154.7,56.1 157.1,98.5 159.4,104.5 161.7,44 164.1,78.8 166.4,45.5 168.7,136.3 171,109.1 173.4,110.6 175.7,81.8 178,97 180.4,63.7 182.7,139.3 185,104.5 187.3,103 189.7,87.9 192,71.2 194.3,25.9 196.7,103 199,101.5 201.3,63.7 203.7,89.4 206,44 208.3,116.7 210.7,53.1 213,124.2 215.3,22.8 217.7,80.3 220,92.4 222.3,97 224.6,57.6 227,68.2 229.3,89.4 231.6,80.3 234,100 236.3,113.6 238.6,78.8 240.9,63.7 243.3,95.5 245.6,77.3 247.9,104.5 250.3,109.1 252.6,86.4 254.9,45.5 257.3,90.9 259.6,101.5 261.9,128.8 264.2,116.7 266.6,124.2 268.9,110.6 271.2,119.7 273.6,74.3 275.9,90.9 278.2,124.2 280.6,109.1 282.9,80.3 285.2,66.7 287.6,63.7 289.9,86.4 292.2,13.8 294.6,103 296.9,56.1 299.2,94 301.5,63.7 303.9,87.9 306.2,95.5 308.5,87.9' style='stroke-width:1.4;stroke-linecap:butt'/><\/g><text x='49.8' y='127.9' text-anchor='end' style='fill:#4D4D4D'>75<\/text><text x='49.8' y='90.1' text-anchor='end' style='fill:#4D4D4D'>100<\/text><text x='49.8' y='52.2' text-anchor='end' style='fill:#4D4D4D'>125<\/text><text x='49.8' y='14.4' text-anchor='end' style='fill:#4D4D4D'>150<\/text><path d='M52.8 122.7H56.5M52.8 84.9H56.5M52.8 47H56.5M52.8 9.2H56.5M68.5 149.4V145.6M129.1 149.4V145.6M189.7 149.4V145.6M250.3 149.4V145.6M310.9 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='68.5' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2024 W01<\/text><text x='129.1' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2024 W27<\/text><text x='189.7' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W01<\/text><text x='250.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W27<\/text><text x='310.9' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W01<\/text><text x='188.5' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>sold<\/text><\/svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 190'><style>text{font:15px sans-serif;fill:#000000;white-space:pre}g text:not([style]){paint-order:stroke;stroke:#EBEBEB;stroke-width:3px;stroke-linejoin:round}rect,line,polyline,polygon,path,circle{fill:none;stroke:#000000;stroke-linecap:round;stroke-linejoin:round}<\/style><rect x='0' y='0' width='328' height='190' style='stroke-width:1.4;stroke:#FFFFFF;fill:#FFFFFF'/><defs><clipPath id='c2'><rect x='56.5' y='7.5' width='169.8' height='138.2'/><\/clipPath><\/defs><g clip-path='url(#c2)'><rect x='56.5' y='7.5' width='169.8' height='138.2' style='stroke:none;fill:#EBEBEB'/><path d='M56.5 137.6H226.3M56.5 102.2H226.3M56.5 66.8H226.3M56.5 31.4H226.3M81.2 145.6V7.5M115.2 145.6V7.5M149.2 145.6V7.5M183.3 145.6V7.5M217.3 145.6V7.5' style='stroke-width:0.7;stroke:#FFFFFF;stroke-linecap:butt'/><path d='M56.5 119.9H226.3M56.5 84.5H226.3M56.5 49.1H226.3M56.5 13.8H226.3M64.2 145.6V7.5M98.2 145.6V7.5M132.2 145.6V7.5M166.3 145.6V7.5M200.3 145.6V7.5' style='stroke-width:1.4;stroke:#FFFFFF;stroke-linecap:butt'/><polyline points='64.2,135.8 66.8,139.3 69.5,134 72.1,121.7 74.7,121.7 77.3,118.1 79.9,128.7 82.5,123.4 85.2,123.4 87.8,130.5 90.4,118.1 93,127 95.6,121.7 98.2,123.4 100.8,128.7 103.5,128.7 106.1,116.3 108.7,123.4 111.3,125.2 113.9,111 116.6,105.7 119.2,116.3 121.8,102.2 124.4,111 127,109.3 129.6,118.1 132.2,118.1 134.9,100.4 137.5,91.6 140.1,95.1 142.7,100.4 145.3,96.9 147.9,104 150.6,112.8 153.2,104 155.8,105.7 158.4,100.4 161,89.8 163.6,91.6 166.3,102.2 168.9,109.3 171.5,111 174.1,114.6 176.7,116.3 179.3,114.6 181.9,119.9 184.6,121.7 187.2,107.5 189.8,107.5 192.4,107.5 195,107.5 197.7,104 200.3,107.5 202.9,98.7 205.5,107.5 208.1,100.4 210.7,111 213.3,121.7 216,121.7 218.6,121.7' style='stroke-width:1.4;stroke:#F8766D;stroke-linecap:butt'/><polyline points='64.2,65 66.8,42.1 69.5,70.4 72.1,96.9 74.7,56.2 77.3,65 79.9,68.6 82.5,63.3 85.2,93.4 87.8,73.9 90.4,36.8 93,68.6 95.6,31.4 98.2,56.2 100.8,84.5 103.5,127 106.1,45.6 108.7,79.2 111.3,81 113.9,50.9 116.6,29.7 119.2,86.3 121.8,68.6 124.4,79.2 127,91.6 129.6,84.5 132.2,52.7 134.9,27.9 137.5,132.3 140.1,105.7 142.7,77.4 145.3,52.7 147.9,73.9 150.6,31.4 153.2,59.8 155.8,91.6 158.4,93.4 161,52.7 163.6,58 166.3,63.3 168.9,77.4 171.5,66.8 174.1,86.3 176.7,27.9 179.3,102.2 181.9,79.2 184.6,79.2 187.2,13.8 189.8,95.1 192.4,47.4 195,65 197.7,79.2 200.3,54.4 202.9,63.3 205.5,65 208.1,82.7 210.7,43.8 213.3,65 216,70.4 218.6,36.8' style='stroke-width:1.4;stroke:#00BFC4;stroke-linecap:butt'/><\/g><text x='49.8' y='125.1' text-anchor='end' style='fill:#4D4D4D'>60<\/text><text x='49.8' y='89.7' text-anchor='end' style='fill:#4D4D4D'>80<\/text><text x='49.8' y='54.3' text-anchor='end' style='fill:#4D4D4D'>100<\/text><text x='49.8' y='19' text-anchor='end' style='fill:#4D4D4D'>120<\/text><path d='M52.8 119.9H56.5M52.8 84.5H56.5M52.8 49.1H56.5M52.8 13.8H56.5M64.2 149.4V145.6M98.2 149.4V145.6M132.2 149.4V145.6M166.3 149.4V145.6M200.3 149.4V145.6' style='stroke-width:1.4;stroke:#333333;stroke-linecap:butt'/><text x='64.2' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W01<\/text><text x='98.2' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W14<\/text><text x='132.2' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W27<\/text><text x='166.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2025 W40<\/text><text x='200.3' y='162.8' text-anchor='middle' style='fill:#4D4D4D'>2026 W01<\/text><text x='141.4' y='179.7' text-anchor='middle'>week<\/text><text transform='translate(17.9,76.6) rotate(-90)' text-anchor='middle'>sold<\/text><rect x='241.2' y='41.5' width='79.3' height='70.2' style='stroke:none;fill:#FFFFFF'/><text x='248.7' y='60.7'>shop<\/text><rect x='248.7' y='69.6' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><line x1='250.4' y1='78.3' x2='264.3' y2='78.3' style='stroke-width:1.4;stroke:#F8766D;stroke-linecap:butt'/><rect x='248.7' y='86.9' width='17.3' height='17.3' style='stroke:none;fill:#EBEBEB'/><line x1='250.4' y1='95.5' x2='264.3' y2='95.5' style='stroke-width:1.4;stroke:#00BFC4;stroke-linecap:butt'/><text x='273.5' y='83.4'>Oslo<\/text><text x='273.5' y='100.7'>Rome<\/text><\/svg>"
+  ],
+  "cards": [
+    {
+      "id": "fc-001",
+      "topic": "index_by()",
+      "title": "Half a week at the end",
+      "data": [],
+      "model": [
+        "days: day, sold; 31 rows, one for each day, 2 March to 1 April"
+      ],
+      "code": [
+        "days |>",
+        "  as_tsibble(index = day) |>",
+        "  index_by(week =",
+        "    yearweek(day)) |>",
+        "  summarise(sold = sum(sold))"
+      ],
+      "ask": "The shop sells about 100 pieces each day. What does the last week show?",
+      "right": "307",
+      "why": "The days end on a Wednesday, so the last week has three of them. In the table it looks like a crash, and a model learns it as one. Count the days and keep only full weeks.",
+      "wrong": [
+        {
+          "text": "689",
+          "code": [
+            "days |>",
+            "  as_tsibble(index = day) |>",
+            "  index_by(week =",
+            "    yearweek(day)) |>",
+            "  summarise(sold = sum(sold),",
+            "    days = n()) |>",
+            "  filter(days == 7)"
+          ],
+          "why": "That is the last full week. It needs days = n() and a filter.",
+          "cols": [
+            "week",
+            "sold",
+            "days"
+          ],
+          "rows": [
+            [
+              "2026 W10",
+              "702",
+              "7"
+            ],
+            [
+              "2026 W11",
+              "701",
+              "7"
+            ],
+            [
+              "2026 W12",
+              "723",
+              "7"
+            ],
+            [
+              "2026 W13",
+              "689",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "716",
+          "code": [
+            "days |>",
+            "  as_tsibble(index = day) |>",
+            "  index_by(week =",
+            "    yearweek(day)) |>",
+            "  summarise(sold =",
+            "    round(7 * mean(sold)))"
+          ],
+          "why": "That is the mean of the three days, times 7. sum() adds only what is there.",
+          "cols": [
+            "week",
+            "sold"
+          ],
+          "rows": [
+            [
+              "2026 W10",
+              "702"
+            ],
+            [
+              "2026 W11",
+              "701"
+            ],
+            [
+              "2026 W12",
+              "723"
+            ],
+            [
+              "2026 W13",
+              "689"
+            ],
+            [
+              "2026 W14",
+              "716"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "day",
+            "sold"
+          ],
+          "rows": [
+            [
+              "2026-03-29",
+              "93"
+            ],
+            [
+              "2026-03-30",
+              "98"
+            ],
+            [
+              "2026-03-31",
+              "102"
+            ],
+            [
+              "2026-04-01",
+              "107"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "day",
+            "sold"
+          ],
+          "rows": [
+            [
+              "2026-03-29",
+              "93"
+            ],
+            [
+              "2026-03-30",
+              "98"
+            ],
+            [
+              "2026-03-31",
+              "102"
+            ],
+            [
+              "2026-04-01",
+              "107"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "day",
+            "sold",
+            "week"
+          ],
+          "rows": [
+            [
+              "2026-03-29",
+              "93",
+              "2026 W13"
+            ],
+            [
+              "2026-03-30",
+              "98",
+              "2026 W14"
+            ],
+            [
+              "2026-03-31",
+              "102",
+              "2026 W14"
+            ],
+            [
+              "2026-04-01",
+              "107",
+              "2026 W14"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "week",
+            "sold"
+          ],
+          "rows": [
+            [
+              "2026 W10",
+              "702"
+            ],
+            [
+              "2026 W11",
+              "701"
+            ],
+            [
+              "2026 W12",
+              "723"
+            ],
+            [
+              "2026 W13",
+              "689"
+            ],
+            [
+              "2026 W14",
+              "307"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the forecast for the next week",
+          "code": [
+            "days |>",
+            "  as_tsibble(index = day) |>",
+            "  index_by(week =",
+            "    yearweek(day)) |>",
+            "  summarise(sold = sum(sold)) |>",
+            "  model(NAIVE(sold)) |>",
+            "  forecast(h = 1) |>",
+            "  as_tibble() |>",
+            "  select(week, .mean)"
+          ],
+          "say": "A forecast that starts from the last week starts from half a week.",
+          "cols": [
+            "week",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "2026 W15",
+              "307"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "how many days each week has",
+          "code": [
+            "days |>",
+            "  as_tsibble(index = day) |>",
+            "  index_by(week =",
+            "    yearweek(day)) |>",
+            "  summarise(sold = sum(sold),",
+            "    days = n())"
+          ],
+          "say": "Look at the first week too. It is often cut as well.",
+          "cols": [
+            "week",
+            "sold",
+            "days"
+          ],
+          "rows": [
+            [
+              "2026 W10",
+              "702",
+              "7"
+            ],
+            [
+              "2026 W11",
+              "701",
+              "7"
+            ],
+            [
+              "2026 W12",
+              "723",
+              "7"
+            ],
+            [
+              "2026 W13",
+              "689",
+              "7"
+            ],
+            [
+              "2026 W14",
+              "307",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fc-002",
+      "topic": "fill_gaps()",
+      "title": "The weeks that are not there",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "week",
+            "sold"
+          ],
+          "rows": [
+            [
+              "2026 W01",
+              "4"
+            ],
+            [
+              "2026 W02",
+              "2"
+            ],
+            [
+              "2026 W04",
+              "6"
+            ],
+            [
+              "2026 W05",
+              "3"
+            ],
+            [
+              "2026 W08",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  fill_gaps(sold = 0) |>",
+        "  as_tibble() |>",
+        "  summarise(mean = mean(sold))"
+      ],
+      "ask": "A week without a sale has no row. How many pieces go in a mean week?",
+      "right": "2.5",
+      "why": "Three weeks are missing, and missing means nothing sold. fill_gaps(sold = 0) writes them down, so 20 pieces are shared by eight weeks. Without it you order too much of everything that sells rarely.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "sales |>",
+            "  as_tibble() |>",
+            "  summarise(mean = mean(sold))"
+          ],
+          "why": "That is 20 pieces in five weeks. The weeks without a sale are left out.",
+          "cols": [
+            "mean"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "NA",
+          "code": [
+            "sales |>",
+            "  fill_gaps() |>",
+            "  as_tibble() |>",
+            "  summarise(mean = mean(sold))"
+          ],
+          "why": "Without a value the new weeks hold NA, and the mean is NA too.",
+          "cols": [
+            "mean"
+          ],
+          "rows": [
+            [
+              "NA"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "week",
+            "sold"
+          ],
+          "rows": [
+            [
+              "2026 W01",
+              "4"
+            ],
+            [
+              "2026 W02",
+              "2"
+            ],
+            [
+              "2026 W04",
+              "6"
+            ],
+            [
+              "2026 W05",
+              "3"
+            ],
+            [
+              "2026 W08",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "A row for each week from the first to the last.",
+          "cols": [
+            "week",
+            "sold"
+          ],
+          "rows": [
+            [
+              "2026 W01",
+              "4"
+            ],
+            [
+              "2026 W02",
+              "2"
+            ],
+            [
+              "2026 W03",
+              "0"
+            ],
+            [
+              "2026 W04",
+              "6"
+            ],
+            [
+              "2026 W05",
+              "3"
+            ],
+            [
+              "2026 W06",
+              "0"
+            ],
+            [
+              "2026 W07",
+              "0"
+            ],
+            [
+              "2026 W08",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "week",
+            "sold"
+          ],
+          "rows": [
+            [
+              "2026 W01",
+              "4"
+            ],
+            [
+              "2026 W02",
+              "2"
+            ],
+            [
+              "2026 W03",
+              "0"
+            ],
+            [
+              "2026 W04",
+              "6"
+            ],
+            [
+              "2026 W05",
+              "3"
+            ],
+            [
+              "2026 W06",
+              "0"
+            ],
+            [
+              "2026 W07",
+              "0"
+            ],
+            [
+              "2026 W08",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "mean"
+          ],
+          "rows": [
+            [
+              "2.5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a model with gaps",
+          "code": [
+            "sales |>",
+            "  model(NAIVE(sold))"
+          ],
+          "say": "fable refuses gaps, but only with a warning: the model is empty, and the code goes on.",
+          "cols": [
+            "NAIVE(sold)"
+          ],
+          "rows": [
+            [
+              "<NULL model>"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": [],
+          "says": "1 error encountered for NAIVE(sold)"
+        },
+        {
+          "label": "which weeks are missing",
+          "code": [
+            "sales |>",
+            "  count_gaps()"
+          ],
+          "say": "From where to where, and how many weeks.",
+          "cols": [
+            ".from",
+            ".to",
+            ".n"
+          ],
+          "rows": [
+            [
+              "2026 W03",
+              "2026 W03",
+              "1"
+            ],
+            [
+              "2026 W06",
+              "2026 W07",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "when a gap means \"not known\"",
+          "code": [
+            "sales |>",
+            "  fill_gaps()"
+          ],
+          "say": "If the till was broken, leave NA. A 0 would be a lie then.",
+          "cols": [
+            "week",
+            "sold"
+          ],
+          "rows": [
+            [
+              "2026 W01",
+              "4"
+            ],
+            [
+              "2026 W02",
+              "2"
+            ],
+            [
+              "2026 W03",
+              "NA"
+            ],
+            [
+              "2026 W04",
+              "6"
+            ],
+            [
+              "2026 W05",
+              "3"
+            ],
+            [
+              "2026 W06",
+              "NA"
+            ],
+            [
+              "2026 W07",
+              "NA"
+            ],
+            [
+              "2026 W08",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the mean week, with the empty ones",
+        "why": "First the missing weeks, then the mean.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "mean"
+          ],
+          "rows": [
+            [
+              "2.5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "week",
+            "sold"
+          ],
+          "rows": [
+            [
+              "2026 W01",
+              "4"
+            ],
+            [
+              "2026 W02",
+              "2"
+            ],
+            [
+              "2026 W04",
+              "6"
+            ],
+            [
+              "2026 W05",
+              "3"
+            ],
+            [
+              "2026 W08",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "fill_gaps(sold = 0)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "as_tibble()"
+            ],
+            "why": "First the missing weeks: after this line it is no tsibble any more."
+          },
+          {
+            "code": [
+              "summarise(mean = mean(sold))"
+            ],
+            "why": "The weeks without a sale are not in it yet."
+          },
+          {
+            "code": [
+              "fill_gaps()"
+            ],
+            "why": "The new weeks are NA, and then so is the mean."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "week",
+              "sold"
+            ],
+            "rows": [
+              [
+                "2026 W01",
+                "4"
+              ],
+              [
+                "2026 W02",
+                "2"
+              ],
+              [
+                "2026 W03",
+                "0"
+              ],
+              [
+                "2026 W04",
+                "6"
+              ],
+              [
+                "2026 W05",
+                "3"
+              ],
+              [
+                "2026 W06",
+                "0"
+              ],
+              [
+                "2026 W07",
+                "0"
+              ],
+              [
+                "2026 W08",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "week",
+              "sold"
+            ],
+            "rows": [
+              [
+                "2026 W01",
+                "4"
+              ],
+              [
+                "2026 W02",
+                "2"
+              ],
+              [
+                "2026 W03",
+                "0"
+              ],
+              [
+                "2026 W04",
+                "6"
+              ],
+              [
+                "2026 W05",
+                "3"
+              ],
+              [
+                "2026 W06",
+                "0"
+              ],
+              [
+                "2026 W07",
+                "0"
+              ],
+              [
+                "2026 W08",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "mean"
+            ],
+            "rows": [
+              [
+                "2.5"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "do you need `tidyr::complete()` for a `tbl_df`/`data.frame`?"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "week",
+              "mean"
+            ],
+            "rows": [
+              [
+                "2026 W01",
+                "4"
+              ],
+              [
+                "2026 W02",
+                "2"
+              ],
+              [
+                "2026 W03",
+                "0"
+              ],
+              [
+                "2026 W04",
+                "6"
+              ],
+              [
+                "2026 W05",
+                "3"
+              ],
+              [
+                "2026 W06",
+                "0"
+              ],
+              [
+                "2026 W07",
+                "0"
+              ],
+              [
+                "2026 W08",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "week",
+              "sold"
+            ],
+            "rows": [
+              [
+                "2026 W01",
+                "4"
+              ],
+              [
+                "2026 W02",
+                "2"
+              ],
+              [
+                "2026 W03",
+                "0"
+              ],
+              [
+                "2026 W04",
+                "6"
+              ],
+              [
+                "2026 W05",
+                "3"
+              ],
+              [
+                "2026 W06",
+                "0"
+              ],
+              [
+                "2026 W07",
+                "0"
+              ],
+              [
+                "2026 W08",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "week",
+              "sold"
+            ],
+            "rows": [
+              [
+                "2026 W01",
+                "4"
+              ],
+              [
+                "2026 W02",
+                "2"
+              ],
+              [
+                "2026 W04",
+                "6"
+              ],
+              [
+                "2026 W05",
+                "3"
+              ],
+              [
+                "2026 W08",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "week",
+              "mean"
+            ],
+            "rows": [
+              [
+                "2026 W01",
+                "4"
+              ],
+              [
+                "2026 W02",
+                "2"
+              ],
+              [
+                "2026 W04",
+                "6"
+              ],
+              [
+                "2026 W05",
+                "3"
+              ],
+              [
+                "2026 W08",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "week",
+              "sold"
+            ],
+            "rows": [
+              [
+                "2026 W01",
+                "4"
+              ],
+              [
+                "2026 W02",
+                "2"
+              ],
+              [
+                "2026 W03",
+                "NA"
+              ],
+              [
+                "2026 W04",
+                "6"
+              ],
+              [
+                "2026 W05",
+                "3"
+              ],
+              [
+                "2026 W06",
+                "NA"
+              ],
+              [
+                "2026 W07",
+                "NA"
+              ],
+              [
+                "2026 W08",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fc-003",
+      "topic": "interpolate()",
+      "title": "Last year the shop was closed",
+      "data": [],
+      "model": [
+        "sales: week, sold; 104 rows, two years; closed for works in 2025 W10 and W11"
+      ],
+      "code": [
+        "sales |>",
+        "  model(SNAIVE(sold)) |>",
+        "  forecast(h = 12) |>",
+        "  as_tibble() |>",
+        "  select(week, .mean) |>",
+        "  slice(9:12)"
+      ],
+      "ask": "In March 2025 the shop was closed for two weeks. What does \"the same week last year\" promise for 2026 W10?",
+      "right": "0",
+      "why": "SNAIVE() repeats last year, the closed weeks too. An empty week that will not come again is not a sale of 0: make it NA and let a model fill it.",
+      "wrong": [
+        {
+          "text": "221",
+          "code": [
+            "sales |>",
+            "  mutate(sold = na_if(sold, 0)) |>",
+            "  model(TSLM(sold ~ season())) |>",
+            "  interpolate(sales |>",
+            "    mutate(sold =",
+            "      na_if(sold, 0))) |>",
+            "  model(SNAIVE(sold)) |>",
+            "  forecast(h = 12) |>",
+            "  as_tibble() |>",
+            "  mutate(.mean = round(.mean)) |>",
+            "  select(week, .mean) |>",
+            "  slice(9:12)"
+          ],
+          "why": "That needs na_if() and interpolate() first. Then the closed weeks get the value of a normal year.",
+          "cols": [
+            "week",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "2026 W09",
+              "219"
+            ],
+            [
+              "2026 W10",
+              "221"
+            ],
+            [
+              "2026 W11",
+              "201"
+            ],
+            [
+              "2026 W12",
+              "206"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "196",
+          "code": [
+            "sales |>",
+            "  model(MEAN(sold)) |>",
+            "  forecast(h = 12) |>",
+            "  as_tibble() |>",
+            "  mutate(.mean = round(.mean)) |>",
+            "  select(week, .mean) |>",
+            "  slice(9:12)"
+          ],
+          "why": "That is the mean of all weeks. It knows no season, and the two zeros pull it down.",
+          "cols": [
+            "week",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "2026 W09",
+              "196"
+            ],
+            [
+              "2026 W10",
+              "196"
+            ],
+            [
+              "2026 W11",
+              "196"
+            ],
+            [
+              "2026 W12",
+              "196"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "svg": 1
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "SNAIVE(sold)"
+          ],
+          "rows": [
+            [
+              "<SNAIVE>"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "svg": 2
+        },
+        {
+          "line": 4,
+          "note": "",
+          "svg": 2
+        },
+        {
+          "line": 5,
+          "note": "",
+          "svg": 2
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "week",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "2026 W09",
+              "219"
+            ],
+            [
+              "2026 W10",
+              "0"
+            ],
+            [
+              "2026 W11",
+              "0"
+            ],
+            [
+              "2026 W12",
+              "206"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the closed weeks, filled",
+          "code": [
+            "sales |>",
+            "  mutate(sold = na_if(sold, 0)) |>",
+            "  model(TSLM(sold ~ season())) |>",
+            "  interpolate(sales |>",
+            "    mutate(sold =",
+            "      na_if(sold, 0))) |>",
+            "  filter_index(\"2025 W09\" ~",
+            "    \"2025 W12\")"
+          ],
+          "say": "Only the NA are filled. What was sold stays as it was.",
+          "cols": [
+            "week",
+            "sold"
+          ],
+          "rows": [
+            [
+              "2025 W09",
+              "219"
+            ],
+            [
+              "2025 W10",
+              "221"
+            ],
+            [
+              "2025 W11",
+              "201"
+            ],
+            [
+              "2025 W12",
+              "206"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fc-004",
+      "topic": "SNAIVE()",
+      "title": "The forecast that a model has to beat",
+      "data": [],
+      "model": [
+        "sales: week, sold; 156 rows, three years, high in winter"
+      ],
+      "code": [
+        "sales |>",
+        "  filter_index(~ \"2025 W39\") |>",
+        "  model(SNAIVE(sold)) |>",
+        "  forecast(h = 13) |>",
+        "  accuracy(sales) |>",
+        "  select(.model, MAE)"
+      ],
+      "ask": "\"The same week last year\" costs nothing. How many pieces a week is it wrong, in the last quarter?",
+      "right": "15",
+      "why": "SNAIVE() knows the season, but not that sales grow. Any model that is not better than this is not worth its work, so measure it first.",
+      "wrong": [
+        {
+          "text": "50",
+          "code": [
+            "sales |>",
+            "  filter_index(~ \"2025 W39\") |>",
+            "  model(NAIVE(sold)) |>",
+            "  forecast(h = 13) |>",
+            "  accuracy(sales) |>",
+            "  select(.model, MAE)"
+          ],
+          "why": "That is NAIVE(): the last week again and again. It misses the whole winter.",
+          "cols": [
+            ".model",
+            "MAE"
+          ],
+          "rows": [
+            [
+              "NAIVE(sold)",
+              "49.77"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "12",
+          "code": [
+            "sales |>",
+            "  filter_index(~ \"2025 W39\") |>",
+            "  model(SNAIVE(sold ~ drift())) |>",
+            "  forecast(h = 13) |>",
+            "  accuracy(sales) |>",
+            "  select(.model, MAE)"
+          ],
+          "why": "That is with drift(): last year plus the growth of a year.",
+          "cols": [
+            ".model",
+            "MAE"
+          ],
+          "rows": [
+            [
+              "SNAIVE(sold ~ drift())",
+              "11.65"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "svg": 3
+        },
+        {
+          "line": 2,
+          "note": "The last 13 weeks are hidden from the model.",
+          "svg": 4
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "SNAIVE(sold)"
+          ],
+          "rows": [
+            [
+              "<SNAIVE>"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "svg": 5
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            ".model",
+            ".type",
+            "MAE",
+            "RMSE"
+          ],
+          "rows": [
+            [
+              "SNAIVE(sold)",
+              "Test",
+              "15.38",
+              "19.08"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            ".model",
+            "MAE"
+          ],
+          "rows": [
+            [
+              "SNAIVE(sold)",
+              "15.38"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "all three, drawn",
+          "code": [
+            "sales |>",
+            "  filter_index(~ \"2025 W39\") |>",
+            "  model(week = NAIVE(sold),",
+            "    year = SNAIVE(sold)) |>",
+            "  forecast(h = 13) |>",
+            "  ggplot(aes(week, .mean,",
+            "    colour = .model)) +",
+            "  geom_line() +",
+            "  geom_point(aes(y = sold),",
+            "    filter_index(sales,",
+            "      \"2025 W40\" ~ .),",
+            "    colour = \"grey40\")"
+          ],
+          "say": "The points are what was sold. Last year runs beside them, a little too low.",
+          "svg": 6
+        }
+      ]
+    },
+    {
+      "id": "fc-005",
+      "topic": "ETS()",
+      "title": "The winter that ETS() does not see",
+      "data": [],
+      "model": [
+        "sales: week, sold; 156 rows, three years, high in winter"
+      ],
+      "code": [
+        "sales |>",
+        "  model(ETS(sold)) |>",
+        "  forecast(h = 26) |>",
+        "  as_tibble() |>",
+        "  summarise(low = min(.mean),",
+        "    high = max(.mean))"
+      ],
+      "ask": "From winter to summer sales fall by 120 pieces. How far apart are the highest and the lowest week of this forecast?",
+      "right": "20",
+      "why": "ETS() works with a season of at most 24 steps, and weeks have 52. So it leaves the season out, and the line even rises a little while sales fall. The warning is easy to miss. With months it works; with weeks take waves, fourier().",
+      "wrong": [
+        {
+          "text": "109",
+          "code": [
+            "sales |>",
+            "  model(TSLM(sold ~ trend() +",
+            "    fourier(K = 2))) |>",
+            "  forecast(h = 26) |>",
+            "  as_tibble() |>",
+            "  summarise(low = min(.mean),",
+            "    high = max(.mean))"
+          ],
+          "why": "That needs waves: fourier(K = 2) has room for a season of 52 weeks.",
+          "cols": [
+            "low",
+            "high"
+          ],
+          "rows": [
+            [
+              "206.31",
+              "315.72"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "133",
+          "code": [
+            "sales |>",
+            "  model(SNAIVE(sold)) |>",
+            "  forecast(h = 26) |>",
+            "  as_tibble() |>",
+            "  summarise(low = min(.mean),",
+            "    high = max(.mean))"
+          ],
+          "why": "That is last year, with the luck of each single week in it.",
+          "cols": [
+            "low",
+            "high"
+          ],
+          "rows": [
+            [
+              "184",
+              "317"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "svg": 3
+        },
+        {
+          "line": 2,
+          "note": "The last letter stands for the season. N is none.",
+          "cols": [
+            "ETS(sold)"
+          ],
+          "rows": [
+            [
+              "<ETS(A,Ad,N)>"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": [],
+          "says": "Seasonal periods (`period`) of length greather than 24 are not supported by ETS. Seasonality will be ignored."
+        },
+        {
+          "line": 3,
+          "note": "",
+          "svg": 7
+        },
+        {
+          "line": 4,
+          "note": "",
+          "svg": 7
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "low",
+            "high"
+          ],
+          "rows": [
+            [
+              "288.75",
+              "309.23"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": [],
+          "says": "Seasonal periods (`period`) of length greather than 24 are not supported by ETS. Seasonality will be ignored."
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the same by month",
+          "code": [
+            "sales |>",
+            "  index_by(month =",
+            "    yearmonth(week)) |>",
+            "  summarise(sold = mean(sold)) |>",
+            "  model(ETS(sold))"
+          ],
+          "say": "The last letter is the season. With months it is no longer N, for none.",
+          "cols": [
+            "ETS(sold)"
+          ],
+          "rows": [
+            [
+              "<ETS(A,A,A)>"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "ask for the season",
+          "code": [
+            "sales |>",
+            "  model(ETS(sold ~ season(\"A\")))"
+          ],
+          "say": "Then there is no model at all, only NULL. The code goes on all the same.",
+          "cols": [
+            "ETS(sold ~ season(\"A\"))"
+          ],
+          "rows": [
+            [
+              "<NULL model>"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": [],
+          "says": "1 error encountered for ETS(sold ~ season(\"A\"))"
+        }
+      ]
+    },
+    {
+      "id": "fc-006",
+      "topic": "fourier(K = )",
+      "title": "A season from 52 numbers, or from four",
+      "data": [],
+      "model": [
+        "sales: week, sold; 156 rows, three years, high in winter"
+      ],
+      "code": [
+        "sales |>",
+        "  filter_index(~ \"2024 W52\") |>",
+        "  model(TSLM(sold ~ trend() +",
+        "    season())) |>",
+        "  glance() |>",
+        "  select(r_squared, df)"
+      ],
+      "ask": "season() gives each week of the year its own height. How many numbers does the model learn from 104 weeks?",
+      "right": "53",
+      "why": "51 for the weeks, one for the level and one for the trend: each week is learned from two values, luck included. R² looks splendid because of it. fourier(K = 2) draws the year with two waves and learns six numbers.",
+      "wrong": [
+        {
+          "text": "6",
+          "code": [
+            "sales |>",
+            "  filter_index(~ \"2024 W52\") |>",
+            "  model(TSLM(sold ~ trend() +",
+            "    fourier(K = 2))) |>",
+            "  glance() |>",
+            "  select(r_squared, df)"
+          ],
+          "why": "That is fourier(K = 2): a pair for each wave, the level and the trend.",
+          "cols": [
+            "r_squared",
+            "df"
+          ],
+          "rows": [
+            [
+              "0.95",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "sales |>",
+            "  filter_index(~ \"2024 W52\") |>",
+            "  model(TSLM(sold ~ trend())) |>",
+            "  glance() |>",
+            "  select(r_squared, df)"
+          ],
+          "why": "That is the line alone, without a season.",
+          "cols": [
+            "r_squared",
+            "df"
+          ],
+          "rows": [
+            [
+              "0.12",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "svg": 3
+        },
+        {
+          "line": 2,
+          "note": "",
+          "svg": 8
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "253.49"
+            ],
+            [
+              "trend()",
+              "0.4"
+            ],
+            [
+              "season()year2",
+              "-1.9"
+            ],
+            [
+              "season()year3",
+              "-15.8"
+            ],
+            [
+              "season()year52",
+              "-16.6"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "r_squared",
+            "adj_r_squared",
+            "df"
+          ],
+          "rows": [
+            [
+              "0.98",
+              "0.96",
+              "53"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "r_squared",
+            "df"
+          ],
+          "rows": [
+            [
+              "0.98",
+              "53"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the next year, which neither has seen",
+          "code": [
+            "sales |>",
+            "  filter_index(~ \"2024 W52\") |>",
+            "  model(weeks = TSLM(sold ~",
+            "      trend() + season()),",
+            "    waves = TSLM(sold ~",
+            "      trend() + fourier(K = 2))",
+            "  ) |>",
+            "  forecast(h = 52) |>",
+            "  accuracy(sales) |>",
+            "  select(.model, RMSE)"
+          ],
+          "say": "Two waves are closer, though their R² was lower.",
+          "cols": [
+            ".model",
+            "RMSE"
+          ],
+          "rows": [
+            [
+              "waves",
+              "11.2"
+            ],
+            [
+              "weeks",
+              "12.03"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "how many waves?",
+          "code": [
+            "sales |>",
+            "  model(k1 = TSLM(sold ~ trend() +",
+            "      fourier(K = 1)),",
+            "    k2 = TSLM(sold ~ trend() +",
+            "      fourier(K = 2)),",
+            "    k6 = TSLM(sold ~ trend() +",
+            "      fourier(K = 6))) |>",
+            "  glance() |>",
+            "  select(.model, r_squared, AICc)"
+          ],
+          "say": "Take the smallest AICc: one wave is enough here. R² only grows with K.",
+          "cols": [
+            ".model",
+            "r_squared",
+            "AICc"
+          ],
+          "rows": [
+            [
+              "k1",
+              "0.95",
+              "746.69"
+            ],
+            [
+              "k2",
+              "0.95",
+              "749.64"
+            ],
+            [
+              "k6",
+              "0.96",
+              "755.17"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fc-007",
+      "topic": "TSLM() with a holiday",
+      "title": "Easter moves",
+      "data": [
+        {
+          "name": "soon",
+          "cols": [
+            "week",
+            "easter"
+          ],
+          "rows": [
+            [
+              "2026 W13",
+              "0"
+            ],
+            [
+              "2026 W14",
+              "1"
+            ],
+            [
+              "2026 W15",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "model": [
+        "sales: week, easter, sold; 156 rows, three years of chocolate; easter is 1 in the week of Easter"
+      ],
+      "code": [
+        "sales |>",
+        "  model(TSLM(sold ~ easter)) |>",
+        "  forecast(soon) |>",
+        "  as_tibble() |>",
+        "  slice_max(.mean) |>",
+        "  select(week, .mean)"
+      ],
+      "ask": "Easter was in week 14, then 13, then 16. In 2026 it is in week 14 again. Where does the forecast put the best week?",
+      "right": "2026 W14",
+      "why": "A season counts weeks from January and cannot know Easter. A column can: 1 in the week of Easter, 0 in the others, and the same column for the weeks to come.",
+      "wrong": [
+        {
+          "text": "2026 W16",
+          "code": [
+            "sales |>",
+            "  model(SNAIVE(sold)) |>",
+            "  forecast(h = 20) |>",
+            "  as_tibble() |>",
+            "  slice_max(.mean) |>",
+            "  select(week, .mean)"
+          ],
+          "why": "That is last year again: the chocolate comes two weeks too late.",
+          "cols": [
+            "week",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "2026 W16",
+              "249"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2026 W13",
+          "code": [
+            "sales |>",
+            "  model(TSLM(sold ~ season())) |>",
+            "  forecast(h = 20) |>",
+            "  as_tibble() |>",
+            "  slice_max(.mean) |>",
+            "  select(week, .mean)"
+          ],
+          "why": "A season takes the mean of each week of the year, so the best of the three years wins. Each Easter leaves a small hill.",
+          "cols": [
+            "week",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "2026 W13",
+              "156.67"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "svg": 9
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "100.2"
+            ],
+            [
+              "easter",
+              "160.8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "svg": 10
+        },
+        {
+          "line": 4,
+          "note": "",
+          "svg": 10
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "week",
+            "easter",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "2026 W14",
+              "1",
+              "261"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "week",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "2026 W14",
+              "261"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the season, drawn",
+          "code": [
+            "sales |>",
+            "  model(TSLM(sold ~ season())) |>",
+            "  forecast(h = 20) |>",
+            "  ggplot(aes(week, .mean)) +",
+            "  geom_line()"
+          ],
+          "say": "One Easter became three small ones, and none of them is high enough.",
+          "svg": 11
+        },
+        {
+          "label": "without the column for 2026",
+          "code": [
+            "sales |>",
+            "  model(TSLM(sold ~ easter)) |>",
+            "  forecast(h = 3)"
+          ],
+          "say": "The model cannot guess when Easter is. What it learned from, it also needs for the future.",
+          "stop": "there is no column easter"
+        }
+      ]
+    },
+    {
+      "id": "fc-008",
+      "topic": "new_data()",
+      "title": "The plan for the next weeks",
+      "data": [],
+      "model": [
+        "sales: week, promo, sold; 52 rows, one year; promo is 1 in a week at a lower price"
+      ],
+      "code": [
+        "sales |>",
+        "  model(TSLM(sold ~ promo)) |>",
+        "  forecast(new_data(sales, 3) |>",
+        "    mutate(promo = c(0, 1, 0))) |>",
+        "  as_tibble() |>",
+        "  select(week, promo, .mean)"
+      ],
+      "ask": "A promotion is planned for the second of the next three weeks. How many pieces does the model expect in it?",
+      "right": "178",
+      "why": "The plan is part of the forecast. new_data() makes the next weeks, mutate() writes the plan into them. So you can also compare two plans before you spend the money.",
+      "wrong": [
+        {
+          "text": "91",
+          "code": [
+            "sales |>",
+            "  model(TSLM(sold ~ promo)) |>",
+            "  forecast(new_data(sales, 3) |>",
+            "    mutate(promo = 0)) |>",
+            "  as_tibble() |>",
+            "  select(week, promo, .mean)"
+          ],
+          "why": "That is a week without a promotion.",
+          "cols": [
+            "week",
+            "promo",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "2026 W01",
+              "0",
+              "91.19"
+            ],
+            [
+              "2026 W02",
+              "0",
+              "91.19"
+            ],
+            [
+              "2026 W03",
+              "0",
+              "91.19"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "108",
+          "code": [
+            "sales |>",
+            "  model(MEAN(sold)) |>",
+            "  forecast(h = 3) |>",
+            "  as_tibble() |>",
+            "  select(week, .mean)"
+          ],
+          "why": "That is the mean of all weeks, with and without a promotion.",
+          "cols": [
+            "week",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "2026 W01",
+              "107.92"
+            ],
+            [
+              "2026 W02",
+              "107.92"
+            ],
+            [
+              "2026 W03",
+              "107.92"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "svg": 12
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "91.19"
+            ],
+            [
+              "promo",
+              "87.01"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "One value for each of the three weeks.",
+          "cols": [
+            "week",
+            "promo",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "2026 W01",
+              "0",
+              "91.19"
+            ],
+            [
+              "2026 W02",
+              "1",
+              "178.2"
+            ],
+            [
+              "2026 W03",
+              "0",
+              "91.19"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "week",
+            "promo",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "2026 W01",
+              "0",
+              "91.19"
+            ],
+            [
+              "2026 W02",
+              "1",
+              "178.2"
+            ],
+            [
+              "2026 W03",
+              "0",
+              "91.19"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "week",
+            "promo",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "2026 W01",
+              "0",
+              "91.19"
+            ],
+            [
+              "2026 W02",
+              "1",
+              "178.2"
+            ],
+            [
+              "2026 W03",
+              "0",
+              "91.19"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "two plans beside each other",
+          "code": [
+            "sales |>",
+            "  model(TSLM(sold ~ promo)) |>",
+            "  forecast(scenarios(",
+            "    none = new_data(sales, 3) |>",
+            "      mutate(promo = 0),",
+            "    one = new_data(sales, 3) |>",
+            "      mutate(promo = c(0, 1, 0))",
+            "  )) |>",
+            "  as_tibble() |>",
+            "  summarise(sold = sum(.mean),",
+            "    .by = .scenario)"
+          ],
+          "say": "Is the difference worth the lower price? The next card shows why this model is still too hopeful.",
+          "cols": [
+            ".scenario",
+            "sold"
+          ],
+          "rows": [
+            [
+              "none",
+              "273.57"
+            ],
+            [
+              "one",
+              "360.58"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fc-009",
+      "topic": "lag() in a model",
+      "title": "What a promotion really brings",
+      "data": [],
+      "model": [
+        "sales: week, promo, sold; 52 rows, one year; promo is 1 in a week at a lower price"
+      ],
+      "code": [
+        "sales |>",
+        "  model(TSLM(sold ~ promo +",
+        "    lag(promo))) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "ask": "People stock up when it is cheap. How many pieces more does a promotion bring, with the week after it?",
+      "right": "33",
+      "why": "The week itself brings 77 more, the next one 44 fewer: part of it was only bought earlier. lag(promo) makes that second number visible. Without it the promotion looks more than twice as good as it is.",
+      "wrong": [
+        {
+          "text": "87",
+          "code": [
+            "sales |>",
+            "  model(TSLM(sold ~ promo)) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "why": "That is the week of the promotion alone, compared with all others, the weak weeks after it too.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "91.19"
+            ],
+            [
+              "promo",
+              "87.01"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "77",
+          "code": [
+            "sales |>",
+            "  model(TSLM(sold ~ promo +",
+            "    lag(promo))) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "why": "That is the week of the promotion, without the hole after it.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "101.32"
+            ],
+            [
+              "promo",
+              "76.88"
+            ],
+            [
+              "lag(promo)",
+              "-43.52"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "svg": 12
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "TSLM(sold ~ promo + lag(promo))"
+          ],
+          "rows": [
+            [
+              "<TSLM>"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "term",
+            "estimate",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "101.32",
+              "0"
+            ],
+            [
+              "promo",
+              "76.88",
+              "0"
+            ],
+            [
+              "lag(promo)",
+              "-43.52",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "101.32"
+            ],
+            [
+              "promo",
+              "76.88"
+            ],
+            [
+              "lag(promo)",
+              "-43.52"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "in euros",
+          "code": [
+            "sales |>",
+            "  model(TSLM(sold ~ promo +",
+            "    lag(promo))) |>",
+            "  tidy() |>",
+            "  as_tibble() |>",
+            "  summarise(more =",
+            "    round(sum(estimate[2:3])),",
+            "    eur = round(more * 4 - 180))"
+          ],
+          "say": "4 € are earned on a piece, and the promotion costs 180 €. With the week after it, it is a loss; without it you would have seen a gain.",
+          "cols": [
+            "more",
+            "eur"
+          ],
+          "rows": [
+            [
+              "33",
+              "-48"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fc-010",
+      "topic": "log() in a model",
+      "title": "A forecast that is a little too low",
+      "data": [],
+      "model": [
+        "sales: week, eur; 52 rows, one year; most weeks are small, a few very large"
+      ],
+      "code": [
+        "sales |>",
+        "  model(TSLM(log(eur) ~ 1)) |>",
+        "  forecast(h = 1) |>",
+        "  as_tibble() |>",
+        "  mutate(middle = median(eur)) |>",
+        "  select(.mean, middle)"
+      ],
+      "ask": "log() keeps a forecast above 0. What does fable give as .mean for the next week?",
+      "right": "210",
+      "why": "The way back from a logarithm with exp() gives the middle week, not the mean one. Few very large weeks lift the mean, and fable counts them in. For a budget you need the mean: middle weeks added up come out too low.",
+      "wrong": [
+        {
+          "text": "158",
+          "code": [
+            "sales |>",
+            "  model(TSLM(log(eur) ~ 1)) |>",
+            "  forecast(h = 1) |>",
+            "  as_tibble() |>",
+            "  mutate(.mean = median(eur)) |>",
+            "  select(.mean)"
+          ],
+          "why": "That is the middle: half of the weeks are below it. exp() by hand gives this one.",
+          "cols": [
+            ".mean"
+          ],
+          "rows": [
+            [
+              "158.06"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "448",
+          "code": [
+            "sales |>",
+            "  model(TSLM(log(eur) ~ 1)) |>",
+            "  forecast(h = 1) |>",
+            "  as_tibble() |>",
+            "  mutate(.mean =",
+            "    quantile(eur, 0.9)) |>",
+            "  select(.mean)"
+          ],
+          "why": "That is a good week: nine of ten are below it.",
+          "cols": [
+            ".mean"
+          ],
+          "rows": [
+            [
+              "447.52"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "svg": 13
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "TSLM(log(eur) ~ 1)"
+          ],
+          "rows": [
+            [
+              "<TSLM>"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "week",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "2026 W01",
+              "210.18"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "week",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "2026 W01",
+              "210.18"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "week",
+            ".mean",
+            "middle"
+          ],
+          "rows": [
+            [
+              "2026 W01",
+              "210.18",
+              "158.06"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            ".mean",
+            "middle"
+          ],
+          "rows": [
+            [
+              "210.18",
+              "158.06"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the year, with each of the two",
+          "code": [
+            "sales |>",
+            "  as_tibble() |>",
+            "  summarise(year = sum(eur),",
+            "    mean = 52 * mean(eur),",
+            "    middle = 52 * median(eur))"
+          ],
+          "say": "Only the mean adds up to what really came in.",
+          "cols": [
+            "year",
+            "mean",
+            "middle"
+          ],
+          "rows": [
+            [
+              "11177",
+              "11177",
+              "7514"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "without log()",
+          "code": [
+            "sales |>",
+            "  model(TSLM(eur ~ 1)) |>",
+            "  forecast(h = 1) |>",
+            "  hilo(80) |>",
+            "  unpack_hilo(\"80%\") |>",
+            "  as_tibble() |>",
+            "  select(.mean, `80%_lower`)"
+          ],
+          "say": "The mean is near, but the lower end is below 0 euros.",
+          "cols": [
+            ".mean",
+            "80%_lower"
+          ],
+          "rows": [
+            [
+              "214.94",
+              "-12.72"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fc-011",
+      "topic": "accuracy()",
+      "title": "The error that you report",
+      "data": [],
+      "model": [
+        "sales: week, sold; 156 rows, three years, high in winter"
+      ],
+      "code": [
+        "sales |>",
+        "  filter_index(~ \"2024 W52\") |>",
+        "  model(TSLM(sold ~ trend() +",
+        "    season())) |>",
+        "  forecast(h = 52) |>",
+        "  accuracy(sales) |>",
+        "  select(.type, RMSE)"
+      ],
+      "ask": "The model has learned from two years. How wrong is it in the third?",
+      "right": "12",
+      "why": "accuracy() measures whatever you hand it. After forecast() it compares with weeks that the model has not seen, .type is Test. After model() it only says how well the past was repeated, .type is Training, and that number flatters.",
+      "wrong": [
+        {
+          "text": "6.9",
+          "code": [
+            "sales |>",
+            "  filter_index(~ \"2024 W52\") |>",
+            "  model(TSLM(sold ~ trend() +",
+            "    season())) |>",
+            "  accuracy() |>",
+            "  select(.type, RMSE)"
+          ],
+          "why": "That is the error in the past. With a number for each week it is easily small.",
+          "cols": [
+            ".type",
+            "RMSE"
+          ],
+          "rows": [
+            [
+              "Training",
+              "6.91"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "7.9",
+          "code": [
+            "sales |>",
+            "  model(TSLM(sold ~ trend() +",
+            "    season())) |>",
+            "  accuracy() |>",
+            "  select(.type, RMSE)"
+          ],
+          "why": "Here the model has already seen the third year, so it is no test either.",
+          "cols": [
+            ".type",
+            "RMSE"
+          ],
+          "rows": [
+            [
+              "Training",
+              "7.9"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "svg": 3
+        },
+        {
+          "line": 2,
+          "note": "",
+          "svg": 8
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "TSLM(sold ~ trend() + season())"
+          ],
+          "rows": [
+            [
+              "<TSLM>"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "svg": 14
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            ".type",
+            "MAE",
+            "RMSE"
+          ],
+          "rows": [
+            [
+              "Test",
+              "10.09",
+              "12.03"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            ".type",
+            "RMSE"
+          ],
+          "rows": [
+            [
+              "Test",
+              "12.03"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "is it better than last year?",
+          "code": [
+            "sales |>",
+            "  filter_index(~ \"2024 W52\") |>",
+            "  model(waves = TSLM(sold ~",
+            "      trend() + fourier(K = 2)),",
+            "    year = SNAIVE(sold)) |>",
+            "  forecast(h = 52) |>",
+            "  accuracy(sales) |>",
+            "  select(.model, ME, MAE, MASE)"
+          ],
+          "say": "ME is the mean error with its sign: last year is too low nearly each week. MASE below 1 is better than last year was on the past.",
+          "cols": [
+            ".model",
+            "ME",
+            "MAE",
+            "MASE"
+          ],
+          "rows": [
+            [
+              "waves",
+              "-2.69",
+              "9.15",
+              "0.43"
+            ],
+            [
+              "year",
+              "17.52",
+              "18.06",
+              "0.85"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fc-012",
+      "topic": "MAPE()",
+      "title": "One empty week breaks the percent",
+      "data": [],
+      "model": [
+        "sales: week, sold; 12 rows, a spare part, 12 weeks"
+      ],
+      "code": [
+        "sales |>",
+        "  filter_index(~ \"2026 W08\") |>",
+        "  model(MEAN(sold)) |>",
+        "  forecast(h = 4) |>",
+        "  accuracy(sales,",
+        "    list(mape = MAPE)) |>",
+        "  select(mape)"
+      ],
+      "ask": "A spare part sells a few times a week, once not at all. What is the mean error in percent?",
+      "right": "Inf",
+      "why": "Each error is divided by what was sold, and one week was 0. One such week makes the whole number useless, and weeks with one or two pieces make it huge. Report pieces, or divide the sum of the errors by the sum of the sales.",
+      "wrong": [
+        {
+          "text": "1.75",
+          "code": [
+            "sales |>",
+            "  filter_index(~ \"2026 W08\") |>",
+            "  model(MEAN(sold)) |>",
+            "  forecast(h = 4) |>",
+            "  accuracy(sales,",
+            "    list(mae = MAE)) |>",
+            "  select(mae)"
+          ],
+          "why": "That is the error in pieces, which can always be worked out.",
+          "cols": [
+            "mae"
+          ],
+          "rows": [
+            [
+              "1.75"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "54",
+          "code": [
+            "sales |>",
+            "  filter_index(~ \"2026 W08\") |>",
+            "  model(MEAN(sold)) |>",
+            "  forecast(h = 4) |>",
+            "  as_tibble() |>",
+            "  select(week, .mean) |>",
+            "  left_join(sales, by = \"week\") |>",
+            "  summarise(wape = 100 *",
+            "    sum(abs(sold - .mean)) /",
+            "    sum(sold))"
+          ],
+          "why": "That divides once, by the sum of all four weeks. It bears an empty week.",
+          "cols": [
+            "wape"
+          ],
+          "rows": [
+            [
+              "53.85"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "svg": 15
+        },
+        {
+          "line": 2,
+          "note": "",
+          "svg": 16
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "MEAN(sold)"
+          ],
+          "rows": [
+            [
+              "<MEAN>"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "week",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "2026 W09",
+              "3.5"
+            ],
+            [
+              "2026 W10",
+              "3.5"
+            ],
+            [
+              "2026 W11",
+              "3.5"
+            ],
+            [
+              "2026 W12",
+              "3.5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            ".model",
+            ".type",
+            "mape"
+          ],
+          "rows": [
+            [
+              "MEAN(sold)",
+              "Test",
+              "Inf"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "mape"
+          ],
+          "rows": [
+            [
+              "Inf"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "week by week",
+          "code": [
+            "sales |>",
+            "  filter_index(~ \"2026 W08\") |>",
+            "  model(MEAN(sold)) |>",
+            "  forecast(h = 4) |>",
+            "  as_tibble() |>",
+            "  select(week, .mean) |>",
+            "  left_join(sales, by = \"week\") |>",
+            "  mutate(pct = round(100 *",
+            "    abs(sold - .mean) / sold))"
+          ],
+          "say": "Half a piece is 17% in a small week, and by a week of 0 nothing can be divided.",
+          "cols": [
+            "week",
+            ".mean",
+            "sold",
+            "pct"
+          ],
+          "rows": [
+            [
+              "2026 W09",
+              "3.5",
+              "6",
+              "42"
+            ],
+            [
+              "2026 W10",
+              "3.5",
+              "0",
+              "Inf"
+            ],
+            [
+              "2026 W11",
+              "3.5",
+              "4",
+              "12"
+            ],
+            [
+              "2026 W12",
+              "3.5",
+              "3",
+              "17"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fc-013",
+      "topic": "stretch_tsibble()",
+      "title": "One test can be luck",
+      "data": [],
+      "model": [
+        "sales: week, sold; 156 rows, three years, high in winter"
+      ],
+      "code": [
+        "sales |>",
+        "  filter_index(~ \"2025 W39\") |>",
+        "  stretch_tsibble(.init = 104,",
+        "    .step = 13) |>",
+        "  model(SNAIVE(sold)) |>",
+        "  forecast(h = 13) |>",
+        "  accuracy(sales,",
+        "    by = c(\".model\", \".id\")) |>",
+        "  select(.id, MAE)"
+      ],
+      "ask": "The same model is tested in four quarters, one after the other. How wrong is it in the worst?",
+      "right": "20.8",
+      "why": "stretch_tsibble() makes the past longer step by step, and each time the next quarter is the test. The error is not one number but several. Report the mean and the worst, not the one that looks best.",
+      "wrong": [
+        {
+          "text": "20.5",
+          "code": [
+            "sales |>",
+            "  filter_index(~ \"2024 W52\") |>",
+            "  model(SNAIVE(sold)) |>",
+            "  forecast(h = 13) |>",
+            "  accuracy(sales) |>",
+            "  select(MAE)"
+          ],
+          "why": "That is the first quarter alone.",
+          "cols": [
+            "MAE"
+          ],
+          "rows": [
+            [
+              "20.46"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "18.1",
+          "code": [
+            "sales |>",
+            "  filter_index(~ \"2025 W39\") |>",
+            "  stretch_tsibble(.init = 104,",
+            "    .step = 13) |>",
+            "  model(SNAIVE(sold)) |>",
+            "  forecast(h = 13) |>",
+            "  accuracy(sales) |>",
+            "  select(MAE)"
+          ],
+          "why": "That is the mean over all tests. Good to compare models, but it hides the worst quarter.",
+          "cols": [
+            "MAE"
+          ],
+          "rows": [
+            [
+              "18.06"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "svg": 3
+        },
+        {
+          "line": 2,
+          "note": "",
+          "svg": 4
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            ".id",
+            "weeks",
+            "to"
+          ],
+          "rows": [
+            [
+              "1",
+              "104",
+              "2024 W52"
+            ],
+            [
+              "2",
+              "117",
+              "2025 W13"
+            ],
+            [
+              "3",
+              "130",
+              "2025 W26"
+            ],
+            [
+              "4",
+              "143",
+              "2025 W39"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            ".id",
+            "model"
+          ],
+          "rows": [
+            [
+              "1",
+              "SNAIVE"
+            ],
+            [
+              "2",
+              "SNAIVE"
+            ],
+            [
+              "3",
+              "SNAIVE"
+            ],
+            [
+              "4",
+              "SNAIVE"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "svg": 17
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            ".id",
+            "MAE",
+            "RMSE"
+          ],
+          "rows": [
+            [
+              "1",
+              "20.46",
+              "25.93"
+            ],
+            [
+              "2",
+              "20.77",
+              "24.49"
+            ],
+            [
+              "3",
+              "15.62",
+              "18.67"
+            ],
+            [
+              "4",
+              "15.38",
+              "19.08"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "",
+          "cols": [
+            ".id",
+            "MAE"
+          ],
+          "rows": [
+            [
+              "1",
+              "20.46"
+            ],
+            [
+              "2",
+              "20.77"
+            ],
+            [
+              "3",
+              "15.62"
+            ],
+            [
+              "4",
+              "15.38"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "how long each past is",
+          "code": [
+            "sales |>",
+            "  filter_index(~ \"2025 W39\") |>",
+            "  stretch_tsibble(.init = 104,",
+            "    .step = 13) |>",
+            "  as_tibble() |>",
+            "  summarise(weeks = n(),",
+            "    to = max(week), .by = .id)"
+          ],
+          "say": "Each one begins at the same week and ends 13 weeks later. slide_tsibble() keeps the length instead.",
+          "cols": [
+            ".id",
+            "weeks",
+            "to"
+          ],
+          "rows": [
+            [
+              "1",
+              "104",
+              "2024 W52"
+            ],
+            [
+              "2",
+              "117",
+              "2025 W13"
+            ],
+            [
+              "3",
+              "130",
+              "2025 W26"
+            ],
+            [
+              "4",
+              "143",
+              "2025 W39"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "two models, the same tests",
+          "code": [
+            "sales |>",
+            "  stretch_tsibble(.init = 104,",
+            "    .step = 13) |>",
+            "  filter(.id < 5) |>",
+            "  model(year = SNAIVE(sold),",
+            "    waves = TSLM(sold ~",
+            "      trend() + fourier(K = 2))",
+            "  ) |>",
+            "  forecast(h = 13) |>",
+            "  accuracy(sales) |>",
+            "  select(.model, MAE)"
+          ],
+          "say": "Now the better one is better in four quarters together, not in one.",
+          "cols": [
+            ".model",
+            "MAE"
+          ],
+          "rows": [
+            [
+              "waves",
+              "8.99"
+            ],
+            [
+              "year",
+              "18.06"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fc-014",
+      "topic": "ljung_box()",
+      "title": "Is there something left to learn?",
+      "data": [],
+      "model": [
+        "sales: week, sold; 156 rows, three years, high in winter"
+      ],
+      "code": [
+        "sales |>",
+        "  model(TSLM(sold ~ trend())) |>",
+        "  augment() |>",
+        "  features(.innov, ljung_box,",
+        "    lag = 10) |>",
+        "  select(lb_pvalue)"
+      ],
+      "ask": "The line goes up, but it knows no season. What p-value does the test on its errors give?",
+      "right": "0",
+      "why": "Errors should be pure luck. Here a week that is too high is followed by another one: a winter. A p-value near 0 says that the errors still hold a pattern, so the model can become better, and its ranges are not to be trusted.",
+      "wrong": [
+        {
+          "text": "0.62",
+          "code": [
+            "sales |>",
+            "  model(TSLM(sold ~ trend() +",
+            "    fourier(K = 1))) |>",
+            "  augment() |>",
+            "  features(.innov, ljung_box,",
+            "    lag = 10) |>",
+            "  select(lb_pvalue)"
+          ],
+          "why": "That is with one wave. Now nothing is left that the test could find.",
+          "cols": [
+            "lb_pvalue"
+          ],
+          "rows": [
+            [
+              "0.62"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.16",
+          "code": [
+            "sales |>",
+            "  model(TSLM(sold ~ trend())) |>",
+            "  glance() |>",
+            "  select(adj_r_squared)"
+          ],
+          "why": "That is how much of the ups and downs the line explains. It does not say what the rest looks like.",
+          "cols": [
+            "adj_r_squared"
+          ],
+          "rows": [
+            [
+              "0.16"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "svg": 3
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "197.77"
+            ],
+            [
+              "trend()",
+              "0.43"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "svg": 18
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "lb_stat",
+            "lb_pvalue"
+          ],
+          "rows": [
+            [
+              "774.45",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "lb_pvalue"
+          ],
+          "rows": [
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the errors, drawn",
+          "code": [
+            "sales |>",
+            "  model(TSLM(sold ~ trend())) |>",
+            "  augment() |>",
+            "  ggplot(aes(week, .innov)) +",
+            "  geom_line()"
+          ],
+          "say": "Three winters. An eye sees it as well as the test.",
+          "svg": 18
+        }
+      ]
+    },
+    {
+      "id": "fc-015",
+      "topic": "quantile() of a forecast",
+      "title": "How much to order",
+      "data": [],
+      "model": [
+        "sales: week, sold; 104 rows, two years, about 100 a week"
+      ],
+      "code": [
+        "sales |>",
+        "  model(MEAN(sold)) |>",
+        "  forecast(h = 1) |>",
+        "  as_tibble() |>",
+        "  mutate(order =",
+        "    quantile(sold, 0.9)) |>",
+        "  select(.mean, order)"
+      ],
+      "ask": "In nine of ten weeks the shop must not run out. How many pieces does it order?",
+      "right": "125",
+      "why": "The mean runs out in every second week. A forecast in fable is a whole range of numbers, sold, so ask it for the one you need: 0.9 is enough in nine of ten weeks.",
+      "wrong": [
+        {
+          "text": "102",
+          "code": [
+            "sales |>",
+            "  model(MEAN(sold)) |>",
+            "  forecast(h = 1) |>",
+            "  as_tibble() |>",
+            "  mutate(order = .mean) |>",
+            "  select(.mean, order)"
+          ],
+          "why": "That is the mean. It is too little in about half of the weeks.",
+          "cols": [
+            ".mean",
+            "order"
+          ],
+          "rows": [
+            [
+              "101.88",
+              "101.88"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "132",
+          "code": [
+            "sales |>",
+            "  model(MEAN(sold)) |>",
+            "  forecast(h = 1) |>",
+            "  hilo(90) |>",
+            "  unpack_hilo(\"90%\") |>",
+            "  as_tibble() |>",
+            "  select(order = `90%_upper`)"
+          ],
+          "why": "The upper end of the 90% range is enough in 95 of 100 weeks: 5% lie below the range, 5% above it.",
+          "cols": [
+            "order"
+          ],
+          "rows": [
+            [
+              "131.65"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "svg": 19
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "mean",
+              "101.88"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "sold is no number here, but a whole distribution.",
+          "cols": [
+            "week",
+            "sold"
+          ],
+          "rows": [
+            [
+              "2026 W01",
+              "N(102, 328)"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "week",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "2026 W01",
+              "101.88"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "week",
+            ".mean",
+            "order"
+          ],
+          "rows": [
+            [
+              "2026 W01",
+              "101.88",
+              "125.08"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            ".mean",
+            "order"
+          ],
+          "rows": [
+            [
+              "101.88",
+              "125.08"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "which share is right?",
+          "code": [
+            "sales |>",
+            "  model(MEAN(sold)) |>",
+            "  forecast(h = 1) |>",
+            "  as_tibble() |>",
+            "  reframe(",
+            "    lost = c(1, 4, 9), left = 1,",
+            "    share = lost / (lost + left),",
+            "    order = map_dbl(share, \\(p)",
+            "      quantile(sold, p)))"
+          ],
+          "say": "lost: what a missing piece costs. left: what an unsold one costs. The share follows from the two.",
+          "cols": [
+            "lost",
+            "left",
+            "share",
+            "order"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "0.5",
+              "101.88"
+            ],
+            [
+              "4",
+              "1",
+              "0.8",
+              "117.11"
+            ],
+            [
+              "9",
+              "1",
+              "0.9",
+              "125.08"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fc-016",
+      "topic": "generate()",
+      "title": "The range of a whole quarter",
+      "data": [],
+      "model": [
+        "sales: week, sold; 104 rows, two years, about 100 a week"
+      ],
+      "code": [
+        "sales |>",
+        "  model(MEAN(sold)) |>",
+        "  generate(h = 13, times = 500) |>",
+        "  as_tibble() |>",
+        "  summarise(quarter = sum(.sim),",
+        "    .by = .rep) |>",
+        "  summarise(",
+        "    low = quantile(quarter, 0.1),",
+        "    high = quantile(quarter, 0.9))"
+      ],
+      "ask": "The budget needs the next 13 weeks together. How wide is the 80% range of their sum?",
+      "right": "157",
+      "why": "Good and bad weeks balance each other, so a sum is surer than its parts. generate() plays the quarter 500 times and adds up each one. Adding the lower ends of 13 weeks means 13 bad weeks in a row.",
+      "wrong": [
+        {
+          "text": "603",
+          "code": [
+            "sales |>",
+            "  model(MEAN(sold)) |>",
+            "  forecast(h = 13) |>",
+            "  hilo(80) |>",
+            "  unpack_hilo(\"80%\") |>",
+            "  as_tibble() |>",
+            "  summarise(",
+            "    low = sum(`80%_lower`),",
+            "    high = sum(`80%_upper`))"
+          ],
+          "why": "That adds up the ends of each week. Far too wide.",
+          "cols": [
+            "low",
+            "high"
+          ],
+          "rows": [
+            [
+              "1022.77",
+              "1625.98"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "46",
+          "code": [
+            "sales |>",
+            "  model(MEAN(sold)) |>",
+            "  forecast(h = 1) |>",
+            "  hilo(80) |>",
+            "  unpack_hilo(\"80%\") |>",
+            "  as_tibble() |>",
+            "  select(low = `80%_lower`,",
+            "    high = `80%_upper`)"
+          ],
+          "why": "That is the range of one week. The sum of 13 is wider, but not 13 times.",
+          "cols": [
+            "low",
+            "high"
+          ],
+          "rows": [
+            [
+              "78.67",
+              "125.08"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "svg": 19
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "mean",
+              "101.88"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            ".rep",
+            "week",
+            ".sim"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026 W01",
+              "102.68"
+            ],
+            [
+              "1",
+              "2026 W02",
+              "70.77"
+            ],
+            [
+              "1",
+              "2026 W03",
+              "129.91"
+            ],
+            [
+              "1",
+              "2026 W04",
+              "115.86"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            ".rep",
+            "week",
+            ".sim"
+          ],
+          "rows": [
+            [
+              "1",
+              "2026 W01",
+              "102.68"
+            ],
+            [
+              "1",
+              "2026 W02",
+              "70.77"
+            ],
+            [
+              "1",
+              "2026 W03",
+              "129.91"
+            ],
+            [
+              "1",
+              "2026 W04",
+              "115.86"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            ".rep",
+            "quarter"
+          ],
+          "rows": [
+            [
+              "1",
+              "1318.59"
+            ],
+            [
+              "10",
+              "1309.79"
+            ],
+            [
+              "100",
+              "1325.68"
+            ],
+            [
+              "101",
+              "1361.85"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "",
+          "cols": [
+            "low",
+            "high"
+          ],
+          "rows": [
+            [
+              "1244.79",
+              "1401.59"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "three of the quarters",
+          "code": [
+            "sales |>",
+            "  model(MEAN(sold)) |>",
+            "  generate(h = 13, times = 3) |>",
+            "  as_tibble() |>",
+            "  summarise(quarter = sum(.sim),",
+            "    .by = .rep)"
+          ],
+          "say": "Each one is a quarter that could come.",
+          "cols": [
+            ".rep",
+            "quarter"
+          ],
+          "rows": [
+            [
+              "1",
+              "1318.59"
+            ],
+            [
+              "2",
+              "1309.79"
+            ],
+            [
+              "3",
+              "1325.68"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "fc-017",
+      "topic": "reconcile()",
+      "title": "The shops do not add up",
+      "data": [],
+      "model": [
+        "sales: shop, week, sold; 120 rows, two shops, 60 weeks each"
+      ],
+      "code": [
+        "sales |>",
+        "  aggregate_key(shop,",
+        "    sold = sum(sold)) |>",
+        "  model(ets = ETS(sold ~",
+        "    season(\"N\"))) |>",
+        "  forecast(h = 1) |>",
+        "  as_tibble() |>",
+        "  transmute(",
+        "    shop = as.character(shop),",
+        "    .mean)"
+      ],
+      "ask": "Each shop has its own forecast, and so has the total. By how many pieces do the two shops miss the total?",
+      "right": "11.6",
+      "why": "Three models do not know of each other, so the sheet of the boss and those of the shops do not agree. reconcile() moves all of them a little until they add up.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "sales |>",
+            "  aggregate_key(shop,",
+            "    sold = sum(sold)) |>",
+            "  model(ets = ETS(sold ~",
+            "    season(\"N\"))) |>",
+            "  reconcile(ets =",
+            "    min_trace(ets)) |>",
+            "  forecast(h = 1) |>",
+            "  as_tibble() |>",
+            "  transmute(",
+            "    shop = as.character(shop),",
+            "    .mean)"
+          ],
+          "why": "That needs reconcile() with min_trace(). Then they agree.",
+          "cols": [
+            "shop",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "59.61"
+            ],
+            [
+              "Rome",
+              "94.68"
+            ],
+            [
+              "<aggregated>",
+              "154.29"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "7.3",
+          "code": [
+            "sales |>",
+            "  aggregate_key(shop,",
+            "    sold = sum(sold)) |>",
+            "  model(ets = ETS(sold ~",
+            "    error(\"A\") + trend(\"N\") +",
+            "      season(\"N\"))) |>",
+            "  forecast(h = 1) |>",
+            "  as_tibble() |>",
+            "  transmute(",
+            "    shop = as.character(shop),",
+            "    .mean)"
+          ],
+          "why": "Here all three have the same kind of model. They still do not add up, because each one learns its own numbers.",
+          "cols": [
+            "shop",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "59.11"
+            ],
+            [
+              "Rome",
+              "89.44"
+            ],
+            [
+              "<aggregated>",
+              "155.85"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "svg": 20
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "week",
+            "shop",
+            "sold"
+          ],
+          "rows": [
+            [
+              "2026 W08",
+              "<aggregated>",
+              "166"
+            ],
+            [
+              "2026 W08",
+              "Oslo",
+              "59"
+            ],
+            [
+              "2026 W08",
+              "Rome",
+              "107"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "shop",
+            "ets"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "<ETS(A,N,N)>"
+            ],
+            [
+              "Rome",
+              "<ETS(M,N,N)>"
+            ],
+            [
+              "<aggregated>",
+              "<ETS(A,A,N)>"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "shop",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "59.11"
+            ],
+            [
+              "Rome",
+              "89.44"
+            ],
+            [
+              "<aggregated>",
+              "160.11"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "shop",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "59.11"
+            ],
+            [
+              "Rome",
+              "89.44"
+            ],
+            [
+              "<aggregated>",
+              "160.11"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "",
+          "cols": [
+            "shop",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "59.11"
+            ],
+            [
+              "Rome",
+              "89.44"
+            ],
+            [
+              "<aggregated>",
+              "160.11"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "only the shops, added up",
+          "code": [
+            "sales |>",
+            "  aggregate_key(shop,",
+            "    sold = sum(sold)) |>",
+            "  model(ets = ETS(sold ~",
+            "    season(\"N\"))) |>",
+            "  reconcile(ets =",
+            "    bottom_up(ets)) |>",
+            "  forecast(h = 1) |>",
+            "  as_tibble() |>",
+            "  transmute(",
+            "    shop = as.character(shop),",
+            "    .mean)"
+          ],
+          "say": "bottom_up() leaves the shops as they are and changes only the total.",
+          "cols": [
+            "shop",
+            ".mean"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "59.11"
+            ],
+            [
+              "Rome",
+              "89.44"
+            ],
+            [
+              "<aggregated>",
+              "148.55"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

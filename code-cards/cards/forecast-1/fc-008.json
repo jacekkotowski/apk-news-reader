@@ -1,0 +1,74 @@
+{
+  "id": "fc-008",
+  "topic": "new_data()",
+  "title": "The plan for the next weeks",
+  "setup": [
+    "set.seed(7)",
+    "sales <- tibble(week = yearweek(\"2025 W01\") + 0:51, promo = rep(c(0, 0, 0, 1, 0), length.out = 52), sold = round(100 + 80 * promo - 45 * lag(promo, default = 0) + rnorm(52, 0, 5))) |> as_tsibble(index = week)"
+  ],
+  "long": {
+    "sales": "one year; promo is 1 in a week at a lower price"
+  },
+  "code": [
+    "sales |>",
+    "  model(TSLM(sold ~ promo)) |>",
+    "  forecast(new_data(sales, 3) |>",
+    "    mutate(promo = c(0, 1, 0))) |>",
+    "  as_tibble() |>",
+    "  select(week, promo, .mean)"
+  ],
+  "look": {
+    "1": "ggplot(out, aes(week, sold)) + geom_line()",
+    "4": "out |> as_tibble() |> select(week, promo, .mean)",
+    "5": "select(out, week, promo, .mean)",
+    "2": "tidy(out) |> select(term, estimate)"
+  },
+  "notes": {
+    "4": "One value for each of the three weeks."
+  },
+  "ask": "A promotion is planned for the second of the next three weeks. How many pieces does the model expect in it?",
+  "answer": "round(out$.mean[2])",
+  "why": "The plan is part of the forecast. new_data() makes the next weeks, mutate() writes the plan into them. So you can also compare two plans before you spend the money.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  model(TSLM(sold ~ promo)) |>",
+        "  forecast(new_data(sales, 3) |>",
+        "    mutate(promo = 0)) |>",
+        "  as_tibble() |>",
+        "  select(week, promo, .mean)"
+      ],
+      "why": "That is a week without a promotion."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  model(MEAN(sold)) |>",
+        "  forecast(h = 3) |>",
+        "  as_tibble() |>",
+        "  select(week, .mean)"
+      ],
+      "why": "That is the mean of all weeks, with and without a promotion."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "two plans beside each other",
+      "code": [
+        "sales |>",
+        "  model(TSLM(sold ~ promo)) |>",
+        "  forecast(scenarios(",
+        "    none = new_data(sales, 3) |>",
+        "      mutate(promo = 0),",
+        "    one = new_data(sales, 3) |>",
+        "      mutate(promo = c(0, 1, 0))",
+        "  )) |>",
+        "  as_tibble() |>",
+        "  summarise(sold = sum(.mean),",
+        "    .by = .scenario)"
+      ],
+      "say": "Is the difference worth the lower price? The next card shows why this model is still too hopeful."
+    }
+  ]
+}

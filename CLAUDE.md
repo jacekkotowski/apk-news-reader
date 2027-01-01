@@ -1,6 +1,6 @@
 # Stash Reader
 
-One app for reading and learning: articles, videos and podcasts from his sources, and 652 learning cards (since v1.28). Hand-built Android APK, no Gradle: aapt2, javac, d8, zipalign, apksigner (`build.sh`). WebView UI in `app/assets`, two small `@JavascriptInterface` bridges: `Android` in `MainActivity`, `Cards` in `CardBridge`. Package `pl.stashreader`. Interface text is English. Modelled on `C:\Users\jacek\code\apk-cw-news`; leave that repo untouched.
+One app for reading and learning: articles, videos and podcasts from his sources, and 669 learning cards (since v1.28). Hand-built Android APK, no Gradle: aapt2, javac, d8, zipalign, apksigner (`build.sh`). WebView UI in `app/assets`, two small `@JavascriptInterface` bridges: `Android` in `MainActivity`, `Cards` in `CardBridge`. Package `pl.stashreader`. Interface text is English. Modelled on `C:\Users\jacek\code\apk-cw-news`; leave that repo untouched.
 
 - Plan and steps: `PLAN.md`. One step at a time; each ends with green CI for the exact commit and a GitHub Release.
 - **One app, one idea (his words, 2026-12-27: "I am overwhelmed by apps. I want to use a single one for scrolling and learn … I want only one to stay")**: he studies one subject, and it brings short pieces (cards) and long ones (texts). Keep to how they blend, `app/assets/learn.js`, PLAN.md section 8a:

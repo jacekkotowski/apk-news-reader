@@ -1,0 +1,66 @@
+{
+  "id": "fc-014",
+  "topic": "ljung_box()",
+  "title": "Is there something left to learn?",
+  "setup": [
+    "set.seed(1)",
+    "sales <- tibble(week = yearweek(\"2023 W01\") + 0:155, sold = round(200 + 0.4 * 1:156 + 60 * cos(2 * pi * (1:156 - 50) / 52) + rnorm(156, 0, 12))) |> as_tsibble(index = week)"
+  ],
+  "long": {
+    "sales": "three years, high in winter"
+  },
+  "code": [
+    "sales |>",
+    "  model(TSLM(sold ~ trend())) |>",
+    "  augment() |>",
+    "  features(.innov, ljung_box,",
+    "    lag = 10) |>",
+    "  select(lb_pvalue)"
+  ],
+  "look": {
+    "1": "ggplot(out, aes(week, sold)) + geom_line()",
+    "3": "ggplot(as_tibble(out), aes(week, .innov)) + geom_line()",
+    "5": "select(out, lb_stat, lb_pvalue)",
+    "2": "tidy(out) |> select(term, estimate)"
+  },
+  "ask": "The line goes up, but it knows no season. What p-value does the test on its errors give?",
+  "answer": "round(out$lb_pvalue, 2)",
+  "why": "Errors should be pure luck. Here a week that is too high is followed by another one: a winter. A p-value near 0 says that the errors still hold a pattern, so the model can become better, and its ranges are not to be trusted.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  model(TSLM(sold ~ trend() +",
+        "    fourier(K = 1))) |>",
+        "  augment() |>",
+        "  features(.innov, ljung_box,",
+        "    lag = 10) |>",
+        "  select(lb_pvalue)"
+      ],
+      "why": "That is with one wave. Now nothing is left that the test could find."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  model(TSLM(sold ~ trend())) |>",
+        "  glance() |>",
+        "  select(adj_r_squared)"
+      ],
+      "answer": "round(out$adj_r_squared, 2)",
+      "why": "That is how much of the ups and downs the line explains. It does not say what the rest looks like."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the errors, drawn",
+      "code": [
+        "sales |>",
+        "  model(TSLM(sold ~ trend())) |>",
+        "  augment() |>",
+        "  ggplot(aes(week, .innov)) +",
+        "  geom_line()"
+      ],
+      "say": "Three winters. An eye sees it as well as the test."
+    }
+  ]
+}

@@ -16,4 +16,5 @@ if [ ! -d env/lib/R/library/tidyclust ]; then
   echo "bf4183a6aece284dca31715e7ec1fa0f57dc17f6b52c09c5b2a2379eb0b61472  $T" | sha256sum -c --quiet - >&2
   PATH="$D/env/bin:$PATH" env/bin/R CMD INSTALL --no-docs --no-test-load $T >&2; rm $T
 fi
-mkdir -p bin; ln -sf ../env/bin/Rscript bin/Rscript; echo "$D/bin"
+# The library for matrices (OpenBLAS) takes other steps on another processor, and then a last digit differs (1442.87 or 1442.88). So each machine takes the same ones, on one core.
+mkdir -p bin; rm -f bin/Rscript; printf '#!/bin/sh\nOPENBLAS_CORETYPE=Haswell OPENBLAS_NUM_THREADS=1 exec "%s" "$@"\n' "$D/env/bin/Rscript" > bin/Rscript; chmod +x bin/Rscript; echo "$D/bin"

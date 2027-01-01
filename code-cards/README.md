@@ -1,6 +1,6 @@
 # The learning cards of Stash Reader
 
-652 cards to refresh useful functions. A card shows a function, a short piece of code, what it gives, and why. They stand in the Feed of Stash Reader between the texts: the next card of the subject you study, four texts, the next card. Tap one and Next goes on through the subject. Nothing is asked and nothing is counted.
+669 cards to refresh useful functions. A card shows a function, a short piece of code, what it gives, and why. They stand in the Feed of Stash Reader between the texts: the next card of the subject you study, four texts, the next card. Tap one and Next goes on through the subject. Nothing is asked and nothing is counted.
 
 If you want more, a card can ask you: "Ask me this card" shows its question before the answer, and "Write it" lets you build the code by tapping its lines, each answered with the table it gives. All of it works without a connection.
 

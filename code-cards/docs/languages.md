@@ -4,7 +4,7 @@ A card is only as good as its results, so a language is added when its code can 
 
 | Subject | Where it runs | How | Time |
 |---|---|---|---|
-| Tidyverse, ggplot2, Tidymodels, Statistics | here and on `ubuntu-24.04` | the R of `cards/r-lock.txt` (R 4.6.2, 416 packages, and tidyclust from CRAN, exact files from conda-forge), installed by `cards/r.sh` | 25 s to install, all 59 packs in about 6 minutes on 4 cores; nearly all of it are the stages of Tidymodels that tune |
+| Tidyverse, ggplot2, Tidymodels, Statistics, Forecasting | here and on `ubuntu-24.04` | the R of `cards/r-lock.txt` (R 4.6.2, 423 packages, and tidyclust from CRAN, exact files from conda-forge), installed by `cards/r.sh` | 25 s to install, all 59 packs in about 6 minutes on 4 cores; nearly all of it are the stages of Tidymodels that tune |
 | plotly | the same | plotly 4.12.1 (plotly.js 2.25.2) drawn by Kaleido 0.2.1, a browser of 194 MB from conda-forge that is in the lock file too | 1 s to start, 0.1 s a chart |
 | leaflet | the same | leaflet 2.2.3 (Leaflet 1.3.1) with R's own binding, in the same browser; `cards/leaflet.js` turns the page into an SVG of 9 to 11 KB | as plotly |
 | SQL | the same | DuckDB 2.0.1 inside that R (`DBI`, one thread) | under 5 s |
@@ -130,3 +130,12 @@ A card without a table of its own may use `mtcars` in the code; the setup is the
 ## Where the topics come from
 
 The topics with a circle for each card, which fills when the card is known, follow the chapters of the course [GAMs in R](https://github.com/noamross/gams-in-r-course) by Noam Ross, built on Ines Montani's course framework. Only the idea was taken, no code and no text.
+
+## Forecasting (fable 0.5.0, fabletools 0.8.0, tsibble 1.2.0, feasts 0.5.0; measured 2027-01-01)
+
+- Why fable and not modeltime: modeltime 1.3.5 needs prophet, StanHeaders and xgboost for every model; fable adds 7 packages to the lock file and its forecasts are distributions.
+- `ETS()` leaves out a season longer than 24 steps with only a warning, so weekly data loses its season of 52. `ETS(x ~ season("A"))` gives a NULL model. Weeks take `TSLM(x ~ trend() + fourier(K = ))` or `SNAIVE()`.
+- A model on data with gaps, or one that fails, is a NULL model and a warning, never an error. `forecast(h = )` of a model with its own columns stops.
+- `log()` inside a model: `.mean` is the mean after the way back (bias adjusted), `median()` is what `exp()` by hand gives.
+- `accuracy()` with `by` needs `".model"` in it too, or it warns.
+- feasts calls its plots from ggtime now.

@@ -1,0 +1,92 @@
+{
+  "id": "fc-013",
+  "topic": "stretch_tsibble()",
+  "title": "One test can be luck",
+  "setup": [
+    "set.seed(1)",
+    "sales <- tibble(week = yearweek(\"2023 W01\") + 0:155, sold = round(200 + 0.4 * 1:156 + 60 * cos(2 * pi * (1:156 - 50) / 52) + rnorm(156, 0, 12))) |> as_tsibble(index = week)"
+  ],
+  "long": {
+    "sales": "three years, high in winter"
+  },
+  "code": [
+    "sales |>",
+    "  filter_index(~ \"2025 W39\") |>",
+    "  stretch_tsibble(.init = 104,",
+    "    .step = 13) |>",
+    "  model(SNAIVE(sold)) |>",
+    "  forecast(h = 13) |>",
+    "  accuracy(sales,",
+    "    by = c(\".model\", \".id\")) |>",
+    "  select(.id, MAE)"
+  ],
+  "look": {
+    "1": "ggplot(out, aes(week, sold)) + geom_line()",
+    "2": "ggplot(out, aes(week, sold)) + geom_line()",
+    "4": "out |> as_tibble() |> summarise(weeks = n(), to = max(week), .by = .id)",
+    "5": "out |> as_tibble() |> select(.id) |> mutate(model = \"SNAIVE\")",
+    "6": "ggplot(out, aes(week, .mean, colour = factor(.id))) + geom_line() + labs(colour = \".id\")",
+    "8": "select(out, .id, MAE, RMSE)"
+  },
+  "ask": "The same model is tested in four quarters, one after the other. How wrong is it in the worst?",
+  "answer": "round(max(out$MAE), 1)",
+  "why": "stretch_tsibble() makes the past longer step by step, and each time the next quarter is the test. The error is not one number but several. Report the mean and the worst, not the one that looks best.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  filter_index(~ \"2024 W52\") |>",
+        "  model(SNAIVE(sold)) |>",
+        "  forecast(h = 13) |>",
+        "  accuracy(sales) |>",
+        "  select(MAE)"
+      ],
+      "why": "That is the first quarter alone."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  filter_index(~ \"2025 W39\") |>",
+        "  stretch_tsibble(.init = 104,",
+        "    .step = 13) |>",
+        "  model(SNAIVE(sold)) |>",
+        "  forecast(h = 13) |>",
+        "  accuracy(sales) |>",
+        "  select(MAE)"
+      ],
+      "why": "That is the mean over all tests. Good to compare models, but it hides the worst quarter."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "how long each past is",
+      "code": [
+        "sales |>",
+        "  filter_index(~ \"2025 W39\") |>",
+        "  stretch_tsibble(.init = 104,",
+        "    .step = 13) |>",
+        "  as_tibble() |>",
+        "  summarise(weeks = n(),",
+        "    to = max(week), .by = .id)"
+      ],
+      "say": "Each one begins at the same week and ends 13 weeks later. slide_tsibble() keeps the length instead."
+    },
+    {
+      "label": "two models, the same tests",
+      "code": [
+        "sales |>",
+        "  stretch_tsibble(.init = 104,",
+        "    .step = 13) |>",
+        "  filter(.id < 5) |>",
+        "  model(year = SNAIVE(sold),",
+        "    waves = TSLM(sold ~",
+        "      trend() + fourier(K = 2))",
+        "  ) |>",
+        "  forecast(h = 13) |>",
+        "  accuracy(sales) |>",
+        "  select(.model, MAE)"
+      ],
+      "say": "Now the better one is better in four quarters together, not in one."
+    }
+  ]
+}

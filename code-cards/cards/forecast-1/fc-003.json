@@ -1,0 +1,77 @@
+{
+  "id": "fc-003",
+  "topic": "interpolate()",
+  "title": "Last year the shop was closed",
+  "setup": [
+    "set.seed(3)",
+    "sales <- tibble(week = yearweek(\"2024 W01\") + 0:103, sold = round(200 + 30 * cos(2 * pi * 1:104 / 52) + rnorm(104, 0, 8))) |> mutate(sold = if_else(week %in% yearweek(c(\"2025 W10\", \"2025 W11\")), 0, sold)) |> as_tsibble(index = week)"
+  ],
+  "long": {
+    "sales": "two years; closed for works in 2025 W10 and W11"
+  },
+  "code": [
+    "sales |>",
+    "  model(SNAIVE(sold)) |>",
+    "  forecast(h = 12) |>",
+    "  as_tibble() |>",
+    "  select(week, .mean) |>",
+    "  slice(9:12)"
+  ],
+  "look": {
+    "1": "ggplot(out, aes(week, sold)) + geom_line()",
+    "3": "ggplot(out, aes(week, .mean)) + geom_line()",
+    "4": "ggplot(out, aes(week, .mean)) + geom_line()",
+    "5": "ggplot(out, aes(week, .mean)) + geom_line()",
+    "2": "out"
+  },
+  "ask": "In March 2025 the shop was closed for two weeks. What does \"the same week last year\" promise for 2026 W10?",
+  "answer": "out$.mean[2]",
+  "why": "SNAIVE() repeats last year, the closed weeks too. An empty week that will not come again is not a sale of 0: make it NA and let a model fill it.",
+  "wrong": [
+    {
+      "code": [
+        "sales |>",
+        "  mutate(sold = na_if(sold, 0)) |>",
+        "  model(TSLM(sold ~ season())) |>",
+        "  interpolate(sales |>",
+        "    mutate(sold =",
+        "      na_if(sold, 0))) |>",
+        "  model(SNAIVE(sold)) |>",
+        "  forecast(h = 12) |>",
+        "  as_tibble() |>",
+        "  mutate(.mean = round(.mean)) |>",
+        "  select(week, .mean) |>",
+        "  slice(9:12)"
+      ],
+      "why": "That needs na_if() and interpolate() first. Then the closed weeks get the value of a normal year."
+    },
+    {
+      "code": [
+        "sales |>",
+        "  model(MEAN(sold)) |>",
+        "  forecast(h = 12) |>",
+        "  as_tibble() |>",
+        "  mutate(.mean = round(.mean)) |>",
+        "  select(week, .mean) |>",
+        "  slice(9:12)"
+      ],
+      "why": "That is the mean of all weeks. It knows no season, and the two zeros pull it down."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "the closed weeks, filled",
+      "code": [
+        "sales |>",
+        "  mutate(sold = na_if(sold, 0)) |>",
+        "  model(TSLM(sold ~ season())) |>",
+        "  interpolate(sales |>",
+        "    mutate(sold =",
+        "      na_if(sold, 0))) |>",
+        "  filter_index(\"2025 W09\" ~",
+        "    \"2025 W12\")"
+      ],
+      "say": "Only the NA are filled. What was sold stays as it was."
+    }
+  ]
+}
